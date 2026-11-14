@@ -1,0 +1,375 @@
+//! Small helpers: time stamps, processes, files.
+
+use std::ffi::CString;
+use std::fs;
+use std::os::unix::ffi::OsStrExt;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+use std::sync::atomic::{AtomicBool, Ordering};
+
+pub static INTERRUPTED: AtomicBool = AtomicBool::new(false);
+
+/// Ctrl+C sets a flag instead of killing us, so every command can clean up / roll back.
+pub fn install_ctrlc() {
+    let _ = ctrlc::set_handler(|| INTERRUPTED.store(true, Ordering::SeqCst));
+}
+
+pub fn interrupted() -> bool {
+    INTERRUPTED.load(Ordering::SeqCst)
+}
+
+pub fn stamp() -> String {
+    chrono::Local::now().format("%Y%m%d-%H%M%S").to_string()
+}
+
+pub fn is_root() -> bool {
+    // SAFETY: geteuid has no preconditions and cannot fail.
+    unsafe { libc::geteuid() == 0 }
+}
+
+/// True if any live process has exactly this name (like `pgrep -x`, but zombies - processes
+/// that already exited and were not reaped yet - don't count).
+pub fn process_running(names: &[&str]) -> bool {
+    let Ok(rd) = fs::read_dir("/proc") else {
+        return false;
+    };
+    for e in rd.flatten() {
+        let file_name = e.file_name();
+        if !file_name.as_bytes().iter().all(u8::is_ascii_digit) {
+            continue;
+        }
+        if let Ok(comm) = fs::read_to_string(e.path().join("comm"))
+            && names.contains(&comm.trim_end())
+            && !is_zombie(&e.path())
+        {
+            return true;
+        }
+    }
+    false
+}
+
+/// /proc/<pid>/stat: "pid (comm) STATE ..." - comm may contain spaces or ')', so split at the last ')'.
+fn is_zombie(proc_dir: &Path) -> bool {
+    fs::read_to_string(proc_dir.join("stat"))
+        .ok()
+        .and_then(|s| {
+            s.rsplit_once(')')
+                .map(|(_, rest)| rest.trim_start().starts_with(['Z', 'X']))
+        })
+        .unwrap_or(false)
+}
+
+pub fn steam_running() -> bool {
+    process_running(&["steam", "steamwebhelper"])
+}
+
+pub fn wineserver_running() -> bool {
+    process_running(&["wineserver"])
+}
+
+/// Find an executable in PATH.
+pub fn which(name: &str) -> Option<PathBuf> {
+    let path = std::env::var_os("PATH")?;
+    std::env::split_paths(&path)
+        .map(|d| d.join(name))
+        .find(|p| is_executable(p))
+}
+
+pub fn is_executable(p: &Path) -> bool {
+    use std::os::unix::fs::PermissionsExt;
+    fs::metadata(p)
+        .map(|m| m.is_file() && m.permissions().mode() & 0o111 != 0)
+        .unwrap_or(false)
+}
+
+/// `path` with `-x` suffixes added until nothing with that name exists.
+pub fn unique(path: PathBuf) -> PathBuf {
+    let mut p = path;
+    while p.symlink_metadata().is_ok() {
+        let mut s = p.into_os_string();
+        s.push("-x");
+        p = PathBuf::from(s);
+    }
+    p
+}
+
+pub fn with_suffix(path: &Path, suffix: &str) -> PathBuf {
+    let mut s = path.as_os_str().to_owned();
+    s.push(suffix);
+    PathBuf::from(s)
+}
+
+fn cstr(p: &Path) -> std::io::Result<CString> {
+    CString::new(p.as_os_str().as_bytes()).map_err(std::io::Error::other)
+}
+
+/// Rename like `mv -T --no-clobber`: never into a directory and never over anything that
+/// exists. The kernel checks and renames in one step (renameat2 with RENAME_NOREPLACE), so
+/// nothing that appears in the meantime can get overwritten.
+pub fn rename(from: &Path, to: &Path) -> std::io::Result<()> {
+    let exists = || {
+        std::io::Error::new(
+            std::io::ErrorKind::AlreadyExists,
+            format!("{} already exists", to.display()),
+        )
+    };
+    let (f, t) = (cstr(from)?, cstr(to)?);
+    // SAFETY: both paths are valid NUL-terminated strings; AT_FDCWD makes them relative to the
+    // current directory like rename(2).
+    let rc = unsafe {
+        libc::renameat2(
+            libc::AT_FDCWD,
+            f.as_ptr(),
+            libc::AT_FDCWD,
+            t.as_ptr(),
+            libc::RENAME_NOREPLACE,
+        )
+    };
+    if rc == 0 {
+        return Ok(());
+    }
+    let err = std::io::Error::last_os_error();
+    match err.raw_os_error() {
+        Some(libc::EEXIST) => Err(exists()),
+        // Filesystem without RENAME_NOREPLACE (some network/FUSE ones): check, then rename.
+        Some(libc::EINVAL | libc::ENOSYS) => {
+            if to.symlink_metadata().is_ok() {
+                return Err(exists());
+            }
+            fs::rename(from, to)
+        }
+        _ => Err(err),
+    }
+}
+
+/// Copy a file and keep its modification time (like Python's shutil.copy2).
+pub fn copy_keep_time(src: &Path, dst: &Path) -> std::io::Result<()> {
+    fs::copy(src, dst)?;
+    let meta = fs::metadata(src)?;
+    use std::os::unix::fs::MetadataExt;
+    let times = [
+        libc::timespec {
+            tv_sec: meta.atime() as libc::time_t,
+            tv_nsec: meta.atime_nsec() as _,
+        },
+        libc::timespec {
+            tv_sec: meta.mtime() as libc::time_t,
+            tv_nsec: meta.mtime_nsec() as _,
+        },
+    ];
+    let c = cstr(dst)?;
+    // SAFETY: valid NUL-terminated path and a 2-element timespec array, as utimensat requires.
+    let rc = unsafe { libc::utimensat(libc::AT_FDCWD, c.as_ptr(), times.as_ptr(), 0) };
+    if rc != 0 {
+        return Err(std::io::Error::last_os_error());
+    }
+    Ok(())
+}
+
+pub fn same_file(a: &Path, b: &Path) -> bool {
+    match (fs::metadata(a), fs::metadata(b)) {
+        (Ok(ma), Ok(mb)) if ma.len() == mb.len() => {
+            matches!((fs::read(a), fs::read(b)), (Ok(x), Ok(y)) if x == y)
+        }
+        _ => false,
+    }
+}
+
+/// Free bytes on the filesystem holding `p`.
+pub fn free_bytes(p: &Path) -> Option<u64> {
+    let c = CString::new(p.as_os_str().as_bytes()).ok()?;
+    // SAFETY: zeroed statvfs is a valid out-parameter; path is NUL-terminated.
+    let mut st: libc::statvfs = unsafe { std::mem::zeroed() };
+    let rc = unsafe { libc::statvfs(c.as_ptr(), &mut st) };
+    (rc == 0).then(|| st.f_bavail as u64 * st.f_frsize as u64)
+}
+
+pub fn human(bytes: u64) -> String {
+    let units = ["B", "K", "M", "G", "T"];
+    let mut v = bytes as f64;
+    let mut i = 0;
+    while v >= 1024.0 && i < units.len() - 1 {
+        v /= 1024.0;
+        i += 1;
+    }
+    if i == 0 {
+        format!("{bytes}B")
+    } else if v < 10.0 {
+        format!("{v:.1}{}", units[i])
+    } else {
+        format!("{v:.0}{}", units[i])
+    }
+}
+
+/// ext4 casefold flag ("F" in lsattr). Uses the lsattr/chattr tools (e2fsprogs).
+pub fn has_casefold(p: &Path) -> bool {
+    Command::new("lsattr")
+        .arg("-d")
+        .arg(p)
+        .output()
+        .ok()
+        .filter(|o| o.status.success())
+        .map(|o| {
+            String::from_utf8_lossy(&o.stdout)
+                .split_whitespace()
+                .next()
+                .unwrap_or("")
+                .contains('F')
+        })
+        .unwrap_or(false)
+}
+
+pub fn set_casefold(p: &Path) -> bool {
+    Command::new("chattr")
+        .arg("+F")
+        .arg(p)
+        .stderr(std::process::Stdio::null())
+        .status()
+        .map(|s| s.success())
+        .unwrap_or(false)
+        && has_casefold(p)
+}
+
+/// The user's home folder from $HOME. Stops with an error if HOME is missing or not an absolute
+/// path, instead of guessing (Steam, Ludusavi and the logs are all found from here).
+pub fn home() -> PathBuf {
+    match std::env::var_os("HOME").map(PathBuf::from) {
+        Some(h) if h.is_absolute() => h,
+        _ => crate::ui::stop("HOME is not set to your home folder. Nothing changed."),
+    }
+}
+
+/// Shorten $HOME to ~ for display.
+pub fn tilde(p: &Path) -> String {
+    let h = home();
+    match p.strip_prefix(&h) {
+        Ok(rest) if h != Path::new("/") => format!("~/{}", rest.display()),
+        _ => p.display().to_string(),
+    }
+}
+
+/// Quote a path for a shell command line (bash and fish both accept single quotes;
+/// a single quote inside is written as '\'' which both understand).
+pub fn shq(p: &Path) -> String {
+    let s = p.display().to_string();
+    if s.chars()
+        .all(|c| c.is_ascii_alphanumeric() || "/._-+:,@%".contains(c))
+    {
+        s
+    } else {
+        format!("'{}'", s.replace('\'', r"'\''"))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::fs::{File, FileTimes};
+    use std::time::{Duration, SystemTime};
+
+    #[test]
+    fn human_sizes() {
+        assert_eq!(human(0), "0B");
+        assert_eq!(human(1023), "1023B");
+        assert_eq!(human(1024), "1.0K");
+        assert_eq!(human(1536), "1.5K");
+        assert_eq!(human(10 * 1024), "10K");
+        assert_eq!(human(5 << 40), "5.0T");
+        assert_eq!(human(5000 << 40), "5000T");
+    }
+
+    #[test]
+    fn shell_quoting() {
+        assert_eq!(shq(Path::new("/games/a/b.txt")), "/games/a/b.txt");
+        assert_eq!(shq(Path::new("/a b/c")), "'/a b/c'");
+        assert_eq!(shq(Path::new("/it's")), r"'/it'\''s'");
+    }
+
+    #[test]
+    fn suffixes() {
+        assert_eq!(
+            with_suffix(Path::new("/a/b.txt"), ".before-x"),
+            Path::new("/a/b.txt.before-x")
+        );
+        let d = tempfile::tempdir().unwrap();
+        let p = d.path().join("f");
+        assert_eq!(unique(p.clone()), p);
+        File::create(&p).unwrap();
+        assert_eq!(unique(p.clone()), d.path().join("f-x"));
+        // a dangling symlink counts as taken too
+        std::os::unix::fs::symlink("missing", d.path().join("f-x")).unwrap();
+        assert_eq!(unique(p), d.path().join("f-x-x"));
+    }
+
+    #[test]
+    fn tilde_shortens_home_only() {
+        let h = home();
+        if h != Path::new("/") {
+            assert_eq!(tilde(&h.join("x/y")), "~/x/y");
+        }
+        assert_eq!(
+            tilde(Path::new("/nonexistent-root/x")),
+            "/nonexistent-root/x"
+        );
+    }
+
+    #[test]
+    fn rename_never_overwrites() {
+        let d = tempfile::tempdir().unwrap();
+        let (a, b, c) = (d.path().join("a"), d.path().join("b"), d.path().join("c"));
+        fs::write(&a, "A").unwrap();
+        fs::write(&b, "B").unwrap();
+
+        let e = rename(&a, &b).unwrap_err();
+        assert_eq!(e.kind(), std::io::ErrorKind::AlreadyExists);
+        assert_eq!(fs::read_to_string(&a).unwrap(), "A");
+        assert_eq!(fs::read_to_string(&b).unwrap(), "B");
+
+        fs::create_dir(&c).unwrap(); // an empty folder must not be replaced either
+        assert!(rename(&a, &c).is_err());
+        assert!(c.is_dir());
+
+        let free = d.path().join("free");
+        rename(&a, &free).unwrap();
+        assert!(!a.exists());
+        assert_eq!(fs::read_to_string(&free).unwrap(), "A");
+    }
+
+    #[test]
+    fn copy_keeps_modification_time() {
+        let d = tempfile::tempdir().unwrap();
+        let (src, dst) = (d.path().join("src"), d.path().join("dst"));
+        fs::write(&src, "save").unwrap();
+        let old = SystemTime::UNIX_EPOCH + Duration::new(1_600_000_000, 123_456_789);
+        File::options()
+            .write(true)
+            .open(&src)
+            .unwrap()
+            .set_times(FileTimes::new().set_modified(old))
+            .unwrap();
+        copy_keep_time(&src, &dst).unwrap();
+        assert_eq!(fs::read_to_string(&dst).unwrap(), "save");
+        assert_eq!(fs::metadata(&dst).unwrap().modified().unwrap(), old);
+    }
+
+    #[test]
+    fn same_file_compares_contents() {
+        let d = tempfile::tempdir().unwrap();
+        let p = |n: &str| d.path().join(n);
+        fs::write(p("a"), "abc").unwrap();
+        fs::write(p("b"), "abc").unwrap();
+        fs::write(p("c"), "abd").unwrap();
+        fs::write(p("e"), "abcd").unwrap();
+        assert!(same_file(&p("a"), &p("b")));
+        assert!(!same_file(&p("a"), &p("c")));
+        assert!(!same_file(&p("a"), &p("e")));
+        assert!(!same_file(&p("a"), &p("missing")));
+    }
+
+    #[test]
+    fn finds_own_process_by_name() {
+        let me = fs::read_to_string("/proc/self/comm").unwrap();
+        assert!(process_running(&[me.trim_end()]));
+        assert!(!process_running(&["nisse-no-such-process"]));
+    }
+}
