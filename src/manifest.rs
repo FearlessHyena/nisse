@@ -1,0 +1,624 @@
+//! Ludusavi manifest: which files a game saves, their tags, and the game's Steam AppIDs.
+
+use anyhow::{Context, Result, bail};
+use regex::Regex;
+use serde::Deserialize;
+use serde::de::{Deserializer, MapAccess, Visitor};
+use std::collections::{HashMap, HashSet};
+use std::fmt;
+use std::marker::PhantomData;
+use std::path::{Path, PathBuf};
+use std::sync::{LazyLock, Mutex};
+use std::time::Duration;
+
+/// A YAML mapping read in file order (the order decides ties, like Python dicts).
+pub struct Ordered<T>(pub Vec<(String, T)>);
+
+impl<T> Default for Ordered<T> {
+    fn default() -> Self {
+        Ordered(Vec::new())
+    }
+}
+
+impl<'de, T: Deserialize<'de>> Deserialize<'de> for Ordered<T> {
+    fn deserialize<D: Deserializer<'de>>(d: D) -> std::result::Result<Self, D::Error> {
+        struct V<T>(PhantomData<T>);
+        impl<'de, T: Deserialize<'de>> Visitor<'de> for V<T> {
+            type Value = Ordered<T>;
+            fn expecting(&self, f: &mut fmt::Formatter) -> fmt::Result {
+                f.write_str("a mapping")
+            }
+            fn visit_map<A: MapAccess<'de>>(
+                self,
+                mut a: A,
+            ) -> std::result::Result<Self::Value, A::Error> {
+                let mut v = Vec::new();
+                while let Some((k, val)) = a.next_entry::<String, T>()? {
+                    v.push((k, val));
+                }
+                Ok(Ordered(v))
+            }
+            fn visit_unit<E>(self) -> std::result::Result<Self::Value, E> {
+                Ok(Ordered(Vec::new()))
+            }
+        }
+        d.deserialize_map(V(PhantomData))
+    }
+}
+
+#[derive(Deserialize, Default, Clone)]
+#[serde(default)]
+pub struct When {
+    pub os: Option<String>,
+    pub store: Option<String>,
+}
+
+#[derive(Deserialize, Default, Clone)]
+#[serde(default)]
+pub struct Rule {
+    pub tags: Vec<String>,
+    pub when: Vec<Option<When>>,
+}
+
+#[derive(Deserialize, Default)]
+#[serde(default)]
+struct RawSteam {
+    id: Option<u64>,
+}
+
+#[derive(Deserialize, Default)]
+#[serde(default, rename_all = "camelCase")]
+struct RawIds {
+    steam_extra: Vec<u64>,
+}
+
+#[derive(Deserialize, Default)]
+#[serde(default)]
+struct RawGame {
+    files: Option<Ordered<Option<Rule>>>,
+    steam: Option<RawSteam>,
+    id: Option<RawIds>,
+}
+
+pub struct ManifestGame {
+    pub files: Vec<(String, Rule)>,
+    pub steam_ids: Vec<u64>,
+}
+
+pub struct Manifest {
+    pub path: PathBuf,
+    pub games: HashMap<String, ManifestGame>,
+    /// Compiled patterns, so each is built once and not again for every file.
+    regexes: Mutex<HashMap<String, Regex>>,
+}
+
+pub const MANIFEST_URL: &str =
+    "https://raw.githubusercontent.com/mtkennerly/ludusavi-manifest/master/data/manifest.yaml";
+
+/// A manifest Nisse downloaded itself is downloaded again when it is older than this.
+const MAX_AGE: Duration = Duration::from_secs(7 * 24 * 60 * 60);
+
+/// Nisse's own copy of the manifest, in the user's cache folder (not /tmp, where other users could
+/// put a file of that name). A relative XDG_CACHE_HOME is ignored, as the XDG spec says.
+fn cache_file() -> PathBuf {
+    std::env::var_os("XDG_CACHE_HOME")
+        .map(PathBuf::from)
+        .filter(|p| p.is_absolute())
+        .unwrap_or_else(|| crate::util::home().join(".cache"))
+        .join("nisse/ludusavi-manifest.yaml")
+}
+
+fn curl(dst: &Path) -> bool {
+    std::process::Command::new("curl")
+        .args(["-fsSL", "--proto", "=https", "-o"])
+        .arg(dst)
+        .arg(MANIFEST_URL)
+        .status()
+        .is_ok_and(|s| s.success())
+}
+
+/// Make sure `file` exists and isn't too old. `download` writes to a temporary name that only
+/// replaces `file` once complete; if it fails, an older `file` is still used. False = no file.
+fn refresh(file: &Path, download: impl Fn(&Path) -> bool) -> bool {
+    let age = std::fs::metadata(file)
+        .and_then(|m| m.modified())
+        .ok()
+        .map(|t| t.elapsed().unwrap_or_default());
+    if age.is_some_and(|a| a < MAX_AGE) {
+        return true;
+    }
+    let part = crate::util::with_suffix(file, &format!(".part-{}", std::process::id()));
+    let done = file
+        .parent()
+        .is_some_and(|d| std::fs::create_dir_all(d).is_ok())
+        && download(&part)
+        && std::fs::metadata(&part).is_ok_and(|m| m.len() > 0)
+        && std::fs::rename(&part, file).is_ok();
+    if !done {
+        let _ = std::fs::remove_file(&part);
+    }
+    done || age.is_some()
+}
+
+impl Manifest {
+    /// The manifest to use: `explicit`, else Ludusavi's own copy, else one Nisse downloads.
+    pub fn locate(explicit: Option<&Path>) -> Result<PathBuf> {
+        if let Some(p) = explicit {
+            return Ok(p.to_path_buf());
+        }
+        let home = crate::util::home();
+        for p in [
+            home.join(".config/ludusavi/manifest.yaml"),
+            home.join(".var/app/com.github.mtkennerly.ludusavi/config/ludusavi/manifest.yaml"),
+        ] {
+            if p.is_file() {
+                return Ok(p);
+            }
+        }
+        let p = cache_file();
+        if !refresh(&p, curl) {
+            bail!(
+                "Ludusavi manifest not found and download failed. Open Ludusavi once (it downloads it) or pass --manifest FILE"
+            );
+        }
+        Ok(p)
+    }
+
+    pub fn load(path: &Path) -> Result<Manifest> {
+        let text =
+            std::fs::read_to_string(path).with_context(|| format!("reading {}", path.display()))?;
+        let raw: HashMap<String, Option<RawGame>> =
+            serde_norway::from_str(&text).with_context(|| format!("parsing {}", path.display()))?;
+        let games = raw
+            .into_iter()
+            .map(|(name, g)| {
+                let g = g.unwrap_or_default();
+                let files = g
+                    .files
+                    .unwrap_or_default()
+                    .0
+                    .into_iter()
+                    .map(|(k, r)| (k, r.unwrap_or_default()))
+                    .collect();
+                let mut steam_ids: Vec<u64> = g.steam.and_then(|s| s.id).into_iter().collect();
+                steam_ids.extend(g.id.map(|i| i.steam_extra).unwrap_or_default());
+                (name, ManifestGame { files, steam_ids })
+            })
+            .collect();
+        Ok(Manifest {
+            path: path.to_path_buf(),
+            games,
+            regexes: Mutex::default(),
+        })
+    }
+
+    fn regex(&self, pattern: String) -> Option<Regex> {
+        let mut cache = self.regexes.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some(re) = cache.get(&pattern) {
+            return Some(re.clone());
+        }
+        let re = Regex::new(&pattern).ok()?;
+        cache.insert(pattern, re.clone());
+        Some(re)
+    }
+
+    /// Does the part of the path before the match look like `hint`? (No hint: anything does.)
+    fn hint_ok(&self, hint: Option<&str>, before: &str) -> bool {
+        hint.is_none_or(|h| {
+            self.regex(format!("(?i){h}"))
+                .is_some_and(|re| re.is_match(before))
+        })
+    }
+
+    pub fn steam_ids(&self, name: &str) -> &[u64] {
+        self.games
+            .get(name)
+            .map(|g| g.steam_ids.as_slice())
+            .unwrap_or(&[])
+    }
+
+    fn windows_rules<'a>(&'a self, name: &str) -> impl Iterator<Item = (&'a str, &'a Rule)> + 'a {
+        self.games
+            .get(name)
+            .into_iter()
+            .flat_map(|g| g.files.iter())
+            .filter_map(|(p, r)| {
+                let whens: Vec<When> = if r.when.is_empty() {
+                    vec![When::default()]
+                } else {
+                    r.when
+                        .iter()
+                        .map(|w| w.clone().unwrap_or_default())
+                        .collect()
+                };
+                whens
+                    .iter()
+                    .any(|w| matches!(w.os.as_deref(), None | Some("windows")))
+                    .then_some((p.as_str(), r))
+            })
+    }
+
+    /// Does the game have any rule that applies on Windows?
+    pub fn has_files(&self, name: &str) -> bool {
+        self.windows_rules(name).next().is_some()
+    }
+
+    /// Does any rule that applies on Windows have the "save" tag?
+    pub fn has_save_tags(&self, name: &str) -> bool {
+        self.windows_rules(name)
+            .any(|(_, r)| r.tags.iter().any(|t| t == "save"))
+    }
+
+    /// Where a backed-up Windows file belongs inside the prefix, using the game's manifest rules.
+    /// Works even if Documents/AppData were moved to another drive on Windows.
+    /// None for a path with ".." in it: a real backup has none, and it could leave the prefix.
+    pub fn target(
+        &self,
+        name: &str,
+        win_path: &str,
+        prefix: &Path,
+        installdir: &str,
+    ) -> Option<(PathBuf, String)> {
+        if win_path.split(['/', '\\']).any(|part| part == "..") {
+            return None;
+        }
+        let mut best: Option<(usize, PathBuf, String)> = None;
+        for (pattern, _) in self.windows_rules(name) {
+            let Some(c) = PLACEHOLDER_HEAD.captures(pattern) else {
+                continue;
+            };
+            let (ph, rest) = (c.get(1).unwrap().as_str(), c.get(2).unwrap().as_str());
+            let Some(base) = pfx_dir(ph) else { continue };
+            let Some(rx) = rest_regex(rest, installdir) else {
+                continue;
+            };
+            let Some(re) = self.regex(format!(r"(?i)/({rx})(/.*)?$")) else {
+                continue;
+            };
+            let Some(hit) = re.captures(win_path) else {
+                continue;
+            };
+            let m0 = hit.get(0).unwrap();
+            if !self.hint_ok(pfx_hint(ph), &win_path[..m0.start()]) {
+                continue;
+            }
+            let tail = &win_path[m0.start() + 1..];
+            let base_path = match base.strip_prefix("U") {
+                Some(r) => prefix
+                    .join("drive_c/users/steamuser")
+                    .join(r.trim_start_matches('/')),
+                None => prefix
+                    .join("drive_c")
+                    .join(base.trim_start_matches('C').trim_start_matches('/')),
+            };
+            let len = hit.get(1).unwrap().as_str().len();
+            if best.as_ref().is_none_or(|b| len > b.0) {
+                best = Some((len, base_path.join(tail), format!("manifest {ph}")));
+            }
+        }
+        best.map(|(_, p, why)| (p, why))
+    }
+
+    /// Tags ("save", "config") of the manifest rule that best matches this backed-up Windows file,
+    /// or None if no Windows rule of the game matches.
+    pub fn file_tags(
+        &self,
+        name: &str,
+        win_path: &str,
+        installdir: &str,
+    ) -> Option<HashSet<String>> {
+        let p = win_path.replace('\\', "/");
+        let mut best: Option<(usize, HashSet<String>)> = None;
+        for (pattern, rule) in self.windows_rules(name) {
+            let Some(c) = PLACEHOLDER_HEAD.captures(pattern) else {
+                continue;
+            };
+            let (ph, rest) = (c.get(1).unwrap().as_str(), c.get(2).unwrap().as_str());
+            if !(pfx_dir(ph).is_some() || ph == "<root>" || ph == "<base>") {
+                continue;
+            }
+            let Some(mut rx) = rest_regex(rest, installdir) else {
+                continue;
+            };
+            if ph == "<base>" {
+                if installdir.is_empty() {
+                    continue;
+                }
+                rx = format!("{}/{}", regex::escape(installdir), rx);
+            }
+            let Some(re) = self.regex(format!(r"(?i)/({rx})(/.*)?$")) else {
+                continue;
+            };
+            let Some(hit) = re.captures(&p) else { continue };
+            let m0 = hit.get(0).unwrap();
+            let hint = if ph == "<base>" {
+                Some(r"/steamapps/common$")
+            } else if ph == "<root>" {
+                None
+            } else {
+                pfx_hint(ph)
+            };
+            if !self.hint_ok(hint, &p[..m0.start()]) {
+                continue;
+            }
+            let len = hit.get(1).unwrap().as_str().len();
+            if best.as_ref().is_none_or(|b| len > b.0) {
+                best = Some((len, rule.tags.iter().cloned().collect()));
+            }
+        }
+        best.map(|(_, t)| t)
+    }
+}
+
+static PLACEHOLDER_HEAD: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"^(<[A-Za-z]+>)/(.+)$").unwrap());
+static PATTERN_PARTS: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"<[A-Za-z]+>|\*\*|\*|\?").unwrap());
+
+/// Where each Ludusavi placeholder lives inside a Proton prefix (U = drive_c/users/steamuser, C = drive_c).
+fn pfx_dir(ph: &str) -> Option<&'static str> {
+    Some(match ph {
+        "<home>" => "U",
+        "<winDocuments>" => "U/Documents",
+        "<winAppData>" => "U/AppData/Roaming",
+        "<winLocalAppData>" => "U/AppData/Local",
+        "<winLocalAppDataLow>" => "U/AppData/LocalLow",
+        "<winPublic>" => "C/users/Public",
+        "<winProgramData>" => "C/ProgramData",
+        "<winDir>" => "C/windows",
+        _ => return None,
+    })
+}
+
+/// What the Windows path just before the matched part must look like (None = anything,
+/// e.g. a Documents folder moved to another drive).
+fn pfx_hint(ph: &str) -> Option<&'static str> {
+    match ph {
+        "<home>" => Some(r"^[A-Za-z]:/Users/[^/]+$"),
+        "<winAppData>" => Some(r"/AppData/Roaming$"),
+        "<winLocalAppData>" => Some(r"/AppData/Local$"),
+        "<winLocalAppDataLow>" => Some(r"/AppData/LocalLow$"),
+        "<winPublic>" => Some(r"^[A-Za-z]:/Users/Public$"),
+        "<winProgramData>" => Some(r"^[A-Za-z]:/ProgramData$"),
+        "<winDir>" => Some(r"^[A-Za-z]:/Windows$"),
+        _ => None,
+    }
+}
+
+/// Manifest path pattern (after the leading placeholder) -> regex, or None if it uses a
+/// placeholder we can't map.
+pub fn rest_regex(rest: &str, installdir: &str) -> Option<String> {
+    let mut out = String::new();
+    let mut last = 0;
+    for m in PATTERN_PARTS.find_iter(rest) {
+        out.push_str(&regex::escape(&rest[last..m.start()]));
+        last = m.end();
+        out.push_str(&match m.as_str() {
+            "<storeUserId>" | "<osUserName>" => r"[^/]+".to_string(),
+            "<storeGameId>" => r"\d+".to_string(),
+            "<game>" if !installdir.is_empty() => regex::escape(installdir),
+            "<game>" => r"[^/]+".to_string(),
+            "**" => ".*".to_string(),
+            "*" => "[^/]*".to_string(),
+            "?" => "[^/]".to_string(),
+            _ => return None,
+        });
+    }
+    out.push_str(&regex::escape(&rest[last..]));
+    Some(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn manifest(yaml: &str) -> Manifest {
+        let dir = tempfile::tempdir().unwrap();
+        let p = dir.path().join("m.yaml");
+        std::fs::write(&p, yaml).unwrap();
+        Manifest::load(&p).unwrap()
+    }
+
+    #[test]
+    fn rest_regex_placeholders() {
+        assert_eq!(
+            rest_regex("a/<storeUserId>/*.sav", "").unwrap(),
+            r"a/[^/]+/[^/]*\.sav"
+        );
+        assert_eq!(rest_regex("<game>/x", "My Game").unwrap(), r"My Game/x");
+        assert!(rest_regex("<xdgData>/x", "").is_none());
+    }
+
+    #[test]
+    fn target_and_tags() {
+        let m = manifest(
+            r#"
+"Sherlock":
+  files:
+    "<winDocuments>/My Games/SH/SH7Game": {tags: [save], when: [{os: windows}]}
+    "<winDocuments>/My Games/SH/SH7Game/Config": {tags: [config], when: [{os: windows}]}
+    "<home>/Library/x": {tags: [save], when: [{os: mac}]}
+  steam: {id: 241260}
+  id: {steamExtra: [5]}
+"PW":
+  files:
+    "<root>/userdata/<storeUserId>/787480/remote/systemdata": {tags: [config], when: [{store: steam}]}
+"#,
+        );
+        assert_eq!(m.steam_ids("Sherlock"), &[241260, 5]);
+        let pfx = Path::new("/p/pfx");
+        let (t, why) = m
+            .target(
+                "Sherlock",
+                "D:/OneDrive/Documents/my games/SH/SH7Game/1.sav",
+                pfx,
+                "",
+            )
+            .unwrap();
+        assert_eq!(
+            t,
+            PathBuf::from("/p/pfx/drive_c/users/steamuser/Documents/my games/SH/SH7Game/1.sav")
+        );
+        assert_eq!(why, "manifest <winDocuments>");
+        let tags = m
+            .file_tags(
+                "Sherlock",
+                "C:/Users/x/Documents/My Games/SH/SH7Game/Config/a.ini",
+                "",
+            )
+            .unwrap();
+        assert!(tags.contains("config") && !tags.contains("save"));
+        assert!(
+            m.file_tags("PW", "C:/Steam/userdata/1/787480/remote/systemdata", "")
+                .unwrap()
+                .contains("config")
+        );
+        assert!(!m.has_save_tags("PW") && m.has_save_tags("Sherlock") && m.has_files("PW"));
+    }
+
+    #[test]
+    fn every_windows_folder_has_its_place() {
+        let m = manifest(
+            r#"
+"G":
+  files:
+    "<home>/a": {}
+    "<winDocuments>/b": {}
+    "<winAppData>/c": {}
+    "<winLocalAppData>/d": {}
+    "<winLocalAppDataLow>/e": {}
+    "<winPublic>/f": {}
+    "<winProgramData>/g": {}
+    "<winDir>/h": {}
+    "<home>/linux-only": {when: [{os: linux}]}
+"#,
+        );
+        let place = |win: &str| {
+            m.target("G", win, Path::new("/p"), "")
+                .map(|(t, _)| t.display().to_string())
+        };
+        let user = "/p/drive_c/users/steamuser";
+        for (win, linux) in [
+            ("C:/Users/alex/a/1", format!("{user}/a/1")),
+            (
+                "C:/Users/alex/Documents/b/1",
+                format!("{user}/Documents/b/1"),
+            ),
+            ("E:/Moved/b/1", format!("{user}/Documents/b/1")),
+            (
+                "C:/Users/alex/AppData/Roaming/c/1",
+                format!("{user}/AppData/Roaming/c/1"),
+            ),
+            (
+                "C:/Users/alex/AppData/Local/d/1",
+                format!("{user}/AppData/Local/d/1"),
+            ),
+            (
+                "C:/Users/alex/AppData/LocalLow/e/1",
+                format!("{user}/AppData/LocalLow/e/1"),
+            ),
+            ("C:/Users/Public/f/1", "/p/drive_c/users/Public/f/1".into()),
+            ("C:/ProgramData/g/1", "/p/drive_c/ProgramData/g/1".into()),
+            ("C:/Windows/h/1", "/p/drive_c/windows/h/1".into()),
+        ] {
+            assert_eq!(place(win), Some(linux), "{win}");
+        }
+        // Right folder name in the wrong place, another system's rule, unknown game
+        assert_eq!(place("C:/Other/d/1"), None);
+        assert_eq!(place("C:/Users/alex/linux-only"), None);
+        assert!(
+            m.target("No", "C:/Windows/h/1", Path::new("/p"), "")
+                .is_none()
+        );
+    }
+
+    #[test]
+    fn paths_with_dotdot_are_refused() {
+        let m = manifest("\"G\":\n  files:\n    \"<winDocuments>/G\": {}\n");
+        let place = |win: &str| m.target("G", win, Path::new("/p"), "");
+        assert!(place("C:/Users/alex/Documents/G/../../x").is_none());
+        assert!(place(r"C:/Users/alex/Documents/G/..\..\x").is_none());
+        assert!(place("C:/Users/alex/Documents/G/a..b").is_some());
+    }
+
+    #[test]
+    fn longest_rule_decides_the_tags() {
+        let m = manifest(
+            r#"
+"G":
+  files:
+    "<base>/Saves": {tags: [save]}
+    "<base>/Saves/options.ini": {tags: [config]}
+"#,
+        );
+        let tags = |win: &str| m.file_tags("G", win, "My Game");
+        let lib = "D:/Steam/steamapps/common";
+        assert!(
+            tags(&format!("{lib}/My Game/Saves/1.sav"))
+                .unwrap()
+                .contains("save")
+        );
+        assert!(
+            tags(&format!("{lib}/My Game/Saves/options.ini"))
+                .unwrap()
+                .contains("config")
+        );
+        assert!(tags(&format!("{lib}/Other/Saves/1.sav")).is_none());
+        assert!(tags("D:/My Game/Saves/1.sav").is_none());
+    }
+
+    #[test]
+    fn save_tags_of_other_systems_dont_count() {
+        let m = manifest(
+            r#"
+"Mac":
+  files:
+    "<winDocuments>/G": {tags: [config], when: [{os: windows}]}
+    "<home>/G": {tags: [save], when: [{os: mac}]}
+"OnlyMac":
+  files:
+    "<home>/G": {tags: [save], when: [{os: mac}]}
+"Any":
+  files:
+    "<winDocuments>/G": {tags: [save]}
+"#,
+        );
+        assert!(!m.has_save_tags("Mac") && m.has_files("Mac"));
+        assert!(!m.has_save_tags("OnlyMac") && !m.has_files("OnlyMac"));
+        assert!(m.has_save_tags("Any"));
+    }
+
+    #[test]
+    fn download_only_replaces_when_complete() {
+        let dir = tempfile::tempdir().unwrap();
+        let f = dir.path().join("nisse/m.yaml");
+        let put = |txt: &'static str, ok: bool| {
+            move |p: &Path| {
+                std::fs::write(p, txt).unwrap();
+                ok
+            }
+        };
+        let text = || std::fs::read_to_string(&f).unwrap();
+        let names = || std::fs::read_dir(f.parent().unwrap()).unwrap().count();
+
+        assert!(!refresh(&f, put("half", false))); // stopped half way: nothing left behind
+        assert_eq!(names(), 0);
+        assert!(!refresh(&f, put("", true))); // empty answer
+        assert_eq!(names(), 0);
+        assert!(refresh(&f, put("one", true)));
+        assert_eq!(text(), "one");
+        assert!(refresh(&f, |_| panic!("still fresh, no download")));
+
+        let old = std::time::SystemTime::now() - MAX_AGE - Duration::from_secs(60);
+        let set_old = || {
+            let h = std::fs::File::options().write(true).open(&f).unwrap();
+            h.set_modified(old).unwrap();
+        };
+        set_old();
+        assert!(refresh(&f, put("half", false))); // offline: the old one is still used
+        assert_eq!(text(), "one");
+        assert!(refresh(&f, put("two", true)));
+        assert_eq!(text(), "two");
+        assert_eq!(names(), 1);
+    }
+}
