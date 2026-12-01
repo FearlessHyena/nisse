@@ -2,8 +2,9 @@
 
 use crate::doctor::{self, Advice};
 use crate::msg::Msg;
+use crate::prefix::{self, FileNames};
 use crate::steam::{Game, Steam};
-use anyhow::Result;
+use anyhow::{Result, bail};
 use std::path::PathBuf;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -47,6 +48,46 @@ fn is_tool(appid: u64, g: &Game) -> bool {
             .join(&g.installdir)
             .join("toolmanifest.vdf")
             .is_file()
+}
+
+/// More about one game.
+#[derive(Debug, Clone)]
+pub struct Details {
+    pub info: GameInfo,
+    pub game_folder: PathBuf,
+    /// Its Windows folder (`compatdata/<appid>`), where it is or would be.
+    pub windows_folder: PathBuf,
+    pub has_windows_folder: bool,
+    /// What Proton noted there.
+    pub version: Option<String>,
+    /// Proton that Steam uses for it, and where that is set. Err: why that isn't known.
+    pub proton: std::result::Result<(PathBuf, Msg), Msg>,
+    pub file_names: Option<FileNames>,
+}
+
+pub fn details(appid: u64) -> Result<Details> {
+    details_of(&Steam::locate()?, appid)
+}
+
+pub fn details_of(steam: &Steam, appid: u64) -> Result<Details> {
+    let info = of(steam).games.into_iter().find(|g| g.appid == appid);
+    let (Some(info), Some(game), Some(compat)) =
+        (info, steam.games.get(&appid), steam.compat_dir(appid))
+    else {
+        bail!(Msg::AppNotInstalled { appid });
+    };
+    let version = std::fs::read_to_string(compat.join("version")).ok();
+    Ok(Details {
+        info,
+        game_folder: game.lib.join("steamapps/common").join(&game.installdir),
+        has_windows_folder: compat.join("pfx").symlink_metadata().is_ok(),
+        version: version
+            .map(|v| v.trim().to_string())
+            .filter(|v| !v.is_empty()),
+        proton: steam.proton_for(appid, None),
+        file_names: prefix::file_names(&game.lib, &compat),
+        windows_folder: compat,
+    })
 }
 
 pub fn load() -> Result<Overview> {
@@ -167,5 +208,21 @@ mod tests {
             ]
         );
         assert_eq!(o.safety_copies, 3);
+
+        fs::write(c.join("1/version"), "11.0-100\n").unwrap();
+        let steam = Steam::at(lib);
+        let d = details_of(&steam, 1).unwrap();
+        assert_eq!(d.version.as_deref(), Some("11.0-100"));
+        assert!(d.has_windows_folder && d.windows_folder.ends_with("compatdata/1"));
+        assert!(d.file_names.is_some() && d.proton.is_err());
+        let d = details_of(&steam, 2).unwrap();
+        assert!(!d.has_windows_folder && d.file_names.is_none() && d.version.is_none());
+        let d = details_of(&steam, 4).unwrap();
+        assert!(
+            d.has_windows_folder && d.file_names.is_none(),
+            "made by umu"
+        );
+        assert!(details_of(&steam, 5).is_err(), "Proton is no game");
+        assert!(details_of(&steam, 77).is_err());
     }
 }

@@ -35,6 +35,33 @@ fn have_casefold_tools() -> bool {
     util::which("chattr").is_some() && util::which("lsattr").is_some()
 }
 
+/// Are upper and lower case the same in a game's Windows folder?
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FileNames {
+    /// Yes, as on Windows.
+    WindowsStyle,
+    /// No, but it can be turned on.
+    LinuxStyle,
+    /// No, and nothing on this drive shows that it can be.
+    NotHere,
+}
+
+/// None: there is no Windows folder, or one that has to be built anew first (made by umu).
+pub(crate) fn file_names(lib: &Path, compat: &Path) -> Option<FileNames> {
+    let pfx = compat.join("pfx");
+    let dc = pfx.join("drive_c");
+    if pfx.is_symlink() || !dc.is_dir() {
+        return None;
+    }
+    Some(if util::has_casefold(&dc) {
+        FileNames::WindowsStyle
+    } else if have_casefold_tools() && casefold_reference(lib, &dc).is_some() {
+        FileNames::LinuxStyle
+    } else {
+        FileNames::NotHere
+    })
+}
+
 /// Put a folder that was set aside back in its place. Err = message saying where it still is.
 fn put_back(kept: &Path, place: &Path) -> Result<(), Msg> {
     util::rename(kept, place).map_err(|e| Msg::PutBackFailed {

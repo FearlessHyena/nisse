@@ -20,6 +20,8 @@ export global Undo {
     in property <int> left;
     in property <int> others;
     callback ask(string);
+    // run and game
+    callback ask-game(string, string);
     callback undo-now();
     callback close();
     callback cancel();

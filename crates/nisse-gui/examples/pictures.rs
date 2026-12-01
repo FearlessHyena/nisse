@@ -4,10 +4,10 @@
 //! screen is drawn at every step, up to a real restore into that (mock!) Steam; with DRIVE set, the same
 //! for Migrate Games.
 
-use nisse_gui::{App, Migrate, Page, Restore, Undo};
+use nisse_gui::{App, Data, Fix, FixKind, Game, Migrate, Page, Restore, Undo};
 use slint::platform::software_renderer::{MinimalSoftwareWindow, RepaintBufferType};
 use slint::platform::{Platform, WindowAdapter};
-use slint::{ComponentHandle, PhysicalSize, Rgb8Pixel};
+use slint::{ComponentHandle, Model, PhysicalSize, Rgb8Pixel};
 use std::io::Write;
 use std::rc::Rc;
 
@@ -59,6 +59,26 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         app.set_page(page);
         draw(name)?;
     }
+    // the first game that has a Windows folder; only previews here
+    let g = app.global::<Game>();
+    let (data, x) = (app.global::<Data>(), app.global::<Fix>());
+    for item in data.get_games().iter() {
+        g.invoke_open(item.appid);
+        if g.get_has_folder() {
+            break;
+        }
+    }
+    draw("game-1")?;
+    g.set_show_technical(true);
+    draw("game-2-technical")?;
+    for (kind, name) in [
+        (FixKind::Fresh, "game-3-fresh"),
+        (FixKind::FileNames, "game-4-names"),
+    ] {
+        x.invoke_ask(kind);
+        draw(name)?;
+        x.invoke_close();
+    }
     if let Some(backup) = std::env::var_os("BACKUP") {
         app.set_page(Page::Restore);
         let r = app.global::<Restore>();
@@ -77,6 +97,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         app.set_page(Page::Activity);
         u.invoke_close();
         draw("undo-2-activity")?;
+        // with a history now
+        for item in data.get_games().iter() {
+            g.invoke_open(item.appid);
+            if g.get_history().row_count() > 0 {
+                break;
+            }
+        }
+        draw("game-5-history")?;
     }
     if let Some(drive) = std::env::var_os("DRIVE") {
         app.set_page(Page::Migrate);

@@ -75,6 +75,22 @@ pub enum Change {
     Unknown,
 }
 
+impl Change {
+    /// The game it belongs to.
+    pub fn appid(&self) -> Option<u64> {
+        match self {
+            Change::SaveCopied { appid, .. }
+            | Change::PrefixCreated { appid, .. }
+            | Change::PrefixFailed { appid, .. }
+            | Change::LeftAside { appid, .. }
+            | Change::CasefoldFixed { appid, .. }
+            | Change::GameCopied { appid, .. }
+            | Change::SaveUndone { appid, .. } => Some(*appid),
+            Change::Unknown => None,
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Header {
     pub version: u32,

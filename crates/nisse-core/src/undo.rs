@@ -16,6 +16,8 @@ use std::path::{Path, PathBuf};
 pub struct Options {
     /// Run to undo, as `history` shows it.
     pub run: String,
+    /// Only this game's saves.
+    pub only: Option<u64>,
     pub apply: bool,
 }
 
@@ -194,9 +196,15 @@ fn run_logged(o: &Options) -> Result<Report> {
         others,
     };
     let save = |c: &&Change| matches!(c, Change::SaveCopied { .. });
-    let others = (run.changes.len() - run.changes.iter().filter(save).count()) as u64;
+    let wanted = |c: &&Change| o.only.is_none() || c.appid() == o.only;
+    let others = run
+        .changes
+        .iter()
+        .filter(wanted)
+        .filter(|c| !save(c))
+        .count() as u64;
     // Newest change first, so that steps on top of each other come off in the right order.
-    for change in run.changes.iter().rev() {
+    for change in run.changes.iter().filter(wanted).rev() {
         if util::interrupted() {
             ui::warn(Msg::Interrupted);
             return Ok(report(130, files, others));
@@ -311,10 +319,11 @@ fn run_logged(o: &Options) -> Result<Report> {
     Ok(report(i32::from(left > 0), files, others))
 }
 
-/// How many saves of this run weren't undone yet, going by the run log.
-pub fn open_saves(runs: &[Run], run: &Run) -> usize {
+/// How many saves of this run (and this game, if given) weren't undone yet, going by the run log.
+pub fn open_saves(runs: &[Run], run: &Run, only: Option<u64>) -> usize {
     let undone = undone_files(runs, &run.id);
-    let saves = run.changes.iter().filter(|c| match c {
+    let wanted = |c: &&Change| only.is_none() || c.appid() == only;
+    let saves = run.changes.iter().filter(wanted).filter(|c| match c {
         Change::SaveCopied { file, kept, .. } => {
             !undone.contains(&(file.as_path(), kept.as_deref()))
         }

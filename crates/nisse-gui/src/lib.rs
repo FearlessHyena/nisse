@@ -8,6 +8,7 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
 mod folder_dialog;
+mod game;
 pub mod migrate;
 mod restore;
 mod settings;
@@ -86,7 +87,7 @@ fn run_item(runs: &[runlog::Run], r: &runlog::Run) -> RunItem {
         tone: if done { Tone::Good } else { Tone::Warning },
         when: runlog::short_time(&r.header.started).into(),
         id: r.id.as_str().into(),
-        can_undo: !r.is_newer() && nisse_core::undo::open_saves(runs, r) > 0,
+        can_undo: !r.is_newer() && nisse_core::undo::open_saves(runs, r, None) > 0,
     }
 }
 
@@ -120,6 +121,7 @@ fn game_item(g: &overview::GameInfo) -> GameItem {
         detail: detail.into(),
         status: status.into(),
         tone,
+        appid: g.appid.to_string().into(),
     }
 }
 
@@ -223,6 +225,7 @@ fn connect(app: &App) {
     restore::connect(app);
     migrate::connect(app);
     undo::connect(app);
+    game::connect(app);
     steam::connect(app);
     // Don't disappear in the middle of a copy: stop safely first, then close.
     let weak = app.as_weak();
@@ -257,6 +260,7 @@ fn reload(app: &App) {
         let o = show(app, loaded);
         CURRENT.with(|c| *c.borrow_mut() = o);
     });
+    game::reload(app);
 }
 
 /// Load right here instead of in the background, and run jobs like that too (for pictures and tests).
@@ -276,7 +280,7 @@ pub fn set_steam(steam: Steam) {
     steam::STEAM.set(steam);
 }
 
-/// Use another way to open links (tests: no Steam).
+/// Use another way to open links and folders (tests: no Steam, no file manager).
 pub fn set_link_opener(open: migrate::LinkOpener) {
     migrate::OPENER.set(open);
 }

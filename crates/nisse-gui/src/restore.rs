@@ -30,6 +30,8 @@ struct State {
     games: Vec<GameReport>,
     /// The user's own ticks by game name, kept over a new check.
     ticks: HashMap<String, bool>,
+    /// The next list is wanted for this game: the others start unticked.
+    wanted: Option<(u64, String)>,
     previewed: Option<Plan>,
 }
 
@@ -473,9 +475,42 @@ fn check(app: &App) {
         STATE.with_borrow_mut(|s| {
             s.games = report.games;
             s.games.sort_by_key(|g| g.name.to_lowercase());
+            only_wanted(app, s);
             show_games(app, s);
         });
     });
+}
+
+/// Untick all but the wanted game, which keeps its own default (a newer save here stays unticked).
+fn only_wanted(app: &App, s: &mut State) {
+    let Some((appid, name)) = s.wanted.take() else {
+        return;
+    };
+    let mine = |g: &&GameReport| g.appid == Some(appid) && selectable(g);
+    if !s.games.iter().any(|g| mine(&g)) {
+        let hint = format!("This backup has no saves for {name}.");
+        app.global::<Restore>().set_hint(hint.into());
+    }
+    let others = s.games.iter().filter(|g| !mine(g));
+    s.ticks = others.map(|g| (g.name.clone(), false)).collect();
+}
+
+/// Show the screen for one game.
+pub(crate) fn for_game(app: &App, appid: u64, name: &str) {
+    if busy(app) {
+        return;
+    }
+    app.global::<Restore>().set_done(false);
+    STATE.with_borrow_mut(|s| {
+        s.wanted = Some((appid, name.to_string()));
+        if app.global::<Restore>().get_checked() {
+            forget_preview(app, s);
+            only_wanted(app, s);
+            show_games(app, s);
+        }
+    });
+    app.set_page(Page::Restore);
+    opened(app);
 }
 
 fn toggle(app: &App, index: i32) {

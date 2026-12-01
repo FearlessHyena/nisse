@@ -1,0 +1,245 @@
+import { Theme } from "theme.slint";
+import { Shared } from "shared.slint";
+import { Undo } from "undo.slint";
+import { Heading, Body, Card, Chip, Tone, Action, ActionKind, PageFrame, Warning, Progress } from "parts.slint";
+
+export struct DetailRow {
+    label: string,
+    value: string,
+}
+
+export struct GameRun {
+    when: string,
+    what: string,
+    result: string,
+    tone: Tone,
+    id: string,
+    can-undo: bool,
+}
+
+export struct FixLine {
+    text: string,
+    tone: Tone,
+}
+
+export enum FileNamesState { unknown, on, off, not-here }
+export enum FixKind { fresh, file-names }
+export enum FixOutcome { none, done, warning, stopped, failed }
+
+export global Game {
+    in property <string> appid;
+    in property <string> name;
+    in property <string> initials;
+    in property <string> status;
+    in property <Tone> tone;
+    in property <string> summary;
+    in property <string> note;
+    in property <string> error;
+    in property <bool> has-folder;
+    in property <bool> knows-saves;
+    in property <FileNamesState> file-names;
+    in property <[DetailRow]> technical;
+    in-out property <bool> show-technical;
+    in property <[GameRun]> history;
+    callback open(string);
+    callback open-folder();
+    callback restore-saves();
+}
+
+export global Fix {
+    in-out property <bool> open;
+    in-out property <bool> steam-ask;
+    in property <FixKind> kind;
+    in property <bool> busy;
+    in property <bool> can-run;
+    in property <FixOutcome> outcome;
+    in property <string> error;
+    in property <[FixLine]> lines;
+    callback ask(FixKind);
+    callback run-now();
+    callback close();
+    callback cancel();
+    callback restore-saves();
+}
+
+component FixCard inherits Card {
+    in property <string> title;
+    in property <string> line;
+    in property <string> button;
+    in property <string> state;
+    callback clicked;
+    horizontal-stretch: 1;
+    preferred-width: 0px;
+    min-width: 0px;
+    HorizontalLayout {
+        padding: 18px;
+        spacing: 14px;
+        VerticalLayout {
+            horizontal-stretch: 1;
+            spacing: 3px;
+            Text { text: root.title; color: Theme.text; font-size: 15px; font-weight: 600; wrap: word-wrap; }
+            Text { text: root.line; color: Theme.text-muted; font-size: 13px; wrap: word-wrap; }
+        }
+        if root.state != "": VerticalLayout { alignment: center; Chip { text: root.state; tone: Tone.good; } }
+        if root.button != "": VerticalLayout { alignment: center; Action { text: root.button; enabled: !Shared.busy; clicked => { root.clicked(); } } }
+    }
+}
+
+export component GamePage inherits PageFrame {
+    callback back;
+    HorizontalLayout {
+        alignment: start;
+        Action { text: @tr("← Library"); clicked => { root.back(); } }
+    }
+    if Game.error != "": Warning { text: Game.error; }
+    Card {
+        HorizontalLayout {
+            padding: 22px;
+            spacing: 18px;
+            VerticalLayout {
+                alignment: start;
+                Rectangle {
+                    width: 72px;
+                    height: 72px;
+                    border-radius: 14px;
+                    background: Theme.hills;
+                    border-width: 1px;
+                    border-color: Theme.accent.with-alpha(0.3);
+                    Text { text: Game.initials; color: Theme.text; font-size: 26px; font-weight: 700; }
+                }
+            }
+            VerticalLayout {
+                horizontal-stretch: 1;
+                alignment: center;
+                spacing: 6px;
+                Text { text: Game.name; color: Theme.text; font-size: 24px; font-weight: 700; wrap: word-wrap; accessible-role: text; }
+                if Game.status != "": HorizontalLayout { alignment: start; Chip { text: Game.status; tone: Game.tone; } }
+                if Game.summary != "": Body { text: Game.summary; }
+                if Game.note != "": Body { color: Theme.warn-text; text: Game.note; }
+                if Game.status != "": HorizontalLayout {
+                    spacing: 12px;
+                    alignment: start;
+                    padding-top: 6px;
+                    Action { text: @tr("Restore saves"); kind: ActionKind.primary; enabled: !Shared.busy; clicked => { Game.restore-saves(); } }
+                    if Game.has-folder: Action { text: Game.knows-saves ? @tr("Open save folder") : @tr("Open Windows folder"); clicked => { Game.open-folder(); } }
+                }
+            }
+        }
+    }
+    if Game.has-folder: Heading { text: @tr("If something's wrong"); }
+    if Game.has-folder: Body { text: @tr("Each game has its own Windows folder, a private set of Windows files. Your saves live inside it."); }
+    if Game.has-folder: HorizontalLayout {
+        spacing: 14px;
+        FixCard {
+            title: @tr("Start the Windows folder fresh");
+            line: @tr("If the game won't start. The old folder is kept, with the saves in it.");
+            button: @tr("Start fresh…");
+            clicked => { Fix.ask(FixKind.fresh); }
+        }
+        if Game.file-names != FileNamesState.unknown: FixCard {
+            title: @tr("Windows-style file names");
+            line: Game.file-names == FileNamesState.not-here ? @tr("Not available on this drive, as far as Nisse can tell. Most games don't need it.") : @tr("\"Save.dat\" and \"save.dat\" count as one file, like on Windows.");
+            state: Game.file-names == FileNamesState.on ? @tr("✓ On") : "";
+            button: Game.file-names == FileNamesState.off ? @tr("Turn on…") : "";
+            clicked => { Fix.ask(FixKind.file-names); }
+        }
+    }
+    if Game.technical.length > 0: HorizontalLayout {
+        alignment: start;
+        Action { text: Game.show-technical ? @tr("▾ Technical details") : @tr("▸ Technical details"); clicked => { Game.show-technical = !Game.show-technical; } }
+    }
+    if Game.technical.length > 0 && Game.show-technical: Card {
+        VerticalLayout {
+            padding: 18px;
+            spacing: 8px;
+            for t in Game.technical: HorizontalLayout {
+                spacing: 14px;
+                Text { width: 150px; text: t.label; color: Theme.text-hint; font-size: 13px; wrap: word-wrap; }
+                Text { horizontal-stretch: 1; min-width: 0px; text: t.value; color: Theme.text; font-size: 13px; wrap: char-wrap; }
+            }
+        }
+    }
+    Heading { text: @tr("History"); }
+    if Game.history.length == 0: Body { text: @tr("Nisse hasn't changed anything for this game yet."); }
+    for r in Game.history: Card {
+        HorizontalLayout {
+            padding: 14px;
+            padding-left: 20px;
+            spacing: 14px;
+            VerticalLayout {
+                horizontal-stretch: 1;
+                alignment: center;
+                Text { text: r.when; color: Theme.text-hint; font-size: Theme.small; }
+                Text { text: r.what; color: Theme.text; font-size: Theme.body; wrap: word-wrap; }
+            }
+            VerticalLayout { alignment: center; Chip { text: r.result; tone: r.tone; } }
+            if r.can-undo: VerticalLayout { alignment: center; Action { text: @tr("Undo…"); enabled: !Shared.busy; clicked => { Undo.ask-game(r.id, Game.appid); } } }
+        }
+    }
+}
+
+export component FixDialog inherits Rectangle {
+    property <bool> fresh: Fix.kind == FixKind.fresh;
+    background: #000000a0;
+    TouchArea { }
+    FocusScope {
+        init => { self.focus(); }
+        key-pressed(e) => {
+            if (e.text == Key.Escape) { Fix.close(); }
+            accept
+        }
+    }
+    Rectangle {
+        width: min(620px, parent.width - 40px);
+        height: min(box.preferred-height, parent.height - 40px);
+        background: Theme.surface;
+        border-color: Theme.accent;
+        border-width: 1px;
+        border-radius: 16px;
+        accessible-role: groupbox;
+        accessible-label: title.text;
+        box := VerticalLayout {
+            padding: 24px;
+            spacing: 14px;
+            title := Heading {
+                text: Fix.outcome == FixOutcome.done ? @tr("Done")
+                    : Fix.outcome == FixOutcome.warning ? @tr("Done, but something is missing")
+                    : Fix.outcome == FixOutcome.stopped ? @tr("Stopped")
+                    : Fix.outcome == FixOutcome.failed ? @tr("That didn't work")
+                    : root.fresh ? @tr("Start the Windows folder fresh?") : @tr("Turn on Windows-style file names?");
+            }
+            if Fix.outcome == FixOutcome.none && root.fresh: Body { text: @tr("Nisse makes a new, empty Windows folder for this game. The current one is kept as a safety copy."); }
+            if Fix.outcome == FixOutcome.none && root.fresh: Warning { text: @tr("Saves in the old folder are not in the new one. Have a backup or Steam Cloud ready, or the game starts from zero until you put them back."); }
+            if Fix.outcome == FixOutcome.none && root.fresh: Body { font-size: Theme.small; text: @tr("This can take a few minutes. The first time, umu-launcher may download what it needs to run Windows programs."); }
+            if Fix.outcome == FixOutcome.none && !root.fresh: Body { text: @tr("Nisse copies the Windows folder into one with Windows-style file names, compares every file and then swaps them. The old one is kept as a safety copy."); }
+            if Fix.outcome == FixOutcome.done && root.fresh: Body { text: @tr("The game has a new Windows folder. Its saves are still in the old one: restore them from your backup, or let Steam Cloud bring them back."); }
+            if Fix.outcome == FixOutcome.done && !root.fresh: Body { text: @tr("Start the game once to check it. The old folder is kept."); }
+            if Fix.outcome == FixOutcome.warning: Warning { text: @tr("Don't start the game yet: the new Windows folder doesn't have Windows-style file names. The old folder is kept. To put it back, run the command at the end in a terminal."); }
+            if Fix.busy: HorizontalLayout {
+                spacing: 14px;
+                VerticalLayout { alignment: center; Progress { width: 110px; progress: -1; } }
+                Body { horizontal-stretch: 1; min-width: 0px; text: Shared.changing ? @tr("Working… Stopping waits until the current step is finished.") : @tr("Checking…"); }
+            }
+            if Fix.error != "": Warning { text: Fix.error; }
+            if !Fix.busy && Fix.lines.length > 0: Flickable {
+                min-height: 40px;
+                preferred-height: min(list.preferred-height, 220px);
+                content-height: list.preferred-height;
+                list := VerticalLayout {
+                    width: parent.width;
+                    spacing: 4px;
+                    // can be selected and copied
+                    for l in Fix.lines: TextInput { read-only: true; text: l.text; color: l.tone == Tone.warning ? Theme.warn-text : Theme.text-muted; font-size: 13px; wrap: char-wrap; }
+                }
+            }
+            HorizontalLayout {
+                spacing: 12px;
+                alignment: end;
+                if Fix.busy && Shared.changing: Action { text: @tr("Stop safely"); clicked => { Fix.cancel(); } }
+                if !Shared.changing: Action { text: Fix.outcome == FixOutcome.none && Fix.can-run ? @tr("Cancel") : @tr("Close"); clicked => { Fix.close(); } }
+                if !Fix.busy && Fix.outcome == FixOutcome.done && root.fresh: Action { text: @tr("Restore saves"); kind: ActionKind.primary; clicked => { Fix.restore-saves(); } }
+                if !Fix.busy && Fix.outcome == FixOutcome.none && Fix.can-run: Action { text: root.fresh ? @tr("Start fresh") : @tr("Turn on"); kind: ActionKind.go; clicked => { Fix.run-now(); } }
+            }
+        }
+    }
+}

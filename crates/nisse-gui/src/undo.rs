@@ -7,8 +7,8 @@ use slint::{ComponentHandle, SharedString};
 use std::cell::RefCell;
 
 thread_local! {
-    /// The run whose preview is shown. Only this one may be undone.
-    static PREVIEWED: RefCell<Option<String>> = const { RefCell::new(None) };
+    /// The run (and game, None = all) whose preview is shown. Only this may be undone.
+    static PREVIEWED: RefCell<Option<(String, Option<u64>)>> = const { RefCell::new(None) };
 }
 
 const CRASHED: &str =
@@ -49,7 +49,7 @@ fn busy(app: &App) -> bool {
 
 fn start(
     app: &App,
-    run: String,
+    (run, only): (String, Option<u64>),
     apply: bool,
     done: impl FnOnce(&App, Result<Report, String>) + Send + 'static,
 ) {
@@ -62,7 +62,7 @@ fn start(
     job(
         app,
         move || {
-            let o = Options { run, apply };
+            let o = Options { run, only, apply };
             let run = || report::with_reporter(|_| {}, || undo::run_report(&o));
             match std::panic::catch_unwind(std::panic::AssertUnwindSafe(run)) {
                 Ok(result) => result.map_err(|e| format!("{e:#}")),
@@ -93,7 +93,7 @@ fn start(
 }
 
 /// Show what undoing this run would do.
-fn ask(app: &App, run: &str) {
+fn ask(app: &App, run: &str, only: Option<u64>) {
     if busy(app) || run.is_empty() {
         return;
     }
@@ -105,7 +105,7 @@ fn ask(app: &App, run: &str) {
     u.set_others(0);
     u.set_done(false);
     u.set_open(true);
-    let run = run.to_string();
+    let run = (run.to_string(), only);
     start(app, run.clone(), false, move |app, result| {
         // closed while it was reading
         if app.global::<Undo>().get_open() && result.is_ok_and(|r| !r.interrupted) {
@@ -151,7 +151,14 @@ pub(crate) fn connect(app: &App) {
     let weak = app.as_weak();
     u.on_ask(move |run| {
         if let Some(app) = weak.upgrade() {
-            ask(&app, &run);
+            ask(&app, &run, None);
+        }
+    });
+    let weak = app.as_weak();
+    u.on_ask_game(move |run, appid| {
+        // without a usable number it must not mean all games
+        if let (Some(app), Ok(appid)) = (weak.upgrade(), appid.parse()) {
+            ask(&app, &run, Some(appid));
         }
     });
     let weak = app.as_weak();

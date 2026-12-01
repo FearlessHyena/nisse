@@ -289,7 +289,11 @@ fn main() {
             verbose,
         }),
         Cmd::History { run } => runlog::history(run.as_deref()),
-        Cmd::Undo { run, apply } => undo::run(&undo::Options { run, apply }),
+        Cmd::Undo { run, apply } => undo::run(&undo::Options {
+            run,
+            only: None,
+            apply,
+        }),
         Cmd::Doctor => doctor::run(),
     };
     match code {

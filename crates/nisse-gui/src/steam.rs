@@ -1,6 +1,6 @@
 //! Closing Steam for the user, only when they press the button for it.
 
-use crate::{App, Migrate, Restore, Shared, Undo, job};
+use crate::{App, Fix, Migrate, Restore, Shared, Undo, job};
 use nisse_core::util;
 use slint::ComponentHandle;
 use std::cell::Cell;
@@ -74,6 +74,7 @@ pub(crate) fn forget(app: &App) {
     app.global::<Restore>().set_steam_ask(false);
     app.global::<Migrate>().set_steam_ask(false);
     app.global::<Undo>().set_steam_ask(false);
+    app.global::<Fix>().set_steam_ask(false);
     app.global::<Shared>().set_steam_note("".into());
 }
 
@@ -97,12 +98,15 @@ fn close(app: &App) {
             }
             // Go on with what was asked for, unless it was canceled meanwhile. Each of these checks
             // again whether it may run.
-            let (r, m, u) = (
+            let (r, m, u, x) = (
                 app.global::<Restore>(),
                 app.global::<Migrate>(),
                 app.global::<Undo>(),
+                app.global::<Fix>(),
             );
-            if u.get_steam_ask() {
+            if x.get_steam_ask() {
+                x.invoke_run_now();
+            } else if u.get_steam_ask() {
                 u.invoke_undo_now();
             } else if r.get_steam_ask() {
                 r.invoke_restore_now();

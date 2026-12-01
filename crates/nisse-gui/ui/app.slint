@@ -6,8 +6,9 @@ import { Restore, RestoreGame, PreviewItem, RestorePage } from "restore.slint";
 import { Migrate, MigrateGame, MigrateResult, DriveChoice, TargetChoice, MigratePage } from "migrate.slint";
 import { Shared } from "shared.slint";
 import { Undo, UndoItem, UndoDialog } from "undo.slint";
+import { Game, DetailRow, GameRun, FixLine, FileNamesState, FixKind, FixOutcome, Fix, GamePage, FixDialog } from "game.slint";
 
-export { Tone, Shared, Undo, UndoItem, Restore, RestoreGame, PreviewItem, Migrate, MigrateGame, MigrateResult, DriveChoice, TargetChoice }
+export { Tone, Shared, Undo, UndoItem, Game, DetailRow, GameRun, FixLine, FileNamesState, FixKind, FixOutcome, Fix, Restore, RestoreGame, PreviewItem, Migrate, MigrateGame, MigrateResult, DriveChoice, TargetChoice }
 
 export struct GameItem {
     name: string,
@@ -15,6 +16,7 @@ export struct GameItem {
     detail: string,
     status: string,
     tone: Tone,
+    appid: string,
 }
 
 export struct RunItem {
@@ -34,7 +36,7 @@ export struct HelperItem {
     tone: Tone,
 }
 
-export enum Page { home, library, migrate, restore, activity, settings }
+export enum Page { home, library, game, migrate, restore, activity, settings }
 export enum Filter { all, attention, not-started }
 
 export global Data {
@@ -107,6 +109,14 @@ component Home inherits PageFrame {
 component GameCard inherits Card {
     in property <GameItem> game;
     height: 104px;
+    border-color: focus.has-focus ? Theme.text : area.has-hover ? Theme.accent : Theme.border;
+    focus := FocusScope {
+        key-pressed(e) => {
+            if (e.text == " " || e.text == "\n") { Game.open(root.game.appid); return accept; }
+            reject
+        }
+    }
+    area := TouchArea { mouse-cursor: pointer; clicked => { Game.open(root.game.appid); } }
     HorizontalLayout {
         padding: 16px;
         spacing: 14px;
@@ -127,8 +137,9 @@ component GameCard inherits Card {
             HorizontalLayout { alignment: start; Chip { text: root.game.status; tone: root.game.tone; } }
         }
     }
-    accessible-role: list-item;
+    accessible-role: button;
     accessible-label: root.game.name + ", " + root.game.status;
+    accessible-action-default => { Game.open(root.game.appid); }
 }
 
 component Library inherits PageFrame {
@@ -267,7 +278,7 @@ export component App inherits Window {
                     Text { x: 12px; text: "Nisse"; color: Theme.text; font-size: 26px; font-weight: 700; }
                 }
                 NavItem { text: @tr("Home"); current: root.page == Page.home; clicked => { root.page = Page.home; } }
-                NavItem { text: @tr("Library"); current: root.page == Page.library; clicked => { root.page = Page.library; } }
+                NavItem { text: @tr("Library"); current: root.page == Page.library || root.page == Page.game; clicked => { root.page = Page.library; } }
                 NavItem { text: @tr("Migrate Games"); current: root.page == Page.migrate; clicked => { root.page = Page.migrate; } }
                 NavItem { text: @tr("Restore Saves"); current: root.page == Page.restore; clicked => { root.page = Page.restore; } }
                 NavItem { text: @tr("Activity"); current: root.page == Page.activity; clicked => { root.page = Page.activity; } }
@@ -278,6 +289,7 @@ export component App inherits Window {
             horizontal-stretch: 1;
             if root.page == Page.home: Home { width: 100%; height: 100%; go(p) => { root.page = p; } }
             if root.page == Page.library: Library { width: 100%; height: 100%; }
+            if root.page == Page.game: GamePage { width: 100%; height: 100%; back => { root.page = Page.library; } }
             if root.page == Page.migrate: MigratePage { width: 100%; height: 100%; }
             if root.page == Page.restore: RestorePage { width: 100%; height: 100%; go-activity => { root.page = Page.activity; } }
             if root.page == Page.activity: Activity { width: 100%; height: 100%; }
@@ -289,6 +301,21 @@ export component App inherits Window {
         y: 0px;
         width: 100%;
         height: 100%;
+    }
+    if Fix.open: FixDialog {
+        x: 0px;
+        y: 0px;
+        width: 100%;
+        height: 100%;
+    }
+    if Fix.steam-ask: SteamDialog {
+        x: 0px;
+        y: 0px;
+        width: 100%;
+        height: 100%;
+        text: @tr("Steam needs to be closed while a Windows folder is changed. Nisse can close it, or you quit it yourself (Steam menu > Exit) and press Try again.");
+        go-on: @tr("Close Steam and go on");
+        retry => { Fix.run-now(); }
     }
     if Restore.steam-ask: SteamDialog {
         x: 0px;
