@@ -6,3 +6,50 @@ Steam/Proton on Linux
 While Steam cloud saves are sometimes good enough, in several cases, the cloud saves only backup some of your saves which isn't ideal
 
 Still a work in progress
+
+It can also create a game's prefix without launching the game (via umu-launcher) and enable ext4
+casefolding on prefixes that don't have it.
+
+## Build
+
+```sh
+cargo build --release --locked
+install -Dm755 target/release/nisse ~/.local/bin/nisse
+```
+
+Needs Rust 1.88+. At runtime: umu-launcher (for `prefix create`), e2fsprogs (`chattr`/`lsattr`),
+and curl if Ludusavi's manifest isn't already on disk.
+
+## Usage
+
+```sh
+nisse doctor
+nisse restore BACKUP [--only GAME...] [--saves-only] [--create-prefix [--proton DIR]] [--apply]
+nisse prefix create APPID --proton DIR [--move-existing]
+nisse prefix casefold (APPID... | --all) [--apply]
+```
+
+`BACKUP` is a Ludusavi backup folder in the default "simple" format. `doctor` lists every prefix
+with its Proton version, casefold status and leftover folders, and says which of them may be the only
+copy.
+
+`restore` and `prefix casefold` are dry runs unless you pass `--apply`. Nothing gets deleted:
+replaced files are renamed to `*.before-ludusavi`, replaced prefixes to
+`<appid>.before-umu-<time>`, and old `drive_c` folders to `drive_c.no-casefold-<time>`. The
+`prefix` commands and `restore --apply` refuse to run while Steam or a Windows program is open, and
+Ctrl+C rolls back an unfinished prefix. umu-run logs and registry saves (`registry/`) go to
+`~/.local/state/nisse/`.
+
+Keep the Ludusavi backup until you've started each game once and seen its saves. Zip backups and
+Ludusavi's differential backups are not supported (the latest full backup is used).
+
+Exit codes: 0 all done, 1 something failed, 2 prefix created but not case-insensitive like Steam's,
+130 interrupted.
+
+## Tests
+
+See [docs/TESTING.md](docs/TESTING.md).
+
+## License
+
+GPL-3.0-or-later
