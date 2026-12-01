@@ -17,7 +17,7 @@ cargo build --release --locked
 install -Dm755 target/release/nisse ~/.local/bin/nisse
 ```
 
-Needs Rust 1.88+. At runtime: umu-launcher (for `prefix create`), e2fsprogs (`chattr`/`lsattr`),
+Needs Rust 1.100+. At runtime: umu-launcher (for `prefix create`), e2fsprogs (`chattr`/`lsattr`),
 and curl if Ludusavi's manifest isn't already on disk.
 
 ## Usage
