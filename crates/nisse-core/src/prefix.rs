@@ -1,5 +1,7 @@
 //! `prefix create` and `prefix casefold`.
 
+use crate::msg::{Bytes, Msg};
+use crate::report::{Join, Text, Tone};
 use crate::steam::{Steam, tool_dir_ok};
 use crate::{ui, util};
 use std::fs;
@@ -32,86 +34,82 @@ fn have_casefold_tools() -> bool {
     util::which("chattr").is_some() && util::which("lsattr").is_some()
 }
 
-const NO_CASEFOLD_TOOLS: &str = "chattr/lsattr not found (package e2fsprogs)";
-
 /// Put a folder that was set aside back in its place. Err = message saying where it still is.
-fn put_back(kept: &Path, place: &Path) -> Result<(), String> {
-    util::rename(kept, place).map_err(|e| {
-        format!(
-            "could NOT put {} back as {} ({e}). Move it back yourself before starting the game: mv -T {} {}",
-            util::tilde(kept),
-            util::tilde(place),
-            util::shq(kept),
-            util::shq(place)
-        )
+fn put_back(kept: &Path, place: &Path) -> Result<(), Msg> {
+    util::rename(kept, place).map_err(|e| Msg::PutBackFailed {
+        kept: kept.into(),
+        place: place.into(),
+        error: e.to_string(),
+        command: format!("mv -T {} {}", util::shq(kept), util::shq(place)),
     })
 }
 
 /// Create a game's Steam/Proton prefix without starting the game. Returns an exit code:
 /// 0 ok, 1 failed (rolled back), 2 created but not case-insensitive like Steam's, 130 interrupted.
 pub fn create(o: &CreateOptions) -> i32 {
-    let fail = |msg: String| -> i32 {
-        ui::fail(format!("{msg}. Nothing changed."));
+    let fail = |msg: Msg| -> i32 {
+        ui::fail(msg);
+        1
+    };
+    let fail_error = |e: anyhow::Error| -> i32 {
+        let nothing = Msg::NothingChanged.into();
+        ui::fail(Text::list(Join::Sentences, vec![(&e).into(), nothing]));
         1
     };
     if util::is_root() {
-        return fail("run as your normal user, not with sudo".into());
+        return fail(Msg::NotAsRoot);
     }
     if !tool_dir_ok(&o.proton) {
-        return fail(format!("no executable 'proton' in {}", o.proton.display()));
+        return fail(Msg::NoProtonThere {
+            folder: o.proton.as_path().into(),
+        });
     }
     let Some(umu) = util::which("umu-run") else {
-        return fail("umu-run not found (CachyOS package: umu-launcher)".into());
+        return fail(Msg::UmuNeeded);
     };
     let logs = match util::state_dir() {
         Ok(d) => d,
-        Err(e) => return fail(e.to_string()),
+        Err(e) => return fail_error(e),
     };
     if !have_casefold_tools() {
-        return fail(NO_CASEFOLD_TOOLS.into());
+        return fail(Msg::CasefoldToolsNeeded);
     }
     if util::steam_running() {
-        return fail(
-            "Steam is running. Quit Steam fully (Steam menu > Exit), then run again".into(),
-        );
+        return fail(Msg::SteamRunning);
     }
     let steam = match Steam::locate() {
         Ok(s) => s,
-        Err(e) => return fail(e.to_string()),
+        Err(e) => return fail_error(e),
     };
     let Some(game) = steam.games.get(&o.appid) else {
-        return fail(format!(
-            "app {} is not installed in any Steam library",
-            o.appid
-        ));
+        return fail(Msg::AppNotInstalled { appid: o.appid });
     };
     let compat = steam.compat_dir(o.appid).unwrap();
     if !o.nested {
         ui::title("prefix create");
         ui::kv(
-            "Game",
-            format!(
-                "{} {}",
-                ui::bold(&game.name),
-                ui::dim(format!("({})", o.appid))
+            Msg::LabelGame,
+            Text::list(
+                Join::Parts,
+                vec![
+                    Text::from(&game.name).tone(Tone::Strong),
+                    Text::from(format!("({})", o.appid)).tone(Tone::Faint),
+                ],
             ),
         );
-        ui::kv("Library", util::tilde(&game.lib));
-        ui::kv("Prefix", util::tilde(&compat));
-        ui::kv("Proton", util::tilde(&o.proton));
-        println!();
+        ui::kv(Msg::LabelLibrary, util::tilde(&game.lib));
+        ui::kv(Msg::LabelPrefix, util::tilde(&compat));
+        ui::kv(Msg::LabelProton, util::tilde(&o.proton));
+        ui::gap();
     }
 
     let pfx = compat.join("pfx");
     let has_prefix = pfx.symlink_metadata().is_ok();
     if has_prefix && !o.move_existing {
-        return fail("this game already has a prefix. Restore saves into it directly, or add --move-existing to set it aside and build a new one".into());
+        return fail(Msg::HasPrefix);
     }
     if has_prefix && util::wineserver_running() {
-        return fail(
-            "a wineserver is running (a Windows program is still open). Close it, then run again"
-                .into(),
-        );
+        return fail(Msg::WineserverRunning);
     }
     // Anything already there is set aside, even without a prefix inside: an old "version" file would
     // make a failed run look complete, and only files made by this run may end up in .failed-umu-*.
@@ -123,17 +121,16 @@ pub fn create(o: &CreateOptions) -> i32 {
             &format!(".before-umu-{}", util::stamp()),
         ));
         if let Err(e) = util::rename(&compat, &target) {
-            return fail(format!("could not rename the old folder: {e}"));
+            return fail(Msg::CouldNotSetAside {
+                error: e.to_string(),
+            });
         }
-        ui::info(format!(
-            "{} kept as {}",
-            if has_prefix {
-                "old prefix"
-            } else {
-                "existing folder (no prefix inside)"
-            },
-            util::tilde(&target)
-        ));
+        let place = target.as_path().into();
+        ui::info(if has_prefix {
+            Msg::OldPrefixKept { place }
+        } else {
+            Msg::OldFolderKept { place }
+        });
         old = Some(target);
     }
 
@@ -144,21 +141,22 @@ pub fn create(o: &CreateOptions) -> i32 {
                 &format!(".failed-umu-{}", util::stamp()),
             ));
             match util::rename(&compat, &failed) {
-                Ok(()) => ui::info(format!(
-                    "half-made prefix moved to {} (safe to delete)",
-                    util::tilde(&failed)
-                )),
+                Ok(()) => ui::info(Msg::HalfMadeMoved {
+                    place: failed.as_path().into(),
+                }),
                 Err(e) => {
-                    ui::warn(format!(
-                        "could not move {} aside ({e}) - check it before starting the game",
-                        compat.display()
-                    ));
+                    ui::warn(Msg::HalfMadeNotMoved {
+                        path: compat.as_path().into(),
+                        error: e.to_string(),
+                    });
                 }
             }
         }
         if let Some(o) = old {
             match put_back(o, &compat) {
-                Ok(()) => ui::info(format!("old folder put back: {}", util::tilde(&compat))),
+                Ok(()) => ui::info(Msg::OldFolderPutBack {
+                    place: compat.as_path().into(),
+                }),
                 Err(e) => ui::fail(e),
             }
         }
@@ -167,36 +165,36 @@ pub fn create(o: &CreateOptions) -> i32 {
     let drive_c = pfx.join("drive_c");
     let reference = casefold_reference(&game.lib, &drive_c);
     if let Err(e) = fs::create_dir_all(&drive_c) {
-        ui::fail(format!("could not create {}: {e}", drive_c.display()));
+        ui::fail(Msg::CouldNotCreate {
+            path: drive_c.as_path().into(),
+            error: e.to_string(),
+        });
         rollback(&old);
         return 1;
     }
     // Real pfx/drive_c (not umu's pfx symlink), case-insensitive while still empty - like Steam does.
     match (util::set_casefold(&drive_c), &reference) {
-        (Ok(()), _) => ui::ok("drive_c created and set case-insensitive (casefold)"),
-        (Err(why), Some(r)) => {
-            ui::fail(format!(
-                "could not set casefold on the new drive_c ({why}), but Steam's prefixes here have it (e.g. {})",
-                util::tilde(r)
-            ));
+        (Ok(()), _) => ui::ok(Msg::DriveCCreated),
+        (Err(error), Some(r)) => {
+            ui::fail(Msg::CasefoldFailed {
+                error,
+                example: r.as_path().into(),
+            });
             rollback(&old);
             return 1;
         }
-        (Err(_), None) => ui::info(
-            "casefold not available here (no Steam prefix in this library has it) - continuing without",
-        ),
+        (Err(_), None) => ui::info(Msg::CasefoldNotAvailable),
     }
 
     if util::interrupted() {
-        ui::warn("interrupted");
+        ui::warn(Msg::Interrupted);
         rollback(&old);
         return 130;
     }
     let _ = fs::create_dir_all(&logs);
     let log_path = logs.join(format!("umu-{}-{}.log", o.appid, util::stamp()));
     let log = fs::File::create(&log_path).ok();
-    let sp =
-        ui::spinner("Proton is building the prefix (first run downloads the Steam Linux Runtime)");
+    let sp = ui::spinner(Msg::BusyBuildingPrefix);
     let mut cmd = Command::new(&umu);
     cmd.arg("")
         .env("WINEPREFIX", &compat)
@@ -217,7 +215,7 @@ pub fn create(o: &CreateOptions) -> i32 {
     sp.finish_and_clear();
     let rc = status.as_ref().ok().and_then(|s| s.code()).unwrap_or(-1);
     if util::interrupted() {
-        ui::warn("interrupted");
+        ui::warn(Msg::Interrupted);
         rollback(&old);
         return 130;
     }
@@ -225,47 +223,55 @@ pub fn create(o: &CreateOptions) -> i32 {
     // Check the result rather than trusting the exit code alone (umu may exit non-zero after creating it)
     let mut missing = Vec::new();
     if !(pfx.is_dir() && !pfx.is_symlink()) {
-        missing.push(format!("not a real folder: {}", pfx.display()));
+        missing.push(Msg::NotARealFolder {
+            path: pfx.as_path().into(),
+        });
     }
     if !drive_c.join("users/steamuser").is_dir() {
-        missing.push(format!(
-            "missing: {}",
-            drive_c.join("users/steamuser").display()
-        ));
+        missing.push(Msg::Missing {
+            path: drive_c.join("users/steamuser").as_path().into(),
+        });
     }
     if !compat.join("version").is_file() {
-        missing.push(format!("missing: {}", compat.join("version").display()));
+        missing.push(Msg::Missing {
+            path: compat.join("version").as_path().into(),
+        });
     }
     if !missing.is_empty() {
-        for m in &missing {
+        for m in missing {
             ui::fail(m);
         }
-        ui::fail(format!(
-            "prefix creation FAILED (umu-run exit code {rc}); log: {}",
-            util::tilde(&log_path)
-        ));
+        ui::fail(Msg::PrefixFailed {
+            code: rc.to_string(),
+            log: log_path.as_path().into(),
+        });
         print_log_tail(&log_path);
         rollback(&old);
         return 1;
     }
     let version = fs::read_to_string(compat.join("version")).unwrap_or_default();
-    ui::ok(format!(
-        "prefix created - Proton {} {}",
-        version.trim(),
-        ui::dim(format!(
-            "(umu-run exit code {rc}; log: {})",
-            util::tilde(&log_path)
-        ))
+    ui::ok(Text::list(
+        Join::Parts,
+        vec![
+            Msg::PrefixCreated {
+                version: version.trim().to_string(),
+            }
+            .into(),
+            Text::from(Msg::UmuCodeAndLog {
+                code: rc.to_string(),
+                log: log_path.as_path().into(),
+            })
+            .tone(Tone::Faint),
+        ],
     ));
     let cf = util::has_casefold(&drive_c) && util::has_casefold(&drive_c.join("users/steamuser"));
     if cf {
-        ui::ok("drive_c is case-insensitive, like a prefix made by Steam");
+        ui::ok(Msg::PrefixCasefoldOk);
     } else if let Some(r) = &reference {
-        ui::warn(format!(
-            "drive_c (or users/steamuser) is NOT case-insensitive, but Steam's prefixes here are (e.g. {})",
-            util::tilde(r)
-        ));
-        println!("  Don't start the game with it. Undo:");
+        ui::warn(Msg::PrefixCasefoldMissing {
+            example: r.as_path().into(),
+        });
+        ui::line(Msg::DontStartUndo);
         let aside = util::with_suffix(&compat, &format!(".failed-umu-{}", util::stamp()));
         match &old {
             Some(o) => ui::command(format!(
@@ -283,19 +289,17 @@ pub fn create(o: &CreateOptions) -> i32 {
         }
         return 2;
     } else {
-        ui::info("drive_c is not case-insensitive - same as the other prefixes in this library");
+        ui::info(Msg::PrefixNoCasefoldHere);
     }
     if !o.nested {
-        println!(
-            "\n  {}",
-            ui::bold("Next: restore saves (dry run first), then start the game from Steam")
-        );
+        ui::gap();
+        ui::line(Text::from(Msg::NextRestoreSaves).tone(Tone::Strong));
         ui::command(format!(
             "{} restore BACKUP --only {} --saves-only",
             ui::APP,
             util::shq(Path::new(&game.name))
         ));
-        println!();
+        ui::gap();
     }
     0
 }
@@ -349,16 +353,24 @@ fn listing(root: &Path) -> Vec<(PathBuf, Kind)> {
     out
 }
 
+#[derive(Debug, PartialEq)]
+enum Difference {
+    /// Not the same files and folders.
+    List,
+    /// This file's contents.
+    File(String),
+}
+
 /// First file that differs between two folders, or a note that the listings differ; None = same.
-fn first_difference(a: &Path, b: &Path) -> Option<String> {
+fn first_difference(a: &Path, b: &Path) -> Option<Difference> {
     let list = listing(a);
     if list != listing(b) {
-        return Some("different files".into());
+        return Some(Difference::List);
     }
     list.iter()
         .filter(|(_, k)| matches!(k, Kind::File(_)))
         .find(|(rel, _)| util::interrupted() || !util::same_file(&a.join(rel), &b.join(rel)))
-        .map(|(rel, _)| rel.display().to_string())
+        .map(|(rel, _)| Difference::File(rel.display().to_string()))
 }
 
 /// Names that differ only in upper/lower case (they would clash in a case-insensitive folder).
@@ -390,36 +402,28 @@ fn tree_size(root: &Path) -> (u64, usize) {
 
 pub fn casefold(o: &CasefoldOptions) -> anyhow::Result<i32> {
     if o.appids.is_empty() && !o.all {
-        anyhow::bail!("give one or more App IDs, or --all. Nothing changed.");
+        anyhow::bail!(Msg::GiveAppIds);
     }
     if util::is_root() {
-        anyhow::bail!("run as your normal user, not with sudo. Nothing changed.");
+        anyhow::bail!(Msg::NotAsRoot);
     }
     if !have_casefold_tools() {
-        anyhow::bail!("{NO_CASEFOLD_TOOLS}. Nothing changed.");
+        anyhow::bail!(Msg::CasefoldToolsNeeded);
     }
     if util::steam_running() {
-        anyhow::bail!(
-            "Steam is running. Quit Steam fully (Steam menu > Exit), then run again. Nothing changed.",
-        );
+        anyhow::bail!(Msg::SteamRunning);
     }
     if util::wineserver_running() {
-        anyhow::bail!(
-            "a wineserver is running (a Windows program is still open). Close it, then run again. Nothing changed.",
-        );
+        anyhow::bail!(Msg::WineserverRunning);
     }
     let steam = Steam::locate()?;
     ui::title("prefix casefold");
     ui::kv(
-        "Mode",
+        Msg::LabelMode,
         if o.apply {
-            ui::green("APPLY")
+            Text::from(Msg::ModeApply).tone(Tone::Good)
         } else {
-            format!(
-                "{} {}",
-                ui::yellow("DRY RUN"),
-                ui::dim("- nothing is changed (add --apply)")
-            )
+            ui::dry_run()
         },
     );
 
@@ -431,10 +435,9 @@ pub fn casefold(o: &CasefoldOptions) -> anyhow::Result<i32> {
                 continue;
             }
             if casefold_reference(lib, Path::new("")).is_none() {
-                ui::info(format!(
-                    "skipping library {}: no prefix there has casefold (filesystem may not support it)",
-                    util::tilde(lib)
-                ));
+                ui::info(Msg::SkippingLibrary {
+                    library: lib.as_path().into(),
+                });
                 continue;
             }
             let mut dirs: Vec<PathBuf> = fs::read_dir(&cd)
@@ -464,19 +467,19 @@ pub fn casefold(o: &CasefoldOptions) -> anyhow::Result<i32> {
             };
             match found {
                 Some(c) => targets.push(c),
-                None => ui::info(format!(
-                    "{id}: no prefix found in its Steam library - skipped"
-                )),
+                None => ui::info(Msg::NoPrefixInLibrary { appid: *id }),
             }
         }
     }
     if targets.is_empty() {
-        println!("\n  Nothing to do.\n");
+        ui::gap();
+        ui::line(Msg::NothingToDo);
+        ui::gap();
         return Ok(0);
     }
 
     let mut fixed: Vec<(String, PathBuf)> = Vec::new();
-    let mut problems = 0;
+    let mut problems = 0u64;
     for c in &targets {
         if util::interrupted() {
             break;
@@ -490,28 +493,36 @@ pub fn casefold(o: &CasefoldOptions) -> anyhow::Result<i32> {
             .get(&id)
             .map(|g| g.name.clone())
             .unwrap_or_else(|| "?".into());
-        ui::section(&name, format!("{id} · {}", util::tilde(c)));
+        ui::section(
+            &name,
+            Msg::AppIdAndPlace {
+                appid: id,
+                place: c.as_path().into(),
+            },
+        );
         let pfx = c.join("pfx");
         let dc = pfx.join("drive_c");
         if pfx.is_symlink() {
-            ui::skip(format!(
-                "pfx is a symlink (umu-made prefix). Rebuild it with: {} prefix create {id} --proton DIR --move-existing",
-                ui::APP
-            ));
+            ui::skip(Msg::RebuildUmuPrefix {
+                command: format!(
+                    "{} prefix create {id} --proton DIR --move-existing",
+                    ui::APP
+                ),
+            });
             problems += 1;
             continue;
         }
         if !dc.is_dir() {
-            ui::skip("no drive_c in this prefix");
+            ui::skip(Msg::NoDriveC);
             continue;
         }
         if util::has_casefold(&dc) {
-            ui::ok("already case-insensitive");
+            ui::ok(Msg::AlreadyCasefold);
             continue;
         }
         let cl = clashes(&dc);
         if !cl.is_empty() {
-            ui::skip("these names differ only in upper/lower case and would clash:");
+            ui::skip(Msg::NamesClash);
             for (a, b) in &cl {
                 ui::detail(format!("{a}  <->  {b}"));
             }
@@ -520,23 +531,25 @@ pub fn casefold(o: &CasefoldOptions) -> anyhow::Result<i32> {
         }
         let (need, files) = tree_size(&dc);
         let avail = util::free_bytes(&pfx).unwrap_or(0);
-        ui::info(format!(
-            "{files} files, {} · free on this drive: {}",
-            util::human(need),
-            util::human(avail)
-        ));
+        ui::info(Msg::FilesSizeFree {
+            files: files as u64,
+            size: Bytes(need),
+            free: Bytes(avail),
+        });
         if avail < need + (1 << 30) {
-            ui::skip("not enough free space for the temporary copy (needs its size + 1 GiB)");
+            ui::skip(Msg::NoSpaceForCopy);
             problems += 1;
             continue;
         }
         if !o.apply {
-            ui::step("would fix (dry run)");
+            ui::step(Msg::WouldFix);
             continue;
         }
         match fix_one(&pfx, &dc) {
             Ok(old) => {
-                ui::ok(format!("fixed - old copy kept: {}", util::tilde(&old)));
+                ui::ok(Msg::CasefoldFixed {
+                    place: old.as_path().into(),
+                });
                 fixed.push((name, old));
             }
             Err(e) => {
@@ -546,22 +559,21 @@ pub fn casefold(o: &CasefoldOptions) -> anyhow::Result<i32> {
         }
     }
 
-    println!();
+    ui::gap();
     ui::rule();
     if o.apply {
-        println!(
-            "  Fixed: {}   Problems/skipped: {}",
-            ui::green(fixed.len()),
-            if problems > 0 {
-                ui::yellow(problems)
-            } else {
-                "0".into()
-            }
-        );
+        let t = Text::from(Msg::FixedAndProblems {
+            fixed: fixed.len() as u64,
+            problems,
+        });
+        let t = t.mark("fixed", Tone::Good);
+        ui::line(if problems > 0 {
+            t.mark("problems", Tone::Caution)
+        } else {
+            t
+        });
         if !fixed.is_empty() {
-            println!(
-                "  Start each fixed game once and check its saves. Then free the space of the old copies with:"
-            );
+            ui::line(Msg::StartFixedGames);
             ui::command(format!(
                 "rm -rf {}",
                 fixed
@@ -572,21 +584,19 @@ pub fn casefold(o: &CasefoldOptions) -> anyhow::Result<i32> {
             ));
         }
     } else {
-        println!(
-            "  Dry run only. Add {} to fix. Problems/skipped: {problems}",
-            ui::bold("--apply")
-        );
+        let option = "--apply".to_string();
+        ui::line(Text::from(Msg::DryRunAddToFix { option, problems }).mark("option", Tone::Strong));
     }
     if util::interrupted() {
-        ui::warn("interrupted");
+        ui::warn(Msg::Interrupted);
         return Ok(130);
     }
-    println!();
+    ui::gap();
     Ok(i32::from(problems > 0))
 }
 
 /// Copy drive_c into a new case-insensitive folder, verify, swap. Returns the kept old copy.
-fn fix_one(pfx: &Path, dc: &Path) -> Result<PathBuf, String> {
+fn fix_one(pfx: &Path, dc: &Path) -> Result<PathBuf, Msg> {
     let mut t = util::stamp();
     while pfx.join(format!("drive_c.casefold-new-{t}")).exists()
         || pfx.join(format!("drive_c.no-casefold-{t}")).exists()
@@ -595,14 +605,15 @@ fn fix_one(pfx: &Path, dc: &Path) -> Result<PathBuf, String> {
     }
     let new = pfx.join(format!("drive_c.casefold-new-{t}"));
     let old = pfx.join(format!("drive_c.no-casefold-{t}"));
-    fs::create_dir(&new).map_err(|e| format!("could not create {}: {e}", new.display()))?;
-    if let Err(why) = util::set_casefold(&new) {
+    fs::create_dir(&new).map_err(|e| Msg::CouldNotCreate {
+        path: new.as_path().into(),
+        error: e.to_string(),
+    })?;
+    if let Err(error) = util::set_casefold(&new) {
         let _ = fs::remove_dir(&new);
-        return Err(format!(
-            "could not turn casefold on for a new folder here ({why}). Nothing changed for this prefix."
-        ));
+        return Err(Msg::CasefoldNotOnHere { error });
     }
-    let sp = ui::spinner("copying");
+    let sp = ui::spinner(Msg::BusyCopying);
     let status = Command::new("cp")
         .arg("-a")
         .arg(dc.join("."))
@@ -610,31 +621,29 @@ fn fix_one(pfx: &Path, dc: &Path) -> Result<PathBuf, String> {
         .status();
     sp.finish_and_clear();
     if util::interrupted() {
-        return Err(format!(
-            "interrupted during copy. Original drive_c untouched; unfinished copy: {} (safe to delete)",
-            new.display()
-        ));
+        return Err(Msg::FixInterruptedCopy {
+            copy: new.as_path().into(),
+        });
     }
     if !status.map(|s| s.success()).unwrap_or(false) {
-        return Err(format!(
-            "copy error. Original drive_c untouched; partial copy: {} (safe to delete)",
-            new.display()
-        ));
+        return Err(Msg::FixCopyError {
+            copy: new.as_path().into(),
+        });
     }
-    let sp = ui::spinner("comparing the copy with the original");
+    let sp = ui::spinner(Msg::BusyComparing);
     let difference = first_difference(dc, &new);
     sp.finish_and_clear();
     if util::interrupted() {
-        return Err(format!(
-            "interrupted while comparing. Original drive_c untouched; copy: {} (safe to delete)",
-            new.display()
-        ));
+        return Err(Msg::FixInterruptedCompare {
+            copy: new.as_path().into(),
+        });
     }
     if let Some(d) = difference {
-        return Err(format!(
-            "the copy does not match the original ({d}). Original drive_c untouched; copy: {} (safe to delete)",
-            new.display()
-        ));
+        let copy = new.as_path().into();
+        return Err(match d {
+            Difference::List => Msg::FixListDiffers { copy },
+            Difference::File(file) => Msg::FixFileDiffers { file, copy },
+        });
     }
     let first_sub = fs::read_dir(&new).ok().and_then(|rd| {
         rd.flatten()
@@ -644,26 +653,24 @@ fn fix_one(pfx: &Path, dc: &Path) -> Result<PathBuf, String> {
     if let Some(sub) = first_sub
         && !util::has_casefold(&sub)
     {
-        return Err(format!(
-            "subfolders did not inherit casefold. Original drive_c untouched; copy: {} (safe to delete)",
-            new.display()
-        ));
+        return Err(Msg::FixNotInherited {
+            copy: new.as_path().into(),
+        });
     }
-    util::rename(dc, &old).map_err(|e| {
-        format!(
-            "could not rename drive_c ({e}). Original untouched; copy: {} (safe to delete)",
-            new.display()
-        )
+    util::rename(dc, &old).map_err(|e| Msg::FixRenameFailed {
+        error: e.to_string(),
+        copy: new.as_path().into(),
     })?;
     if let Err(e) = util::rename(&new, dc) {
-        let state = match put_back(&old, dc) {
-            Ok(()) => "original put back".to_string(),
-            Err(why) => why,
-        };
-        return Err(format!(
-            "could not move the new drive_c into place ({e}); {state}. Copy: {}",
-            new.display()
-        ));
+        let (error, copy) = (e.to_string(), new.as_path().into());
+        return Err(match put_back(&old, dc) {
+            Ok(()) => Msg::FixSwapPutBack { error, copy },
+            Err(why) => Msg::FixSwapFailed {
+                error,
+                problem: why.to_string(),
+                copy,
+            },
+        });
     }
     Ok(old)
 }
@@ -720,10 +727,13 @@ mod tests {
         }
         assert_eq!(first_difference(&a, &b), None);
         fs::write(b.join("x/f"), "emas").unwrap(); // same size
-        assert_eq!(first_difference(&a, &b).as_deref(), Some("x/f"));
+        assert_eq!(
+            first_difference(&a, &b),
+            Some(Difference::File("x/f".into()))
+        );
         fs::write(b.join("x/f"), "same").unwrap();
         fs::write(b.join("extra"), "").unwrap();
-        assert!(first_difference(&a, &b).is_some());
+        assert_eq!(first_difference(&a, &b), Some(Difference::List));
     }
 
     #[test]
@@ -732,7 +742,7 @@ mod tests {
         let (kept, place) = (d.path().join("kept"), d.path().join("place"));
         fs::create_dir(&kept).unwrap();
         fs::create_dir(&place).unwrap();
-        let e = put_back(&kept, &place).unwrap_err();
+        let e = put_back(&kept, &place).unwrap_err().to_string();
         assert!(e.contains("mv -T") && e.contains(&*kept.to_string_lossy()));
         assert!(kept.is_dir() && place.is_dir());
         fs::remove_dir(&place).unwrap();

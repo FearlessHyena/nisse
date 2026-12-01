@@ -229,6 +229,73 @@ messages! {
     DriveWritable => "the Windows drive is mounted writable. Nisse only reads it, but a read-only mount is safer: udisksctl mount -b DEVICE -o ro";
     NotAFolder { path: FullPath } => "{path} is not a folder";
 
+    NothingChanged => "Nothing changed.";
+    Interrupted => "interrupted";
+    NothingToDo => "Nothing to do.";
+    LabelGame => "Game";
+    LabelLibrary => "Library";
+    LabelPrefix => "Prefix";
+    LabelProton => "Proton";
+    ModeApply => "APPLY";
+    WineserverRunning => "a wineserver is running (a Windows program is still open). Close it, then run again. Nothing changed.";
+    CasefoldToolsNeeded => "chattr/lsattr not found (package e2fsprogs). Nothing changed.";
+    CouldNotCreate { path: FullPath, error: String } => "could not create {path}: {error}";
+
+    // prefix create
+    PutBackFailed { kept: Place, place: Place, error: String, command: String } => "could NOT put {kept} back as {place} ({error}). Move it back yourself before starting the game: {command}";
+    NoProtonThere { folder: FullPath } => "no executable 'proton' in {folder}. Nothing changed.";
+    UmuNeeded => "umu-run not found (CachyOS package: umu-launcher). Nothing changed.";
+    AppNotInstalled { appid: u64 } => "app {appid} is not installed in any Steam library. Nothing changed.";
+    HasPrefix => "this game already has a prefix. Restore saves into it directly, or add --move-existing to set it aside and build a new one. Nothing changed.";
+    CouldNotSetAside { error: String } => "could not rename the old folder: {error}. Nothing changed.";
+    OldPrefixKept { place: Place } => "old prefix kept as {place}";
+    OldFolderKept { place: Place } => "existing folder (no prefix inside) kept as {place}";
+    HalfMadeMoved { place: Place } => "half-made prefix moved to {place} (safe to delete)";
+    HalfMadeNotMoved { path: FullPath, error: String } => "could not move {path} aside ({error}) - check it before starting the game";
+    OldFolderPutBack { place: Place } => "old folder put back: {place}";
+    DriveCCreated => "drive_c created and set case-insensitive (casefold)";
+    CasefoldFailed { error: String, example: Place } => "could not set casefold on the new drive_c ({error}), but Steam's prefixes here have it (e.g. {example})";
+    CasefoldNotAvailable => "casefold not available here (no Steam prefix in this library has it) - continuing without";
+    BusyBuildingPrefix => "Proton is building the prefix (first run downloads the Steam Linux Runtime)";
+    NotARealFolder { path: FullPath } => "not a real folder: {path}";
+    Missing { path: FullPath } => "missing: {path}";
+    PrefixFailed { code: String, log: Place } => "prefix creation FAILED (umu-run exit code {code}); log: {log}";
+    PrefixCreated { version: String } => "prefix created - Proton {version}";
+    UmuCodeAndLog { code: String, log: Place } => "(umu-run exit code {code}; log: {log})";
+    PrefixCasefoldOk => "drive_c is case-insensitive, like a prefix made by Steam";
+    PrefixCasefoldMissing { example: Place } => "drive_c (or users/steamuser) is NOT case-insensitive, but Steam's prefixes here are (e.g. {example})";
+    DontStartUndo => "Don't start the game with it. Undo:";
+    PrefixNoCasefoldHere => "drive_c is not case-insensitive - same as the other prefixes in this library";
+    NextRestoreSaves => "Next: restore saves (dry run first), then start the game from Steam";
+
+    // prefix casefold
+    GiveAppIds => "give one or more App IDs, or --all. Nothing changed.";
+    SkippingLibrary { library: Place } => "skipping library {library}: no prefix there has casefold (filesystem may not support it)";
+    NoPrefixInLibrary { appid: u64 } => "{appid}: no prefix found in its Steam library - skipped";
+    AppIdAndPlace { appid: u64, place: Place } => "{appid} · {place}";
+    RebuildUmuPrefix { command: String } => "pfx is a symlink (umu-made prefix). Rebuild it with: {command}";
+    NoDriveC => "no drive_c in this prefix";
+    AlreadyCasefold => "already case-insensitive";
+    NamesClash => "these names differ only in upper/lower case and would clash:";
+    FilesSizeFree { files: u64, size: Bytes, free: Bytes } => "{files} files, {size} · free on this drive: {free}";
+    NoSpaceForCopy => "not enough free space for the temporary copy (needs its size + 1 GiB)";
+    WouldFix => "would fix (dry run)";
+    CasefoldFixed { place: Place } => "fixed - old copy kept: {place}";
+    FixedAndProblems { fixed: u64, problems: u64 } => "Fixed: {fixed}   Problems/skipped: {problems}";
+    StartFixedGames => "Start each fixed game once and check its saves. Then free the space of the old copies with:";
+    DryRunAddToFix { option: String, problems: u64 } => "Dry run only. Add {option} to fix. Problems/skipped: {problems}";
+    CasefoldNotOnHere { error: String } => "could not turn casefold on for a new folder here ({error}). Nothing changed for this prefix.";
+    BusyComparing => "comparing the copy with the original";
+    FixInterruptedCopy { copy: FullPath } => "interrupted during copy. Original drive_c untouched; unfinished copy: {copy} (safe to delete)";
+    FixCopyError { copy: FullPath } => "copy error. Original drive_c untouched; partial copy: {copy} (safe to delete)";
+    FixInterruptedCompare { copy: FullPath } => "interrupted while comparing. Original drive_c untouched; copy: {copy} (safe to delete)";
+    FixFileDiffers { file: String, copy: FullPath } => "the copy does not match the original ({file}). Original drive_c untouched; copy: {copy} (safe to delete)";
+    FixListDiffers { copy: FullPath } => "the copy does not match the original (different files). Original drive_c untouched; copy: {copy} (safe to delete)";
+    FixNotInherited { copy: FullPath } => "subfolders did not inherit casefold. Original drive_c untouched; copy: {copy} (safe to delete)";
+    FixRenameFailed { error: String, copy: FullPath } => "could not rename drive_c ({error}). Original untouched; copy: {copy} (safe to delete)";
+    FixSwapPutBack { error: String, copy: FullPath } => "could not move the new drive_c into place ({error}); original put back. Copy: {copy}";
+    FixSwapFailed { error: String, problem: String, copy: FullPath } => "could not move the new drive_c into place ({error}); {problem}. Copy: {copy}";
+
     // saves on a Windows drive
     WindowsNoUsersFolder { folder: FullPath } => "no readable Users folder in {folder} - give the folder where the Windows drive (C:) is mounted";
     WindowsNoSuchUser { user: String, found: String } => "no Windows user '{user}' there (found: {found})";
