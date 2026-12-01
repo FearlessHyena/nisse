@@ -359,8 +359,8 @@ messages! {
     KindUnknown => "(type unknown - not in the manifest)";
     SettingsFile => "settings file (--saves-only)";
     MissingInBackup { file: FullPath } => "missing in backup: {file}";
-    SamePlaceTaken => "another file of this backup already goes to the same place";
-    TodoSamePlace { game: String } => "{game}: several backed-up files belong in the same place; only the first was used (see above)";
+    SamePlaceTaken => "other files here belong in the same place and differ - none of them is copied";
+    TodoSamePlace { game: String } => "{game}: several different files belong in the same place; none of them was copied (see above)";
     CopyFileTo { file: String, place: FullPath } => "{file}  → {place}";
     OldFileKept => "old file kept as .before-ludusavi";
     OneIdentical => "1 file already identical";
@@ -471,6 +471,7 @@ messages! {
     GameFolderNotOnDrive { game: String, appid: u64 } => "{game} ({appid}): its folder is not on the Windows drive";
     GameFolderEmpty { game: String, appid: u64 } => "{game} ({appid}): its folder is empty";
     GameLabel { game: String, appid: u64 } => "{game} ({appid})";
+    GameFolderNameTaken { game: String, appid: u64 } => "{game} ({appid}): another game above has a folder of the same name with its own files - not copied";
     NothingToCopy => "Nothing to copy.";
     ToCopyAndFree { size: Bytes, free: Bytes } => "to copy: {size} · free: {free}";
     NotEnoughSpace { needed: Bytes, free: Bytes } => "not enough space: needs {needed} plus 1G to spare, but {free} is free. Choose fewer games or another library. Nothing copied.";

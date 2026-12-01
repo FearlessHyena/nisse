@@ -11,11 +11,22 @@ pub static INTERRUPTED: AtomicBool = AtomicBool::new(false);
 
 /// Ctrl+C sets a flag instead of killing us, so every command can clean up / roll back.
 pub fn install_ctrlc() {
-    let _ = ctrlc::set_handler(|| INTERRUPTED.store(true, Ordering::SeqCst));
+    let _ = ctrlc::set_handler(cancel);
 }
 
 pub fn interrupted() -> bool {
     INTERRUPTED.load(Ordering::SeqCst)
+}
+
+/// A new command starts: a cancel of an earlier one doesn't count for it. (A program runs one command
+/// at a time.)
+pub fn reset_interrupted() {
+    INTERRUPTED.store(false, Ordering::SeqCst);
+}
+
+/// Cancel the running command, like Ctrl+C does.
+pub fn cancel() {
+    INTERRUPTED.store(true, Ordering::SeqCst);
 }
 
 pub fn stamp() -> String {

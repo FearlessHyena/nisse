@@ -201,12 +201,42 @@ impl Manifest {
         Some(re)
     }
 
-    /// Does the part of the path before the match look like `hint`? (No hint: anything does.)
-    fn hint_ok(&self, hint: Option<&str>, before: &str) -> bool {
-        hint.is_none_or(|h| {
-            self.regex(format!("(?i){h}"))
-                .is_some_and(|re| re.is_match(before))
-        })
+    /// Where in a Windows path (at which "/") a rule matches, and the length of the matching part.
+    ///
+    /// `rx` is the rule's part after the placeholder as a regex, `rest` the same as written. What
+    /// comes before the match must look like the placeholder's folder. A folder that may be anywhere
+    /// (Documents, Steam) counts as found where it has its usual name; otherwise at the first
+    /// match, but only for rules that name something: a bare wildcard would match anywhere.
+    fn find(&self, rx: &str, rest: &str, placeholder: &str, path: &str) -> Option<(usize, usize)> {
+        let re = self.regex(format!(r"(?i)^/({rx})(/.*)?$"))?;
+        let mut hits = path.match_indices('/').filter_map(|(i, _)| {
+            let len = re.captures(&path[i..])?.get(1)?.len();
+            Some((i, len))
+        });
+        let looks_like = |hint: &str, i: usize| {
+            self.regex(format!("(?i){hint}"))
+                .is_some_and(|h| h.is_match(&path[..i]))
+        };
+        let hint = match placeholder {
+            "<base>" => Some(r"/steamapps/common$"),
+            _ => pfx_hint(placeholder),
+        };
+        if let Some(hint) = hint {
+            return hits.find(|(i, _)| looks_like(hint, *i));
+        }
+        let usual = match placeholder {
+            "<winDocuments>" => r"/(My )?Documents$",
+            _ => r"/Steam$",
+        };
+        let hits: Vec<_> = hits.collect();
+        if let Some(hit) = hits.iter().find(|(i, _)| looks_like(usual, *i)) {
+            return Some(*hit);
+        }
+        let names_something = !rest.starts_with("**")
+            && rest.split('/').any(|part| {
+                part.contains(|c: char| c.is_alphanumeric()) && !part.starts_with(['<', '*'])
+            });
+        hits.into_iter().next().filter(|_| names_something)
     }
 
     pub fn steam_ids(&self, name: &str) -> &[u64] {
@@ -274,17 +304,10 @@ impl Manifest {
             let Some(rx) = rest_regex(rest, installdir) else {
                 continue;
             };
-            let Some(re) = self.regex(format!(r"(?i)/({rx})(/.*)?$")) else {
+            let Some((start, len)) = self.find(&rx, rest, ph, win_path) else {
                 continue;
             };
-            let Some(hit) = re.captures(win_path) else {
-                continue;
-            };
-            let m0 = hit.get(0).unwrap();
-            if !self.hint_ok(pfx_hint(ph), &win_path[..m0.start()]) {
-                continue;
-            }
-            let tail = &win_path[m0.start() + 1..];
+            let tail = &win_path[start + 1..];
             let base_path = match base.strip_prefix("U") {
                 Some(r) => prefix
                     .join("drive_c/users/steamuser")
@@ -293,7 +316,6 @@ impl Manifest {
                     .join("drive_c")
                     .join(base.trim_start_matches('C').trim_start_matches('/')),
             };
-            let len = hit.get(1).unwrap().as_str().len();
             if best.as_ref().is_none_or(|b| len > b.0) {
                 best = Some((
                     len,
@@ -332,22 +354,9 @@ impl Manifest {
                 }
                 rx = format!("{}/{}", regex::escape(installdir), rx);
             }
-            let Some(re) = self.regex(format!(r"(?i)/({rx})(/.*)?$")) else {
+            let Some((_, len)) = self.find(&rx, rest, ph, &p) else {
                 continue;
             };
-            let Some(hit) = re.captures(&p) else { continue };
-            let m0 = hit.get(0).unwrap();
-            let hint = if ph == "<base>" {
-                Some(r"/steamapps/common$")
-            } else if ph == "<root>" {
-                None
-            } else {
-                pfx_hint(ph)
-            };
-            if !self.hint_ok(hint, &p[..m0.start()]) {
-                continue;
-            }
-            let len = hit.get(1).unwrap().as_str().len();
             if best.as_ref().is_none_or(|b| len > b.0) {
                 best = Some((len, rule.tags.iter().cloned().collect()));
             }
@@ -547,6 +556,52 @@ mod tests {
         assert!(
             m.target("No", "C:/Windows/h/1", Path::new("/p"), "")
                 .is_none()
+        );
+    }
+
+    #[test]
+    fn rules_starting_with_a_wildcard() {
+        let m = manifest(
+            r#"
+"Deep": {files: {"<winDocuments>/**/x.sav": {tags: [save]}}}
+"Any": {files: {"<winDocuments>/*": {tags: [save]}}}
+"Home": {files: {"<winAppData>/**/y.sav": {tags: [config]}}}
+"Named": {files: {"<winDocuments>/*/z.sav": {tags: [save]}}}
+"#,
+        );
+        let place = |game: &str, win: &str| {
+            m.target(game, win, Path::new("/p"), "")
+                .map(|(t, _)| t.display().to_string())
+        };
+        let user = "/p/drive_c/users/steamuser";
+        let some = |s: &str| Some(format!("{user}/{s}"));
+        assert_eq!(
+            place("Deep", "C:/Users/alex/Documents/Foo/Bar/x.sav"),
+            some("Documents/Foo/Bar/x.sav")
+        );
+        assert_eq!(
+            place("Deep", "C:/Users/alex/OneDrive/Documents/x.sav"),
+            some("Documents/x.sav")
+        );
+        assert_eq!(
+            place("Any", "C:/Users/alex/Documents/Foo/1.sav"),
+            some("Documents/Foo/1.sav")
+        );
+        // nothing says where Documents would be: left to the other rules
+        assert_eq!(place("Deep", "E:/Moved/Foo/x.sav"), None);
+        assert_eq!(place("Any", "E:/Moved/Foo/1.sav"), None);
+        assert_eq!(
+            place("Named", "E:/Moved/Foo/z.sav"),
+            some("Documents/Foo/z.sav")
+        );
+        assert_eq!(
+            place("Home", "C:/Users/alex/AppData/Roaming/A/B/y.sav"),
+            some("AppData/Roaming/A/B/y.sav")
+        );
+        assert!(
+            m.file_tags("Home", "C:/Users/alex/AppData/Roaming/A/B/y.sav", "")
+                .unwrap()
+                .contains("config")
         );
     }
 

@@ -173,7 +173,7 @@ fn run_logged(o: &Options) -> Result<i32> {
             file: file.as_path().into(),
         }
         .into();
-        if undone.contains(file.as_path()) {
+        if undone.contains(&(file.as_path(), kept.as_deref())) {
             ui::same(Text::list(
                 Join::Wide,
                 vec![name, Text::from(Msg::UndoAlready).tone(Tone::Faint)],
@@ -255,12 +255,15 @@ fn run_logged(o: &Options) -> Result<i32> {
     Ok(i32::from(left > 0))
 }
 
-/// Files of this run that an earlier undo already put back.
-fn undone_files<'a>(runs: &'a [Run], id: &str) -> HashSet<&'a Path> {
+/// What an earlier undo of this run already put back: file and kept copy. (One run can have changed the
+/// same file twice, each time keeping another copy.)
+fn undone_files<'a>(runs: &'a [Run], id: &str) -> HashSet<(&'a Path, Option<&'a Path>)> {
     runs.iter()
         .flat_map(|r| &r.changes)
         .filter_map(|c| match c {
-            Change::SaveUndone { run, file, .. } if run == id => Some(file.as_path()),
+            Change::SaveUndone {
+                run, file, back, ..
+            } if run == id => Some((file.as_path(), back.as_deref())),
             _ => None,
         })
         .collect()
@@ -346,6 +349,39 @@ mod tests {
         );
         fs::remove_file(&t.file).unwrap();
         assert_eq!(plan(&t.file, None, Some(&t.sha)), Plan::Nothing);
+    }
+
+    #[test]
+    fn undone_means_this_copy() {
+        use crate::runlog::Header;
+        let run = Run {
+            id: "u".into(),
+            header: Header {
+                version: 1,
+                nisse: "0".into(),
+                command: "undo".into(),
+                started: "x".into(),
+            },
+            changes: vec![Change::SaveUndone {
+                run: "r".into(),
+                game: "G".into(),
+                appid: 1,
+                file: "/s".into(),
+                aside: None,
+                back: Some("/s.before-ludusavi-2".into()),
+            }],
+            end: None,
+            damaged: 0,
+        };
+        let runs = [run];
+        let undone = undone_files(&runs, "r");
+        let has = |kept: &str| undone.contains(&(Path::new("/s"), Some(Path::new(kept))));
+        assert!(has("/s.before-ludusavi-2"));
+        assert!(
+            !has("/s.before-ludusavi"),
+            "the other copy isn't undone yet"
+        );
+        assert!(undone_files(&runs, "other").is_empty());
     }
 
     #[test]

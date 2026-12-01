@@ -229,12 +229,16 @@ pub fn command(cmd: impl Display) {
     println!("    {}", style(cmd).cyan());
 }
 
-/// Shown while something slow runs; ends with `finish_and_clear`.
+/// Shown while something slow runs, until it is dropped (so also if an error ends it early).
 pub struct Spinner(Option<ProgressBar>);
 
 impl Spinner {
-    pub fn finish_and_clear(self) {
-        match self.0 {
+    pub fn finish_and_clear(self) {}
+}
+
+impl Drop for Spinner {
+    fn drop(&mut self) {
+        match &self.0 {
             Some(pb) => pb.finish_and_clear(),
             None => {
                 report::send(|| Event::Idle);
@@ -294,7 +298,11 @@ impl Progress {
         });
     }
 
-    pub fn finish(self) {
+    pub fn finish(self) {}
+}
+
+impl Drop for Progress {
+    fn drop(&mut self) {
         match &self.bar {
             Some(b) => b.finish_and_clear(),
             None => {

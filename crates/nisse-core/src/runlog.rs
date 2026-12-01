@@ -131,6 +131,7 @@ pub(crate) fn start(command: &'static str) -> Guard {
     CURRENT.with_borrow_mut(|c| {
         let owner = c.is_none();
         if owner {
+            util::reset_interrupted();
             *c = Some(Current {
                 command,
                 file: None,

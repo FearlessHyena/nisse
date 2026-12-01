@@ -334,7 +334,19 @@ check "backup name that leaves its folder is refused" "[[ $rc == 1 && \$(cat $OO
 rsetup; sed -i 's/  - name: "."/  - name: "backup-1.zip"/' "$W/bk/Of Orcs And Men/mapping.yaml"; R --only "Of Orcs And Men"; rc=$?
 check "zip backup: says so" "[[ $rc == 1 ]] && grep -q 'zip backups are not supported' $W/out"
 rsetup; backup "Of Orcs And Men" "C:/Users/alex/AppData/Roaming/OOAM/s.sav" one "" "D:/Moved/AppData/Roaming/OOAM/s.sav" two "C:/x"; mkdir -p "$W/bk/Of Orcs And Men/drive-D/Moved/AppData/Roaming/OOAM"; echo two > "$W/bk/Of Orcs And Men/drive-D/Moved/AppData/Roaming/OOAM/s.sav"; R --only "Of Orcs And Men" --apply
-check "two backed-up files for one place: first one used, reported" "[[ \$(cat $OO/s.sav) == one && \$(cat $OO/s.sav.before-ludusavi) == old && ! -e $OO/s.sav.before-ludusavi-2 ]] && grep -q 'several backed-up files' $W/out"
+check "two different files for one place: none is copied, reported" "[[ \$(cat $OO/s.sav) == old && ! -e $OO/s.sav.before-ludusavi ]] && grep -q 'several different files' $W/out"
+echo one > "$W/bk/Of Orcs And Men/drive-D/Moved/AppData/Roaming/OOAM/s.sav"; R --only "Of Orcs And Men" --apply
+check "  ... the same contents twice: copied" "[[ \$(cat $OO/s.sav) == one ]] && ! grep -q 'several different files' $W/out"
+rsetup; mkdir -p "$C/241260/pfx"; (cd "$W" && "$BIN" restore bk --manifest "$W/manifest.yaml" --only "Sherlock Holmes: Crimes & Punishments" --apply > "$W/out" 2>&1); rc=$?
+check "relative backup path: upper/lower case is matched too" "[[ $rc == 0 ]] && ! grep -q 'missing in backup' $W/out && [[ -f '$C/241260/pfx/$U/Documents/my games/Sherlock Holmes - Crimes and Punishments/SH7Game/2_SH7Save.sav' ]]"
+rsetup; echo reg > "$W/bk/Of Orcs And Men/registry.reg"; chmod 444 "$W/bk/Of Orcs And Men/registry.reg"; R --only "Of Orcs And Men" --apply; echo reg2 > "$W/bk/reg2"; cp -f "$W/bk/reg2" "$W/bk/Of Orcs And Men/registry.reg"; chmod 444 "$W/bk/Of Orcs And Men/registry.reg"; R --only "Of Orcs And Men" --apply; rc=$?
+check "registry file from a read-only backup: second run works, the first one is kept" "[[ $rc == 0 && \$(cat $HOME/.local/state/nisse/registry/216910.reg) == reg2 ]] && cat $HOME/.local/state/nisse/registry/216910.reg.before-* | grep -qx reg"
+rsetup; backup "Orcs Again" "C:/Users/alex/AppData/Roaming/OOAM2/s.sav" x ""; echo '"Orcs Again": {files: {"<winAppData>/OOAM2": {tags: [save]}}, steam: {id: 216910}}' >> "$W/manifest.yaml"; echo A > "$W/bk/Of Orcs And Men/registry.reg"; echo B > "$W/bk/Orcs Again/registry.reg"; rm -rf "$HOME/.local/state/nisse/registry"; R --only "Of Orcs And Men" "Orcs Again" --apply
+check "two entries with one App ID: both registry files are there" "[[ \$(cat $HOME/.local/state/nisse/registry/*.reg | sort | tr -d '\n') == AB ]]"
+rsetup; NOINHERIT=1 CHATTR_OK=1 R --only "The Witness" --create-prefix --proton "$W/otherproton" --apply; rc1=$?
+check "new prefix isn't case-insensitive: not left in place, nothing copied" "[[ $rc1 == 1 && ! -e $C/210970 ]] && ls -d $C/210970.failed-umu-* >/dev/null"
+rsetup; sed -i 's#"<winAppData>/OOAM"#"<winDocuments>/**/o.sav"#' "$W/manifest.yaml"; backup "Of Orcs And Men" "C:/Users/alex/Documents/OOAM/o.sav" doc ""; R --only "Of Orcs And Men" --apply
+check "rule that starts with a wildcard: save goes to the right folder" "[[ -f $C/216910/pfx/$U/Documents/OOAM/o.sav && ! -e $C/216910/pfx/$U/Documents/Users ]]"
 rsetup; echo 'Windows Registry' > "$W/bk/Of Orcs And Men/registry.reg"; R --only "Of Orcs And Men" --apply
 check "registry save goes to nisse's own folder, not /tmp" "[[ -f $HOME/.local/state/nisse/registry/216910.reg ]] && grep -q 'wine regedit $HOME/.local/state/nisse/registry/216910.reg' $W/out"
 check "after copying: hint to keep the backup and compare Steam Cloud saves" "grep -q 'Keep your Ludusavi backup' $W/out && grep -q 'Local' $W/out"
@@ -366,6 +378,8 @@ dsetup; RD --only "Of Orcs And Men" --path 'of orcs and men=C:\Users\alex\AppDat
 check "--path: files from there are copied to the same place in the prefix" "[[ $rc == 0 && -f $C/216910/pfx/$U/AppData/Local/Hidden/h.sav ]]"
 dsetup; RD --path 'Of Orcs And Men=../x' --apply; rc=$?
 check "--path that leaves the drive is refused" "[[ $rc == 1 && \$(cat $OO/s.sav) == old ]] && grep -q 'not a path on the Windows drive' $W/out"
+dsetup; DS="$WD/Users/alex/Documents/My Games/Sherlock Holmes - Crimes and Punishments/SH7Game"; mkdir -p "$DS"; echo stale > "$DS/1.sav"; RD --only "Sherlock Holmes: Crimes & Punishments" --apply
+check "a save in Documents and another one in OneDrive: none is copied, reported" "[[ ! -e '$C/241260/pfx/$U/Documents/my games/Sherlock Holmes - Crimes and Punishments/SH7Game/1.sav' ]] && grep -q 'several different files' $W/out"
 dsetup; mkdir "$WD/Users/Robin"; RD; rc=$?
 check "several Windows users: asks for --user" "[[ $rc == 1 ]] && grep -q -- '--user: Robin, alex' $W/out"
 RD --user ALEX; rc=$?
@@ -412,6 +426,10 @@ MG 500001 --to "$L2" --apply; rc=$?
 check "  ... second run: already on Linux" "[[ $rc == 0 ]] && grep -q 'already on Linux' $W/out"
 msetup; MG 500002 500003 --to "$L2" --apply; rc=$?
 check "two games share a folder: copied once, both added" "[[ $rc == 0 && -f $LC/Beta/b.exe && -f $L2/steamapps/appmanifest_500002.acf && -f $L2/steamapps/appmanifest_500003.acf ]]"
+msetup; GS2="$WG/Other/steamapps"; mkdir -p "$GS2/common/Beta"; echo other > "$GS2/common/Beta/only-here"; sed 's/500002/500009/; s/"name" "Beta"/"name" "Beta Two"/' "$GS/appmanifest_500002.acf" > "$GS2/appmanifest_500009.acf"; MG 500002 500009 --to "$L2" --apply; rc=$?
+check "same folder name in another Windows library: not taken for the same folder" "[[ $rc == 1 && \$(ls $L2/steamapps/appmanifest_50000[29].acf | wc -l) == 1 ]] && grep -q 'folder of the same name' $W/out"
+msetup; GS2="$WG/Aaa/steamapps"; mkdir -p "$GS2"; cp "$GS/appmanifest_500002.acf" "$GS2/"; MG 500002 --to "$L2" --apply; rc=$?
+check "leftover manifest in another Windows library doesn't hide the game" "[[ $rc == 0 && -f $LC/Beta/b.exe ]]"
 msetup; mkdir -p "$LC/Beta"; echo mine > "$LC/Beta/b.exe"; MG 500002 500003 --to "$L2" --apply; rc=$?
 check "a different folder is already there: untouched, not added (nor the game sharing it)" "[[ $rc == 1 && \$(cat $LC/Beta/b.exe) == mine && ! -e $L2/steamapps/appmanifest_500002.acf && ! -e $L2/steamapps/appmanifest_500003.acf ]]"
 msetup; cp -a "$GS/common/Beta" "$LC/Beta"; MG 500002 --to "$L2" --apply; rc=$?
@@ -479,6 +497,12 @@ check "kept file is missing: restored save stays" "[[ $rc == 1 && \$(cat $OO/s.s
 usetup; id1=$id; echo newer > "$W/bk/Of Orcs And Men/drive-C/Users/alex/AppData/Roaming/OOAM/s.sav"; sleep 1.1; R --only "Of Orcs And Men" --apply; id2=$(last_run restore); id2="${id2%.jsonl}"
 UN "$id1" --apply; check "two restores: the older one can't be undone first" "[[ \$(cat $OO/s.sav) == newer ]]"
 UN "$id2" --apply; UN "$id1" --apply; check "  ... newest first, then the older one: back to the start" "[[ \$(cat $OO/s.sav) == old ]]"
+rsetup; rm -rf "$RUNS"; backup "Orcs Again" "C:/Users/alex/AppData/Roaming/OOAM/s.sav" second ""; echo '"Orcs Again": {files: {"<winAppData>/OOAM": {tags: [save]}}, steam: {id: 216910}}' >> "$W/manifest.yaml"; R --only "Of Orcs And Men" "Orcs Again" --apply; id=$(last_run restore); id="${id%.jsonl}"
+# as if an undo had been stopped after the newer of the two changes to this file
+mv "$OO/s.sav" "$OO/s.sav.undone-x"; mv "$OO/s.sav.before-ludusavi-2" "$OO/s.sav"
+printf '{"version":1,"nisse":"0","command":"undo","started":"2026-01-01T00:00:00+00:00"}\n{"change":"save_undone","run":"%s","game":"Orcs Again","appid":216910,"file":"%s","aside":null,"back":"%s"}\n' "$id" "$OO/s.sav" "$OO/s.sav.before-ludusavi-2" > "$RUNS/20260101-000000-undo.jsonl"
+UN "$id" --apply
+check "one run changed a file twice, undo was stopped in between: it continues" "[[ \$(cat $OO/s.sav) == old ]]"
 usetup; chmod 555 "$OO"; UN "$id" --apply; rc=$?; chmod 755 "$OO"
 check "can't rename: nothing changed for that save, exit 1" "[[ $rc == 1 && \$(cat $OO/s.sav) == new && \$(cat $OO/s.sav.before-ludusavi) == old ]]"
 usetup; sed -i 's#"kept":"[^"]*before-ludusavi"#"kept":"/etc/passwd"#' "$RUNS/$id.jsonl"; UN "$id" --apply; rc=$?

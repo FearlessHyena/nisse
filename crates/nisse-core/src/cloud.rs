@@ -105,10 +105,13 @@ pub fn run(o: &Options) -> Result<i32> {
             folder: o.backup.as_path().into()
         });
     }
+    util::reset_interrupted();
+    // absolute, so that upper/lower case can be matched (see ci_path)
+    let backup = std::path::absolute(&o.backup).unwrap_or_else(|_| o.backup.clone());
     let steam = Steam::locate()?;
     let man = Manifest::load(&Manifest::locate(o.manifest.as_deref())?)?;
     ui::title("cloud-check");
-    ui::kv(Msg::LabelBackup, util::tilde(&o.backup));
+    ui::kv(Msg::LabelBackup, util::tilde(&backup));
     ui::kv(Msg::LabelComparedWith, Msg::CloudListFromLastSync);
     let accounts: Vec<PathBuf> = fs::read_dir(steam.root.join("userdata"))
         .map(|rd| {
@@ -129,7 +132,7 @@ pub fn run(o: &Options) -> Result<i32> {
     let only: BTreeSet<String> = o.only.iter().map(|s| s.to_lowercase()).collect();
     let mut seen = BTreeSet::new();
     let mut failed = false;
-    let mut entries: Vec<PathBuf> = fs::read_dir(&o.backup)
+    let mut entries: Vec<PathBuf> = fs::read_dir(&backup)
         .with_context(|| Msg::Reading {
             file: o.backup.as_path().into(),
         })?

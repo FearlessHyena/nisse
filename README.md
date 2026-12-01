@@ -64,6 +64,9 @@ files that are unchanged since; the restored ones are set aside as `*.undone-<ti
 Keep the Ludusavi backup until you've started each game once and seen its saves. Zip backups and
 Ludusavi's differential backups are not supported (the latest full backup is used).
 
+If different files belong in the same place (e.g. an old save in Documents and a newer one in OneDrive),
+none of them is copied; they are listed so you can decide.
+
 Exit codes: 0 all done, 1 something failed, 2 prefix created but not case-insensitive like Steam's,
 130 interrupted.
 

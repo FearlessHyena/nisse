@@ -286,12 +286,14 @@ fn create_logged(o: &CreateOptions) -> i32 {
             .tone(Tone::Faint),
         ],
     ));
-    runlog::record(Change::PrefixCreated {
-        game: game.name.clone(),
-        appid: o.appid,
-        place: compat.clone(),
-        kept: old.clone(),
-    });
+    let created = || {
+        runlog::record(Change::PrefixCreated {
+            game: game.name.clone(),
+            appid: o.appid,
+            place: compat.clone(),
+            kept: old.clone(),
+        })
+    };
     let cf = util::has_casefold(&drive_c) && util::has_casefold(&drive_c.join("users/steamuser"));
     if cf {
         ui::ok(Msg::PrefixCasefoldOk);
@@ -299,6 +301,12 @@ fn create_logged(o: &CreateOptions) -> i32 {
         ui::warn(Msg::PrefixCasefoldMissing {
             example: r.as_path().into(),
         });
+        if o.nested {
+            // Left in place, the next restore would take it for a good one.
+            rollback(&old);
+            return 1;
+        }
+        created();
         ui::line(Msg::DontStartUndo);
         let aside = util::with_suffix(&compat, &format!(".failed-umu-{}", util::stamp()));
         match &old {
@@ -319,6 +327,7 @@ fn create_logged(o: &CreateOptions) -> i32 {
     } else {
         ui::info(Msg::PrefixNoCasefoldHere);
     }
+    created();
     if !o.nested {
         ui::gap();
         ui::line(Text::from(Msg::NextRestoreSaves).tone(Tone::Strong));

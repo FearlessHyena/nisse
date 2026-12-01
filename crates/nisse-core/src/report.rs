@@ -386,6 +386,25 @@ mod tests {
     }
 
     #[test]
+    fn busy_ends_with_an_early_return_too() {
+        let got = Rc::new(RefCell::new(Vec::new()));
+        let sink = got.clone();
+        with_reporter(
+            move |e| sink.borrow_mut().push(e),
+            || {
+                let failing = || -> Result<(), ()> {
+                    let _sp = ui::spinner("slow");
+                    let _bar = ui::progress("bytes", 10);
+                    Err(())
+                };
+                assert!(failing().is_err());
+            },
+        );
+        let idle = got.borrow().iter().filter(|e| **e == Event::Idle).count();
+        assert_eq!(idle, 2);
+    }
+
+    #[test]
     fn reporter_is_removed_after_a_panic_too() {
         let r = std::panic::catch_unwind(|| with_reporter(|_: Event| {}, || panic!("test")));
         assert!(r.is_err() && !send(|| Event::Idle));

@@ -362,7 +362,8 @@ fn run_inner(o: Options) -> Result<(i32, String)> {
 
 fn run_logged(o: Options) -> Result<(i32, String)> {
     let from = match &o.source {
-        Source::Backup(p) => p.clone(),
+        // absolute, so that upper/lower case can be matched (see ci_path)
+        Source::Backup(p) => std::path::absolute(p).unwrap_or_else(|_| p.clone()),
         Source::Drive(d) => std::path::absolute(&d.root).unwrap_or_else(|_| d.root.clone()),
     };
     let drive = match &o.source {
@@ -647,7 +648,27 @@ fn run_logged(o: Options) -> Result<(i32, String)> {
         }
 
         let mut missing_prefix = false;
-        // Destinations already used for this game (lower case: Windows names are case-insensitive).
+        let key = |dst: &Path| dst.to_string_lossy().to_lowercase(); // Windows ignores case
+        // Where this game's files go, and from where. Normally one file per place.
+        let mut sources: HashMap<String, Vec<PathBuf>> = HashMap::new();
+        for wp in &files {
+            let target = target_for(
+                wp,
+                prefix.as_deref(),
+                game,
+                &steam.root,
+                winuser.as_deref(),
+                &name,
+                &man,
+            );
+            if let (Some(src), Ok((dst, _))) = (source_of(&gdir, &bname, &drives, wp), target) {
+                let src = if src.is_file() { src } else { ci_path(&src) };
+                let from = sources.entry(key(&ci_path(&dst))).or_default();
+                if src.is_file() && !from.contains(&src) {
+                    from.push(src);
+                }
+            }
+        }
         let mut taken: HashSet<String> = HashSet::new();
         let mut clashing = false;
         let same_before = totals.same;
@@ -732,13 +753,22 @@ fn run_logged(o: Options) -> Result<(i32, String)> {
                 });
                 continue;
             }
-            if !taken.insert(dst.to_string_lossy().to_lowercase()) {
+            // Which of several different files is the right one can't be known from here.
+            let others = sources.get(&key(&dst)).map_or(&[][..], Vec::as_slice);
+            if others
+                .iter()
+                .any(|o| *o != src && !util::same_file(o, &src))
+            {
                 totals.skipped += 1;
                 clashing = true;
                 ui::skip(Text::list(
                     Join::Wide,
                     vec![wp.into(), Text::from(Msg::SamePlaceTaken).tone(Tone::Faint)],
                 ));
+                continue;
+            }
+            if !taken.insert(key(&dst)) {
+                totals.same += 1; // the same contents twice in the backup
                 continue;
             }
             if dst.is_file() && util::same_file(&src, &dst) {
@@ -868,6 +898,7 @@ fn run_logged(o: Options) -> Result<(i32, String)> {
     if !regs.is_empty() {
         ui::heading(Msg::HeadingRegistry);
         ui::line(Text::from(Msg::RegistryHowTo).tone(Tone::Faint));
+        let mut used: HashSet<u64> = HashSet::new();
         for (name, appid, rp) in &regs {
             if rp.extension().is_some_and(|e| e == "yaml") {
                 let msg = Msg::RegistryOldFormat {
@@ -877,9 +908,17 @@ fn run_logged(o: Options) -> Result<(i32, String)> {
                 ui::bullet(Text::from(msg).tone(Tone::Caution));
             } else {
                 let dir = util::state_dir()?.join("registry");
-                let safe = dir.join(format!("{appid}.reg"));
+                let safe = dir.join(if used.insert(*appid) {
+                    format!("{appid}.reg")
+                } else {
+                    let name: String = name
+                        .chars()
+                        .map(|c| if c.is_alphanumeric() { c } else { '_' })
+                        .collect();
+                    format!("{appid}-{name}.reg")
+                });
                 if o.apply
-                    && let Err(e) = fs::create_dir_all(&dir).and_then(|()| fs::copy(rp, &safe))
+                    && let Err(e) = put_registry(rp, &safe)
                 {
                     ui::fail(Msg::CouldNotWriteFor {
                         game: name.clone(),
@@ -919,6 +958,23 @@ fn run_logged(o: Options) -> Result<(i32, String)> {
         i32::from(totals.failed > 0)
     };
     Ok((code, json))
+}
+
+/// Copy an exported registry file into Nisse's own folder, with normal permissions (the backup may be
+/// read-only). Another one that is there already is kept.
+fn put_registry(src: &Path, dst: &Path) -> std::io::Result<()> {
+    if util::same_file(src, dst) {
+        return Ok(());
+    }
+    if let Some(dir) = dst.parent() {
+        fs::create_dir_all(dir)?;
+    }
+    let text = fs::read(src)?;
+    if dst.symlink_metadata().is_ok() {
+        let kept = util::with_suffix(dst, &format!(".before-{}", util::stamp()));
+        util::rename(dst, &util::unique(kept))?;
+    }
+    fs::write(dst, text)
 }
 
 /// `wine regedit` through protontricks. Its -c text is run by a shell, so the path is quoted again
@@ -1153,6 +1209,23 @@ mod tests {
             json_summary(true, false, &t, &["x".into()], &regs),
             r#"{"version":1,"applied":true,"interrupted":false,"copied":2,"identical":0,"old_kept":0,"skipped":0,"settings_skipped":0,"steam_records":0,"failed":0,"todo":["x"],"registry":[{"game":"A","appid":1,"file":"/r.reg"}]}"#
         );
+    }
+
+    #[test]
+    fn registry_files_from_a_read_only_backup() {
+        use std::os::unix::fs::PermissionsExt;
+        let d = tempfile::tempdir().unwrap();
+        let (src, dst) = (d.path().join("registry.reg"), d.path().join("r/1.reg"));
+        fs::write(&src, "one").unwrap();
+        fs::set_permissions(&src, fs::Permissions::from_mode(0o444)).unwrap();
+        put_registry(&src, &dst).unwrap();
+        put_registry(&src, &dst).unwrap(); // the same again: nothing to keep
+        assert_eq!(fs::read_dir(d.path().join("r")).unwrap().count(), 1);
+        let other = d.path().join("other.reg");
+        fs::write(&other, "two").unwrap();
+        put_registry(&other, &dst).unwrap();
+        assert_eq!(fs::read_to_string(&dst).unwrap(), "two");
+        assert_eq!(fs::read_dir(d.path().join("r")).unwrap().count(), 2);
     }
 
     #[test]

@@ -487,8 +487,11 @@ fn run_logged(o: &Options) -> Result<i32> {
     let mut all: Vec<WinGame> = Vec::new();
     for l in &libraries {
         for g in games(l) {
-            if !all.iter().any(|x| x.id == g.id) {
-                all.push(g);
+            match all.iter_mut().find(|x| x.id == g.id) {
+                None => all.push(g),
+                // a leftover manifest without its folder doesn't count
+                Some(x) if x.folder.is_none() && g.folder.is_some() => *x = g,
+                Some(_) => {}
             }
         }
     }
@@ -567,9 +570,15 @@ fn run_logged(o: &Options) -> Result<i32> {
                         continue;
                     }
                 };
-                let shared = jobs
-                    .iter()
-                    .any(|j| j.game.installdir.to_lowercase() == g.installdir.to_lowercase());
+                let same_name =
+                    |j: &&Job| j.game.installdir.to_lowercase() == g.installdir.to_lowercase();
+                let other = jobs.iter().find(same_name);
+                // The same name in another library is another folder, with files of its own.
+                if other.is_some_and(|j| j.src != src) {
+                    messages.push((true, Msg::GameFolderNameTaken { game, appid }.into()));
+                    continue;
+                }
+                let shared = other.is_some();
                 if !shared && state != State::NoManifest {
                     let unfinished = target.unfinished(&g);
                     need += list
