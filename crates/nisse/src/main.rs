@@ -1,8 +1,11 @@
-//! Command-line front end for the `nisse` library: argument parsing and exit codes only.
-//! All the work happens in the library (src/lib.rs), so a GUI such as Heinzel can reuse it.
+//! Command-line front end for the `nisse-core` library: argument parsing and exit codes only.
+//! All the work happens in the library (crates/nisse-core), so a GUI such as Heinzel can reuse it.
+
+// Doc comments here are help texts; <...> in them is not HTML.
+#![allow(rustdoc::invalid_html_tags)]
 
 use clap::{Parser, Subcommand};
-use nisse::{cloud, doctor, prefix, restore, ui, util, windrive};
+use nisse_core::{cloud, doctor, prefix, restore, ui, util, windrive};
 use std::path::PathBuf;
 
 #[derive(Parser)]

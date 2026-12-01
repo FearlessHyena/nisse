@@ -8,7 +8,7 @@ use indicatif::{ProgressBar, ProgressStyle};
 use std::fmt::Display;
 use std::time::Duration;
 
-pub const APP: &str = env!("CARGO_PKG_NAME");
+pub const APP: &str = "nisse";
 
 pub fn title(command: &str) {
     if report::send(|| Event::Title(command.into())) {

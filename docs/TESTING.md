@@ -5,9 +5,9 @@ All checks below must pass before a change is shared or committed.
 | Check | Command |
 |---|---|
 | Formatting | `cargo fmt --check` |
-| Lints | `cargo clippy --all-targets -- -D warnings` |
-| Docs | `RUSTDOCFLAGS="-D warnings" cargo doc --no-deps` |
-| Unit tests | `cargo test` |
+| Lints | `cargo clippy --workspace --all-targets -- -D warnings` |
+| Docs | `RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps` |
+| Unit tests | `cargo test --workspace` |
 | Mock tests | `cargo build --release && tests/fixtures/run.sh` |
 | Dependency audit (optional) | `cargo audit` (needs `cargo install cargo-audit --locked`) |
 

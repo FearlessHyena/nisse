@@ -1,0 +1,12 @@
+[package]
+name = "nisse"
+description = "Restore Windows game saves into Linux Steam/Proton prefixes, create prefixes without starting games, and keep them case-insensitive like Steam does"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+clap = { version = "4.6.7", features = ["derive", "wrap_help"] }
+console.workspace = true
+nisse-core = { path = "../nisse-core", version = "0.1.0" }
