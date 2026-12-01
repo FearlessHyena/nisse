@@ -154,6 +154,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         m.set_changing(false);
         m.invoke_start_now();
         draw("migrate-5-done")?;
+        m.invoke_restore_saves();
+        draw("migrate-6-saves")?;
     }
     Ok(())
 }

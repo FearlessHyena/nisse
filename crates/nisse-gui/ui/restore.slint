@@ -31,6 +31,8 @@ export global Restore {
     in property <float> progress: -1;
     in property <string> error;
     in property <string> hint;
+    // about the games this screen was opened for
+    in property <string> notice;
     in property <bool> checked;
     in property <[RestoreGame]> games;
     in property <int> hidden;
@@ -153,6 +155,7 @@ export component RestorePage inherits PageFrame {
         }
     }
     if Restore.error != "": Warning { text: Restore.error; }
+    if !Restore.done && Restore.checked && Restore.notice != "": Warning { text: Restore.notice; }
     if Restore.busy: Busy { }
     if !Restore.done && Restore.checked: Heading { text: @tr("Games"); }
     if !Restore.done && Restore.checked && Restore.games.length == 0: Body { text: @tr("This backup has no games that are installed here."); }

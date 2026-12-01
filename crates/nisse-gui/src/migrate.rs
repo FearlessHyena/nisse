@@ -3,7 +3,7 @@
 
 use crate::{
     App, CHOOSER, Data, DriveChoice, Migrate, MigrateGame, MigrateResult, Page, Shared,
-    TargetChoice, Tone, job, model, settings, steam,
+    TargetChoice, Tone, job, model, restore, settings, steam,
 };
 use nisse_core::migrate::{self, DriveGame, DriveState, GameOutcome, GameResult, Options, Report};
 use nisse_core::msg::Msg;
@@ -33,6 +33,8 @@ struct State {
     previewed: Option<Plan>,
     /// Copied in the last run, for "Verify in Steam".
     copied: Vec<u64>,
+    /// The games that the last run copied.
+    new_games: Vec<(u64, String)>,
 }
 
 /// Opens a link; Err = why not.
@@ -620,6 +622,8 @@ fn apply(app: &App) {
                         }
                     })
                     .collect();
+                let new = copied.iter().map(|g| (g.appid, g.name.clone()));
+                s.new_games = new.collect();
                 for g in &copied {
                     s.ticked.remove(&g.appid);
                 }
@@ -629,8 +633,20 @@ fn apply(app: &App) {
             show(app, s);
         });
         m.set_listed(false);
+        // its list of installed games is from before
+        restore::forget_games(app);
         app.global::<Data>().invoke_reload();
     });
+}
+
+/// To the saves of the games that were just copied.
+fn restore_saves(app: &App) {
+    let m = app.global::<Migrate>();
+    if busy(app) || !m.get_done() {
+        return;
+    }
+    let games = STATE.with_borrow(|s| s.new_games.clone());
+    restore::for_new_games(app, games);
 }
 
 /// After a run: keep the message if it was refused for lack of space.
@@ -699,6 +715,7 @@ pub(crate) fn connect(app: &App) {
         |app: &App, path: SharedString| use_drive(app, Path::new(path.as_str())),
         path
     );
+    on!(on_restore_saves, restore_saves);
     m.on_cancel(util::cancel);
 }
 

@@ -1,7 +1,7 @@
 //! The Migrate Games screen from start to end, without a window, on mock data. One test only: it sets
 //! environment variables, which count for the whole process.
 
-use nisse_gui::{App, Migrate, Shared};
+use nisse_gui::{App, Migrate, Page, Restore, Shared};
 use slint::platform::software_renderer::{MinimalSoftwareWindow, RepaintBufferType};
 use slint::platform::{Platform, WindowAdapter};
 use slint::{ComponentHandle, Model};
@@ -105,10 +105,58 @@ fn whole_flow() {
     }
     let huge = fs::File::create(wsa.join("common/Huge/huge.bin")).unwrap();
     huge.set_len(1 << 45).unwrap(); // takes no real space
+    // a backup, Proton and the tools to prepare games, for what comes after the migration
+    let mut manifest = String::new();
+    for (id, name) in [(1, "Alpha"), (3, "Here Already")] {
+        manifest += &format!(
+            "\"{name}\": {{files: {{\"<winAppData>/G{id}\": {{tags: [save]}}}}, steam: {{id: {id}}}}}\n"
+        );
+        put(
+            &root.join(format!("bk/g{id}/mapping.yaml")),
+            &format!(
+                "name: \"{name}\"\ndrives: {{drive-C: \"C:\"}}\nbackups:\n  - name: \".\"\n    files: {{\"C:/Users/alex/AppData/Roaming/G{id}/s.sav\": {{}}}}\n"
+            ),
+        );
+        let save = format!("bk/g{id}/drive-C/Users/alex/AppData/Roaming/G{id}/s.sav");
+        put(&root.join(save), &format!("backup {id}"));
+    }
+    put(&root.join("home/.config/ludusavi/manifest.yaml"), &manifest);
+    put(
+        &steam.join("config/config.vdf"),
+        r#""InstallConfigStore" { "Software" { "Valve" { "Steam" { "CompatToolMapping" { "0" { "name" "GE" } } } } } }"#,
+    );
+    let tool = steam.join("compatibilitytools.d/GE");
+    put(
+        &tool.join("compatibilitytool.vdf"),
+        r#""compatibilitytools" { "compat_tools" { "GE" { "install_path" "." } } }"#,
+    );
+    let script = |p: PathBuf, text: &str| {
+        put(&p, text);
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(&p, fs::Permissions::from_mode(0o755)).unwrap();
+    };
+    script(tool.join("proton"), "#!/bin/sh\n");
+    script(
+        root.join("bin/umu-run"),
+        "#!/bin/bash\nmkdir -p \"$WINEPREFIX/pfx/drive_c/users/steamuser\"; echo 11.0 > \"$WINEPREFIX/version\"\n",
+    );
+    script(root.join("bin/chattr"), "#!/bin/sh\nexit 1\n");
+    script(
+        root.join("bin/lsattr"),
+        "#!/bin/sh\necho \"--------------e------- $2\"\n",
+    );
+    let path = format!(
+        "{}:{}",
+        root.join("bin").display(),
+        std::env::var("PATH").unwrap()
+    );
     // SAFETY: the only test of this process, and no other thread is running yet that reads them.
     unsafe {
         std::env::set_var("HOME", root.join("home"));
         std::env::set_var("STEAM_ROOT", &steam);
+        std::env::set_var("PATH", path);
+        std::env::remove_var("STEAM_EXTRA_COMPAT_TOOLS_PATHS");
+        std::env::remove_var("XDG_CACHE_HOME");
         std::env::remove_var("XDG_STATE_HOME");
         std::env::remove_var("XDG_CONFIG_HOME");
     }
@@ -118,6 +166,13 @@ fn whole_flow() {
     let app = nisse_gui::create().unwrap();
     nisse_gui::load_now(&app);
     let m = app.global::<Migrate>();
+    let r = app.global::<Restore>();
+    r.invoke_use_path(root.join("bk").to_str().unwrap().into());
+    assert!(r.get_checked(), "{}", r.get_error());
+    assert!(
+        r.get_games().iter().all(|g| g.name != "Alpha"),
+        "not here yet"
+    );
     let drive_before = everything(&win);
     let here = || (everything(&steam), everything(&lib2));
     let before = here();
@@ -149,7 +204,7 @@ fn whole_flow() {
     );
     m.invoke_use_drive(steam.to_str().unwrap().into());
     assert!(m.get_error().contains("same place"));
-    assert!(m.get_drive().is_empty() && settings().is_err());
+    assert!(m.get_drive().is_empty() && !settings().unwrap().contains("windows_drive"));
 
     // the drive: what can be copied, what is hidden
     CHOICE.set(win.clone()).unwrap();
@@ -251,6 +306,57 @@ fn whole_flow() {
     // pressing Start again repeats nothing
     m.invoke_start_now();
     assert_eq!(logs(), 1);
+
+    // to the saves: a preview of the copied games only, prepared first; nothing is changed by it
+    assert!(!r.get_checked(), "that list was from before");
+    let now = here();
+    app.global::<Shared>().set_busy(true);
+    m.invoke_restore_saves();
+    assert!(app.get_page() != Page::Restore);
+    app.global::<Shared>().set_busy(false);
+    m.invoke_restore_saves();
+    assert!(app.get_page() == Page::Restore);
+    assert!(r.get_previewed() && r.get_prepare(), "{}", r.get_error());
+    let listed = r.get_games();
+    let chosen = listed
+        .iter()
+        .filter(|g| g.ticked)
+        .map(|g| g.name.to_string());
+    assert_eq!(chosen.collect::<Vec<_>>(), ["Alpha"]);
+    assert_eq!((r.get_preview().row_count(), r.get_preview_files()), (1, 1));
+    assert!(here() == now && logs() == 1 && !r.get_done());
+    assert!(r.get_notice().is_empty(), "{}", r.get_notice());
+    // another way there: "prepare" is off again, and nothing is previewed
+    app.global::<nisse_gui::Game>().invoke_open("3".into());
+    app.global::<nisse_gui::Game>().invoke_restore_saves();
+    assert!(!r.get_prepare() && !r.get_previewed());
+    // pressing Restore is what does it
+    m.invoke_restore_saves();
+    r.invoke_restore_now();
+    assert!(
+        r.get_done() && r.get_result_failed() == 0,
+        "{}",
+        r.get_error()
+    );
+    let save = "steamapps/compatdata/1/pfx/drive_c/users/steamuser/AppData/Roaming/G1/s.sav";
+    assert_eq!(fs::read_to_string(lib2.join(save)).unwrap(), "backup 1");
+    assert!(!steam.join("steamapps/compatdata/3").exists());
+    assert!(!r.get_prepare(), "only for these games");
+    assert_eq!(logs(), 2);
+    // a game that the backup doesn't have is named, also after the preview; and the user's own choice stays
+    fs::rename(root.join("bk/g1"), root.join("away")).unwrap();
+    m.invoke_restore_saves();
+    assert!(r.get_notice().contains("no saves for Alpha") && !r.get_previewed());
+    r.invoke_options_changed(); // the user's own choice from now on
+    assert!(r.get_prepare() && r.get_notice().is_empty());
+    app.global::<nisse_gui::Game>().invoke_restore_saves();
+    assert!(r.get_prepare());
+    // not without a result
+    m.invoke_again();
+    app.set_page(Page::Home);
+    m.invoke_restore_saves();
+    assert!(app.get_page() == Page::Home);
+    r.set_prepare(false);
 
     // afterwards the drive is read anew; the failed game is still ticked
     m.invoke_again();

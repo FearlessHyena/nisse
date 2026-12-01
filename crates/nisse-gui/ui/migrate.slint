@@ -49,6 +49,7 @@ export global Migrate {
     callback cancel();
     callback verify(int);
     callback again();
+    callback restore-saves();
     callback go-library();
 }
 
@@ -166,11 +167,24 @@ export component MigratePage inherits PageFrame {
         Tile { horizontal-stretch: 1; preferred-width: 0px; min-width: 0px; label: @tr("Problems"); value: Migrate.result-failed; value-color: Migrate.result-failed > 0 ? Theme.accent : Theme.text; }
     }
     if Migrate.done: Results { items: Migrate.result; finished: true; top: @tr("Start Steam and let it check each copied game once. Some games copied from Windows had damaged files; Steam fixes them without a full download."); }
+    if Migrate.done && Migrate.result-copied > 0: Card {
+        HorizontalLayout {
+            padding: 18px;
+            spacing: 14px;
+            VerticalLayout {
+                horizontal-stretch: 1;
+                spacing: 3px;
+                Text { text: @tr("Next: their saves"); color: Theme.text; font-size: 15px; font-weight: 600; wrap: word-wrap; }
+                Text { text: @tr("Restores these games' saves from your Ludusavi backup. You see a preview first. The games' Windows folders are prepared for it with umu-launcher, which can take a few minutes and may download what it needs the first time."); color: Theme.text-muted; font-size: 13px; wrap: word-wrap; }
+            }
+            VerticalLayout { alignment: center; Action { text: @tr("Restore their saves…"); kind: ActionKind.primary; enabled: !Shared.busy; clicked => { Migrate.restore-saves(); } } }
+        }
+    }
     if Migrate.done: Body { text: @tr("Keep the Windows copy until each game has started once here."); }
     if Migrate.done: HorizontalLayout {
         spacing: 12px;
         alignment: start;
-        Action { text: @tr("Migrate more"); kind: ActionKind.primary; clicked => { Migrate.again(); } }
+        Action { text: @tr("Migrate more"); clicked => { Migrate.again(); } }
         Action { text: @tr("Back to library"); clicked => { Migrate.go-library(); } }
     }
 }

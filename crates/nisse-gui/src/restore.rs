@@ -30,9 +30,17 @@ struct State {
     games: Vec<GameReport>,
     /// The user's own ticks by game name, kept over a new check.
     ticks: HashMap<String, bool>,
-    /// The next list is wanted for this game: the others start unticked.
-    wanted: Option<(u64, String)>,
+    /// The next list is wanted for these games: the others start unticked.
+    wanted: Option<Wanted>,
+    /// "Prepare games" was turned on for such a visit; this is what it was.
+    prepare_before: Option<bool>,
     previewed: Option<Plan>,
+}
+
+struct Wanted {
+    games: Vec<(u64, String)>,
+    /// Run the preview right away. (It changes nothing.)
+    preview: bool,
 }
 
 thread_local! {
@@ -472,43 +480,86 @@ fn check(app: &App) {
             return;
         }
         app.global::<Restore>().set_checked(true);
-        STATE.with_borrow_mut(|s| {
-            s.games = report.games;
-            s.games.sort_by_key(|g| g.name.to_lowercase());
-            only_wanted(app, s);
-            show_games(app, s);
-        });
+        STATE
+            .with_borrow_mut(|s| {
+                s.games = report.games;
+                s.games.sort_by_key(|g| g.name.to_lowercase());
+                let then = only_wanted(app, s);
+                show_games(app, s);
+                then && !ticked_names(s).is_empty()
+            })
+            .then(|| preview(app));
     });
 }
 
-/// Untick all but the wanted game, which keeps its own default (a newer save here stays unticked).
-fn only_wanted(app: &App, s: &mut State) {
-    let Some((appid, name)) = s.wanted.take() else {
-        return;
+/// Untick all but the wanted games, which keep their own default (a newer save here stays unticked).
+/// True = their preview is wanted, too.
+fn only_wanted(app: &App, s: &mut State) -> bool {
+    let r = app.global::<Restore>();
+    r.set_notice(SharedString::new());
+    let Some(wanted) = s.wanted.take() else {
+        return false;
     };
-    let mine = |g: &&GameReport| g.appid == Some(appid) && selectable(g);
-    if !s.games.iter().any(|g| mine(&g)) {
-        let hint = format!("This backup has no saves for {name}.");
-        app.global::<Restore>().set_hint(hint.into());
+    let is = |g: &GameReport, appid: u64| g.appid == Some(appid) && selectable(g);
+    let missing: Vec<&str> = wanted
+        .games
+        .iter()
+        .filter(|(id, _)| !s.games.iter().any(|g| is(g, *id)))
+        .map(|(_, name)| name.as_str())
+        .collect();
+    if !missing.is_empty() {
+        let line = format!("This backup has no saves for {}.", missing.join(", "));
+        r.set_notice(line.into());
     }
+    let mine = |g: &&GameReport| wanted.games.iter().any(|(id, _)| is(g, *id));
     let others = s.games.iter().filter(|g| !mine(g));
     s.ticks = others.map(|g| (g.name.clone(), false)).collect();
+    wanted.preview
+}
+
+/// "Prepare games" is as the user had it.
+fn end_visit(app: &App, s: &mut State) {
+    if let Some(before) = s.prepare_before.take() {
+        app.global::<Restore>().set_prepare(before);
+    }
 }
 
 /// Show the screen for one game.
 pub(crate) fn for_game(app: &App, appid: u64, name: &str) {
-    if busy(app) {
+    let wanted = Wanted {
+        games: vec![(appid, name.to_string())],
+        preview: false,
+    };
+    visit(app, wanted, false);
+}
+
+/// Show the screen with the preview for games that were just migrated. They have no Windows folder yet, so
+/// they are prepared, if that is possible here.
+pub(crate) fn for_new_games(app: &App, games: Vec<(u64, String)>) {
+    let wanted = Wanted {
+        games,
+        preview: true,
+    };
+    visit(app, wanted, util::which("umu-run").is_some());
+}
+
+fn visit(app: &App, wanted: Wanted, prepare: bool) {
+    if busy(app) || wanted.games.is_empty() {
         return;
     }
-    app.global::<Restore>().set_done(false);
+    let r = app.global::<Restore>();
+    r.set_done(false);
     STATE.with_borrow_mut(|s| {
-        s.wanted = Some((appid, name.to_string()));
-        if app.global::<Restore>().get_checked() {
-            forget_preview(app, s);
-            only_wanted(app, s);
-            show_games(app, s);
+        end_visit(app, s);
+        if prepare {
+            s.prepare_before = Some(r.get_prepare());
+            r.set_prepare(true);
         }
+        s.wanted = Some(wanted);
+        forget_preview(app, s);
     });
+    // a list from before doesn't have these games or this option
+    r.set_checked(false);
     app.set_page(Page::Restore);
     opened(app);
 }
@@ -604,12 +655,13 @@ fn apply(app: &App) {
             r.set_done(true);
         }
         forget_games(app);
+        STATE.with_borrow_mut(|s| end_visit(app, s));
         Data::get(app).invoke_reload();
     });
 }
 
 /// The lists are from before a change.
-fn forget_games(app: &App) {
+pub(crate) fn forget_games(app: &App) {
     STATE.with_borrow_mut(|s| {
         forget_preview(app, s);
         s.games.clear();
@@ -652,6 +704,8 @@ pub(crate) fn connect(app: &App) {
     on!(on_preview_now, preview);
     on!(on_restore_now, apply);
     on!(on_options_changed, |app: &App| {
+        // from now on it is the user's own choice
+        STATE.with_borrow_mut(|s| s.prepare_before = None);
         if app.global::<Restore>().get_checked() {
             check(app);
         }

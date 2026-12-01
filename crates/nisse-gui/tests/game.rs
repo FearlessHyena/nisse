@@ -486,5 +486,5 @@ fn whole_flow() {
     r.invoke_check();
     g.invoke_open("2".into());
     g.invoke_restore_saves();
-    assert!(r.get_hint().contains("no saves for Beta") && ticked().is_empty());
+    assert!(r.get_notice().contains("no saves for Beta") && ticked().is_empty());
 }
