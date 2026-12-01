@@ -1,0 +1,8 @@
+name: "Recettear: An Item Shop's Tale"
+drives: {drive-D: "D:"}
+backups:
+  - name: "."
+    files:
+      "D:/SteamLibrary/steamapps/common/Recettear/save.dat": {hash: x, size: 2}
+    registry: {hash: y}
+    children: []

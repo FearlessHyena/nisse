@@ -1,0 +1,10 @@
+name: Dishonored
+drives: {drive-C: "C:", drive-L: "L:"}
+backups:
+  - name: "."
+    files:
+      "C:/Users/alex/OneDrive/Documents/My Games/Dishonored/DishonoredGame/Config/DishonoredEngine.ini": {hash: a, size: 4}
+      "L:/Steam/userdata/123456789/205100/remote/Dishonored0.sav": {hash: b, size: 3}
+      "L:/Steam/userdata/123456789/205100/remote/OPTIONS.sav": {hash: c, size: 3}
+    registry: {hash: r}
+    children: []

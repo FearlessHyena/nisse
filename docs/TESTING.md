@@ -1,0 +1,39 @@
+# Testing nisse
+
+All checks below must pass before a change is shared or committed.
+
+| Check | Command |
+|---|---|
+| Formatting | `cargo fmt --check` |
+| Lints | `cargo clippy --all-targets -- -D warnings` |
+| Docs | `RUSTDOCFLAGS="-D warnings" cargo doc --no-deps` |
+| Unit tests | `cargo test` |
+| Mock tests | `cargo build --release && tests/fixtures/run.sh` |
+| Dependency audit (optional) | `cargo audit` (needs `cargo install cargo-audit --locked`) |
+
+## Mock tests (`tests/fixtures/run.sh`)
+Runs the release binary against fake Steam libraries in a temporary folder (deleted afterwards).
+Nothing outside that folder is touched, so it is safe on a real gaming PC. Steam must be closed
+(otherwise it stops with exit code 2). Two table checks need `script` (util-linux) and python3.
+
+- **Stubs** put first in `PATH`:
+  - `umu-run`: behaves like umu-launcher `setup_pfx` + Proton `setup_prefix` (pfx symlink when
+    pfx is missing, `drive_c/users/steamuser`, `version` file). Env: `UMU_FAIL=1`, `UMU_RC=N`,
+    `UMU_SLEEP=S`.
+  - `chattr` / `lsattr`: emulate ext4 casefold by inode (flag follows renames, inherited by new
+    subfolders, `+F` only on empty folders, only with `CHATTR_OK=1`). Works on any filesystem.
+  - `cp`: optional delay (`CPSLEEP=S`) to test Ctrl+C during a copy.
+- **Covers**: prefix create (incl. rollback, Ctrl+C, closed pipe, refusals), prefix casefold (incl.
+  case clashes, umu symlink prefixes, timestamps, symlinks), restore (dry run, `--create-prefix`
+  Proton selection, `--saves-only` rules, case-insensitive folder reuse, `.before-ludusavi`,
+  running it twice, failed copies, unsafe paths), doctor (leftover folders, labels, tables).
+- **Parity** (optional): compares resulting files (paths, sizes, timestamps) with the Python
+  reference `tests/reference/ludusavi-to-proton-v6.py` on `tests/fixtures/parity-v5/` in 4 modes.
+  Needs python3 + PyYAML and a Ludusavi manifest (`~/.config/ludusavi/manifest.yaml` or
+  `NISSE_MANIFEST=...`); skipped otherwise.
+- Run as a normal user (prefix commands refuse root). Exit code 0 = all passed.
+
+## Not covered by automated tests
+- Real ext4 casefold and real umu/Proton runs. Check manually on a non-critical game:
+  `nisse prefix create APPID --proton DIR`, then `lsattr -d .../pfx/drive_c` shows `F`, and the
+  game starts from Steam with its restored save.

@@ -1,0 +1,14 @@
+---
+name: Furi
+drives:
+  drive-C: "C:"
+backups:
+  - name: "."
+    when: "2026-10-14T00:00:00Z"
+    files:
+      "C:/Users/Robin/AppData/LocalLow/TheGameBakers/Furi/Game.data":
+        hash: x
+        size: 6
+    registry:
+      hash: ~
+    children: []

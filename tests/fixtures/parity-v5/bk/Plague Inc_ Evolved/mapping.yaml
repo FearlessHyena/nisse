@@ -1,0 +1,8 @@
+name: "Plague Inc: Evolved"
+drives: {drive-D: "D:"}
+backups:
+  - name: "."
+    files:
+      "D:/Steam/steamapps/common/Plague Inc Evolved/Profile/Games-Gen/Saves/slot1.sav": {hash: x, size: 5}
+    registry: {hash: y}
+    children: []

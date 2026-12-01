@@ -1,0 +1,7 @@
+name: The Wolf Among Us
+drives: {drive-C: "C:"}
+backups:
+  - name: "."
+    files:
+      "C:/Users/Robin/Documents/Telltale Games/The Wolf Among Us/a.save": {hash: x, size: 2}
+    children: []

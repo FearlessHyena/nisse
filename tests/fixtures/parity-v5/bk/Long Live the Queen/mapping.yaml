@@ -1,0 +1,8 @@
+name: Long Live the Queen
+drives: {drive-C: "C:"}
+backups:
+  - name: "."
+    files:
+      "C:/Users/alex/AppData/Roaming/RenPy/LongLiveTheQueen/persistent": {hash: a, size: 2}
+      "C:/Users/alex/AppData/Roaming/RenPy/LongLiveTheQueen/1-1-LT1.save": {hash: b, size: 2}
+    children: []

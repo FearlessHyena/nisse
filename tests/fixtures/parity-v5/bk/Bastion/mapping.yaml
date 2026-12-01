@@ -1,0 +1,10 @@
+name: Bastion
+drives: {drive-L: "L:"}
+backups:
+  - name: "."
+    files:
+      "L:/Steam/userdata/123456789/107100/REMOTECACHE.VDF": {hash: a, size: 7}
+      "L:/Steam/userdata/123456789/107100/local/Profile1.profile": {hash: b, size: 3}
+      "L:/Steam/userdata/123456789/107100/local/activeProfile": {hash: c, size: 8}
+      "L:/Steam/userdata/123456789/107100/remote/Profile2.sav": {hash: d, size: 4}
+    children: []

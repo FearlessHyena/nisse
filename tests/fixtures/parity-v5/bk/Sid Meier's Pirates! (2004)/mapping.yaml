@@ -1,0 +1,7 @@
+name: "Sid Meier's Pirates! (2004)"
+drives: {drive-C: "C:"}
+backups:
+  - name: "."
+    files:
+      "C:/Users/alex/Documents/My Games/Pirates!/a.pir": {hash: x, size: 2}
+    children: []

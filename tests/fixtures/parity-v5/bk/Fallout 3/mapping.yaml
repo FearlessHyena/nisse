@@ -1,0 +1,7 @@
+name: Fallout 3
+drives: {drive-C: "C:"}
+backups:
+  - name: "."
+    files:
+      "C:/Users/Robin/Documents/My Games/Fallout3/Saves/Save 1.fos": {hash: x, size: 2}
+    children: []
