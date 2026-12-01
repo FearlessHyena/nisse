@@ -28,14 +28,6 @@ fn casefold_reference(lib: &Path, exclude: &Path) -> Option<PathBuf> {
     })
 }
 
-fn log_dir() -> PathBuf {
-    std::env::var_os("XDG_STATE_HOME")
-        .map(PathBuf::from)
-        .filter(|p| p.is_absolute())
-        .unwrap_or_else(|| util::home().join(".local/state"))
-        .join(ui::APP)
-}
-
 fn have_casefold_tools() -> bool {
     util::which("chattr").is_some() && util::which("lsattr").is_some()
 }
@@ -196,7 +188,7 @@ pub fn create(o: &CreateOptions) -> i32 {
         rollback(&old);
         return 130;
     }
-    let logs = log_dir();
+    let logs = util::state_dir();
     let _ = fs::create_dir_all(&logs);
     let log_path = logs.join(format!("umu-{}-{}.log", o.appid, util::stamp()));
     let log = fs::File::create(&log_path).ok();
