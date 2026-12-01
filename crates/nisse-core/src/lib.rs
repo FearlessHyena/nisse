@@ -14,5 +14,6 @@ pub mod restore;
 pub mod runlog;
 pub mod steam;
 pub mod ui;
+pub mod undo;
 pub mod util;
 pub mod windrive;

@@ -420,6 +420,31 @@ messages! {
     HistoryKeptAt { place: FullPath } => "kept: {place}";
     HistoryDamaged { lines: u64 } => "{lines} line(s) of this log could not be read (e.g. after a power cut)";
 
+    HistoryUndone { saves: u64 } => "{saves} save(s) undone";
+    HistoryUndo { game: String, file: FullPath } => "{game}: restore undone for {file}";
+
+    // undo
+    UndoFile { game: String, file: FullPath } => "{game}: {file}";
+    UndoLogOdd => "the log entry doesn't fit together - left alone";
+    UndoKeptMissing => "the kept older file is missing - left alone";
+    UndoNoFingerprint => "can't tell whether it changed since - left alone";
+    UndoChanged => "changed since the restore (e.g. played) - left alone";
+    UndoUnreadable { error: String } => "could not be read ({error}) - left alone";
+    UndoNotSetAside { error: String } => "could not be set aside ({error}); nothing changed";
+    UndoNotMovedBack { error: String } => "the older file could not be moved back ({error}); nothing changed";
+    UndoHalfDone { error: String, place: FullPath, problem: String } => "the older file could not be moved back ({error}); the restored file is now {place} ({problem})";
+    UndoNewerNisse => "this run was made by a newer Nisse. Nothing changed.";
+    UndoAlready => "already undone";
+    UndoNothingThere => "already gone";
+    UndoSwap => "the older file goes back, the restored one is set aside";
+    UndoSetAside => "there was no file before; the restored one is set aside";
+    UndoMoveBack => "the restored file is gone; the older file goes back";
+    UndoOthers { changes: u64 } => "{changes} other change(s) of this run (e.g. prefixes, copied games) are not undone";
+    UndoNoSaves => "This run restored no saves. Nothing to undo.";
+    UndoSummary { done: u64, left: u64 } => "Undone: {done}   Left alone: {left}";
+    UndoWould { done: u64, left: u64 } => "Dry run only. Would undo: {done}   Left alone: {left}";
+    UndoAddApply { option: String } => "add {option} to undo";
+
     // saves on a Windows drive
     WindowsNoUsersFolder { folder: FullPath } => "no readable Users folder in {folder} - give the folder where the Windows drive (C:) is mounted";
     WindowsNoSuchUser { user: String, found: String } => "no Windows user '{user}' there (found: {found})";

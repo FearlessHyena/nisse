@@ -60,6 +60,16 @@ pub enum Change {
         folder: PathBuf,
         manifest: PathBuf,
     },
+    /// A restored save was undone: `aside` = where the restored file is now, `back` = where the older
+    /// file was kept until then.
+    SaveUndone {
+        run: String,
+        game: String,
+        appid: u64,
+        file: PathBuf,
+        aside: Option<PathBuf>,
+        back: Option<PathBuf>,
+    },
     /// Written by a newer Nisse.
     #[serde(other)]
     Unknown,
@@ -91,6 +101,13 @@ pub struct Run {
     pub end: Option<End>,
     /// Lines that couldn't be read, e.g. the last one after a power cut.
     pub damaged: usize,
+}
+
+impl Run {
+    /// Written in a newer format, so its changes weren't read.
+    pub fn is_newer(&self) -> bool {
+        self.header.version > VERSION
+    }
 }
 
 struct Current {
@@ -272,7 +289,7 @@ fn read(path: &Path) -> Option<Run> {
         end: None,
         damaged: 0,
     };
-    if run.header.version > VERSION {
+    if run.is_newer() {
         return Some(run);
     }
     for line in lines {
@@ -305,6 +322,7 @@ fn summary(changes: &[Change]) -> Text {
     let casefold = count(|c| matches!(c, Change::CasefoldFixed { .. }));
     let games = count(|c| matches!(c, Change::GameCopied { .. }));
     let failed = count(|c| matches!(c, Change::PrefixFailed { .. } | Change::LeftAside { .. }));
+    let undone = count(|c| matches!(c, Change::SaveUndone { .. }));
     let unknown = count(|c| matches!(c, Change::Unknown));
     for (n, msg) in [
         (saves, Msg::HistorySaves { saves, kept }),
@@ -312,6 +330,7 @@ fn summary(changes: &[Change]) -> Text {
         (casefold, Msg::HistoryCasefold { prefixes: casefold }),
         (games, Msg::HistoryGames { games }),
         (failed, Msg::HistoryFailedPrefixes { folders: failed }),
+        (undone, Msg::HistoryUndone { saves: undone }),
         (unknown, Msg::HistoryUnknown { changes: unknown }),
     ] {
         if n > 0 {
@@ -323,7 +342,7 @@ fn summary(changes: &[Change]) -> Text {
 
 fn result(run: &Run) -> Text {
     match &run.end {
-        None if run.header.version > VERSION => ui::yellow_cell(Msg::HistoryNewerNisse),
+        None if run.is_newer() => ui::yellow_cell(Msg::HistoryNewerNisse),
         None => ui::yellow_cell(Msg::HistoryNotFinished),
         Some(End { exit_code: 0, .. }) => ui::green_cell(Msg::HistoryDone),
         Some(End { exit_code: 130, .. }) => ui::yellow_cell(Msg::HistoryInterrupted),
@@ -433,6 +452,17 @@ fn print_change(c: &Change) {
             game: game.clone(),
             place: folder.as_path().into(),
         }),
+        Change::SaveUndone {
+            game, file, aside, ..
+        } => {
+            ui::info(Msg::HistoryUndo {
+                game: game.clone(),
+                file: file.as_path().into(),
+            });
+            if let Some(a) = aside {
+                kept_at(a);
+            }
+        }
         Change::Unknown => ui::info(Msg::HistoryUnknown { changes: 1 }),
     }
 }

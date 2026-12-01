@@ -461,6 +461,32 @@ check "failed prefix creation is logged with where it was moved" "grep -q 'left 
 rsetup; rm -rf "$RUNS"; mkdir -p "$(dirname "$RUNS")"; touch "$RUNS"; R --only "Of Orcs And Men" --apply; rc=$?; rm -f "$RUNS"
 check "log can't be written: warned once, restore still works" "[[ $rc == 0 && \$(cat $OO/s.sav) == new && \$(grep -c 'run log could not be written' $W/out) == 1 ]]"
 
+# ================= undo =================
+section "undo"
+UN() { "$BIN" undo "$@" > "$W/out" 2>&1; }
+usetup() { rsetup; rm -rf "$RUNS"; R --only "Of Orcs And Men" "Phoenix Wright: Ace Attorney Trilogy" --apply; id=$(last_run restore); id="${id%.jsonl}"; PWS="$ST/userdata/123456789/787480/remote/systemdata"; }
+usetup; b=$(cd "$W" && find steam lib2 -printf '%p|%s|%T@\n' | sort | md5sum); UN "$id"; rc=$?
+check "dry run: shows what it would do, changes nothing, no log" "[[ $rc == 0 && '$b' == \"\$(cd $W && find steam lib2 -printf '%p|%s|%T@\n' | sort | md5sum)\" && \$(ls $RUNS | wc -l) == 1 ]] && grep -q 'Would undo: 2' $W/out"
+UN "$id" --apply; rc=$?
+check "apply: older save back, restored one set aside, new file set aside" "[[ $rc == 0 && \$(cat $OO/s.sav) == old && \$(cat $OO/s.sav.undone-*) == new && ! -e $OO/s.sav.before-ludusavi && ! -e $PWS && \$(cat $PWS.undone-*) == pw ]]"
+UN "$id" --apply; rc=$?
+check "  ... again: already undone, nothing changes" "[[ $rc == 0 && \$(cat $OO/s.sav) == old && \$(ls $OO | wc -l) == 2 ]] && grep -q 'already undone' $W/out"
+HS; check "  ... history lists the undo" "grep -q 'undo .*2 save(s) undone.*done' $W/out"
+usetup; echo played > "$OO/s.sav"; UN "$id" --apply; rc=$?
+check "played since: that save is left alone, the other is undone" "[[ $rc == 1 && \$(cat $OO/s.sav) == played && \$(cat $OO/s.sav.before-ludusavi) == old && ! -e $PWS ]] && grep -q 'changed since the restore' $W/out"
+usetup; rm "$OO/s.sav.before-ludusavi"; UN "$id" --apply; rc=$?
+check "kept file is missing: restored save stays" "[[ $rc == 1 && \$(cat $OO/s.sav) == new ]] && grep -q 'kept older file is missing' $W/out"
+usetup; id1=$id; echo newer > "$W/bk/Of Orcs And Men/drive-C/Users/alex/AppData/Roaming/OOAM/s.sav"; sleep 1.1; R --only "Of Orcs And Men" --apply; id2=$(last_run restore); id2="${id2%.jsonl}"
+UN "$id1" --apply; check "two restores: the older one can't be undone first" "[[ \$(cat $OO/s.sav) == newer ]]"
+UN "$id2" --apply; UN "$id1" --apply; check "  ... newest first, then the older one: back to the start" "[[ \$(cat $OO/s.sav) == old ]]"
+usetup; chmod 555 "$OO"; UN "$id" --apply; rc=$?; chmod 755 "$OO"
+check "can't rename: nothing changed for that save, exit 1" "[[ $rc == 1 && \$(cat $OO/s.sav) == new && \$(cat $OO/s.sav.before-ludusavi) == old ]]"
+usetup; sed -i 's#"kept":"[^"]*before-ludusavi"#"kept":"/etc/passwd"#' "$RUNS/$id.jsonl"; UN "$id" --apply; rc=$?
+check "log with a path that doesn't belong there: left alone" "[[ $rc == 1 && \$(cat $OO/s.sav) == new ]] && grep -q 'fit together' $W/out"
+usetup; cp /bin/sleep "$W/fake/steam"; "$W/fake/steam" 30 & pid=$!; sleep 0.2; UN "$id" --apply; rc=$?; kill $pid; wait $pid 2>/dev/null
+check "Steam is running: refused" "[[ $rc == 1 && \$(cat $OO/s.sav) == new ]] && grep -q 'Steam is running' $W/out"
+UN nope; rc=$?; check "unknown run: says so" "[[ $rc == 1 ]] && grep -q \"no run 'nope'\" $W/out"
+
 # ================= doctor =================
 section "doctor"
 setup; mkdir -p "$C/210970.before-umu-20261028-003746/pfx"; "$BIN" doctor > "$W/out" 2>&1; rc=$?

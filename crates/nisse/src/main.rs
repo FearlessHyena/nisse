@@ -5,7 +5,7 @@
 #![allow(rustdoc::invalid_html_tags)]
 
 use clap::{Parser, Subcommand};
-use nisse_core::{cloud, doctor, migrate, prefix, restore, runlog, ui, util, windrive};
+use nisse_core::{cloud, doctor, migrate, prefix, restore, runlog, ui, undo, util, windrive};
 use std::path::PathBuf;
 
 #[derive(Parser)]
@@ -130,6 +130,17 @@ enum Cmd {
     History {
         /// Show everything this run changed
         run: Option<String>,
+    },
+    /// Undo a restore: put the kept older saves back
+    #[command(
+        after_help = "Only files that are unchanged since the restore are touched. The restored files are set aside as <name>.undone-<time>, never deleted."
+    )]
+    Undo {
+        /// Run to undo, as shown by: nisse history
+        run: String,
+        /// Really undo (without it: dry run)
+        #[arg(long)]
+        apply: bool,
     },
     /// Overview of all prefixes: Proton version, casefold, leftover folders
     Doctor,
@@ -278,6 +289,7 @@ fn main() {
             verbose,
         }),
         Cmd::History { run } => runlog::history(run.as_deref()),
+        Cmd::Undo { run, apply } => undo::run(&undo::Options { run, apply }),
         Cmd::Doctor => doctor::run(),
     };
     match code {
