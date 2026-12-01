@@ -353,7 +353,7 @@ impl Manifest {
 static PLACEHOLDER_HEAD: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^(<[A-Za-z]+>)/(.+)$").unwrap());
 static PATTERN_PARTS: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"<[A-Za-z]+>|\*\*|\*|\?").unwrap());
+    LazyLock::new(|| Regex::new(r"<[A-Za-z]+>|\*\*/|\*\*|\*|\?").unwrap());
 
 /// Where each Ludusavi placeholder lives inside a Proton prefix (U = drive_c/users/steamuser, C = drive_c).
 fn pfx_dir(ph: &str) -> Option<&'static str> {
@@ -398,6 +398,11 @@ pub fn rest_regex(rest: &str, installdir: &str) -> Option<String> {
             "<storeGameId>" => r"\d+".to_string(),
             "<game>" if !installdir.is_empty() => regex::escape(installdir),
             "<game>" => r"[^/]+".to_string(),
+            // A whole "**" part also matches no folder at all, as in Ludusavi (globetter crate).
+            "**/" if rest[..m.start()].is_empty() || rest[..m.start()].ends_with('/') => {
+                "(?:.*/)?".to_string()
+            }
+            "**/" => ".*/".to_string(),
             "**" => ".*".to_string(),
             "*" => "[^/]*".to_string(),
             "?" => "[^/]".to_string(),
@@ -427,6 +432,13 @@ mod tests {
         );
         assert_eq!(rest_regex("<game>/x", "My Game").unwrap(), r"My Game/x");
         assert!(rest_regex("<xdgData>/x", "").is_none());
+        let full = |p: &str| Regex::new(&format!("^{}$", rest_regex(p, "").unwrap())).unwrap();
+        let re = full("a/**/s.sav");
+        assert!(re.is_match("a/s.sav") && re.is_match("a/b/s.sav") && re.is_match("a/b/c/s.sav"));
+        assert!(!re.is_match("a/xs.sav") && !re.is_match("as.sav"));
+        assert!(full("**/s.sav").is_match("s.sav"));
+        assert!(!full("a**/s.sav").is_match("as.sav"));
+        assert!(full("a/**").is_match("a/b/c"));
     }
 
     #[test]
