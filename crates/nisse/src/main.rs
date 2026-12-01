@@ -5,7 +5,7 @@
 #![allow(rustdoc::invalid_html_tags)]
 
 use clap::{Parser, Subcommand};
-use nisse_core::{cloud, doctor, prefix, restore, ui, util, windrive};
+use nisse_core::{cloud, doctor, migrate, prefix, restore, ui, util, windrive};
 use std::path::PathBuf;
 
 #[derive(Parser)]
@@ -93,6 +93,25 @@ enum Cmd {
     /// Create or repair Proton prefixes
     #[command(subcommand)]
     Prefix(PrefixCmd),
+    /// Copy installed games from a mounted Windows drive (only read) into a Steam library here
+    #[command(
+        after_help = "Without App IDs: lists the games on the drive.\nMount the drive read-only first, e.g.: udisksctl mount -b /dev/disk/by-label/LABEL -o ro\nEvery file is compared after copying. Nothing that exists is overwritten. After a stop, run the same command again to continue."
+    )]
+    Migrate {
+        /// Where the Windows drive is mounted (or a Steam library on it)
+        drive: PathBuf,
+        /// Steam App IDs to copy
+        appids: Vec<u64>,
+        /// Every game that isn't on Linux yet
+        #[arg(long, conflicts_with = "appids")]
+        all: bool,
+        /// Steam library to copy to (needed if there are several)
+        #[arg(long, value_name = "LIBRARY")]
+        to: Option<PathBuf>,
+        /// Really copy (without it: dry run)
+        #[arg(long)]
+        apply: bool,
+    },
     /// Compare a Ludusavi backup with Steam's list of cloud files (only reads)
     CloudCheck {
         /// Ludusavi backup folder (default "simple" format)
@@ -229,6 +248,19 @@ fn main() {
         Cmd::Prefix(PrefixCmd::Casefold { appids, all, apply }) => {
             prefix::casefold(&prefix::CasefoldOptions { appids, all, apply })
         }
+        Cmd::Migrate {
+            drive,
+            appids,
+            all,
+            to,
+            apply,
+        } => migrate::run(&migrate::Options {
+            drive,
+            appids,
+            all,
+            to,
+            apply,
+        }),
         Cmd::CloudCheck {
             backup,
             only,

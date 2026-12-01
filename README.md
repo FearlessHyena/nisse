@@ -26,6 +26,7 @@ and curl if Ludusavi's manifest isn't already on disk.
 nisse doctor
 nisse restore BACKUP [--only GAME...] [--saves-only] [--create-prefix [--proton DIR]] [--json] [--apply]
 nisse restore-drive DRIVE [--user NAME] [--path GAME=PATH] [same options as restore]
+nisse migrate DRIVE [APPID... | --all] [--to LIBRARY] [--apply]
 nisse cloud-check BACKUP [--only GAME...]
 nisse prefix create APPID --proton DIR [--move-existing]
 nisse prefix casefold (APPID... | --all) [--apply]
@@ -39,10 +40,15 @@ copy.
 manifest (for installed games) and from every `--path`. It only reads the drive; mount it read-only
 anyway. It doesn't read the Windows registry or Steam Auto-Cloud settings.
 
+`migrate` copies installed games from a mounted Windows drive into a Steam library, without downloading
+them again. It compares every byte, adds a game to Steam only when everything matches, never overwrites
+anything, and continues after a stop. Without App IDs it lists the games it finds. Afterwards let Steam
+verify each game once. Workshop content isn't copied.
+
 `cloud-check` only reads: it compares a backup with the list of cloud files Steam kept from its last
 sync on this PC, so a matching game probably needs no restore. Valve doesn't document that list.
 
-`restore`, `restore-drive` and `prefix casefold` are dry runs unless you pass `--apply`. Nothing gets deleted:
+`restore`, `restore-drive`, `migrate` and `prefix casefold` are dry runs unless you pass `--apply`. Nothing gets deleted:
 replaced files are renamed to `*.before-ludusavi`, replaced prefixes to
 `<appid>.before-umu-<time>`, and old `drive_c` folders to `drive_c.no-casefold-<time>`. The
 `prefix` commands and `--apply` refuse to run while Steam or a Windows program is open, and

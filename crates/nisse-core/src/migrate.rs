@@ -1,0 +1,882 @@
+//! `migrate`: copy installed games from a mounted Windows drive into a Steam library here.
+//! The Windows drive is only read. (Port of the steam-copy script, with every byte compared.)
+//!
+//! A game is copied into `common/<folder>.nisse-copying`, compared with the original, renamed to
+//! `common/<folder>`, and only then gets its appmanifest, so Steam never sees half a game.
+//! Nothing that exists is overwritten. After a stop, running it again continues.
+
+use crate::restore::ci_path;
+use crate::steam::{Steam, Vdf, vdf_load};
+use crate::{ui, util};
+use anyhow::{Context, Result, bail};
+use std::collections::{BTreeMap, BTreeSet};
+use std::fs;
+use std::io::{Read, Write};
+use std::os::fd::AsRawFd;
+use std::path::{Path, PathBuf};
+
+pub struct Options {
+    /// Where the Windows drive is mounted, or a Steam library on it.
+    pub drive: PathBuf,
+    /// Games to copy; empty and not `all` = only list what is there.
+    pub appids: Vec<u64>,
+    pub all: bool,
+    /// Library to copy to; None = the only one there is.
+    pub to: Option<PathBuf>,
+    pub apply: bool,
+}
+
+/// Free space to leave on the target drive.
+const SPARE: u64 = 1 << 30;
+const UNFINISHED: &str = ".nisse-copying";
+const PART: &str = ".nisse-part";
+/// Steam's "fully installed".
+const INSTALLED: &str = "4";
+/// Folders of Windows that hold no Steam library.
+const SKIP: &[&str] = &[
+    "windows",
+    "users",
+    "programdata",
+    "$recycle.bin",
+    "system volume information",
+    "recovery",
+];
+
+#[derive(Debug, Clone)]
+struct WinGame {
+    id: u64,
+    name: String,
+    installdir: String,
+    manifest: PathBuf,
+    /// The game folder; None if it isn't there.
+    folder: Option<PathBuf>,
+    state: String,
+    size: u64,
+}
+
+#[derive(Debug, PartialEq)]
+enum State {
+    New,
+    Unfinished,
+    /// The folder is here, but Steam has no manifest for it.
+    NoManifest,
+    OnLinux,
+    NoFolder,
+}
+
+/// `steamapps` folders on the drive, up to a few folders deep. Links are not followed.
+fn libraries(drive: &Path) -> Vec<PathBuf> {
+    fn look(dir: &Path, depth: usize, out: &mut Vec<PathBuf>) {
+        let Ok(rd) = fs::read_dir(dir) else { return };
+        let mut dirs: Vec<PathBuf> = rd
+            .flatten()
+            .filter(|e| e.file_type().is_ok_and(|t| t.is_dir()))
+            .map(|e| e.path())
+            .collect();
+        dirs.sort();
+        for d in dirs {
+            let name = lower_name(&d);
+            if name == "steamapps" {
+                out.push(d);
+            } else if depth > 1 && !SKIP.contains(&name.as_str()) {
+                look(&d, depth - 1, out);
+            }
+        }
+    }
+    if lower_name(drive) == "steamapps" {
+        return vec![drive.to_path_buf()];
+    }
+    let mut out = Vec::new();
+    look(drive, 4, &mut out);
+    out
+}
+
+fn lower_name(p: &Path) -> String {
+    p.file_name()
+        .unwrap_or_default()
+        .to_string_lossy()
+        .to_lowercase()
+}
+
+fn plain(n: &str) -> bool {
+    !n.is_empty() && n != "." && n != ".." && !n.contains(['/', '\\', '\0'])
+}
+
+/// A real folder (not a link).
+fn real_dir(p: &Path) -> bool {
+    p.symlink_metadata().is_ok_and(|m| m.is_dir())
+}
+
+fn games(steamapps: &Path) -> Vec<WinGame> {
+    let Ok(rd) = fs::read_dir(steamapps) else {
+        return Vec::new();
+    };
+    let mut out: Vec<WinGame> = rd
+        .flatten()
+        .map(|e| e.path())
+        .filter_map(|p| {
+            let id: u64 = lower_name(&p)
+                .strip_prefix("appmanifest_")?
+                .strip_suffix(".acf")?
+                .parse()
+                .ok()?;
+            let acf = vdf_load(&p);
+            let field = |k: &str| {
+                acf.path(&["appstate", k])
+                    .and_then(Vdf::as_str)
+                    .unwrap_or_default()
+                    .to_string()
+            };
+            let installdir = field("installdir");
+            if field("appid") != id.to_string() || !plain(&installdir) {
+                return None;
+            }
+            let folder = ci_path(&steamapps.join("common").join(&installdir));
+            Some(WinGame {
+                id,
+                name: field("name"),
+                folder: real_dir(&folder).then_some(folder),
+                installdir,
+                state: field("stateflags"),
+                size: field("sizeondisk").parse().unwrap_or(0),
+                manifest: p,
+            })
+        })
+        .collect();
+    out.sort_by_key(|g| g.name.to_lowercase());
+    out
+}
+
+struct Target {
+    steamapps: PathBuf,
+}
+
+impl Target {
+    fn folder(&self, g: &WinGame) -> PathBuf {
+        ci_path(&self.steamapps.join("common").join(&g.installdir))
+    }
+    fn unfinished(&self, g: &WinGame) -> PathBuf {
+        let name = format!("{}{UNFINISHED}", g.installdir);
+        self.steamapps.join("common").join(name)
+    }
+    fn manifest(&self, g: &WinGame) -> PathBuf {
+        self.steamapps.join(format!("appmanifest_{}.acf", g.id))
+    }
+    fn state(&self, steam: &Steam, g: &WinGame) -> State {
+        if steam.games.contains_key(&g.id) || self.manifest(g).symlink_metadata().is_ok() {
+            State::OnLinux
+        } else if g.folder.is_none() {
+            State::NoFolder
+        } else if self.folder(g).symlink_metadata().is_ok() {
+            State::NoManifest
+        } else if self.unfinished(g).symlink_metadata().is_ok() {
+            State::Unfinished
+        } else {
+            State::New
+        }
+    }
+}
+
+/// What is in a game folder: files with their size, and folders; relative paths. Links and other
+/// special files can't be copied faithfully, so they are an error.
+#[derive(Debug, Default, PartialEq)]
+struct Listing {
+    files: BTreeMap<PathBuf, u64>,
+    dirs: BTreeSet<PathBuf>,
+}
+
+impl Listing {
+    fn of(root: &Path) -> Result<Listing> {
+        fn walk(root: &Path, rel: &Path, out: &mut Listing) -> Result<()> {
+            let dir = root.join(rel);
+            let rd = fs::read_dir(&dir).with_context(|| format!("reading {}", dir.display()))?;
+            for e in rd {
+                let e = e.with_context(|| format!("reading {}", dir.display()))?;
+                let sub = rel.join(e.file_name());
+                let meta = e
+                    .metadata()
+                    .with_context(|| format!("reading {}", e.path().display()))?;
+                if meta.is_dir() {
+                    out.dirs.insert(sub.clone());
+                    walk(root, &sub, out)?;
+                } else if meta.is_file() {
+                    out.files.insert(sub, meta.len());
+                } else {
+                    bail!("{} is a link or special file", e.path().display());
+                }
+            }
+            Ok(())
+        }
+        let mut out = Listing::default();
+        walk(root, Path::new(""), &mut out)?;
+        Ok(out)
+    }
+    fn bytes(&self) -> u64 {
+        self.files.values().sum()
+    }
+}
+
+/// Same size and modification time: copied before. (The contents are compared later anyway.)
+fn looks_copied(src: &Path, dst: &Path) -> bool {
+    match (fs::symlink_metadata(src), fs::symlink_metadata(dst)) {
+        (Ok(a), Ok(b)) => {
+            b.is_file()
+                && a.len() == b.len()
+                && matches!((a.modified(), b.modified()), (Ok(x), Ok(y)) if x == y)
+        }
+        _ => false,
+    }
+}
+
+#[derive(Debug, PartialEq)]
+enum Outcome {
+    Done,
+    Interrupted,
+}
+
+/// Copy one file to a temporary name next to it, then put it in place (both inside the unfinished
+/// copy, which is Nisse's own).
+fn copy_file(src: &Path, dst: &Path, progress: &mut dyn FnMut(u64)) -> Result<Outcome> {
+    let part = util::with_suffix(dst, PART);
+    let mut from = fs::File::open(src).with_context(|| format!("reading {}", src.display()))?;
+    let mut to = fs::File::create(&part).with_context(|| format!("writing {}", part.display()))?;
+    let mut buf = vec![0; 1 << 20];
+    loop {
+        if util::interrupted() {
+            drop(to);
+            let _ = fs::remove_file(&part);
+            return Ok(Outcome::Interrupted);
+        }
+        let n = from
+            .read(&mut buf)
+            .with_context(|| format!("reading {}", src.display()))?;
+        if n == 0 {
+            break;
+        }
+        to.write_all(&buf[..n])
+            .with_context(|| format!("writing {}", part.display()))?;
+        progress(n as u64);
+    }
+    let time = from.metadata()?.modified()?;
+    to.set_modified(time)?;
+    to.sync_all()
+        .with_context(|| format!("writing {}", part.display()))?;
+    // Forget the cached data, so that comparing reads what is really on the drive. Only a hint to
+    // the system: a failure changes nothing.
+    // SAFETY: the file descriptor is open and valid for the whole call.
+    unsafe { libc::posix_fadvise(to.as_raw_fd(), 0, 0, libc::POSIX_FADV_DONTNEED) };
+    drop(to);
+    fs::rename(&part, dst).with_context(|| format!("writing {}", dst.display()))?;
+    Ok(Outcome::Done)
+}
+
+/// None = interrupted.
+fn same_contents(a: &Path, b: &Path, progress: &mut dyn FnMut(u64)) -> Result<Option<bool>> {
+    let open = |p: &Path| fs::File::open(p).with_context(|| format!("reading {}", p.display()));
+    let (mut fa, mut fb) = (open(a)?, open(b)?);
+    let (mut x, mut y) = (Vec::new(), Vec::new());
+    loop {
+        if util::interrupted() {
+            return Ok(None);
+        }
+        x.clear();
+        y.clear();
+        (&mut fa)
+            .take(1 << 20)
+            .read_to_end(&mut x)
+            .with_context(|| format!("reading {}", a.display()))?;
+        (&mut fb)
+            .take(1 << 20)
+            .read_to_end(&mut y)
+            .with_context(|| format!("reading {}", b.display()))?;
+        if x != y {
+            return Ok(Some(false));
+        }
+        if x.is_empty() {
+            return Ok(Some(true));
+        }
+        progress(x.len() as u64);
+    }
+}
+
+/// Compare a copy with the original, byte by byte. Ok(None) = interrupted, otherwise what differs.
+fn compare(src: &Path, list: &Listing, copy: &Path) -> Result<Option<Vec<PathBuf>>> {
+    let mut differs: Vec<PathBuf> = Vec::new();
+    let have = Listing::of(copy)?;
+    differs.extend(
+        have.files
+            .keys()
+            .filter(|f| !list.files.contains_key(*f))
+            .cloned(),
+    );
+    differs.extend(have.dirs.difference(&list.dirs).cloned());
+    differs.extend(list.dirs.difference(&have.dirs).cloned());
+    let mut bar = ui::progress("checking", list.bytes());
+    for (rel, size) in &list.files {
+        if have.files.get(rel) != Some(size) {
+            differs.push(rel.clone());
+            continue;
+        }
+        match same_contents(&src.join(rel), &copy.join(rel), &mut |n| bar.add(n))? {
+            None => {
+                bar.finish();
+                return Ok(None);
+            }
+            Some(true) => {}
+            Some(false) => differs.push(rel.clone()),
+        }
+    }
+    bar.finish();
+    Ok(Some(differs))
+}
+
+/// Copy and check one game folder into the unfinished copy.
+fn copy_folder(src: &Path, list: &Listing, unfinished: &Path) -> Result<Outcome> {
+    if unfinished.symlink_metadata().is_ok() && !real_dir(unfinished) {
+        bail!("{} is not a folder", unfinished.display());
+    }
+    fs::create_dir_all(unfinished).with_context(|| format!("creating {}", unfinished.display()))?;
+    for d in &list.dirs {
+        let d = unfinished.join(d);
+        fs::create_dir_all(&d).with_context(|| format!("creating {}", d.display()))?;
+        if !real_dir(&d) {
+            bail!("{} is not a folder", d.display());
+        }
+    }
+    // own temporary files from a stop at a bad moment (e.g. power cut)
+    for rel in list.files.keys() {
+        let part = util::with_suffix(&unfinished.join(rel), PART);
+        if !list.files.contains_key(&util::with_suffix(rel, PART)) {
+            let _ = fs::remove_file(part);
+        }
+    }
+    let mut bar = ui::progress("copying", list.bytes());
+    for (rel, size) in &list.files {
+        let (from, to) = (src.join(rel), unfinished.join(rel));
+        if looks_copied(&from, &to) {
+            bar.add(*size);
+            continue;
+        }
+        if copy_file(&from, &to, &mut |n| bar.add(n))? == Outcome::Interrupted {
+            bar.finish();
+            return Ok(Outcome::Interrupted);
+        }
+    }
+    bar.finish();
+    match compare(src, list, unfinished)? {
+        None => Ok(Outcome::Interrupted),
+        Some(d) if d.is_empty() => Ok(Outcome::Done),
+        Some(d) => {
+            // Copied files that differ are removed from the unfinished copy, so the next run
+            // copies them again. Files that the original doesn't have stay where they are.
+            for rel in d.iter().filter(|r| list.files.contains_key(*r)) {
+                let _ = fs::remove_file(unfinished.join(rel));
+            }
+            bail!(
+                "{} file(s) or folder(s) don't match, e.g. {} - not added to Steam; run it again to copy them again",
+                d.len(),
+                d[0].display()
+            )
+        }
+    }
+}
+
+/// Copy the manifest last; never over an existing one.
+fn add_manifest(g: &WinGame, target: &Path) -> Result<()> {
+    let part = util::unique(util::with_suffix(target, PART));
+    let text =
+        fs::read(&g.manifest).with_context(|| format!("reading {}", g.manifest.display()))?;
+    let written = fs::write(&part, text).and_then(|()| util::rename(&part, target));
+    if written.is_err() {
+        let _ = fs::remove_file(&part);
+    }
+    written.with_context(|| format!("writing {}", target.display()))
+}
+
+fn choose_library(steam: &Steam, to: Option<&Path>) -> Result<PathBuf> {
+    let list = || {
+        steam
+            .libs
+            .iter()
+            .map(|l| util::tilde(l))
+            .collect::<Vec<_>>()
+            .join(", ")
+    };
+    match to {
+        Some(t) => {
+            let canon = |p: &Path| fs::canonicalize(p).ok();
+            match steam
+                .libs
+                .iter()
+                .find(|l| canon(l) == canon(t) && canon(t).is_some())
+            {
+                Some(l) => Ok(l.clone()),
+                None => bail!(
+                    "{} is not one of Steam's libraries ({})",
+                    t.display(),
+                    list()
+                ),
+            }
+        }
+        None if steam.libs.len() == 1 => Ok(steam.libs[0].clone()),
+        None => bail!("choose the library to copy to with --to: {}", list()),
+    }
+}
+
+pub fn run(o: &Options) -> Result<i32> {
+    if !o.drive.is_dir() {
+        bail!("drive folder not found: {}", o.drive.display());
+    }
+    if util::is_root() {
+        bail!("run as your normal user, not with sudo. Nothing changed.");
+    }
+    if o.apply && util::steam_running() {
+        bail!(
+            "Steam is running. Quit Steam fully (Steam menu > Exit), then run again. Nothing changed."
+        );
+    }
+    let steam = Steam::locate()?;
+    let only_list = o.appids.is_empty() && !o.all;
+    let lib = match choose_library(&steam, o.to.as_deref()) {
+        Ok(l) => l,
+        Err(_) if only_list && o.to.is_none() => steam.libs[0].clone(),
+        Err(e) => return Err(e),
+    };
+    let target = Target {
+        steamapps: lib.join("steamapps"),
+    };
+    let drive = fs::canonicalize(&o.drive)?;
+    if fs::canonicalize(&lib).is_ok_and(|l| l.starts_with(&drive) || drive.starts_with(l)) {
+        bail!("the drive and the Steam library to copy to are in the same place. Nothing changed.");
+    }
+    let libraries = libraries(&drive);
+    if libraries.is_empty() {
+        bail!("no Steam library found on {}", o.drive.display());
+    }
+    let mut all: Vec<WinGame> = Vec::new();
+    for l in &libraries {
+        for g in games(l) {
+            if !all.iter().any(|x| x.id == g.id) {
+                all.push(g);
+            }
+        }
+    }
+
+    ui::title("migrate");
+    ui::kv("Windows drive", util::tilde(&o.drive));
+    if !only_list {
+        ui::kv("Copy to", util::tilde(&lib));
+        ui::kv(
+            "Mode",
+            if o.apply {
+                ui::green("APPLY - copying games")
+            } else {
+                format!(
+                    "{} {}",
+                    ui::yellow("DRY RUN"),
+                    ui::dim("- nothing is changed (add --apply)")
+                )
+            },
+        );
+    }
+    if util::read_only(&drive) == Some(false) {
+        println!();
+        ui::warn(
+            "the Windows drive is mounted writable. Nisse only reads it, but a read-only mount is safer: udisksctl mount -b DEVICE -o ro",
+        );
+    }
+    if only_list {
+        return Ok(print_list(&steam, &target, &all));
+    }
+
+    let mut problems = 0;
+    let mut wanted: Vec<WinGame> = Vec::new();
+    if o.all {
+        wanted = all;
+    } else {
+        for id in &o.appids {
+            match all.iter().find(|g| g.id == *id) {
+                Some(g) if wanted.iter().any(|w| w.id == g.id) => {}
+                Some(g) => wanted.push(g.clone()),
+                None => {
+                    ui::fail(format!("{id}: not on the Windows drive"));
+                    problems += 1;
+                }
+            }
+        }
+    }
+
+    // Look at everything before copying anything: sizes and free space.
+    struct Job {
+        game: WinGame,
+        src: PathBuf,
+        list: Listing,
+        state: State,
+        /// Another game of this run copies the same folder.
+        shared: bool,
+    }
+    let mut jobs: Vec<Job> = Vec::new();
+    let mut need = 0u64;
+    let sp = ui::spinner("Reading the games' folders");
+    let mut messages: Vec<(bool, String)> = Vec::new();
+    for g in wanted {
+        let state = target.state(&steam, &g);
+        let label = format!("{} ({})", g.name, g.id);
+        match (&state, g.folder.clone()) {
+            (State::OnLinux, _) => messages.push((false, format!("{label}: already on Linux"))),
+            (State::NoFolder, _) | (_, None) => messages.push((
+                true,
+                format!("{label}: its folder is not on the Windows drive"),
+            )),
+            (_, Some(src)) => {
+                let list = match Listing::of(&src) {
+                    Ok(l) if l.files.is_empty() => {
+                        messages.push((true, format!("{label}: its folder is empty")));
+                        continue;
+                    }
+                    Ok(l) => l,
+                    Err(e) => {
+                        messages.push((true, format!("{label}: {e:#}")));
+                        continue;
+                    }
+                };
+                let shared = jobs
+                    .iter()
+                    .any(|j| j.game.installdir.to_lowercase() == g.installdir.to_lowercase());
+                if !shared && state != State::NoManifest {
+                    let unfinished = target.unfinished(&g);
+                    need += list
+                        .files
+                        .iter()
+                        .filter(|(f, _)| !looks_copied(&src.join(f), &unfinished.join(f)))
+                        .map(|(_, size)| size)
+                        .sum::<u64>();
+                }
+                jobs.push(Job {
+                    game: g,
+                    src,
+                    list,
+                    state,
+                    shared,
+                });
+            }
+        }
+    }
+    sp.finish_and_clear();
+    for (bad, m) in messages {
+        if bad {
+            ui::fail(m);
+            problems += 1;
+        } else {
+            ui::skip(m);
+        }
+    }
+    if jobs.is_empty() {
+        println!("\n  Nothing to copy.\n");
+        return Ok(i32::from(problems > 0));
+    }
+    let free = util::free_bytes(&target.steamapps).unwrap_or(0);
+    println!();
+    ui::info(format!(
+        "to copy: {} · free: {}",
+        util::human(need),
+        util::human(free)
+    ));
+    if free < need.saturating_add(SPARE) {
+        bail!(
+            "not enough space: needs {} plus 1G to spare, but {} is free. Choose fewer games or another library. Nothing copied.",
+            util::human(need),
+            util::human(free)
+        );
+    }
+
+    let mut done: Vec<u64> = Vec::new();
+    let mut failed_dirs: BTreeSet<String> = BTreeSet::new();
+    let mut stopped = false;
+    for j in &jobs {
+        if util::interrupted() {
+            stopped = true;
+            break;
+        }
+        let g = &j.game;
+        let dir_key = g.installdir.to_lowercase();
+        ui::section(
+            &g.name,
+            &format!(
+                "{} · {} file(s), {}",
+                g.id,
+                j.list.files.len(),
+                util::human(j.list.bytes())
+            ),
+        );
+        if g.state != INSTALLED {
+            ui::warn(
+                "Windows Steam had not finished installing or updating it - expect a download in Steam",
+            );
+        }
+        if !o.apply {
+            ui::step(match j.state {
+                _ if j.shared => "shares its folder with a game above; would be added to Steam",
+                State::Unfinished => "would continue the unfinished copy",
+                State::NoManifest => {
+                    "its folder is already here; would be compared and added to Steam"
+                }
+                _ => "would be copied",
+            });
+            continue;
+        }
+        let result = (|| -> Result<Outcome> {
+            if failed_dirs.contains(&dir_key) {
+                bail!("its folder (shared with a game above) was not copied");
+            }
+            let place = target.folder(g);
+            if j.shared {
+                // copied and compared just before
+            } else if j.state == State::NoManifest {
+                if !real_dir(&place) {
+                    bail!("{} is not a folder", place.display());
+                }
+                match compare(&j.src, &j.list, &place)? {
+                    None => return Ok(Outcome::Interrupted),
+                    Some(d) if d.is_empty() => {}
+                    Some(d) => bail!(
+                        "{} is already here and differs (e.g. {}) - nothing changed; move it away first",
+                        place.display(),
+                        d[0].display()
+                    ),
+                }
+            } else {
+                let unfinished = target.unfinished(g);
+                if copy_folder(&j.src, &j.list, &unfinished)? == Outcome::Interrupted {
+                    return Ok(Outcome::Interrupted);
+                }
+                // also refuses a folder that appeared meanwhile
+                util::rename(&unfinished, &place).context("putting the copy in place")?;
+            }
+            if !real_dir(&target.folder(g)) {
+                bail!("its folder is missing");
+            }
+            add_manifest(g, &target.manifest(g))?;
+            Ok(Outcome::Done)
+        })();
+        match result {
+            Ok(Outcome::Done) => {
+                ui::ok("copied, all files match, added to Steam");
+                done.push(g.id);
+            }
+            Ok(Outcome::Interrupted) => {
+                stopped = true;
+                break;
+            }
+            Err(e) => {
+                ui::fail(format!("{e:#}"));
+                failed_dirs.insert(dir_key);
+                problems += 1;
+            }
+        }
+    }
+
+    println!();
+    ui::rule();
+    if !o.apply {
+        println!("  Dry run only. Add {} to copy.", ui::bold("--apply"));
+    } else {
+        println!(
+            "  Copied: {}   Problems: {}",
+            ui::green(done.len()),
+            if problems > 0 {
+                ui::yellow(problems)
+            } else {
+                "0".into()
+            }
+        );
+        if !done.is_empty() {
+            println!("  Start Steam, then let it check each game once (Verify integrity):");
+            for id in &done {
+                ui::command(format!("steam steam://validate/{id}"));
+            }
+            println!("  Keep the Windows copy until each game has started once here.");
+        }
+    }
+    if stopped {
+        ui::warn("stopped safely. Finished games are done; run the same command again to continue");
+        return Ok(130);
+    }
+    println!();
+    Ok(i32::from(problems > 0))
+}
+
+fn print_list(steam: &Steam, target: &Target, all: &[WinGame]) -> i32 {
+    println!();
+    let mut t = ui::table();
+    t.set_header(vec!["AppID", "Game", "Size", "State"]);
+    for g in all {
+        t.add_row(vec![
+            g.id.to_string().into(),
+            if g.name.is_empty() {
+                ui::dim_cell("(no name)")
+            } else {
+                (&g.name).into()
+            },
+            util::human(g.size).into(),
+            match target.state(steam, g) {
+                State::OnLinux => ui::dim_cell("already on Linux"),
+                State::NoFolder => ui::dim_cell("folder is missing"),
+                State::Unfinished => ui::yellow_cell("copy not finished"),
+                State::NoManifest => ui::yellow_cell("folder here, not in Steam"),
+                State::New if g.state != INSTALLED => {
+                    ui::yellow_cell("can be copied (update pending)")
+                }
+                State::New => ui::green_cell("can be copied"),
+            },
+        ]);
+    }
+    if all.is_empty() {
+        ui::info("no games");
+    } else {
+        ui::print_table(&t);
+        println!("\n  Copy with:");
+        ui::command(format!("{} migrate DRIVE APPID --to LIBRARY", ui::APP));
+    }
+    println!();
+    0
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn put(p: &Path, text: &str) {
+        fs::create_dir_all(p.parent().unwrap()).unwrap();
+        fs::write(p, text).unwrap();
+    }
+
+    fn game(t: &Path) -> (PathBuf, PathBuf, Listing) {
+        let src = t.join("src");
+        put(&src.join("a.exe"), "aaaa");
+        put(&src.join("data/b.pak"), "bbbb");
+        fs::create_dir_all(src.join("empty")).unwrap();
+        let list = Listing::of(&src).unwrap();
+        (src, t.join("Game.nisse-copying"), list)
+    }
+
+    #[test]
+    fn copies_and_compares_everything() {
+        let t = tempfile::tempdir().unwrap();
+        let (src, dst, list) = game(t.path());
+        assert_eq!(list.bytes(), 8);
+        assert_eq!(copy_folder(&src, &list, &dst).unwrap(), Outcome::Done);
+        assert_eq!(Listing::of(&dst).unwrap(), list);
+        assert!(looks_copied(&src.join("a.exe"), &dst.join("a.exe")));
+    }
+
+    #[test]
+    fn continues_and_repairs() {
+        let t = tempfile::tempdir().unwrap();
+        let (src, dst, list) = game(t.path());
+        copy_folder(&src, &list, &dst).unwrap();
+        // left over from a power cut, and a file whose contents are wrong although size and time fit
+        put(&dst.join("data/b.pak.nisse-part"), "b");
+        let time = fs::metadata(src.join("a.exe")).unwrap().modified().unwrap();
+        fs::write(dst.join("a.exe"), "xxxx").unwrap();
+        let f = fs::File::options()
+            .write(true)
+            .open(dst.join("a.exe"))
+            .unwrap();
+        f.set_modified(time).unwrap();
+        let e = copy_folder(&src, &list, &dst).unwrap_err().to_string();
+        assert!(e.contains("a.exe") && e.contains("1 file"), "{e}");
+        assert_eq!(copy_folder(&src, &list, &dst).unwrap(), Outcome::Done);
+        assert_eq!(fs::read_to_string(dst.join("a.exe")).unwrap(), "aaaa");
+    }
+
+    #[test]
+    fn unknown_files_in_the_copy_are_reported_and_kept() {
+        let t = tempfile::tempdir().unwrap();
+        let (src, dst, list) = game(t.path());
+        put(&dst.join("mine.txt"), "x");
+        assert!(copy_folder(&src, &list, &dst).is_err());
+        assert!(dst.join("mine.txt").exists());
+    }
+
+    #[test]
+    fn links_are_refused() {
+        let t = tempfile::tempdir().unwrap();
+        let (src, ..) = game(t.path());
+        std::os::unix::fs::symlink("/etc", src.join("link")).unwrap();
+        assert!(Listing::of(&src).is_err());
+        assert!(!real_dir(&src.join("link")));
+    }
+
+    #[test]
+    fn finds_libraries_and_games() {
+        let t = tempfile::tempdir().unwrap();
+        let sa = t.path().join("Games/Steam/SteamApps");
+        put(
+            &sa.join("appmanifest_10.acf"),
+            r#""AppState" { "appid" "10" "name" "Ten" "installdir" "ten" "StateFlags" "4" "SizeOnDisk" "5" }"#,
+        );
+        put(
+            &sa.join("appmanifest_11.acf"),
+            r#""AppState" { "appid" "11" "name" "Bad" "installdir" "../../x" }"#,
+        );
+        put(&sa.join("common/Ten/x"), "x");
+        put(&t.path().join("Windows/steamapps/x"), "x");
+        assert_eq!(libraries(t.path()), std::slice::from_ref(&sa));
+        let g = games(&sa);
+        assert_eq!(
+            g.len(),
+            1,
+            "a folder name that leaves the library is refused"
+        );
+        assert_eq!((g[0].id, g[0].size, g[0].state.as_str()), (10, 5, "4"));
+        assert_eq!(g[0].folder, Some(sa.join("common/Ten")));
+        assert!(!plain("..") && !plain("a/b") && !plain(r"a\b") && plain("Foo: Bar"));
+    }
+
+    #[test]
+    fn manifest_is_never_overwritten() {
+        let t = tempfile::tempdir().unwrap();
+        let g = WinGame {
+            id: 1,
+            name: "N".into(),
+            installdir: "n".into(),
+            manifest: t.path().join("win.acf"),
+            folder: None,
+            state: "4".into(),
+            size: 0,
+        };
+        fs::write(&g.manifest, "new").unwrap();
+        let to = t.path().join("appmanifest_1.acf");
+        add_manifest(&g, &to).unwrap();
+        assert_eq!(fs::read_to_string(&to).unwrap(), "new");
+        fs::write(&to, "steam's").unwrap();
+        assert!(add_manifest(&g, &to).is_err());
+        assert_eq!(fs::read_to_string(&to).unwrap(), "steam's");
+        assert_eq!(
+            fs::read_dir(t.path()).unwrap().count(),
+            2,
+            "nothing left behind"
+        );
+    }
+
+    #[test]
+    fn steam_library_must_be_one_of_steams() {
+        let t = tempfile::tempdir().unwrap();
+        let (a, b) = (t.path().join("a"), t.path().join("b"));
+        fs::create_dir_all(&a).unwrap();
+        fs::create_dir_all(&b).unwrap();
+        let steam = |libs: &[&PathBuf]| Steam {
+            root: a.clone(),
+            libs: libs.iter().map(|p| p.to_path_buf()).collect(),
+            missing_libs: Vec::new(),
+            games: BTreeMap::new(),
+            tool_dirs: Vec::new(),
+        };
+        assert_eq!(choose_library(&steam(&[&a]), None).unwrap(), a);
+        assert!(choose_library(&steam(&[&a, &b]), None).is_err());
+        assert_eq!(choose_library(&steam(&[&a, &b]), Some(&b)).unwrap(), b);
+        assert!(choose_library(&steam(&[&a]), Some(&b)).is_err());
+        assert!(choose_library(&steam(&[&a]), Some(Path::new("/nonexistent"))).is_err());
+    }
+}

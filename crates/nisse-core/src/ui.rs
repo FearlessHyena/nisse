@@ -6,7 +6,7 @@ use comfy_table::{Attribute, Cell, Color};
 use console::{Style, style};
 use indicatif::{ProgressBar, ProgressStyle};
 use std::fmt::Display;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 pub const APP: &str = "nisse";
 
@@ -174,6 +174,73 @@ pub fn spinner(msg: impl Into<String>) -> Spinner {
     pb.enable_steady_tick(Duration::from_millis(90));
     pb.set_message(msg);
     Spinner(Some(pb))
+}
+
+/// Progress of something with a known size in bytes.
+pub struct Progress {
+    what: String,
+    done: u64,
+    total: u64,
+    bar: Option<ProgressBar>,
+    last: Option<Instant>,
+}
+
+impl Progress {
+    pub fn add(&mut self, bytes: u64) {
+        self.done += bytes;
+        match &self.bar {
+            Some(b) => b.inc(bytes),
+            None => {
+                // a few times per second is enough for a GUI
+                if self
+                    .last
+                    .is_none_or(|t| t.elapsed() > Duration::from_millis(200))
+                {
+                    self.last = Some(Instant::now());
+                    self.send();
+                }
+            }
+        }
+    }
+
+    fn send(&self) {
+        report::send(|| Event::Progress {
+            what: self.what.clone(),
+            done: self.done,
+            total: self.total,
+        });
+    }
+
+    pub fn finish(self) {
+        match &self.bar {
+            Some(b) => b.finish_and_clear(),
+            None => {
+                self.send();
+                report::send(|| Event::Idle);
+            }
+        }
+    }
+}
+
+pub fn progress(what: &str, total: u64) -> Progress {
+    let bar = (!report::active()).then(|| {
+        let pb = ProgressBar::new(total);
+        pb.set_style(
+            ProgressStyle::with_template(
+                "  {msg} {bar:30.cyan/dim} {percent:>3}%  {bytes}/{total_bytes}  {bytes_per_sec}  {eta}",
+            )
+            .unwrap(),
+        );
+        pb.set_message(what.to_string());
+        pb
+    });
+    Progress {
+        what: what.into(),
+        done: 0,
+        total,
+        bar,
+        last: None,
+    }
 }
 
 pub fn table() -> comfy_table::Table {

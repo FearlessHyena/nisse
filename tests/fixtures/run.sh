@@ -388,6 +388,57 @@ check "cloud-check: different file - reported, sync first" "grep -q 'differs' $W
 rc_list 0000000000000000000000000000000000000000; CC --only "Of Orcs And Men"
 check "cloud-check: no hash in the list - not called the same" "grep -q 'not comparable' $W/out && ! grep -q 'probably not needed' $W/out"
 
+# ================= migrate =================
+section "migrate"
+wapp() { printf '"AppState"\n{\n "appid" "%s"\n "name" "%s"\n "installdir" "%s"\n "StateFlags" "%s"\n "SizeOnDisk" "2000"\n}\n' "$1" "$2" "$3" "${4:-4}" > "$GS/appmanifest_$1.acf"; }
+msetup() {
+  setup; WG="$W/win games"; rm -rf "$WG"; GS="$WG/Games/Steam/steamapps"; mkdir -p "$GS/common/Alpha Game/data" "$GS/common/Alpha Game/empty" "$GS/common/Beta" "$WG/Windows"
+  wapp 500001 "Alpha Game" "Alpha Game"; wapp 500002 Beta Beta; wapp 500003 "Beta Episode" Beta
+  echo exe > "$GS/common/Alpha Game/a.exe"; head -c 3000000 /dev/zero | tr '\0' x > "$GS/common/Alpha Game/data/big.pak"; echo b > "$GS/common/Beta/b.exe"; touch -d '2020-02-02 02:02:02' "$GS/common/Alpha Game/a.exe"
+  LC="$L2/steamapps/common"
+}
+MG() { "$BIN" migrate "$WG" "$@" > "$W/out" 2>&1; }
+msum() { (cd "$WG" && find . -printf '%p|%s|%T@|%m\n' | sort | md5sum); }
+msetup; b=$(msum); MG; rc=$?
+check "without App IDs: lists the games, changes nothing" "[[ $rc == 0 && ! -e '$LC/Alpha Game' ]] && grep -q '500001 ┆ Alpha Game.*can be copied' $W/out"
+MG 500001; rc=$?
+check "several libraries: asks for --to" "[[ $rc == 1 ]] && grep -q -- '--to' $W/out"
+MG 500001 --to "$L2"; rc=$?
+check "dry run: exit 0, nothing copied" "[[ $rc == 0 && ! -e '$LC/Alpha Game' && ! -e '$LC/Alpha Game.nisse-copying' ]] && grep -q 'would be copied' $W/out"
+MG 500001 --to "$L2" --apply; rc=$?
+check "apply: files, empty folder, times and manifest are there" "[[ $rc == 0 && -d '$LC/Alpha Game/empty' && -f $L2/steamapps/appmanifest_500001.acf && ! -e '$LC/Alpha Game.nisse-copying' ]] && diff -r '$GS/common/Alpha Game' '$LC/Alpha Game' && [[ \$(stat -c %Y '$LC/Alpha Game/a.exe') == \$(stat -c %Y '$GS/common/Alpha Game/a.exe') ]]"
+check "  ... shows the Verify command; Windows drive unchanged" "grep -q 'steam://validate/500001' $W/out && [[ '$b' == \"\$(msum)\" ]]"
+MG 500001 --to "$L2" --apply; rc=$?
+check "  ... second run: already on Linux" "[[ $rc == 0 ]] && grep -q 'already on Linux' $W/out"
+msetup; MG 500002 500003 --to "$L2" --apply; rc=$?
+check "two games share a folder: copied once, both added" "[[ $rc == 0 && -f $LC/Beta/b.exe && -f $L2/steamapps/appmanifest_500002.acf && -f $L2/steamapps/appmanifest_500003.acf ]]"
+msetup; mkdir -p "$LC/Beta"; echo mine > "$LC/Beta/b.exe"; MG 500002 500003 --to "$L2" --apply; rc=$?
+check "a different folder is already there: untouched, not added (nor the game sharing it)" "[[ $rc == 1 && \$(cat $LC/Beta/b.exe) == mine && ! -e $L2/steamapps/appmanifest_500002.acf && ! -e $L2/steamapps/appmanifest_500003.acf ]]"
+msetup; cp -a "$GS/common/Beta" "$LC/Beta"; MG 500002 --to "$L2" --apply; rc=$?
+check "the same folder is already there: compared and added" "[[ $rc == 0 && -f $L2/steamapps/appmanifest_500002.acf ]]"
+msetup; mkdir -p "$LC/Alpha Game.nisse-copying/data"; cp -a "$GS/common/Alpha Game/a.exe" "$LC/Alpha Game.nisse-copying/"; head -c 3000000 /dev/zero > "$LC/Alpha Game.nisse-copying/data/big.pak"; touch -r "$GS/common/Alpha Game/data/big.pak" "$LC/Alpha Game.nisse-copying/data/big.pak"; MG 500001 --to "$L2" --apply; rc=$?
+check "damaged unfinished copy (same size and time): noticed, not added to Steam" "[[ $rc == 1 && ! -e '$LC/Alpha Game' && ! -e $L2/steamapps/appmanifest_500001.acf ]] && grep -q 'match' $W/out"
+MG 500001 --to "$L2" --apply; rc=$?
+check "  ... run again: copied again and added" "[[ $rc == 0 ]] && diff -r '$GS/common/Alpha Game' '$LC/Alpha Game' && [[ -f $L2/steamapps/appmanifest_500001.acf ]]"
+msetup; head -c 600000000 /dev/zero > "$GS/common/Alpha Game/data/huge.pak"; timeout --preserve-status -s INT 0.2 "$BIN" migrate "$WG" 500001 --to "$L2" --apply > "$W/out" 2>&1; rc=$?
+check "Ctrl+C: exit 130, not added to Steam, unfinished copy kept" "[[ $rc == 130 && ! -e '$LC/Alpha Game' && -d '$LC/Alpha Game.nisse-copying' && ! -e $L2/steamapps/appmanifest_500001.acf ]] && grep -q 'stopped safely' $W/out"
+MG 500001 --to "$L2" --apply; rc=$?
+check "  ... run again: finishes" "[[ $rc == 0 && ! -e '$LC/Alpha Game.nisse-copying' ]] && diff -r '$GS/common/Alpha Game' '$LC/Alpha Game'"
+msetup; truncate -s 900T "$GS/common/Beta/huge" 2>/dev/null || truncate -s 8T "$GS/common/Beta/huge"; MG 500002 --to "$L2" --apply; rc=$?
+check "not enough space: says so, nothing copied" "[[ $rc == 1 && ! -e $LC/Beta.nisse-copying ]] && grep -q 'not enough space' $W/out"
+msetup; ln -s /etc "$GS/common/Beta/link"; MG 500002 --to "$L2" --apply; rc=$?
+check "links in a game folder are not followed" "[[ $rc == 1 && ! -e $LC/Beta ]] && grep -q 'is a link' $W/out"
+msetup; wapp 500004 Evil '../../x'; MG 500004 --to "$L2" --apply; rc=$?
+check "folder name that leaves the library is refused" "[[ $rc == 1 ]] && grep -q 'not on the Windows drive' $W/out"
+msetup; wapp 500002 Beta Beta 1026; MG 500002 --to "$L2" --apply; rc=$?
+check "update was pending on Windows: warned" "[[ $rc == 0 ]] && grep -q 'had not finished' $W/out"
+msetup; cp /bin/sleep "$W/fake/steam"; "$W/fake/steam" 30 & pid=$!; sleep 0.2; MG 500002 --to "$L2" --apply; rc=$?; kill $pid; wait $pid 2>/dev/null
+check "Steam is running: refused" "[[ $rc == 1 && ! -e $LC/Beta ]] && grep -q 'Steam is running' $W/out"
+msetup; MG 500002 --to "$W/elsewhere" --apply; rc=$?
+check "--to must be one of Steam's libraries" "[[ $rc == 1 ]] && grep -q 'not one of Steam' $W/out"
+"$BIN" migrate "$L2" 210970 --to "$L2" --apply > "$W/out" 2>&1; rc=$?
+check "drive and target in the same place: refused" "[[ $rc == 1 ]] && grep -q 'same place' $W/out"
+
 # ================= doctor =================
 section "doctor"
 setup; mkdir -p "$C/210970.before-umu-20261028-003746/pfx"; "$BIN" doctor > "$W/out" 2>&1; rc=$?

@@ -43,6 +43,12 @@ pub enum Event {
     Text(String),
     /// Something slow starts; it ends with `Idle`.
     Busy(String),
+    /// How far something with a known size is, in bytes; ends with `Idle`.
+    Progress {
+        what: String,
+        done: u64,
+        total: u64,
+    },
     Idle,
 }
 

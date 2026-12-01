@@ -6,6 +6,7 @@ mod print;
 pub mod cloud;
 pub mod doctor;
 pub mod manifest;
+pub mod migrate;
 pub mod prefix;
 pub mod report;
 pub mod restore;
