@@ -551,7 +551,7 @@ fn run_inner(o: Options) -> Result<(i32, String)> {
         };
         ui::section(
             &name,
-            &format!(
+            format!(
                 "{} · {} file{} · {}",
                 appid.map(|a| a.to_string()).unwrap_or("?".into()),
                 files.len(),

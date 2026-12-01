@@ -602,7 +602,7 @@ pub fn run(o: &Options) -> Result<i32> {
         let dir_key = g.installdir.to_lowercase();
         ui::section(
             &g.name,
-            &format!(
+            format!(
                 "{} · {} file(s), {}",
                 g.id,
                 j.list.files.len(),

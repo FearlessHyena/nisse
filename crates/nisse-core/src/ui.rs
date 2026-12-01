@@ -1,7 +1,7 @@
 //! Terminal output: colors, symbols, spinners, tables. Colors switch off automatically when the
 //! output is not a terminal, or with NO_COLOR=1 / --no-color.
 
-use crate::report::{self, Event, Level, plain};
+use crate::report::{self, Event, Level, Text, Tone, plain, text};
 use comfy_table::{Attribute, Cell, Color};
 use console::{Style, style};
 use indicatif::{ProgressBar, ProgressStyle};
@@ -32,18 +32,20 @@ pub fn rule() {
 }
 
 /// "  Key       value" line for the header block.
-pub fn kv(key: &str, value: impl Display) {
-    if report::send(|| Event::Field(key.into(), plain(&value))) {
+pub fn kv(key: impl Into<Text>, value: impl Into<Text>) {
+    let (key, value) = (key.into(), value.into());
+    if report::send(|| Event::Field(text(key.clone()), text(value.clone()))) {
         return;
     }
-    println!("  {:<13} {}", style(key).dim(), value);
+    println!("  {:<13} {}", style(key).dim(), value.styled());
 }
 
 /// Section header for one game / prefix.
-pub fn section(name: &str, meta: &str) {
+pub fn section(name: impl Into<Text>, meta: impl Into<Text>) {
+    let (name, meta) = (name.into(), meta.into());
     if report::send(|| Event::Section {
-        name: plain(name),
-        meta: plain(meta),
+        name: text(name.clone()),
+        meta: text(meta.clone()),
     }) {
         return;
     }
@@ -56,10 +58,11 @@ pub fn section(name: &str, meta: &str) {
     );
 }
 
-fn item(level: Level, symbol: &str, sym_style: Style, label: &str, text: impl Display) {
+fn item(level: Level, symbol: &str, sym_style: Style, label: &str, message: impl Into<Text>) {
+    let message = message.into();
     if report::send(|| Event::Message {
         level,
-        text: plain(&text),
+        text: text(message.clone()),
     }) {
         return;
     }
@@ -67,20 +70,41 @@ fn item(level: Level, symbol: &str, sym_style: Style, label: &str, text: impl Di
         "  {} {:<9} {}",
         sym_style.apply_to(symbol),
         sym_style.apply_to(label),
-        text
+        message.styled()
     );
 }
 
-pub fn copy(label: &str, text: impl Display) {
+/// "!" line outside a section, with an empty line before it.
+pub fn note(message: impl Into<Text>) {
+    let message = message.into();
+    if report::send(|| Event::Message {
+        level: Level::Warning,
+        text: text(message.clone()),
+    }) {
+        return;
+    }
+    println!("\n  {} {message}", yellow("!"));
+}
+
+/// Indented line before a command.
+pub fn hint(message: impl Into<Text>) {
+    let message = message.into();
+    if report::send(|| Event::Detail(text(message.clone()))) {
+        return;
+    }
+    println!("    {message}");
+}
+
+pub fn copy(label: &str, text: impl Into<Text>) {
     item(Level::Copy, "✓", Style::new().green(), label, text);
 }
-pub fn skip(text: impl Display) {
+pub fn skip(text: impl Into<Text>) {
     item(Level::Skip, "–", Style::new().yellow(), "skip", text);
 }
-pub fn same(text: impl Display) {
+pub fn same(text: impl Into<Text>) {
     item(Level::Same, "=", Style::new().dim(), "same", text);
 }
-pub fn warn(text: impl Display) {
+pub fn warn(text: impl Into<Text>) {
     item(
         Level::Warning,
         "!",
@@ -89,7 +113,7 @@ pub fn warn(text: impl Display) {
         text,
     );
 }
-pub fn fail(text: impl Display) {
+pub fn fail(text: impl Into<Text>) {
     item(
         Level::Failed,
         "✗",
@@ -98,22 +122,23 @@ pub fn fail(text: impl Display) {
         text,
     );
 }
-pub fn ok(text: impl Display) {
+pub fn ok(text: impl Into<Text>) {
     item(Level::Ok, "✓", Style::new().green().bold(), "ok", text);
 }
-pub fn info(text: impl Display) {
+pub fn info(text: impl Into<Text>) {
     item(Level::Info, "•", Style::new().cyan(), "", text);
 }
-pub fn step(text: impl Display) {
+pub fn step(text: impl Into<Text>) {
     item(Level::Step, "→", Style::new().cyan(), "", text);
 }
 
 /// Indented continuation line (e.g. destination path), dimmed.
-pub fn detail(text: impl Display) {
-    if report::send(|| Event::Detail(plain(&text))) {
+pub fn detail(message: impl Into<Text>) {
+    let message = message.into();
+    if report::send(|| Event::Detail(text(message.clone()))) {
         return;
     }
-    println!("              {}", style(text).dim());
+    println!("              {}", style(message).dim());
 }
 
 /// Print an error and end the program. Only for the command line, never inside the library.
@@ -160,9 +185,9 @@ impl Spinner {
     }
 }
 
-pub fn spinner(msg: impl Into<String>) -> Spinner {
+pub fn spinner(msg: impl Into<Text>) -> Spinner {
     let msg = msg.into();
-    if report::send(|| Event::Busy(msg.clone())) {
+    if report::send(|| Event::Busy(text(msg.clone()))) {
         return Spinner(None);
     }
     let pb = ProgressBar::new_spinner();
@@ -172,13 +197,13 @@ pub fn spinner(msg: impl Into<String>) -> Spinner {
             .tick_strings(&["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏", "✓"]),
     );
     pb.enable_steady_tick(Duration::from_millis(90));
-    pb.set_message(msg);
+    pb.set_message(msg.to_string());
     Spinner(Some(pb))
 }
 
 /// Progress of something with a known size in bytes.
 pub struct Progress {
-    what: String,
+    what: Text,
     done: u64,
     total: u64,
     bar: Option<ProgressBar>,
@@ -222,7 +247,8 @@ impl Progress {
     }
 }
 
-pub fn progress(what: &str, total: u64) -> Progress {
+pub fn progress(what: impl Into<Text>, total: u64) -> Progress {
+    let what = what.into();
     let bar = (!report::active()).then(|| {
         let pb = ProgressBar::new(total);
         pb.set_style(
@@ -235,7 +261,7 @@ pub fn progress(what: &str, total: u64) -> Progress {
         pb
     });
     Progress {
-        what: what.into(),
+        what,
         done: 0,
         total,
         bar,
@@ -243,47 +269,75 @@ pub fn progress(what: &str, total: u64) -> Progress {
     }
 }
 
-pub fn table() -> comfy_table::Table {
+/// A table; its cells are texts, so they can be translated.
+#[derive(Default)]
+pub struct Table {
+    header: Vec<Text>,
+    rows: Vec<Vec<Text>>,
+}
+
+impl Table {
+    pub fn set_header(&mut self, header: Vec<impl Into<Text>>) {
+        self.header = header.into_iter().map(Into::into).collect();
+    }
+    pub fn add_row(&mut self, row: Vec<Text>) {
+        self.rows.push(row);
+    }
+}
+
+pub fn table() -> Table {
+    Table::default()
+}
+
+/// Colored table cells. Raw texts in cells must not have color codes (from `dim`, `green` etc.):
+/// the table counts them as text, which breaks columns and wrapping.
+pub fn dim_cell(text: impl Into<Text>) -> Text {
+    text.into().tone(Tone::Faint)
+}
+pub fn green_cell(text: impl Into<Text>) -> Text {
+    text.into().tone(Tone::Good)
+}
+pub fn yellow_cell(text: impl Into<Text>) -> Text {
+    text.into().tone(Tone::Caution)
+}
+
+fn cell(t: &Text) -> Cell {
+    let c = Cell::new(t);
+    match t.tone {
+        Tone::Normal => c,
+        Tone::Good => c.fg(Color::DarkGreen),
+        Tone::Caution => c.fg(Color::DarkYellow),
+        Tone::Faint => c.add_attribute(Attribute::Dim),
+    }
+}
+
+pub fn print_table(table: &Table) {
+    if report::send(|| {
+        let header = std::iter::once(&table.header);
+        let rows = header.chain(&table.rows);
+        Event::Table(
+            rows.map(|r| r.iter().cloned().map(text).collect())
+                .collect(),
+        )
+    }) {
+        return;
+    }
     let mut t = comfy_table::Table::new();
     t.load_style(comfy_table::presets::UTF8_FULL_CONDENSED.with_rounded_corners())
         .set_content_arrangement(comfy_table::ContentArrangement::Dynamic);
     if !console::colors_enabled() {
         t.force_no_tty();
     }
-    // Wrap to the terminal, minus the indent of print_table. Piped output is never wrapped.
+    // Wrap to the terminal, minus the indent below. Piped output is never wrapped.
     let term = console::Term::stdout();
     if term.is_term()
         && let Some((_, columns)) = term.size_checked()
     {
         t.set_width(columns.saturating_sub(2).max(40));
     }
-    t
-}
-
-/// Colored table cells. Cells must not contain text colored with `dim`, `green` etc.: the table
-/// counts the invisible color codes as text, which breaks columns and wrapping.
-pub fn dim_cell(text: impl Display) -> Cell {
-    Cell::new(text).add_attribute(Attribute::Dim)
-}
-pub fn green_cell(text: impl Display) -> Cell {
-    Cell::new(text).fg(Color::DarkGreen)
-}
-pub fn yellow_cell(text: impl Display) -> Cell {
-    Cell::new(text).fg(Color::DarkYellow)
-}
-
-pub fn print_table(t: &comfy_table::Table) {
-    if report::send(|| {
-        let cells = |row: &comfy_table::Row| row.cell_iter().map(Cell::content).collect();
-        Event::Table(
-            t.header()
-                .into_iter()
-                .chain(t.row_iter())
-                .map(cells)
-                .collect(),
-        )
-    }) {
-        return;
+    t.set_header(table.header.iter().map(Text::to_string).collect::<Vec<_>>());
+    for row in &table.rows {
+        t.add_row(row.iter().map(cell).collect::<Vec<_>>());
     }
     for line in t.to_string().lines() {
         println!("  {line}");

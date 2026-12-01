@@ -1,6 +1,8 @@
 //! `doctor`: overview of every prefix - Proton version, casefold, leftovers from earlier fixes.
 //! Only reads; changes nothing.
 
+use crate::msg::Msg;
+use crate::report::{Text, Tone};
 use crate::steam::Steam;
 use crate::{ui, util};
 use std::fs;
@@ -24,10 +26,10 @@ enum Casefold {
 #[derive(Debug)]
 struct Row {
     id: u64,
-    name: Result<String, &'static str>,
+    name: Result<String, Msg>,
     proton: Option<String>,
     casefold: Casefold,
-    notes: Vec<String>,
+    notes: Vec<Msg>,
 }
 
 /// What may happen to a folder left over from an earlier fix.
@@ -53,18 +55,19 @@ pub fn run() -> anyhow::Result<i32> {
     ui::title("doctor");
     ui::kv("Steam", util::tilde(&steam.root));
     ui::kv(
-        "Steam running",
+        Msg::LabelSteamRunning,
         if util::steam_running() {
-            ui::yellow("yes")
+            Text::from(Msg::Yes).tone(Tone::Caution)
         } else {
-            ui::green("no")
+            Text::from(Msg::No).tone(Tone::Good)
         },
     );
     ui::kv(
         "umu-run",
-        util::which("umu-run")
-            .map(|p| util::tilde(&p))
-            .unwrap_or_else(|| ui::yellow("not found (needed for prefix create)")),
+        match util::which("umu-run") {
+            Some(p) => util::tilde(&p).into(),
+            None => Text::from(Msg::UmuNotFound).tone(Tone::Caution),
+        },
     );
     let have_lsattr = util::which("lsattr").is_some();
     let no_tools: Vec<&str> = ["chattr", "lsattr"]
@@ -73,13 +76,12 @@ pub fn run() -> anyhow::Result<i32> {
         .collect();
     ui::kv(
         "chattr/lsattr",
-        if no_tools.is_empty() {
-            ui::green("found")
-        } else {
-            ui::yellow(format!(
-                "{} not found (package e2fsprogs, needed for casefold)",
-                no_tools.join(" and ")
-            ))
+        match no_tools[..] {
+            [] => Text::from(Msg::ToolsFound).tone(Tone::Good),
+            [tool] => {
+                Text::from(Msg::CasefoldToolMissing { tool: tool.into() }).tone(Tone::Caution)
+            }
+            _ => Text::from(Msg::CasefoldToolsMissing).tone(Tone::Caution),
         },
     );
     let casefold = |p: &Path| have_lsattr.then(|| util::has_casefold(p));
@@ -89,8 +91,10 @@ pub fn run() -> anyhow::Result<i32> {
         let dirs = match compat_dirs(lib) {
             Ok(d) => d,
             Err(e) => {
-                ui::section(&util::tilde(lib), "");
-                ui::warn(format!("could not read steamapps/compatdata: {e}"));
+                ui::section(util::tilde(lib), "");
+                ui::warn(Msg::CompatdataUnreadable {
+                    error: e.to_string(),
+                });
                 continue;
             }
         };
@@ -107,26 +111,26 @@ pub fn run() -> anyhow::Result<i32> {
             leftovers.extend(leftovers_of(c));
         }
         ui::section(
-            &util::tilde(lib),
+            util::tilde(lib),
             if rows.is_empty() {
-                ""
+                Text::from("")
             } else if !have_lsattr {
-                "casefold unknown (lsattr not found)"
+                Msg::LibraryCasefoldUnknown.into()
             } else if lib_cf {
-                "casefold supported"
+                Msg::LibraryCasefoldSupported.into()
             } else {
-                "no prefix here has casefold"
+                Msg::LibraryNoCasefold.into()
             },
         );
         if rows.is_empty() {
-            ui::info("no prefixes");
+            ui::info(Msg::NoPrefixes);
         } else {
             print_rows(&rows, lib_cf);
         }
     }
     for lib in &steam.missing_libs {
-        ui::section(&util::tilde(lib), "");
-        ui::warn("Steam lists this library, but it has no steamapps folder (drive not mounted?)");
+        ui::section(util::tilde(lib), "");
+        ui::warn(Msg::LibraryMissing);
     }
     print_leftovers(&leftovers);
     println!();
@@ -170,21 +174,20 @@ fn row(
     if let Some(g) = game
         && g.lib != lib
     {
-        notes.push(format!("not used: the game is in {}", util::tilde(&g.lib)));
+        notes.push(Msg::NotUsedGameElsewhere {
+            library: g.lib.as_path().into(),
+        });
     }
     let cf = if pfx.is_symlink() {
         let own = match (fs::canonicalize(&pfx), fs::canonicalize(c)) {
             (Ok(a), Ok(b)) => a == b,
             _ => false,
         };
-        notes.push(
-            if own {
-                "pfx is a symlink (umu-made)"
-            } else {
-                "pfx is a symlink to another place"
-            }
-            .into(),
-        );
+        notes.push(if own {
+            Msg::PfxSymlinkUmu
+        } else {
+            Msg::PfxSymlinkElsewhere
+        });
         Casefold::Unknown
     } else if !drive_c.is_dir() {
         Casefold::NoPrefix
@@ -194,7 +197,7 @@ fn row(
             None => Casefold::Unknown,
             Some(false) => Casefold::No,
             Some(true) if user.is_dir() && casefold(&user) == Some(false) => {
-                notes.push("users/steamuser (saves) has no casefold".into());
+                notes.push(Msg::SavesWithoutCasefold);
                 Casefold::Partly
             }
             Some(true) => Casefold::Yes,
@@ -202,18 +205,18 @@ fn row(
     };
     let left = leftovers_of(c);
     if left.iter().any(|l| matches!(l.advice, Advice::OnlyCopy(_))) {
-        notes.push("drive_c is missing, a copy is left (see below)".into());
+        notes.push(Msg::DriveCMissingCopyLeft);
     } else if !left.is_empty() {
-        notes.push("old copy left (see below)".into());
+        notes.push(Msg::OldCopyLeft);
     }
     Some(Row {
         id,
         name: match game {
-            Some(g) if g.name.is_empty() => Err("(no name)"),
+            Some(g) if g.name.is_empty() => Err(Msg::NoName),
             Some(g) => Ok(g.name.clone()),
-            None if id == 0 => Err("(no App ID)"),
-            None if id >= NON_STEAM => Err("(non-Steam game?)"),
-            None => Err("(not installed)"),
+            None if id == 0 => Err(Msg::NoAppId),
+            None if id >= NON_STEAM => Err(Msg::MaybeNonSteam),
+            None => Err(Msg::NotInstalled),
         },
         proton: fs::read(c.join("version"))
             .ok()
@@ -278,27 +281,33 @@ fn leftovers_of(c: &Path) -> Vec<Leftover> {
 
 fn print_rows(rows: &[Row], lib_cf: bool) {
     let mut t = ui::table();
-    t.set_header(vec!["AppID", "Game", "Proton", "Casefold", "Notes"]);
+    t.set_header(vec![
+        Msg::ColumnAppId,
+        Msg::ColumnGame,
+        Msg::ColumnProton,
+        Msg::ColumnCasefold,
+        Msg::ColumnNotes,
+    ]);
     for r in rows {
         t.add_row(vec![
             r.id.to_string().into(),
             match &r.name {
                 Ok(n) => n.into(),
-                Err(why) => ui::dim_cell(why),
+                Err(why) => ui::dim_cell(why.clone()),
             },
             match &r.proton {
                 Some(v) => v.into(),
-                None => ui::dim_cell("not recorded"),
+                None => ui::dim_cell(Msg::VersionNotRecorded),
             },
             match r.casefold {
-                Casefold::Yes => ui::green_cell("yes"),
-                Casefold::Partly => ui::yellow_cell("partly"),
-                Casefold::No if lib_cf => ui::yellow_cell("no"),
-                Casefold::No => ui::dim_cell("no"),
-                Casefold::NoPrefix => ui::dim_cell("no prefix"),
-                Casefold::Unknown => ui::yellow_cell("?"),
+                Casefold::Yes => ui::green_cell(Msg::CasefoldYes),
+                Casefold::Partly => ui::yellow_cell(Msg::CasefoldPartly),
+                Casefold::No if lib_cf => ui::yellow_cell(Msg::CasefoldNo),
+                Casefold::No => ui::dim_cell(Msg::CasefoldNo),
+                Casefold::NoPrefix => ui::dim_cell(Msg::NoPrefix),
+                Casefold::Unknown => ui::yellow_cell(Msg::CasefoldUnknown),
             },
-            ui::yellow_cell(r.notes.join("\n")),
+            ui::yellow_cell(r.notes.clone()),
         ]);
     }
     ui::print_table(&t);
@@ -306,8 +315,8 @@ fn print_rows(rows: &[Row], lib_cf: bool) {
 
 /// Full, quoted paths: they get pasted into commands such as rm.
 fn print_leftovers(all: &[Leftover]) {
-    let group = |title: String, items: &[&Leftover]| {
-        println!("\n  {} {title}", ui::yellow("!"));
+    let group = |title: Msg, items: &[&Leftover]| {
+        ui::note(title);
         for l in items {
             ui::detail(util::shq(&l.path));
         }
@@ -317,15 +326,14 @@ fn print_leftovers(all: &[Leftover]) {
     let only = pick(|a| matches!(a, Advice::OnlyCopy(_)));
     if !only.is_empty() {
         group(
-            format!(
-                "{} folder(s) may be the ONLY copy: the original is missing. Don't delete before checking:",
-                only.len()
-            ),
+            Msg::LeftoversOnlyCopy {
+                folders: only.len() as u64,
+            },
             &only,
         );
         let commands = put_back_commands(&only);
         if !commands.is_empty() {
-            println!("    To put back the newest one of each (quit Steam first):");
+            ui::hint(Msg::LeftoversPutBack);
             for c in commands {
                 ui::command(c);
             }
@@ -334,20 +342,18 @@ fn print_leftovers(all: &[Leftover]) {
     let safety = pick(|a| *a == Advice::SafetyCopy);
     if !safety.is_empty() {
         group(
-            format!(
-                "{} safety copy/copies from earlier fixes. Delete each one after its game is confirmed working:",
-                safety.len()
-            ),
+            Msg::LeftoversSafetyCopies {
+                copies: safety.len() as u64,
+            },
             &safety,
         );
     }
     let unneeded = pick(|a| *a == Advice::Unneeded);
     if !unneeded.is_empty() {
         group(
-            format!(
-                "{} failed attempt(s) or unfinished copy/copies, safe to delete:",
-                unneeded.len()
-            ),
+            Msg::LeftoversUnneeded {
+                copies: unneeded.len() as u64,
+            },
             &unneeded,
         );
     }
@@ -430,10 +436,15 @@ mod tests {
         assert!(ten.notes.is_empty());
         let twenty = get("20").unwrap();
         assert_eq!(twenty.proton, None);
-        assert_eq!(twenty.notes, ["not used: the game is in /other"]);
-        assert_eq!(label("30"), Err("(not installed)"));
-        assert_eq!(label("3221225472"), Err("(non-Steam game?)"));
-        assert_eq!(label("0"), Err("(no App ID)"));
+        assert_eq!(
+            twenty.notes,
+            [Msg::NotUsedGameElsewhere {
+                library: Path::new("/other").into()
+            }]
+        );
+        assert_eq!(label("30"), Err(Msg::NotInstalled));
+        assert_eq!(label("3221225472"), Err(Msg::MaybeNonSteam));
+        assert_eq!(label("0"), Err(Msg::NoAppId));
         assert_eq!(get("40").unwrap().casefold, Casefold::NoPrefix);
         assert!(get("555").is_none(), "a plain file is no prefix");
         assert!(get("abc").is_none());
@@ -454,7 +465,7 @@ mod tests {
         std::os::unix::fs::symlink(".", umu.join("pfx")).unwrap();
         let r = row(&steam, &lib, &umu, &|_| Some(true)).unwrap();
         assert_eq!(r.casefold, Casefold::Unknown);
-        assert_eq!(r.notes, ["pfx is a symlink (umu-made)"]);
+        assert_eq!(r.notes, [Msg::PfxSymlinkUmu]);
     }
 
     #[test]
@@ -499,13 +510,13 @@ mod tests {
             expect(Advice::OnlyCopy(None), Advice::OnlyCopy(Some(drive_c)))
         );
         let notes = || row(&steam, &lib, &c, &|_| Some(true)).unwrap().notes;
-        assert_eq!(notes(), ["drive_c is missing, a copy is left (see below)"]);
+        assert_eq!(notes(), [Msg::DriveCMissingCopyLeft]);
         mkdir(&lib, "10/pfx/drive_c");
         assert_eq!(
             leftovers_of(&c),
             expect(Advice::Unneeded, Advice::SafetyCopy)
         );
-        assert_eq!(notes(), ["old copy left (see below)"]);
+        assert_eq!(notes(), [Msg::OldCopyLeft]);
     }
 
     #[test]

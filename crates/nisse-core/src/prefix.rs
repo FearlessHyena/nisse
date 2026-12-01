@@ -304,7 +304,7 @@ fn print_log_tail(log: &Path) {
     if let Ok(t) = fs::read_to_string(log) {
         let lines: Vec<&str> = t.lines().collect();
         for l in &lines[lines.len().saturating_sub(8)..] {
-            ui::detail(l);
+            ui::detail(*l);
         }
     }
 }
@@ -490,7 +490,7 @@ pub fn casefold(o: &CasefoldOptions) -> anyhow::Result<i32> {
             .get(&id)
             .map(|g| g.name.clone())
             .unwrap_or_else(|| "?".into());
-        ui::section(&name, &format!("{id} · {}", util::tilde(c)));
+        ui::section(&name, format!("{id} · {}", util::tilde(c)));
         let pfx = c.join("pfx");
         let dc = pfx.join("drive_c");
         if pfx.is_symlink() {

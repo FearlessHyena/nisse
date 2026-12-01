@@ -5,6 +5,7 @@
 //! list shows Steam's last sync on this PC, not what is in the cloud right now.
 
 use crate::manifest::Manifest;
+use crate::msg::Msg;
 use crate::restore::{self, Mapping};
 use crate::steam::{Steam, Vdf, vdf_load};
 use crate::{ui, util};
@@ -100,16 +101,15 @@ fn compare(cloud: &[CloudFile], win_path: &str, sha: &str) -> Compared {
 
 pub fn run(o: &Options) -> Result<i32> {
     if !o.backup.is_dir() {
-        bail!("backup folder not found: {}", o.backup.display());
+        bail!(Msg::BackupFolderNotFound {
+            folder: o.backup.as_path().into()
+        });
     }
     let steam = Steam::locate()?;
     let man = Manifest::load(&Manifest::locate(o.manifest.as_deref())?)?;
     ui::title("cloud-check");
-    ui::kv("Backup", util::tilde(&o.backup));
-    ui::kv(
-        "Compared with",
-        "Steam's list from its last sync on this PC",
-    );
+    ui::kv(Msg::LabelBackup, util::tilde(&o.backup));
+    ui::kv(Msg::LabelComparedWith, Msg::CloudListFromLastSync);
     let accounts: Vec<PathBuf> = fs::read_dir(steam.root.join("userdata"))
         .map(|rd| {
             rd.flatten()
@@ -122,16 +122,17 @@ pub fn run(o: &Options) -> Result<i32> {
         })
         .unwrap_or_default();
     if accounts.len() > 1 {
-        ui::warn(format!(
-            "{} Steam accounts on this PC - a file counts as the same if any of them has it",
-            accounts.len()
-        ));
+        ui::warn(Msg::CloudSeveralAccounts {
+            accounts: accounts.len() as u64,
+        });
     }
     let only: BTreeSet<String> = o.only.iter().map(|s| s.to_lowercase()).collect();
     let mut seen = BTreeSet::new();
     let mut failed = false;
     let mut entries: Vec<PathBuf> = fs::read_dir(&o.backup)
-        .with_context(|| format!("reading {}", o.backup.display()))?
+        .with_context(|| Msg::Reading {
+            file: o.backup.as_path().into(),
+        })?
         .flatten()
         .map(|e| e.path())
         .filter(|p| p.join("mapping.yaml").is_file())
@@ -149,7 +150,9 @@ pub fn run(o: &Options) -> Result<i32> {
             Ok(m) => m,
             Err(e) => {
                 ui::section(&folder, "");
-                ui::fail(format!("cannot read mapping.yaml: {e}"));
+                ui::fail(Msg::CannotReadMapping {
+                    error: e.to_string(),
+                });
                 failed = true;
                 continue;
             }
@@ -168,14 +171,12 @@ pub fn run(o: &Options) -> Result<i32> {
             .map(|a| a.join(appid.to_string()).join("remotecache.vdf"))
             .flat_map(|p| cloud_files(&vdf_load(&p), appid))
             .collect();
-        ui::section(&name, &appid.to_string());
+        ui::section(&name, appid.to_string());
         if cloud.is_empty() {
-            ui::info(
-                "Steam has no list of cloud files for this game here (not synced yet, or no Steam Cloud)",
-            );
+            ui::info(Msg::CloudNoList);
             continue;
         }
-        let mut count = [0usize; 4];
+        let mut count = [0u64; 4];
         for (wp, src) in restore::backed_up_files(&gdir, &mapping) {
             if util::interrupted() {
                 return Ok(130);
@@ -184,14 +185,17 @@ pub fn run(o: &Options) -> Result<i32> {
                 continue;
             }
             let Some(src) = src.filter(|s| s.is_file()) else {
-                ui::fail(format!("{wp}  missing or unsafe in the backup"));
+                ui::fail(Msg::CloudSourceMissing { file: wp });
                 failed = true;
                 continue;
             };
             let sha = match sha1(&src) {
                 Ok(s) => s,
                 Err(e) => {
-                    ui::fail(format!("{wp}: {e}"));
+                    ui::fail(Msg::FileError {
+                        file: wp,
+                        error: e.to_string(),
+                    });
                     failed = true;
                     continue;
                 }
@@ -201,32 +205,29 @@ pub fn run(o: &Options) -> Result<i32> {
             match r {
                 Compared::Same if o.verbose => ui::same(&wp),
                 Compared::Same => {}
-                Compared::Different => ui::warn(format!("{wp}  differs")),
-                Compared::NotListed => ui::info(format!("{wp}  not in Steam's list")),
-                Compared::Unknown => ui::info(format!("{wp}  in Steam's list, but not comparable")),
+                Compared::Different => ui::warn(Msg::CloudDiffers { file: wp }),
+                Compared::NotListed => ui::info(Msg::CloudNotListed { file: wp }),
+                Compared::Unknown => ui::info(Msg::CloudNotComparable { file: wp }),
             }
         }
         let [same, different, not_listed, unknown] = count;
         if different + not_listed + unknown == 0 && same > 0 {
-            ui::ok(format!(
-                "all {same} file(s) match Steam's list - a restore is probably not needed (you still can)"
-            ));
+            ui::ok(Msg::CloudAllSame { files: same });
         } else {
-            ui::step(format!(
-                "{same} same, {different} different, {not_listed} not listed, {unknown} not comparable"
-            ));
+            ui::step(Msg::CloudSummary {
+                same,
+                different,
+                not_listed,
+                unknown,
+            });
             if different > 0 {
-                ui::detail(
-                    "let Steam sync this game first (button next to Play), then compare again:",
-                );
+                ui::detail(Msg::CloudSyncFirst);
                 ui::command(format!("xdg-open steam://nav/games/details/{appid}"));
             }
         }
     }
     for o in only.difference(&seen) {
-        ui::warn(format!(
-            "not in the backup: '{o}' (use the game name exactly as Ludusavi shows it)"
-        ));
+        ui::warn(Msg::NotInBackup { game: o.clone() });
     }
     println!();
     Ok(i32::from(failed))
