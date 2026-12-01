@@ -1,0 +1,84 @@
+import { Theme } from "theme.slint";
+import { Shared } from "shared.slint";
+import { Heading, Body, Tone, Action, ActionKind, Warning } from "parts.slint";
+
+export struct UndoItem {
+    name: string,
+    line: string,
+    tone: Tone,
+}
+
+export global Undo {
+    in-out property <bool> open;
+    in-out property <bool> steam-ask;
+    in property <bool> busy;
+    in property <bool> done;
+    in property <bool> stopped;
+    in property <string> error;
+    in property <[UndoItem]> items;
+    in property <int> undone;
+    in property <int> left;
+    in property <int> others;
+    callback ask(string);
+    callback undo-now();
+    callback close();
+    callback cancel();
+}
+
+export component UndoDialog inherits Rectangle {
+    background: #000000a0;
+    TouchArea { }
+    FocusScope {
+        init => { self.focus(); }
+        key-pressed(e) => {
+            if (e.text == Key.Escape) { Undo.close(); }
+            accept
+        }
+    }
+    Rectangle {
+        width: min(620px, parent.width - 40px);
+        height: min(box.preferred-height, parent.height - 40px);
+        background: Theme.surface;
+        border-color: Theme.accent;
+        border-width: 1px;
+        border-radius: 16px;
+        accessible-role: groupbox;
+        accessible-label: @tr("Undo restore");
+        box := VerticalLayout {
+            padding: 24px;
+            spacing: 14px;
+            Heading {
+                text: !Undo.done ? @tr("Undo this restore?") : Undo.stopped ? @tr("Undo stopped") : Undo.left > 0 ? @tr("Undone, except some files") : @tr("Restore undone");
+            }
+            if Undo.busy: Body { text: Shared.changing ? @tr("Undoing…") : @tr("Checking what can be undone…"); }
+            if Undo.error != "": Warning { text: Undo.error; }
+            if !Undo.busy && Undo.error == "": Body {
+                text: Undo.done ? @tr("{n} file undone. Nothing was deleted." | "{n} files undone. Nothing was deleted." % Undo.undone)
+                    : Undo.undone > 0 ? @tr("{n} file would be undone. The restored saves are set aside, the older ones go back. Nothing is deleted." | "{n} files would be undone. The restored saves are set aside, the older ones go back. Nothing is deleted." % Undo.undone)
+                    : @tr("There is nothing to undo.");
+            }
+            if !Undo.busy && Undo.items.length > 0: Flickable {
+                min-height: 60px;
+                preferred-height: min(list.preferred-height, 320px);
+                content-height: list.preferred-height;
+                list := VerticalLayout {
+                    width: parent.width;
+                    spacing: 10px;
+                    for i in Undo.items: VerticalLayout {
+                        spacing: 2px;
+                        Text { text: i.name; color: Theme.text; font-size: 15px; font-weight: 600; wrap: word-wrap; }
+                        Text { text: i.line; color: i.tone == Tone.warning ? Theme.warn-text : Theme.text-muted; font-size: 13px; wrap: word-wrap; }
+                    }
+                }
+            }
+            if !Undo.busy && Undo.others > 0: Body { font-size: Theme.small; text: @tr("Windows folders prepared and games copied by this run stay."); }
+            HorizontalLayout {
+                spacing: 12px;
+                alignment: end;
+                if Undo.busy && Shared.changing: Action { text: @tr("Stop safely"); clicked => { Undo.cancel(); } }
+                if !Shared.changing: Action { text: Undo.done || Undo.error != "" || (!Undo.busy && Undo.undone == 0) ? @tr("Close") : @tr("Cancel"); clicked => { Undo.close(); } }
+                if !Undo.busy && !Undo.done && Undo.error == "" && Undo.undone > 0: Action { text: @tr("Undo restore"); kind: ActionKind.go; clicked => { Undo.undo-now(); } }
+            }
+        }
+    }
+}

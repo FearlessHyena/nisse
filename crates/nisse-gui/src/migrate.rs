@@ -3,7 +3,7 @@
 
 use crate::{
     App, CHOOSER, Data, DriveChoice, Migrate, MigrateGame, MigrateResult, Page, Shared,
-    TargetChoice, Tone, job, model, settings,
+    TargetChoice, Tone, job, model, settings, steam,
 };
 use nisse_core::migrate::{self, DriveGame, DriveState, GameOutcome, GameResult, Options, Report};
 use nisse_core::msg::Msg;
@@ -587,10 +587,11 @@ fn apply(app: &App) {
         m.set_hint(text::CHANGED.into());
         return;
     };
-    m.set_steam_ask(util::steam_running());
+    m.set_steam_ask((steam::STEAM.get().running)());
     if m.get_steam_ask() {
         return;
     }
+    steam::forget(app);
     start(app, p, true, |app, result| {
         let m = app.global::<Migrate>();
         STATE.with_borrow_mut(|s| {

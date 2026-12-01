@@ -146,6 +146,8 @@ pub struct Report {
     pub applied: bool,
     pub interrupted: bool,
     pub games: Vec<GameReport>,
+    /// Its id in the run log, for `undo`. None: nothing was changed.
+    pub run: Option<String>,
     json: String,
 }
 
@@ -1081,6 +1083,7 @@ fn run_logged(o: Options) -> Result<Report> {
         applied: o.apply,
         interrupted,
         games,
+        run: runlog::current_id(),
         json,
     })
 }
@@ -1120,7 +1123,7 @@ fn apply_copy(src: &Path, dst: &Path) -> Result<Option<PathBuf>> {
     fs::create_dir_all(parent).with_context(|| Msg::Creating {
         file: parent.into(),
     })?;
-    let part = util::unique(util::with_suffix(
+    let part = util::unique(util::with_suffix_short(
         dst,
         &format!(".nisse-part-{}", std::process::id()),
     ));
@@ -1153,11 +1156,11 @@ fn swap_in(part: &Path, dst: &Path) -> Result<Option<PathBuf>> {
         util::rename(part, dst)?;
         return Ok(None);
     }
-    let mut keep = util::with_suffix(dst, ".before-ludusavi");
+    let mut keep = util::with_suffix_short(dst, ".before-ludusavi");
     let mut n = 1;
     while keep.symlink_metadata().is_ok() {
         n += 1;
-        keep = util::with_suffix(dst, &format!(".before-ludusavi-{n}"));
+        keep = util::with_suffix_short(dst, &format!(".before-ludusavi-{n}"));
     }
     util::rename(dst, &keep).context(Msg::KeepingOldFile)?;
     if let Err(e) = util::rename(part, dst) {

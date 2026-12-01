@@ -1,13 +1,14 @@
 //! The Restore Saves screen from start to end, without a window, on mock data. One test only: it sets
 //! environment variables, which count for the whole process.
 
-use nisse_gui::{App, Restore, Tone};
+use nisse_gui::{App, Restore, Shared, Steam, Tone, Undo};
 use slint::platform::software_renderer::{MinimalSoftwareWindow, RepaintBufferType};
 use slint::platform::{Platform, WindowAdapter};
 use slint::{ComponentHandle, Model};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering::Relaxed};
 use std::time::{Duration, SystemTime};
 
 struct Headless(Rc<MinimalSoftwareWindow>);
@@ -118,6 +119,8 @@ fn read(p: &Path) -> String {
     fs::read_to_string(p).unwrap()
 }
 
+static STEAM_ON: AtomicBool = AtomicBool::new(false);
+static QUITS: AtomicUsize = AtomicUsize::new(0);
 static CHOICE: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
 
 fn logs(m: &Mock) -> usize {
@@ -310,6 +313,96 @@ fn whole_flow() {
     // pressing Restore again repeats nothing
     r.invoke_restore_now();
     assert_eq!(logs(&m), 1);
+
+    // undo: nothing without a preview, and not while Steam runs
+    let u = app.global::<Undo>();
+    let run = r.get_result_run();
+    let restored = || assert_eq!(read(&m.save(1)), "backup 1");
+    u.invoke_undo_now();
+    assert!(!run.is_empty() && !u.get_open());
+    restored();
+    u.invoke_ask("no-such-run".into());
+    assert!(u.get_open() && !u.get_error().is_empty());
+    u.invoke_undo_now();
+    restored();
+    u.invoke_close();
+    u.invoke_ask(run.clone());
+    assert!(u.get_open() && u.get_undone() == 1 && u.get_left() == 0);
+    assert!(u.get_items().iter().next().unwrap().line.contains("1 file"));
+    restored();
+    u.invoke_close();
+    u.invoke_undo_now();
+    restored();
+    assert_eq!(logs(&m), 1);
+    let data = app.global::<nisse_gui::Data>();
+    let undoable = || data.get_runs().iter().filter(|r| r.can_undo).count();
+    assert_eq!(undoable(), 1);
+
+    // Steam is asked to close only on the button, never with a game running
+    let shared = app.global::<Shared>();
+    let steam = |game_running, quit, patience| {
+        nisse_gui::set_steam(Steam {
+            running: || STEAM_ON.load(Relaxed),
+            game_running,
+            quit,
+            patience: Duration::from_millis(patience),
+        })
+    };
+    let works: fn() -> Result<(), String> = || {
+        QUITS.fetch_add(1, Relaxed);
+        STEAM_ON.store(false, Relaxed);
+        Ok(())
+    };
+    STEAM_ON.store(true, Relaxed);
+    steam(|| true, works, 30);
+    u.invoke_ask(run.clone());
+    u.invoke_undo_now();
+    assert!(u.get_steam_ask() && QUITS.load(Relaxed) == 0);
+    shared.invoke_close_steam();
+    assert!(shared.get_steam_note().contains("game seems") && QUITS.load(Relaxed) == 0);
+    steam(|| false, || Err("no steam command found".into()), 30);
+    shared.invoke_close_steam();
+    assert!(shared.get_steam_note().contains("no steam command"));
+    steam(|| false, || Ok(()), 30); // doesn't close
+    shared.invoke_close_steam();
+    assert!(shared.get_steam_note().contains("still running") && !shared.get_steam_closing());
+    restored();
+    // Cancel, then nothing goes on by itself
+    shared.invoke_keep_steam();
+    assert!(!u.get_steam_ask() && shared.get_steam_note().is_empty());
+    steam(|| false, works, 30);
+    shared.invoke_close_steam();
+    restored();
+    STEAM_ON.store(true, Relaxed);
+    u.invoke_undo_now();
+    assert!(u.get_steam_ask());
+    shared.invoke_close_steam();
+    assert_eq!(QUITS.load(Relaxed), 2);
+    assert!(u.get_done() && !u.get_steam_ask(), "{}", u.get_error());
+    assert_eq!((read(&m.save(1)).as_str(), logs(&m)), ("old", 2));
+    assert!(!r.get_done() && !r.get_checked());
+    assert_eq!(undoable(), 0);
+    // again: nothing left
+    u.invoke_undo_now();
+    u.invoke_close();
+    u.invoke_ask(run);
+    assert_eq!(u.get_undone(), 0);
+    u.invoke_undo_now();
+    u.invoke_close();
+    assert_eq!(logs(&m), 2);
+
+    // restoring waits for Steam too, and then goes on
+    r.invoke_check();
+    toggle(&app, "Fresh");
+    assert_eq!(ticked(&app), ["Newer Backup"]);
+    r.invoke_preview_now();
+    STEAM_ON.store(true, Relaxed);
+    r.invoke_restore_now();
+    assert!(r.get_steam_ask() && !r.get_done());
+    assert_eq!(read(&m.save(1)), "old");
+    shared.invoke_close_steam();
+    assert!(r.get_done() && !r.get_steam_ask());
+    restored();
 
     // after that, the list is read anew
     r.invoke_again();

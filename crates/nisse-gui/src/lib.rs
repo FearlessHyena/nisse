@@ -11,6 +11,10 @@ mod folder_dialog;
 pub mod migrate;
 mod restore;
 mod settings;
+mod steam;
+mod undo;
+
+pub use steam::Steam;
 
 slint::include_modules!();
 
@@ -51,7 +55,7 @@ fn load() -> Loaded {
     Loaded {
         overview: overview::load().map_err(|e| format!("{e:#}")),
         runs: runlog::runs()
-            .map(|runs| runs.iter().map(run_item).collect())
+            .map(|runs| runs.iter().map(|r| run_item(&runs, r)).collect())
             .map_err(|e| format!("{e:#}")),
         helpers: vec![
             helper("umu-launcher", text::UMU, util::which("umu-run").is_some()),
@@ -73,7 +77,7 @@ fn helper(name: &str, why: &str, found: bool) -> HelperItem {
     }
 }
 
-fn run_item(r: &runlog::Run) -> RunItem {
+fn run_item(runs: &[runlog::Run], r: &runlog::Run) -> RunItem {
     let done = r.end.as_ref().is_some_and(|e| e.exit_code == 0);
     RunItem {
         title: text::command(&r.header.command).into(),
@@ -81,6 +85,8 @@ fn run_item(r: &runlog::Run) -> RunItem {
         result: runlog::result(r).to_string().into(),
         tone: if done { Tone::Good } else { Tone::Warning },
         when: runlog::short_time(&r.header.started).into(),
+        id: r.id.as_str().into(),
+        can_undo: !r.is_newer() && nisse_core::undo::open_saves(runs, r) > 0,
     }
 }
 
@@ -216,6 +222,8 @@ fn job<T: Send + 'static>(
 fn connect(app: &App) {
     restore::connect(app);
     migrate::connect(app);
+    undo::connect(app);
+    steam::connect(app);
     // Don't disappear in the middle of a copy: stop safely first, then close.
     let weak = app.as_weak();
     app.window().on_close_requested(move || {
@@ -261,6 +269,11 @@ pub fn load_now(app: &App) {
 /// Use another way to choose a folder (tests: no real dialog).
 pub fn set_folder_chooser(choose: FolderChooser) {
     CHOOSER.set(choose);
+}
+
+/// Another Steam to ask and close (tests: no real one).
+pub fn set_steam(steam: Steam) {
+    steam::STEAM.set(steam);
 }
 
 /// Use another way to open links (tests: no Steam).

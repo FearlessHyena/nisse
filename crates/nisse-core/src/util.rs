@@ -1,6 +1,6 @@
 //! Small helpers: time stamps, processes, files.
 
-use std::ffi::CString;
+use std::ffi::{CString, OsStr, OsString};
 use std::fs;
 use std::os::unix::ffi::OsStrExt;
 use std::path::{Path, PathBuf};
@@ -84,6 +84,11 @@ pub fn steam_running() -> bool {
     process_running(&["steam", "steamwebhelper"])
 }
 
+/// Steam runs each game inside a process of this name.
+pub fn steam_game_running() -> bool {
+    process_running(&["reaper"]) || wineserver_running()
+}
+
 pub fn wineserver_running() -> bool {
     process_running(&["wineserver"])
 }
@@ -118,6 +123,43 @@ pub fn with_suffix(path: &Path, suffix: &str) -> PathBuf {
     let mut s = path.as_os_str().to_owned();
     s.push(suffix);
     PathBuf::from(s)
+}
+
+/// Linux file names have at most 255 bytes.
+const NAME_MAX: usize = 255;
+/// What is left of a name that is too long with a suffix; enough room for the longest one.
+const SHORTENED: usize = NAME_MAX - 50;
+
+/// Like `with_suffix`, with the name itself shortened if it would get too long.
+pub fn with_suffix_short(path: &Path, suffix: &str) -> PathBuf {
+    match path.file_name() {
+        Some(name) if name.len() + suffix.len() > NAME_MAX => {
+            let mut short = shortened(name);
+            short.push(suffix);
+            path.with_file_name(short)
+        }
+        _ => with_suffix(path, suffix),
+    }
+}
+
+/// The start of a long name, not cut inside a character.
+fn shortened(name: &OsStr) -> OsString {
+    let bytes = name.as_bytes();
+    let mut end = bytes.len().min(SHORTENED);
+    while end > 0 && end < bytes.len() && bytes[end] & 0b1100_0000 == 0b1000_0000 {
+        end -= 1;
+    }
+    OsStr::from_bytes(&bytes[..end]).to_os_string()
+}
+
+/// Is `name` what `with_suffix_short` makes of `of` (possibly with more added at the end)?
+pub fn is_suffixed(name: &OsStr, of: &OsStr, suffix: &str) -> bool {
+    let starts = |base: &OsStr| {
+        let mut want = base.to_os_string();
+        want.push(suffix);
+        name.as_bytes().starts_with(want.as_bytes())
+    };
+    starts(of) || (of.len() > SHORTENED && starts(&shortened(of)))
 }
 
 fn cstr(p: &Path) -> std::io::Result<CString> {
@@ -342,6 +384,25 @@ mod tests {
     use super::*;
     use std::fs::{File, FileTimes};
     use std::time::{Duration, SystemTime};
+
+    #[test]
+    fn long_names() {
+        let fits = Path::new("/a/b.txt");
+        assert_eq!(with_suffix_short(fits, ".x"), with_suffix(fits, ".x"));
+        let name = "東".repeat(84);
+        let long = Path::new("/a").join(&name);
+        let got = with_suffix_short(&long, ".before-ludusavi-2");
+        let short = got.file_name().unwrap();
+        assert!(short.len() <= NAME_MAX && short.to_str().is_some());
+        assert_eq!(got.parent(), long.parent());
+        assert!(is_suffixed(short, OsStr::new(&name), ".before-ludusavi"));
+        assert!(!is_suffixed(short, OsStr::new(&name[3..]), ".undone"));
+        assert!(!is_suffixed(
+            OsStr::new("b.before-x"),
+            OsStr::new("a"),
+            ".before-x"
+        ));
+    }
 
     #[test]
     fn human_sizes() {

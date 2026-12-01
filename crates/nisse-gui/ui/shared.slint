@@ -3,4 +3,9 @@ export global Shared {
     in-out property <bool> busy;
     // It is changing files, so closing the window has to wait.
     in-out property <bool> changing;
+    // The "Steam is running" dialog.
+    in property <bool> steam-closing;
+    in property <string> steam-note;
+    callback close-steam();
+    callback keep-steam();
 }

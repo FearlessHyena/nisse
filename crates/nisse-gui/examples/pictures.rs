@@ -4,7 +4,7 @@
 //! screen is drawn at every step, up to a real restore into that (mock!) Steam; with DRIVE set, the same
 //! for Migrate Games.
 
-use nisse_gui::{App, Migrate, Page, Restore};
+use nisse_gui::{App, Migrate, Page, Restore, Undo};
 use slint::platform::software_renderer::{MinimalSoftwareWindow, RepaintBufferType};
 use slint::platform::{Platform, WindowAdapter};
 use slint::{ComponentHandle, PhysicalSize, Rgb8Pixel};
@@ -71,6 +71,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         r.set_steam_ask(false);
         r.invoke_restore_now();
         draw("restore-4-done")?;
+        let u = app.global::<Undo>();
+        u.invoke_ask(r.get_result_run());
+        draw("undo-1-preview")?;
+        app.set_page(Page::Activity);
+        u.invoke_close();
+        draw("undo-2-activity")?;
     }
     if let Some(drive) = std::env::var_os("DRIVE") {
         app.set_page(Page::Migrate);

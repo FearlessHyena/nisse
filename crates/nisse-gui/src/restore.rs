@@ -2,13 +2,14 @@
 //! nothing is copied unless a preview of exactly the same selection has run before.
 
 use crate::{
-    App, CHOOSER, Data, PreviewItem, Restore, RestoreGame, Shared, Tone, job, model, settings,
+    App, CHOOSER, Data, Page, PreviewItem, Restore, RestoreGame, Shared, Tone, job, model,
+    settings, steam,
 };
 use nisse_core::report::{Event, Level};
 use nisse_core::restore::{self, GameReport, GameState, Report, Source};
 use nisse_core::{msg::Msg, report, util};
 use slint::{ComponentHandle, Global, SharedString};
-use std::cell::{Cell, RefCell};
+use std::cell::RefCell;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
@@ -51,8 +52,8 @@ mod text {
     pub const NOT_A_BACKUP: &str = "isn't a Ludusavi backup (no game folders with a mapping.yaml in it). Choose the folder Ludusavi writes its backups to.";
     pub const ONE_GAME: &str = "is the folder of one game. Choose the folder above it.";
     pub const GONE: &str = "isn't there (drive not mounted?). Select another backup, or mount the drive and press Read again.";
-    pub const CHECKING: &str = "Reading the backup…";
-    pub const PREVIEWING: &str = "Checking what would be copied…";
+    pub const CHECKING: &str = "Reading…";
+    pub const PREVIEWING: &str = "Checking…";
     pub const RESTORING: &str = "Restoring…";
     pub const NEWER_WARNING: &str = "A save on this PC has a newer date. It would be replaced; it is kept as a safety copy. A newer date can also hold less progress, so compare first.";
     pub const CRASHED: &str =
@@ -315,6 +316,71 @@ fn item(g: &GameReport, done: bool) -> PreviewItem {
     }
 }
 
+/// Where a run is: which game, and how many files so far.
+struct Progress {
+    /// Lower case; empty = all games, how many isn't known.
+    chosen: Vec<String>,
+    started: usize,
+    game: String,
+    files: usize,
+}
+
+impl Progress {
+    fn new(only: &[String]) -> Progress {
+        Progress {
+            chosen: only.iter().map(|n| n.to_lowercase()).collect(),
+            started: 0,
+            game: String::new(),
+            files: 0,
+        }
+    }
+
+    /// True = something to show changed.
+    fn event(&mut self, e: &Event) -> bool {
+        match e {
+            Event::Section { name, .. } => {
+                let name = name.to_string();
+                // preparing a game has sections of its own
+                if !self.chosen.is_empty() && !self.chosen.contains(&name.to_lowercase()) {
+                    return false;
+                }
+                self.started += 1;
+                self.game = name;
+                true
+            }
+            Event::Message {
+                level: Level::Copy, ..
+            } => {
+                self.files += 1;
+                true
+            }
+            _ => false,
+        }
+    }
+
+    fn line(&self, what: &str) -> String {
+        let mut parts = vec![what.to_string()];
+        if !self.game.is_empty() {
+            parts[0] = format!("{} {}", what.trim_end_matches('…'), self.game);
+        }
+        if !self.chosen.is_empty() && self.started > 0 {
+            parts.push(format!("game {} of {}", self.started, self.chosen.len()));
+        }
+        if self.files > 0 {
+            parts.push(text::count(self.files, "file", "files"));
+        }
+        parts.join(" · ")
+    }
+
+    /// Finished games; below 0 = not known.
+    fn part(&self) -> f32 {
+        match self.chosen.len() {
+            0 => -1.0,
+            n => (self.started.saturating_sub(1) as f32 / n as f32).min(1.0),
+        }
+    }
+}
+
 /// Run something in the library away from the window, with its file count shown.
 fn start(
     app: &App,
@@ -329,24 +395,25 @@ fn start(
     shared.set_busy(true);
     shared.set_changing(apply);
     r.set_busy_text(what.into());
+    r.set_progress(-1.0);
     r.set_error(SharedString::new());
     let weak = app.as_weak();
     let what = what.to_string();
     job(
         app,
         move || {
-            let copied = Cell::new(0);
+            let now = RefCell::new(Progress::new(&p.only));
             let reporter = move |e: Event| {
-                if let Event::Message {
-                    level: Level::Copy, ..
-                } = e
-                {
-                    copied.set(copied.get() + 1);
-                    let line = format!("{what} {}", text::count(copied.get(), "file", "files"));
-                    let _ = weak.upgrade_in_event_loop(move |app| {
-                        app.global::<Restore>().set_busy_text(line.into());
-                    });
+                let mut now = now.borrow_mut();
+                if !now.event(&e) {
+                    return;
                 }
+                let (line, part) = (now.line(&what), now.part());
+                let _ = weak.upgrade_in_event_loop(move |app| {
+                    let r = app.global::<Restore>();
+                    r.set_busy_text(line.into());
+                    r.set_progress(part);
+                });
             };
             // A crash in there must not leave the screen busy forever.
             let run =
@@ -481,10 +548,11 @@ fn apply(app: &App) {
         r.set_hint(text::CHANGED.into());
         return;
     };
-    r.set_steam_ask(util::steam_running());
+    r.set_steam_ask((steam::STEAM.get().running)());
     if r.get_steam_ask() {
         return;
     }
+    steam::forget(app);
     start(app, text::RESTORING, p, true, |app, result| {
         STATE.with_borrow_mut(|s| forget_preview(app, s));
         let r = app.global::<Restore>();
@@ -495,19 +563,36 @@ fn apply(app: &App) {
             r.set_result_copied(sum(|g| g.copied));
             r.set_result_kept(sum(|g| g.replaced));
             r.set_result_failed(sum(|g| g.failed));
+            r.set_result_run(report.run.unwrap_or_default().into());
             r.set_result_stopped(report.interrupted);
             r.set_cloud_hint(Msg::CloudLocalHint.to_string().into());
             r.set_done(true);
         }
-        // the lists are from before the run
-        STATE.with_borrow_mut(|s| {
-            s.games.clear();
-            s.ticks.clear();
-            show_games(app, s);
-        });
-        r.set_checked(false);
+        forget_games(app);
         Data::get(app).invoke_reload();
     });
+}
+
+/// The lists are from before a change.
+fn forget_games(app: &App) {
+    STATE.with_borrow_mut(|s| {
+        forget_preview(app, s);
+        s.games.clear();
+        s.ticks.clear();
+        show_games(app, s);
+    });
+    app.global::<Restore>().set_checked(false);
+}
+
+/// Something else changed saves: nothing this screen shows is true any more.
+pub(crate) fn outdated(app: &App) {
+    forget_games(app);
+    let r = app.global::<Restore>();
+    r.set_done(false);
+    r.set_result_run("".into());
+    if app.get_page() == Page::Restore {
+        opened(app);
+    }
 }
 
 pub(crate) fn connect(app: &App) {
@@ -576,6 +661,37 @@ mod tests {
             failed: 0,
             todo: Vec::new(),
         }
+    }
+
+    #[test]
+    fn progress() {
+        let section = |name: &str| Event::Section {
+            name: name.into(),
+            meta: "".into(),
+        };
+        let copy = Event::Message {
+            level: Level::Copy,
+            text: "x".into(),
+        };
+        let mut p = Progress::new(&["Hades".into(), "Foo".into()]);
+        assert_eq!(
+            (p.line("Restoring…").as_str(), p.part()),
+            ("Restoring…", 0.0)
+        );
+        assert!(p.event(&section("hades")) && p.event(&copy));
+        assert!(!p.event(&section("101")), "not one of the games");
+        assert_eq!(
+            p.line("Restoring…"),
+            "Restoring hades · game 1 of 2 · 1 file"
+        );
+        assert!(p.event(&section("Foo")));
+        assert_eq!(p.part(), 0.5);
+        let mut all = Progress::new(&[]);
+        assert!(all.event(&section("Any")));
+        assert_eq!(
+            (all.line("Reading…").as_str(), all.part()),
+            ("Reading Any", -1.0)
+        );
     }
 
     #[test]

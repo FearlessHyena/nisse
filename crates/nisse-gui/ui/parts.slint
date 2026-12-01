@@ -1,5 +1,6 @@
 import { ScrollView } from "std-widgets.slint";
 import { Theme } from "theme.slint";
+import { Shared } from "shared.slint";
 
 export component Heading inherits Text {
     color: Theme.text;
@@ -277,19 +278,19 @@ export component Warning inherits Rectangle {
 // Over the whole window, so nothing behind it can be pressed.
 export component SteamDialog inherits Rectangle {
     in property <string> text;
-    callback cancel;
+    in property <string> go-on;
     callback retry;
     background: #000000a0;
     TouchArea { }
     FocusScope {
         init => { self.focus(); }
         key-pressed(e) => {
-            if (e.text == Key.Escape) { root.cancel(); }
+            if (e.text == Key.Escape) { Shared.keep-steam(); }
             accept
         }
     }
     Rectangle {
-        width: min(460px, parent.width - 40px);
+        width: min(520px, parent.width - 40px);
         height: box.preferred-height;
         background: Theme.surface;
         border-color: Theme.accent;
@@ -300,13 +301,16 @@ export component SteamDialog inherits Rectangle {
         box := VerticalLayout {
             padding: 24px;
             spacing: 14px;
-            Heading { text: @tr("Steam is running"); }
+            Heading { text: Shared.steam-closing ? @tr("Closing Steam…") : @tr("Steam is running"); }
             Body { text: root.text; }
+            if Shared.steam-note != "": Warning { text: Shared.steam-note; }
+            if Shared.steam-closing: Body { text: @tr("This can take half a minute. Nisse goes on by itself."); }
             HorizontalLayout {
                 spacing: 12px;
                 alignment: end;
-                Action { text: @tr("Cancel"); clicked => { root.cancel(); } }
-                Action { text: @tr("Try again"); kind: ActionKind.go; clicked => { root.retry(); } }
+                Action { text: @tr("Cancel"); clicked => { Shared.keep-steam(); } }
+                if !Shared.steam-closing: Action { text: @tr("Try again"); clicked => { root.retry(); } }
+                if !Shared.steam-closing: Action { text: root.go-on; kind: ActionKind.go; clicked => { Shared.close-steam(); } }
             }
         }
     }

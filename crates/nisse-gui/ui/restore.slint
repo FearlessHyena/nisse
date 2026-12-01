@@ -1,6 +1,7 @@
 import { LineEdit } from "std-widgets.slint";
 import { Theme } from "theme.slint";
 import { Shared } from "shared.slint";
+import { Undo } from "undo.slint";
 import { Heading, Body, Card, Tone, Banner, Tile, Action, ActionKind, PageFrame, Warning, TickRow, Progress } from "parts.slint";
 
 export struct RestoreGame {
@@ -26,6 +27,8 @@ export global Restore {
     in-out property <bool> steam-ask;
     in property <bool> busy;
     in property <string> busy-text;
+    // below 0: not known
+    in property <float> progress: -1;
     in property <string> error;
     in property <string> hint;
     in property <bool> checked;
@@ -42,6 +45,8 @@ export global Restore {
     in property <int> result-failed;
     in property <bool> result-stopped;
     in property <string> cloud-hint;
+    // of the run log, to undo it
+    in property <string> result-run;
     callback check();
     callback select-backup();
     callback use-path(string);
@@ -58,7 +63,7 @@ component Busy inherits Card {
     HorizontalLayout {
         padding: 16px;
         spacing: 14px;
-        VerticalLayout { alignment: center; Progress { width: 90px; progress: -1; } }
+        VerticalLayout { alignment: center; Progress { width: 140px; progress: Restore.progress; } }
         Text { text: Restore.busy-text; color: Theme.text; font-size: Theme.body; vertical-alignment: center; horizontal-stretch: 1; }
         Action { text: @tr("Stop safely"); clicked => { Restore.cancel(); } }
     }
@@ -193,6 +198,7 @@ export component RestorePage inherits PageFrame {
         spacing: 12px;
         alignment: start;
         Action { text: @tr("Restore more"); kind: ActionKind.primary; clicked => { Restore.again(); } }
+        if Restore.result-run != "": Action { text: @tr("Undo restore…"); enabled: !Shared.busy; clicked => { Undo.ask(Restore.result-run); } }
         Action { text: @tr("Open Activity"); clicked => { root.go-activity(); } }
     }
 }

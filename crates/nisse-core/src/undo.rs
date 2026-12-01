@@ -19,6 +19,37 @@ pub struct Options {
     pub apply: bool,
 }
 
+/// What happened (or would happen) to one restored file.
+#[derive(Debug, Clone, PartialEq)]
+pub struct FileReport {
+    pub game: String,
+    pub file: PathBuf,
+    pub outcome: Outcome,
+    pub what: Text,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Outcome {
+    /// Undone, or would be.
+    Undone,
+    /// Nothing to do: already undone or gone.
+    Already,
+    /// Not touched, `what` says why.
+    Left,
+    /// It went wrong, `what` says how.
+    Failed,
+}
+
+#[derive(Debug, Clone)]
+pub struct Report {
+    pub exit_code: i32,
+    pub applied: bool,
+    pub interrupted: bool,
+    pub files: Vec<FileReport>,
+    /// Changes of the run that aren't saves; they stay.
+    pub others: u64,
+}
+
 /// What can be done about one restored file.
 #[derive(Debug, PartialEq)]
 enum Plan {
@@ -70,9 +101,7 @@ fn belongs_to(kept: &Path, file: &Path) -> bool {
     let (Some(k), Some(f)) = (kept.file_name(), file.file_name()) else {
         return false;
     };
-    kept.parent() == file.parent()
-        && k.to_string_lossy()
-            .starts_with(&format!("{}.before-ludusavi", f.to_string_lossy()))
+    kept.parent() == file.parent() && util::is_suffixed(k, f, ".before-ludusavi")
 }
 
 /// Do it. Returns where the restored file was set aside, if there was one.
@@ -83,7 +112,7 @@ fn carry_out(
 ) -> std::result::Result<Option<PathBuf>, Msg> {
     let aside = match plan {
         Plan::Swap | Plan::SetAside => {
-            let aside = util::unique(util::with_suffix(
+            let aside = util::unique(util::with_suffix_short(
                 file,
                 &format!(".undone-{}", util::stamp()),
             ));
@@ -114,13 +143,18 @@ fn carry_out(
 }
 
 pub fn run(o: &Options) -> Result<i32> {
+    Ok(run_report(o)?.exit_code)
+}
+
+/// Like `run`, with the result as data. Messages are sent as usual.
+pub fn run_report(o: &Options) -> Result<Report> {
     let log = runlog::start("undo");
     let result = run_logged(o);
-    log.finish(result.as_ref().map_or(1, |code| *code));
+    log.finish(result.as_ref().map_or(1, |r| r.exit_code));
     result
 }
 
-fn run_logged(o: &Options) -> Result<i32> {
+fn run_logged(o: &Options) -> Result<Report> {
     if util::is_root() {
         bail!(Msg::NotAsRoot);
     }
@@ -150,12 +184,22 @@ fn run_logged(o: &Options) -> Result<i32> {
     );
     ui::gap();
     let undone = undone_files(&runs, &run.id);
-    let (mut done, mut left, mut saves) = (0u64, 0u64, 0u64);
+    let mut files: Vec<FileReport> = Vec::new();
+    let mut saves = 0u64;
+    let report = |exit_code, files, others| Report {
+        exit_code,
+        applied: o.apply,
+        interrupted: exit_code == 130,
+        files,
+        others,
+    };
+    let save = |c: &&Change| matches!(c, Change::SaveCopied { .. });
+    let others = (run.changes.len() - run.changes.iter().filter(save).count()) as u64;
     // Newest change first, so that steps on top of each other come off in the right order.
     for change in run.changes.iter().rev() {
         if util::interrupted() {
             ui::warn(Msg::Interrupted);
-            return Ok(130);
+            return Ok(report(130, files, others));
         }
         let Change::SaveCopied {
             game,
@@ -168,12 +212,21 @@ fn run_logged(o: &Options) -> Result<i32> {
             continue;
         };
         saves += 1;
+        let mut note = |outcome, what: Text| {
+            files.push(FileReport {
+                game: game.clone(),
+                file: file.clone(),
+                outcome,
+                what,
+            });
+        };
         let name: Text = Msg::UndoFile {
             game: game.clone(),
             file: file.as_path().into(),
         }
         .into();
         if undone.contains(&(file.as_path(), kept.as_deref())) {
+            note(Outcome::Already, Msg::UndoAlready.into());
             ui::same(Text::list(
                 Join::Wide,
                 vec![name, Text::from(Msg::UndoAlready).tone(Tone::Faint)],
@@ -183,7 +236,7 @@ fn run_logged(o: &Options) -> Result<i32> {
         let plan = plan(file, kept.as_deref(), sha1.as_deref());
         let what = match &plan {
             Plan::Leave(why) => {
-                left += 1;
+                note(Outcome::Left, why.clone().into());
                 ui::skip(Text::list(
                     Join::Wide,
                     vec![name, Text::from(why.clone()).tone(Tone::Faint)],
@@ -191,6 +244,7 @@ fn run_logged(o: &Options) -> Result<i32> {
                 continue;
             }
             Plan::Nothing => {
+                note(Outcome::Already, Msg::UndoNothingThere.into());
                 ui::same(Text::list(
                     Join::Wide,
                     vec![name, Text::from(Msg::UndoNothingThere).tone(Tone::Faint)],
@@ -202,9 +256,9 @@ fn run_logged(o: &Options) -> Result<i32> {
             Plan::MoveBack => Msg::UndoMoveBack,
         };
         if !o.apply {
+            note(Outcome::Undone, what.clone().into());
             ui::step(name);
             ui::detail(what);
-            done += 1;
             continue;
         }
         match carry_out(&plan, file, kept.as_deref()) {
@@ -217,6 +271,7 @@ fn run_logged(o: &Options) -> Result<i32> {
                     aside: aside.clone(),
                     back: kept.clone(),
                 });
+                note(Outcome::Undone, what.clone().into());
                 ui::ok(name);
                 ui::detail(what);
                 if let Some(a) = aside {
@@ -224,15 +279,16 @@ fn run_logged(o: &Options) -> Result<i32> {
                         place: a.as_path().into(),
                     });
                 }
-                done += 1;
             }
             Err(e) => {
+                note(Outcome::Failed, e.clone().into());
                 ui::fail(Text::list(Join::Causes, vec![name, e.into()]));
-                left += 1;
             }
         }
     }
-    let others = run.changes.len() as u64 - saves;
+    let count = |f: fn(Outcome) -> bool| files.iter().filter(|x| f(x.outcome)).count() as u64;
+    let done = count(|x| x == Outcome::Undone);
+    let left = count(|x| matches!(x, Outcome::Left | Outcome::Failed));
     if others > 0 {
         ui::info(Msg::UndoOthers { changes: others });
     }
@@ -252,7 +308,19 @@ fn run_logged(o: &Options) -> Result<i32> {
         }
     }
     ui::gap();
-    Ok(i32::from(left > 0))
+    Ok(report(i32::from(left > 0), files, others))
+}
+
+/// How many saves of this run weren't undone yet, going by the run log.
+pub fn open_saves(runs: &[Run], run: &Run) -> usize {
+    let undone = undone_files(runs, &run.id);
+    let saves = run.changes.iter().filter(|c| match c {
+        Change::SaveCopied { file, kept, .. } => {
+            !undone.contains(&(file.as_path(), kept.as_deref()))
+        }
+        _ => false,
+    });
+    saves.count()
 }
 
 /// What an earlier undo of this run already put back: file and kept copy. (One run can have changed the

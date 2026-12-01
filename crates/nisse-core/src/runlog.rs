@@ -113,6 +113,8 @@ impl Run {
 struct Current {
     command: &'static str,
     file: Option<fs::File>,
+    /// As in `Run::id`; set with the file.
+    id: Option<String>,
     /// Writing failed; said so once.
     broken: bool,
 }
@@ -135,6 +137,7 @@ pub(crate) fn start(command: &'static str) -> Guard {
             *c = Some(Current {
                 command,
                 file: None,
+                id: None,
                 broken: false,
             });
         }
@@ -173,6 +176,11 @@ impl Drop for Guard {
     }
 }
 
+/// Id of this thread's run, once it has changed something.
+pub(crate) fn current_id() -> Option<String> {
+    CURRENT.with_borrow(|c| c.as_ref()?.id.clone())
+}
+
 /// Note a change that just happened. Never stops the run: if it can't be written, that is said once.
 pub(crate) fn record(change: Change) {
     let result = CURRENT.with_borrow_mut(|c| {
@@ -180,12 +188,16 @@ pub(crate) fn record(change: Change) {
         if c.broken {
             return Ok(());
         }
+        // A path that isn't text can't be noted: that line is missing, the next ones aren't.
+        let line = line(&change)?;
         let result = (|| {
             if c.file.is_none() {
-                c.file = Some(create(&dir()?, c.command)?);
+                let (file, id) = create(&dir()?, c.command)?;
+                c.file = Some(file);
+                c.id = Some(id);
             }
             match &mut c.file {
-                Some(f) => write_line(f, &change),
+                Some(f) => Ok(f.write_all(&line)?),
                 None => Ok(()),
             }
         })();
@@ -213,7 +225,7 @@ pub fn dir() -> Result<PathBuf> {
 }
 
 /// A new file that only the user can read (paths and game names are nobody else's business).
-fn create(dir: &Path, command: &str) -> Result<fs::File> {
+fn create(dir: &Path, command: &str) -> Result<(fs::File, String)> {
     let writing = |p: &Path| Msg::Writing { file: p.into() };
     let mut builder = fs::DirBuilder::new();
     builder
@@ -224,10 +236,11 @@ fn create(dir: &Path, command: &str) -> Result<fs::File> {
     let name = format!("{}-{}", util::stamp(), command.replace(' ', "-"));
     let mut n = 1;
     loop {
-        let path = dir.join(match n {
-            1 => format!("{name}.jsonl"),
-            n => format!("{name}-{n}.jsonl"),
-        });
+        let id = match n {
+            1 => name.clone(),
+            n => format!("{name}-{n}"),
+        };
+        let path = dir.join(format!("{id}.jsonl"));
         match fs::OpenOptions::new()
             .write(true)
             .create_new(true)
@@ -242,7 +255,7 @@ fn create(dir: &Path, command: &str) -> Result<fs::File> {
                     started: now(),
                 };
                 write_line(&mut f, &header).with_context(|| writing(&path))?;
-                return Ok(f);
+                return Ok((f, id));
             }
             Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists && n < 1000 => n += 1,
             Err(e) => return Err(e).with_context(|| writing(&path)),
@@ -252,9 +265,13 @@ fn create(dir: &Path, command: &str) -> Result<fs::File> {
 
 /// One write per line, so a stop in between leaves at most one incomplete line.
 fn write_line(f: &mut fs::File, value: &impl Serialize) -> Result<()> {
+    Ok(f.write_all(&line(value)?)?)
+}
+
+fn line(value: &impl Serialize) -> Result<Vec<u8>> {
     let mut line = serde_json::to_vec(value)?;
     line.push(b'\n');
-    Ok(f.write_all(&line)?)
+    Ok(line)
 }
 
 /// All runs, newest first. Files that aren't run logs are left out.
@@ -494,7 +511,7 @@ mod tests {
     fn written_and_read_back() {
         let t = tempfile::tempdir().unwrap();
         let dir = t.path().join("runs");
-        let mut f = create(&dir, "prefix create").unwrap();
+        let (mut f, _) = create(&dir, "prefix create").unwrap();
         write_line(&mut f, &save(1)).unwrap();
         write_line(&mut f, &save(2)).unwrap();
         let end = End {
@@ -522,7 +539,7 @@ mod tests {
     #[test]
     fn damaged_and_newer_files() {
         let t = tempfile::tempdir().unwrap();
-        let mut f = create(t.path(), "restore").unwrap();
+        let (mut f, _) = create(t.path(), "restore").unwrap();
         write_line(&mut f, &save(1)).unwrap();
         let (p, full) = text(t.path());
         // power cut in the middle of a line, and a change from a newer Nisse
@@ -555,6 +572,31 @@ mod tests {
         drop(outer);
         CURRENT.with_borrow(|c| assert!(c.is_none()));
         record(save(1)); // no run: nothing happens
+    }
+
+    #[test]
+    fn a_path_that_is_not_text_does_not_stop_the_log() {
+        use std::os::unix::ffi::OsStrExt;
+        let t = tempfile::tempdir().unwrap();
+        let (file, id) = create(t.path(), "restore").unwrap();
+        CURRENT.set(Some(Current {
+            command: "restore",
+            file: Some(file),
+            id: Some(id.clone()),
+            broken: false,
+        }));
+        record(Change::SaveCopied {
+            game: "G".into(),
+            appid: 1,
+            file: std::ffi::OsStr::from_bytes(b"/a/\xff").into(),
+            kept: None,
+            sha1: None,
+        });
+        record(save(2));
+        assert_eq!(current_id(), Some(id));
+        CURRENT.set(None);
+        let runs = runs_in(t.path()).unwrap();
+        assert_eq!((runs[0].changes.len(), runs[0].damaged), (1, 0));
     }
 
     #[test]
