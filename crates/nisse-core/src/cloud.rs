@@ -67,7 +67,7 @@ fn cloud_files(v: &Vdf, appid: u64) -> Vec<CloudFile> {
         .collect()
 }
 
-fn sha1(p: &Path) -> std::io::Result<String> {
+pub(crate) fn sha1(p: &Path) -> std::io::Result<String> {
     let mut file = fs::File::open(p)?;
     let mut hash = Sha1::new();
     let mut buf = vec![0; 64 * 1024];

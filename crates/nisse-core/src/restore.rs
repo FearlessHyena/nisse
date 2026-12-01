@@ -3,6 +3,7 @@
 use crate::manifest::{Manifest, Ordered};
 use crate::msg::Msg;
 use crate::report::{Join, Text, Tone};
+use crate::runlog::{self, Change};
 use crate::steam::{Game, Steam};
 use crate::windrive::{self, Drive};
 use crate::{prefix, ui, util};
@@ -350,6 +351,16 @@ pub fn run(o: Options) -> Result<i32> {
 
 /// Exit code and JSON summary.
 fn run_inner(o: Options) -> Result<(i32, String)> {
+    let log = runlog::start(match o.source {
+        Source::Backup(_) => "restore",
+        Source::Drive(_) => "restore-drive",
+    });
+    let result = run_logged(o);
+    log.finish(result.as_ref().map_or(1, |(code, _)| *code));
+    result
+}
+
+fn run_logged(o: Options) -> Result<(i32, String)> {
     let from = match &o.source {
         Source::Backup(p) => p.clone(),
         Source::Drive(d) => std::path::absolute(&d.root).unwrap_or_else(|_| d.root.clone()),
@@ -739,17 +750,28 @@ fn run_inner(o: Options) -> Result<(i32, String)> {
             }
             let exists = dst.symlink_metadata().is_ok();
             let label = if exists { "replace" } else { "copy" };
-            if o.apply
-                && let Err(e) = apply_copy(&src, &dst)
-            {
+            let copied = match o.apply {
+                true => apply_copy(&src, &dst),
+                false => Ok(None),
+            };
+            if let Err(e) = &copied {
                 let what = Msg::CopyFileTo {
                     file: wp.clone(),
                     place: dst.as_path().into(),
                 };
-                ui::fail(Text::list(Join::Causes, vec![what.into(), (&e).into()]));
+                ui::fail(Text::list(Join::Causes, vec![what.into(), e.into()]));
                 totals.skipped += 1;
                 totals.failed += 1;
                 continue;
+            }
+            if o.apply {
+                runlog::record(Change::SaveCopied {
+                    game: name.clone(),
+                    appid,
+                    sha1: crate::cloud::sha1(&dst).ok(),
+                    file: dst.clone(),
+                    kept: copied.ok().flatten(),
+                });
             }
             let mut line: Vec<Text> = vec![wp.into()];
             line.extend(kind.map(|k| Text::from(k).tone(Tone::Caution)));
@@ -907,8 +929,9 @@ fn regedit_command(reg: &Path, appid: u64) -> String {
 }
 
 /// Copy one file into place. The copy is made and checked under a temporary name first, so a full
-/// disk or an error never leaves the game with half a save or none. An existing file is kept.
-fn apply_copy(src: &Path, dst: &Path) -> Result<()> {
+/// disk or an error never leaves the game with half a save or none. An existing file is kept; Some =
+/// where.
+fn apply_copy(src: &Path, dst: &Path) -> Result<Option<PathBuf>> {
     if dst.is_dir() {
         bail!(Msg::FolderWithThisName);
     }
@@ -944,9 +967,10 @@ fn copy_checked(src: &Path, part: &Path) -> Result<()> {
 }
 
 /// Put `part` in place of `dst`; what was there is kept as .before-ludusavi.
-fn swap_in(part: &Path, dst: &Path) -> Result<()> {
+fn swap_in(part: &Path, dst: &Path) -> Result<Option<PathBuf>> {
     if dst.symlink_metadata().is_err() {
-        return Ok(util::rename(part, dst)?);
+        util::rename(part, dst)?;
+        return Ok(None);
     }
     let mut keep = util::with_suffix(dst, ".before-ludusavi");
     let mut n = 1;
@@ -967,7 +991,7 @@ fn swap_in(part: &Path, dst: &Path) -> Result<()> {
             error: e.to_string(),
         });
     }
-    Ok(())
+    Ok(Some(keep))
 }
 
 #[cfg(test)]

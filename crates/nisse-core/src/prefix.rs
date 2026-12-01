@@ -2,6 +2,7 @@
 
 use crate::msg::{Bytes, Msg};
 use crate::report::{Join, Text, Tone};
+use crate::runlog::{self, Change};
 use crate::steam::{Steam, tool_dir_ok};
 use crate::{ui, util};
 use std::fs;
@@ -47,6 +48,13 @@ fn put_back(kept: &Path, place: &Path) -> Result<(), Msg> {
 /// Create a game's Steam/Proton prefix without starting the game. Returns an exit code:
 /// 0 ok, 1 failed (rolled back), 2 created but not case-insensitive like Steam's, 130 interrupted.
 pub fn create(o: &CreateOptions) -> i32 {
+    let log = runlog::start("prefix create");
+    let code = create_logged(o);
+    log.finish(code);
+    code
+}
+
+fn create_logged(o: &CreateOptions) -> i32 {
     let fail = |msg: Msg| -> i32 {
         ui::fail(msg);
         1
@@ -141,9 +149,16 @@ pub fn create(o: &CreateOptions) -> i32 {
                 &format!(".failed-umu-{}", util::stamp()),
             ));
             match util::rename(&compat, &failed) {
-                Ok(()) => ui::info(Msg::HalfMadeMoved {
-                    place: failed.as_path().into(),
-                }),
+                Ok(()) => {
+                    ui::info(Msg::HalfMadeMoved {
+                        place: failed.as_path().into(),
+                    });
+                    runlog::record(Change::PrefixFailed {
+                        appid: o.appid,
+                        place: compat.clone(),
+                        moved_to: failed,
+                    });
+                }
                 Err(e) => {
                     ui::warn(Msg::HalfMadeNotMoved {
                         path: compat.as_path().into(),
@@ -152,12 +167,19 @@ pub fn create(o: &CreateOptions) -> i32 {
                 }
             }
         }
-        if let Some(o) = old {
-            match put_back(o, &compat) {
+        if let Some(kept) = old {
+            match put_back(kept, &compat) {
                 Ok(()) => ui::info(Msg::OldFolderPutBack {
                     place: compat.as_path().into(),
                 }),
-                Err(e) => ui::fail(e),
+                Err(e) => {
+                    ui::fail(e);
+                    runlog::record(Change::LeftAside {
+                        appid: o.appid,
+                        place: compat.clone(),
+                        kept: kept.clone(),
+                    });
+                }
             }
         }
     };
@@ -264,6 +286,12 @@ pub fn create(o: &CreateOptions) -> i32 {
             .tone(Tone::Faint),
         ],
     ));
+    runlog::record(Change::PrefixCreated {
+        game: game.name.clone(),
+        appid: o.appid,
+        place: compat.clone(),
+        kept: old.clone(),
+    });
     let cf = util::has_casefold(&drive_c) && util::has_casefold(&drive_c.join("users/steamuser"));
     if cf {
         ui::ok(Msg::PrefixCasefoldOk);
@@ -401,6 +429,13 @@ fn tree_size(root: &Path) -> (u64, usize) {
 }
 
 pub fn casefold(o: &CasefoldOptions) -> anyhow::Result<i32> {
+    let log = runlog::start("prefix casefold");
+    let result = casefold_logged(o);
+    log.finish(result.as_ref().map_or(1, |code| *code));
+    result
+}
+
+fn casefold_logged(o: &CasefoldOptions) -> anyhow::Result<i32> {
     if o.appids.is_empty() && !o.all {
         anyhow::bail!(Msg::GiveAppIds);
     }
@@ -549,6 +584,12 @@ pub fn casefold(o: &CasefoldOptions) -> anyhow::Result<i32> {
             Ok(old) => {
                 ui::ok(Msg::CasefoldFixed {
                     place: old.as_path().into(),
+                });
+                runlog::record(Change::CasefoldFixed {
+                    game: name.clone(),
+                    appid: id,
+                    place: dc,
+                    kept: old.clone(),
                 });
                 fixed.push((name, old));
             }

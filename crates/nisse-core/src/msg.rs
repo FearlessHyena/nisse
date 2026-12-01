@@ -391,6 +391,35 @@ messages! {
     OldFileNow { error: String, place: FullPath, problem: String } => "{error}; the old file is now {place} ({problem})";
     OldFilePutBack { error: String } => "{error}; the old file was put back";
 
+    // history
+    RunLogNotWritten => "the run log could not be written, so this run can't be undone later";
+    ColumnRun => "Run";
+    ColumnTime => "Time";
+    ColumnCommand => "Command";
+    ColumnChanges => "Changes";
+    ColumnResult => "Result";
+    HistoryEmpty => "nothing yet - runs that change something are listed here";
+    HistoryNoSuchRun { run: String } => "no run '{run}' in the history";
+    HistorySaves { saves: u64, kept: u64 } => "{saves} save(s), {kept} replaced";
+    HistoryPrefixes { prefixes: u64 } => "{prefixes} prefix(es) created";
+    HistoryCasefold { prefixes: u64 } => "{prefixes} prefix(es) made case-insensitive";
+    HistoryGames { games: u64 } => "{games} game(s) copied";
+    HistoryFailedPrefixes { folders: u64 } => "{folders} folder(s) left from failed prefix creation";
+    HistoryUnknown { changes: u64 } => "{changes} change(s) by a newer Nisse";
+    HistoryDone => "done";
+    HistoryInterrupted => "interrupted";
+    HistoryProblems => "with problems";
+    HistoryNotFinished => "not finished";
+    HistoryNewerNisse => "made by a newer Nisse";
+    HistorySave { game: String, file: FullPath } => "{game}: save restored to {file}";
+    HistoryPrefix { game: String, place: FullPath } => "{game}: prefix created at {place}";
+    HistoryPrefixFailed { place: FullPath } => "creating a prefix at {place} failed; the half-made one was moved";
+    HistoryLeftAside { place: FullPath } => "the old folder could not be put back at {place}";
+    HistoryFixed { game: String, place: FullPath } => "{game}: made case-insensitive: {place}";
+    HistoryGame { game: String, place: FullPath } => "{game}: copied to {place}";
+    HistoryKeptAt { place: FullPath } => "kept: {place}";
+    HistoryDamaged { lines: u64 } => "{lines} line(s) of this log could not be read (e.g. after a power cut)";
+
     // saves on a Windows drive
     WindowsNoUsersFolder { folder: FullPath } => "no readable Users folder in {folder} - give the folder where the Windows drive (C:) is mounted";
     WindowsNoSuchUser { user: String, found: String } => "no Windows user '{user}' there (found: {found})";

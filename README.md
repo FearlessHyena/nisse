@@ -24,6 +24,7 @@ and curl if Ludusavi's manifest isn't already on disk.
 
 ```sh
 nisse doctor
+nisse history [RUN]
 nisse restore BACKUP [--only GAME...] [--saves-only] [--create-prefix [--proton DIR]] [--json] [--apply]
 nisse restore-drive DRIVE [--user NAME] [--path GAME=PATH] [same options as restore]
 nisse migrate DRIVE [APPID... | --all] [--to LIBRARY] [--apply]
@@ -54,6 +55,9 @@ replaced files are renamed to `*.before-ludusavi`, replaced prefixes to
 `prefix` commands and `--apply` refuse to run while Steam or a Windows program is open, and
 Ctrl+C rolls back an unfinished prefix. umu-run logs and registry saves (`registry/`) go to
 `~/.local/state/nisse/`.
+
+Every run that changes something is noted in `~/.local/state/nisse/runs/` (one file per run, readable only
+by you); `history` lists them with the kept copies.
 
 Keep the Ludusavi backup until you've started each game once and seen its saves. Zip backups and
 Ludusavi's differential backups are not supported (the latest full backup is used).

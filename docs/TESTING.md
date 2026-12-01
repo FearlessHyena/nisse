@@ -28,7 +28,7 @@ Nothing outside that folder is touched, so it is safe on a real gaming PC. Steam
   Proton selection, `--saves-only` rules, case-insensitive folder reuse, `.before-ludusavi`,
   running it twice, failed copies, unsafe paths), restore-drive (users, extra paths, drive
   unchanged), cloud-check, migrate (drive
-  unchanged, stop and continue, damaged copies, shared folders, no space), doctor (leftover folders, labels, tables).
+  unchanged, stop and continue, damaged copies, shared folders, no space), history, doctor (leftover folders, labels, tables).
 - **Parity** (optional): compares resulting files (paths, sizes, timestamps) with the Python
   reference `tests/reference/ludusavi-to-proton-v6.py` on `tests/fixtures/parity-v5/` in 4 modes.
   Needs python3 + PyYAML and a Ludusavi manifest (`~/.config/ludusavi/manifest.yaml` or

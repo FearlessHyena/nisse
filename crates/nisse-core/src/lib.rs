@@ -11,6 +11,7 @@ pub mod msg;
 pub mod prefix;
 pub mod report;
 pub mod restore;
+pub mod runlog;
 pub mod steam;
 pub mod ui;
 pub mod util;

@@ -5,7 +5,7 @@
 #![allow(rustdoc::invalid_html_tags)]
 
 use clap::{Parser, Subcommand};
-use nisse_core::{cloud, doctor, migrate, prefix, restore, ui, util, windrive};
+use nisse_core::{cloud, doctor, migrate, prefix, restore, runlog, ui, util, windrive};
 use std::path::PathBuf;
 
 #[derive(Parser)]
@@ -125,6 +125,11 @@ enum Cmd {
         /// Show identical files too
         #[arg(short, long)]
         verbose: bool,
+    },
+    /// What earlier runs changed and where the kept copies are (only reads)
+    History {
+        /// Show everything this run changed
+        run: Option<String>,
     },
     /// Overview of all prefixes: Proton version, casefold, leftover folders
     Doctor,
@@ -272,6 +277,7 @@ fn main() {
             manifest,
             verbose,
         }),
+        Cmd::History { run } => runlog::history(run.as_deref()),
         Cmd::Doctor => doctor::run(),
     };
     match code {

@@ -439,6 +439,28 @@ check "--to must be one of Steam's libraries" "[[ $rc == 1 ]] && grep -q 'not on
 "$BIN" migrate "$L2" 210970 --to "$L2" --apply > "$W/out" 2>&1; rc=$?
 check "drive and target in the same place: refused" "[[ $rc == 1 ]] && grep -q 'same place' $W/out"
 
+# ================= history =================
+section "history"
+HS() { "$BIN" history "$@" > "$W/out" 2>&1; }
+RUNS="$HOME/.local/state/nisse/runs"; last_run() { ls "$RUNS" | grep -- "$1" | tail -1; }
+rm -rf "$RUNS"; HS; rc=$?
+check "history: nothing yet" "[[ $rc == 0 ]] && grep -q 'nothing yet' $W/out"
+rsetup; R; msetup; MG 500002 --to "$L2"; rsetup; R --only "Of Orcs And Men"
+check "dry runs leave no log" "[[ ! -e $RUNS ]]"
+rsetup; CHATTR_OK=1 R --only "Of Orcs And Men" "The Witness" --create-prefix --proton "$W/otherproton" --apply
+check "restore with a new prefix: one log with saves, kept file and prefix" "[[ \$(ls $RUNS | wc -l) == 1 ]] && python3 -c 'import json,sys; L=[json.loads(l) for l in open(sys.argv[1])]; assert L[0][\"command\"]==\"restore\" and L[-1][\"exit_code\"]==0; c=[l[\"change\"] for l in L[1:-1]]; assert sorted(c)==[\"prefix_created\",\"save_copied\",\"save_copied\"], c; k=[l for l in L if l.get(\"kept\")]; assert len(k)==1 and k[0][\"kept\"].endswith(\".before-ludusavi\") and len(k[0][\"sha1\"])==40' $RUNS/\$(last_run restore)"
+check "  ... the hash is that of the restored file" "grep -q \$(sha1sum $OO/s.sav | cut -c1-40) $RUNS/\$(last_run restore)"
+check "  ... only the user can read it" "[[ \$(stat -c %a $RUNS) == 700 && \$(stat -c %a $RUNS/\$(last_run restore)) == 600 ]]"
+HS; check "  ... listed by history" "grep -q 'restore .*2 save(s), 1 replaced.*1 prefix(es) created.*done' $W/out"
+id=$(last_run restore); HS "${id%.jsonl}"; check "  ... with details" "grep -q 'save restored to' $W/out && grep -q 'kept: .*before-ludusavi' $W/out && grep -q 'prefix created at' $W/out"
+HS nope; rc=$?; check "unknown run: says so" "[[ $rc == 1 ]] && grep -q \"no run 'nope'\" $W/out"
+msetup; MG 500002 --to "$L2" --apply; oom; CHATTR_OK=1 X 216910 --apply; HS
+check "migrate and casefold are logged" "grep -q '1 game(s) copied' $W/out && grep -q '1 prefix(es) made case-insensitive' $W/out"
+setup; mkdir -p "$C/210970/pfx/drive_c"; CHATTR_OK=1 UMU_FAIL=1 "$BIN" prefix create 210970 --proton "$W/otherproton" --move-existing > "$W/out" 2>&1; HS
+check "failed prefix creation is logged with where it was moved" "grep -q 'left from failed prefix creation.*with problems' $W/out"
+rsetup; rm -rf "$RUNS"; mkdir -p "$(dirname "$RUNS")"; touch "$RUNS"; R --only "Of Orcs And Men" --apply; rc=$?; rm -f "$RUNS"
+check "log can't be written: warned once, restore still works" "[[ $rc == 0 && \$(cat $OO/s.sav) == new && \$(grep -c 'run log could not be written' $W/out) == 1 ]]"
+
 # ================= doctor =================
 section "doctor"
 setup; mkdir -p "$C/210970.before-umu-20261028-003746/pfx"; "$BIN" doctor > "$W/out" 2>&1; rc=$?

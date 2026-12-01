@@ -8,6 +8,7 @@
 use crate::msg::{Bytes, Msg};
 use crate::report::{Join, Text, Tone};
 use crate::restore::ci_path;
+use crate::runlog::{self, Change};
 use crate::steam::{Steam, Vdf, vdf_load};
 use crate::{ui, util};
 use anyhow::{Context, Result, bail};
@@ -445,6 +446,13 @@ fn choose_library(steam: &Steam, to: Option<&Path>) -> Result<PathBuf> {
 }
 
 pub fn run(o: &Options) -> Result<i32> {
+    let log = runlog::start("migrate");
+    let result = run_logged(o);
+    log.finish(result.as_ref().map_or(1, |code| *code));
+    result
+}
+
+fn run_logged(o: &Options) -> Result<i32> {
     if !o.drive.is_dir() {
         bail!(Msg::DriveFolderNotFound {
             folder: o.drive.as_path().into()
@@ -677,6 +685,12 @@ pub fn run(o: &Options) -> Result<i32> {
         match result {
             Ok(Outcome::Done) => {
                 ui::ok(Msg::GameCopied);
+                runlog::record(Change::GameCopied {
+                    game: g.name.clone(),
+                    appid: g.id,
+                    folder: target.folder(g),
+                    manifest: target.manifest(g),
+                });
                 done.push(g.id);
             }
             Ok(Outcome::Interrupted) => {

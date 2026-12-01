@@ -1,0 +1,533 @@
+//! Run log: what each run changed and where the kept copies are. History, undo and Activity build on
+//! it. One file per run in `~/.local/state/nisse/runs`, one JSON object per line: a header, one line
+//! per change (written right after it happened), and an end line. A run that changes nothing leaves
+//! no file. Nisse never deletes these files.
+
+use crate::msg::Msg;
+use crate::report::{Join, Text};
+use crate::{ui, util};
+use anyhow::{Context, Result};
+use serde::{Deserialize, Serialize};
+use std::cell::RefCell;
+use std::fs;
+use std::io::Write;
+use std::os::unix::fs::{DirBuilderExt, OpenOptionsExt};
+use std::path::{Path, PathBuf};
+
+/// Goes up if old programs would misread newer files. New kinds of changes don't need that.
+const VERSION: u32 = 1;
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(tag = "change", rename_all = "snake_case")]
+#[non_exhaustive]
+pub enum Change {
+    /// A save was restored. `kept` = the file that was there before; `sha1` = of the restored file,
+    /// to notice whether it was changed since (e.g. by playing).
+    SaveCopied {
+        game: String,
+        appid: u64,
+        file: PathBuf,
+        kept: Option<PathBuf>,
+        sha1: Option<String>,
+    },
+    PrefixCreated {
+        game: String,
+        appid: u64,
+        place: PathBuf,
+        kept: Option<PathBuf>,
+    },
+    /// Creating a prefix failed; the half-made one was moved here.
+    PrefixFailed {
+        appid: u64,
+        place: PathBuf,
+        moved_to: PathBuf,
+    },
+    /// A folder that was set aside could not be put back.
+    LeftAside {
+        appid: u64,
+        place: PathBuf,
+        kept: PathBuf,
+    },
+    CasefoldFixed {
+        game: String,
+        appid: u64,
+        place: PathBuf,
+        kept: PathBuf,
+    },
+    GameCopied {
+        game: String,
+        appid: u64,
+        folder: PathBuf,
+        manifest: PathBuf,
+    },
+    /// Written by a newer Nisse.
+    #[serde(other)]
+    Unknown,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Header {
+    pub version: u32,
+    pub nisse: String,
+    pub command: String,
+    /// Local time with its offset (RFC 3339).
+    pub started: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct End {
+    pub finished: String,
+    pub exit_code: i32,
+}
+
+/// A run as read from its file.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Run {
+    /// Name of the file without ".jsonl".
+    pub id: String,
+    pub header: Header,
+    pub changes: Vec<Change>,
+    /// None: stopped without an end (crash, power cut) or still running.
+    pub end: Option<End>,
+    /// Lines that couldn't be read, e.g. the last one after a power cut.
+    pub damaged: usize,
+}
+
+struct Current {
+    command: &'static str,
+    file: Option<fs::File>,
+    /// Writing failed; said so once.
+    broken: bool,
+}
+
+thread_local! {
+    static CURRENT: RefCell<Option<Current>> = const { RefCell::new(None) };
+}
+
+/// The run of this thread; ends when dropped.
+pub(crate) struct Guard {
+    owner: bool,
+}
+
+/// Start a run. Inside another one (restore creating a prefix) changes belong to that one.
+pub(crate) fn start(command: &'static str) -> Guard {
+    CURRENT.with_borrow_mut(|c| {
+        let owner = c.is_none();
+        if owner {
+            *c = Some(Current {
+                command,
+                file: None,
+                broken: false,
+            });
+        }
+        Guard { owner }
+    })
+}
+
+impl Guard {
+    pub(crate) fn finish(self, exit_code: i32) {
+        if !self.owner {
+            return;
+        }
+        let end = End {
+            finished: now(),
+            exit_code,
+        };
+        let result = CURRENT.with_borrow_mut(|c| match c {
+            Some(Current {
+                file: Some(f),
+                broken: false,
+                ..
+            }) => write_line(f, &end).and_then(|()| Ok(f.sync_all()?)),
+            _ => Ok(()),
+        });
+        if let Err(e) = result {
+            warn(&e);
+        }
+    }
+}
+
+impl Drop for Guard {
+    fn drop(&mut self) {
+        if self.owner {
+            CURRENT.set(None);
+        }
+    }
+}
+
+/// Note a change that just happened. Never stops the run: if it can't be written, that is said once.
+pub(crate) fn record(change: Change) {
+    let result = CURRENT.with_borrow_mut(|c| {
+        let Some(c) = c else { return Ok(()) };
+        if c.broken {
+            return Ok(());
+        }
+        let result = (|| {
+            if c.file.is_none() {
+                c.file = Some(create(&dir()?, c.command)?);
+            }
+            match &mut c.file {
+                Some(f) => write_line(f, &change),
+                None => Ok(()),
+            }
+        })();
+        c.broken = result.is_err();
+        result
+    });
+    if let Err(e) = result {
+        warn(&e);
+    }
+}
+
+fn warn(e: &anyhow::Error) {
+    ui::warn(Text::list(
+        Join::Causes,
+        vec![Msg::RunLogNotWritten.into(), e.into()],
+    ));
+}
+
+fn now() -> String {
+    chrono::Local::now().to_rfc3339_opts(chrono::SecondsFormat::Secs, false)
+}
+
+pub fn dir() -> Result<PathBuf> {
+    Ok(util::state_dir()?.join("runs"))
+}
+
+/// A new file that only the user can read (paths and game names are nobody else's business).
+fn create(dir: &Path, command: &str) -> Result<fs::File> {
+    let writing = |p: &Path| Msg::Writing { file: p.into() };
+    let mut builder = fs::DirBuilder::new();
+    builder
+        .recursive(true)
+        .mode(0o700)
+        .create(dir)
+        .with_context(|| writing(dir))?;
+    let name = format!("{}-{}", util::stamp(), command.replace(' ', "-"));
+    let mut n = 1;
+    loop {
+        let path = dir.join(match n {
+            1 => format!("{name}.jsonl"),
+            n => format!("{name}-{n}.jsonl"),
+        });
+        match fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .mode(0o600)
+            .open(&path)
+        {
+            Ok(mut f) => {
+                let header = Header {
+                    version: VERSION,
+                    nisse: env!("CARGO_PKG_VERSION").into(),
+                    command: command.into(),
+                    started: now(),
+                };
+                write_line(&mut f, &header).with_context(|| writing(&path))?;
+                return Ok(f);
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists && n < 1000 => n += 1,
+            Err(e) => return Err(e).with_context(|| writing(&path)),
+        }
+    }
+}
+
+/// One write per line, so a stop in between leaves at most one incomplete line.
+fn write_line(f: &mut fs::File, value: &impl Serialize) -> Result<()> {
+    let mut line = serde_json::to_vec(value)?;
+    line.push(b'\n');
+    Ok(f.write_all(&line)?)
+}
+
+/// All runs, newest first. Files that aren't run logs are left out.
+pub fn runs() -> Result<Vec<Run>> {
+    runs_in(&dir()?)
+}
+
+fn runs_in(dir: &Path) -> Result<Vec<Run>> {
+    let rd = match fs::read_dir(dir) {
+        Ok(rd) => rd,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
+        Err(e) => return Err(e).with_context(|| Msg::Reading { file: dir.into() }),
+    };
+    let mut out: Vec<Run> = rd.flatten().filter_map(|e| read(&e.path())).collect();
+    out.sort_by(|a, b| b.id.cmp(&a.id));
+    Ok(out)
+}
+
+fn read(path: &Path) -> Option<Run> {
+    let id = path
+        .file_name()?
+        .to_str()?
+        .strip_suffix(".jsonl")?
+        .to_string();
+    let bytes = fs::read(path).ok()?;
+    let text = String::from_utf8_lossy(&bytes);
+    let mut lines = text.lines();
+    let header: Header = serde_json::from_str(lines.next()?).ok()?;
+    let mut run = Run {
+        id,
+        header,
+        changes: Vec::new(),
+        end: None,
+        damaged: 0,
+    };
+    if run.header.version > VERSION {
+        return Some(run);
+    }
+    for line in lines {
+        if let Ok(c) = serde_json::from_str::<Change>(line) {
+            run.changes.push(c);
+        } else if let Ok(e) = serde_json::from_str::<End>(line) {
+            run.end = Some(e);
+        } else {
+            run.damaged += 1;
+        }
+    }
+    Some(run)
+}
+
+/// "2026-12-01 20:15" of an RFC 3339 time, in the time zone it was written in.
+fn short_time(t: &str) -> String {
+    match chrono::DateTime::parse_from_rfc3339(t) {
+        Ok(t) => t.format("%Y-%m-%d %H:%M").to_string(),
+        Err(_) => t.to_string(),
+    }
+}
+
+/// "3 saves · 1 prefix"
+fn summary(changes: &[Change]) -> Text {
+    let count = |f: fn(&Change) -> bool| changes.iter().filter(|c| f(c)).count() as u64;
+    let mut parts: Vec<Text> = Vec::new();
+    let saves = count(|c| matches!(c, Change::SaveCopied { .. }));
+    let kept = count(|c| matches!(c, Change::SaveCopied { kept: Some(_), .. }));
+    let prefixes = count(|c| matches!(c, Change::PrefixCreated { .. }));
+    let casefold = count(|c| matches!(c, Change::CasefoldFixed { .. }));
+    let games = count(|c| matches!(c, Change::GameCopied { .. }));
+    let failed = count(|c| matches!(c, Change::PrefixFailed { .. } | Change::LeftAside { .. }));
+    let unknown = count(|c| matches!(c, Change::Unknown));
+    for (n, msg) in [
+        (saves, Msg::HistorySaves { saves, kept }),
+        (prefixes, Msg::HistoryPrefixes { prefixes }),
+        (casefold, Msg::HistoryCasefold { prefixes: casefold }),
+        (games, Msg::HistoryGames { games }),
+        (failed, Msg::HistoryFailedPrefixes { folders: failed }),
+        (unknown, Msg::HistoryUnknown { changes: unknown }),
+    ] {
+        if n > 0 {
+            parts.push(msg.into());
+        }
+    }
+    Text::list(Join::Dots, parts)
+}
+
+fn result(run: &Run) -> Text {
+    match &run.end {
+        None if run.header.version > VERSION => ui::yellow_cell(Msg::HistoryNewerNisse),
+        None => ui::yellow_cell(Msg::HistoryNotFinished),
+        Some(End { exit_code: 0, .. }) => ui::green_cell(Msg::HistoryDone),
+        Some(End { exit_code: 130, .. }) => ui::yellow_cell(Msg::HistoryInterrupted),
+        Some(_) => ui::yellow_cell(Msg::HistoryProblems),
+    }
+}
+
+/// `history`: list the runs, or everything one run changed. Only reads.
+pub fn history(id: Option<&str>) -> Result<i32> {
+    let runs = runs()?;
+    ui::title("history");
+    let Some(id) = id else {
+        if runs.is_empty() {
+            ui::info(Msg::HistoryEmpty);
+            ui::gap();
+            return Ok(0);
+        }
+        let mut t = ui::table();
+        t.set_header(vec![
+            Msg::ColumnRun,
+            Msg::ColumnTime,
+            Msg::ColumnCommand,
+            Msg::ColumnChanges,
+            Msg::ColumnResult,
+        ]);
+        for r in &runs {
+            t.add_row(vec![
+                (&r.id).into(),
+                short_time(&r.header.started).into(),
+                (&r.header.command).into(),
+                summary(&r.changes),
+                result(r),
+            ]);
+        }
+        ui::print_table(&t);
+        ui::gap();
+        return Ok(0);
+    };
+    let Some(run) = runs.iter().find(|r| r.id == id) else {
+        anyhow::bail!(Msg::HistoryNoSuchRun { run: id.into() });
+    };
+    ui::kv(Msg::ColumnCommand, &run.header.command);
+    ui::kv(Msg::ColumnTime, short_time(&run.header.started));
+    ui::kv(Msg::ColumnResult, result(run));
+    ui::gap();
+    for c in &run.changes {
+        print_change(c);
+    }
+    if run.damaged > 0 {
+        ui::warn(Msg::HistoryDamaged {
+            lines: run.damaged as u64,
+        });
+    }
+    ui::gap();
+    Ok(0)
+}
+
+fn print_change(c: &Change) {
+    let kept_at = |p: &Path| ui::detail(Msg::HistoryKeptAt { place: p.into() });
+    match c {
+        Change::SaveCopied {
+            game, file, kept, ..
+        } => {
+            ui::info(Msg::HistorySave {
+                game: game.clone(),
+                file: file.as_path().into(),
+            });
+            if let Some(k) = kept {
+                kept_at(k);
+            }
+        }
+        Change::PrefixCreated {
+            game, place, kept, ..
+        } => {
+            ui::info(Msg::HistoryPrefix {
+                game: game.clone(),
+                place: place.as_path().into(),
+            });
+            if let Some(k) = kept {
+                kept_at(k);
+            }
+        }
+        Change::PrefixFailed {
+            place, moved_to, ..
+        } => {
+            ui::warn(Msg::HistoryPrefixFailed {
+                place: place.as_path().into(),
+            });
+            kept_at(moved_to);
+        }
+        Change::LeftAside { place, kept, .. } => {
+            ui::warn(Msg::HistoryLeftAside {
+                place: place.as_path().into(),
+            });
+            kept_at(kept);
+        }
+        Change::CasefoldFixed {
+            game, place, kept, ..
+        } => {
+            ui::info(Msg::HistoryFixed {
+                game: game.clone(),
+                place: place.as_path().into(),
+            });
+            kept_at(kept);
+        }
+        Change::GameCopied { game, folder, .. } => ui::info(Msg::HistoryGame {
+            game: game.clone(),
+            place: folder.as_path().into(),
+        }),
+        Change::Unknown => ui::info(Msg::HistoryUnknown { changes: 1 }),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::os::unix::fs::PermissionsExt;
+
+    fn save(n: u64) -> Change {
+        Change::SaveCopied {
+            game: format!("G\"ame\n{n}"),
+            appid: n,
+            file: "/p/ü s.sav".into(),
+            kept: (n > 1).then(|| "/p/s.sav.before-ludusavi".into()),
+            sha1: None,
+        }
+    }
+
+    fn text(dir: &Path) -> (PathBuf, String) {
+        let p = fs::read_dir(dir).unwrap().next().unwrap().unwrap().path();
+        let t = fs::read_to_string(&p).unwrap();
+        (p, t)
+    }
+
+    #[test]
+    fn written_and_read_back() {
+        let t = tempfile::tempdir().unwrap();
+        let dir = t.path().join("runs");
+        let mut f = create(&dir, "prefix create").unwrap();
+        write_line(&mut f, &save(1)).unwrap();
+        write_line(&mut f, &save(2)).unwrap();
+        let end = End {
+            finished: now(),
+            exit_code: 0,
+        };
+        write_line(&mut f, &end).unwrap();
+        let runs = runs_in(&dir).unwrap();
+        assert_eq!(runs.len(), 1);
+        assert_eq!(runs[0].header.command, "prefix create");
+        assert!(runs[0].id.ends_with("-prefix-create"));
+        assert_eq!(runs[0].changes, [save(1), save(2)]);
+        assert_eq!(runs[0].end, Some(end));
+        assert_eq!(
+            summary(&runs[0].changes).to_string(),
+            "2 save(s), 1 replaced"
+        );
+        let mode = |p: &Path| fs::metadata(p).unwrap().permissions().mode() & 0o777;
+        assert_eq!((mode(&dir), mode(&text(&dir).0)), (0o700, 0o600));
+        // same second: never the same file
+        create(&dir, "prefix create").unwrap();
+        assert_eq!(runs_in(&dir).unwrap().len(), 2);
+    }
+
+    #[test]
+    fn damaged_and_newer_files() {
+        let t = tempfile::tempdir().unwrap();
+        let mut f = create(t.path(), "restore").unwrap();
+        write_line(&mut f, &save(1)).unwrap();
+        let (p, full) = text(t.path());
+        // power cut in the middle of a line, and a change from a newer Nisse
+        fs::write(
+            &p,
+            format!("{full}{{\"change\":\"new_thing\",\"x\":1}}\n{{\"change\":\"sa"),
+        )
+        .unwrap();
+        let r = &runs_in(t.path()).unwrap()[0];
+        assert_eq!(r.changes, [save(1), Change::Unknown]);
+        assert_eq!((r.damaged, &r.end), (1, &None));
+        // a newer format is listed but not interpreted
+        fs::write(&p, full.replace("\"version\":1", "\"version\":2")).unwrap();
+        assert!(runs_in(t.path()).unwrap()[0].changes.is_empty());
+        // other files and an empty folder
+        fs::write(&p, "not a log").unwrap();
+        fs::write(t.path().join("x.txt"), "").unwrap();
+        assert!(runs_in(t.path()).unwrap().is_empty());
+        assert!(runs_in(&t.path().join("missing")).unwrap().is_empty());
+    }
+
+    #[test]
+    fn inner_run_belongs_to_the_outer_one() {
+        let outer = start("restore");
+        assert!(outer.owner);
+        let inner = start("prefix create");
+        assert!(!inner.owner);
+        drop(inner);
+        CURRENT.with_borrow(|c| assert_eq!(c.as_ref().unwrap().command, "restore"));
+        drop(outer);
+        CURRENT.with_borrow(|c| assert!(c.is_none()));
+        record(save(1)); // no run: nothing happens
+    }
+
+    #[test]
+    fn times() {
+        assert_eq!(short_time("2026-12-01T20:15:30+09:00"), "2026-12-01 20:15");
+        assert_eq!(short_time("?"), "?");
+    }
+}
