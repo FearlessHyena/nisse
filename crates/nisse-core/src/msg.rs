@@ -421,6 +421,8 @@ messages! {
     HistoryDamaged { lines: u64 } => "{lines} line(s) of this log could not be read (e.g. after a power cut)";
 
     HistoryUndone { saves: u64 } => "{saves} save(s) undone";
+    HistoryFoldersUndone { folders: u64 } => "{folders} folder(s) put back";
+    HistoryFolderUndo { game: String, place: FullPath } => "{game}: the older folder was put back at {place}";
     HistoryUndo { game: String, file: FullPath } => "{game}: restore undone for {file}";
 
     // undo
@@ -431,8 +433,8 @@ messages! {
     UndoChanged => "changed since the restore (e.g. played) - left alone";
     UndoUnreadable { error: String } => "could not be read ({error}) - left alone";
     UndoNotSetAside { error: String } => "could not be set aside ({error}); nothing changed";
-    UndoNotMovedBack { error: String } => "the older file could not be moved back ({error}); nothing changed";
-    UndoHalfDone { error: String, place: FullPath, problem: String } => "the older file could not be moved back ({error}); the restored file is now {place} ({problem})";
+    UndoNotMovedBack { error: String } => "the older one could not be moved back ({error}); nothing changed";
+    UndoHalfDone { error: String, place: FullPath, problem: String } => "the older one could not be moved back ({error}); the newer one is now {place} ({problem})";
     UndoNewerNisse => "this run was made by a newer Nisse. Nothing changed.";
     UndoAlready => "already undone";
     UndoNothingThere => "already gone";
@@ -440,6 +442,12 @@ messages! {
     UndoSetAside => "there was no file before; the restored one is set aside";
     UndoMoveBack => "the restored file is gone; the older file goes back";
     UndoOthers { changes: u64 } => "{changes} other change(s) of this run (e.g. prefixes, copied games) are not undone";
+    UndoFolderSwap => "the older folder goes back, the newer one is set aside with everything in it";
+    UndoFolderMoveBack => "the folder is gone; the older one goes back";
+    UndoFolderWasNew => "there was no folder before - left alone";
+    UndoFolderNewerFirst { run: String } => "a later run changed this folder again - undo that one first: {run}";
+    UndoFolderOdd => "it isn't a plain folder any more - left alone";
+    UndoNoFolders => "This run changed nothing that can be undone.";
     UndoNoSaves => "This run restored no saves. Nothing to undo.";
     UndoSummary { done: u64, left: u64 } => "Undone: {done}   Left alone: {left}";
     UndoWould { done: u64, left: u64 } => "Dry run only. Would undo: {done}   Left alone: {left}";

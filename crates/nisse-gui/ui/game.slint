@@ -132,7 +132,7 @@ export component GamePage inherits PageFrame {
         spacing: 14px;
         FixCard {
             title: @tr("Start the Windows folder fresh");
-            line: @tr("If the game won't start. The old folder is kept, with the saves in it.");
+            line: @tr("If the game won't start. The old folder is kept, with the saves in it, and can be put back.");
             button: @tr("Start fresh…");
             clicked => { Fix.ask(FixKind.fresh); }
         }
@@ -214,7 +214,7 @@ export component FixDialog inherits Rectangle {
             if Fix.outcome == FixOutcome.none && !root.fresh: Body { text: @tr("Nisse copies the Windows folder into one with Windows-style file names, compares every file and then swaps them. The old one is kept as a safety copy."); }
             if Fix.outcome == FixOutcome.done && root.fresh: Body { text: @tr("The game has a new Windows folder. Its saves are still in the old one: restore them from your backup, or let Steam Cloud bring them back."); }
             if Fix.outcome == FixOutcome.done && !root.fresh: Body { text: @tr("Start the game once to check it. The old folder is kept."); }
-            if Fix.outcome == FixOutcome.warning: Warning { text: @tr("Don't start the game yet: the new Windows folder doesn't have Windows-style file names. The old folder is kept. To put it back, run the command at the end in a terminal."); }
+            if Fix.outcome == FixOutcome.warning: Warning { text: @tr("Don't start the game yet: the new Windows folder doesn't have Windows-style file names. The old folder is kept; Undo in the history below puts it back."); }
             if Fix.busy: HorizontalLayout {
                 spacing: 14px;
                 VerticalLayout { alignment: center; Progress { width: 110px; progress: -1; } }

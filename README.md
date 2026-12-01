@@ -21,7 +21,7 @@ Needs Rust 1.100+. At runtime: umu-launcher (for `prefix create`), e2fsprogs (`c
 and curl if Ludusavi's manifest isn't already on disk.
 
 The graphical interface is optional and still being built. It shows your library and what Nisse did, and can
-restore saves and migrate games; undo is only on the command line so far:
+restore saves, migrate games, repair a game's Windows folder and undo:
 
 ```sh
 cargo build --release --locked -p nisse-gui
@@ -35,7 +35,7 @@ whole is under GPL version 3. Nisse's own source, the library and the command li
 ```sh
 nisse doctor
 nisse history [RUN]
-nisse undo RUN [--apply]
+nisse undo RUN [--folders] [--apply]
 nisse restore BACKUP [--only GAME...] [--saves-only] [--create-prefix [--proton DIR]] [--json] [--apply]
 nisse restore-drive DRIVE [--user NAME] [--path GAME=PATH] [same options as restore]
 nisse migrate DRIVE [APPID... | --all] [--to LIBRARY] [--apply]
@@ -69,7 +69,9 @@ Ctrl+C rolls back an unfinished prefix. umu-run logs and registry saves (`regist
 
 Every run that changes something is noted in `~/.local/state/nisse/runs/` (one file per run, readable only
 by you); `history` lists them with the kept copies. `undo` puts back the saves a restore replaced, but only
-files that are unchanged since; the restored ones are set aside as `*.undone-<time>`.
+files that are unchanged since; the restored ones are set aside as `*.undone-<time>`. With `--folders` it
+also puts back a prefix or drive_c that a run set aside; the current one is set aside with everything in
+it, so saves made since are in there.
 
 Keep the Ludusavi backup until you've started each game once and seen its saves. Zip backups and
 Ludusavi's differential backups are not supported (the latest full backup is used).

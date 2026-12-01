@@ -70,6 +70,16 @@ pub enum Change {
         aside: Option<PathBuf>,
         back: Option<PathBuf>,
     },
+    /// The Windows folder (or drive_c) from before run `run` was put back: `aside` = where the newer one
+    /// is now, `back` = where the older one was kept until then.
+    FolderUndone {
+        run: String,
+        game: String,
+        appid: u64,
+        place: PathBuf,
+        aside: Option<PathBuf>,
+        back: PathBuf,
+    },
     /// Written by a newer Nisse.
     #[serde(other)]
     Unknown,
@@ -85,6 +95,7 @@ impl Change {
             | Change::LeftAside { appid, .. }
             | Change::CasefoldFixed { appid, .. }
             | Change::GameCopied { appid, .. }
+            | Change::FolderUndone { appid, .. }
             | Change::SaveUndone { appid, .. } => Some(*appid),
             Change::Unknown => None,
         }
@@ -233,7 +244,7 @@ fn warn(e: &anyhow::Error) {
 }
 
 fn now() -> String {
-    chrono::Local::now().to_rfc3339_opts(chrono::SecondsFormat::Secs, false)
+    chrono::Local::now().to_rfc3339_opts(chrono::SecondsFormat::Micros, false)
 }
 
 pub fn dir() -> Result<PathBuf> {
@@ -302,8 +313,18 @@ fn runs_in(dir: &Path) -> Result<Vec<Run>> {
         Err(e) => return Err(e).with_context(|| Msg::Reading { file: dir.into() }),
     };
     let mut out: Vec<Run> = rd.flatten().filter_map(|e| read(&e.path())).collect();
-    out.sort_by(|a, b| b.id.cmp(&a.id));
+    newest_first(&mut out);
     Ok(out)
+}
+
+/// By the time they started, not by name: names only have seconds, and in local time they go back an hour
+/// in autumn. (Older logs have seconds only; those of the same second are sorted by name.)
+fn newest_first(runs: &mut [Run]) {
+    let key = |r: &Run| {
+        let started = chrono::DateTime::parse_from_rfc3339(&r.header.started).ok();
+        (started, r.id.clone())
+    };
+    runs.sort_by_cached_key(|r| std::cmp::Reverse(key(r)));
 }
 
 fn read(path: &Path) -> Option<Run> {
@@ -357,6 +378,7 @@ pub fn summary(changes: &[Change]) -> Text {
     let games = count(|c| matches!(c, Change::GameCopied { .. }));
     let failed = count(|c| matches!(c, Change::PrefixFailed { .. } | Change::LeftAside { .. }));
     let undone = count(|c| matches!(c, Change::SaveUndone { .. }));
+    let folders = count(|c| matches!(c, Change::FolderUndone { .. }));
     let unknown = count(|c| matches!(c, Change::Unknown));
     for (n, msg) in [
         (saves, Msg::HistorySaves { saves, kept }),
@@ -365,6 +387,7 @@ pub fn summary(changes: &[Change]) -> Text {
         (games, Msg::HistoryGames { games }),
         (failed, Msg::HistoryFailedPrefixes { folders: failed }),
         (undone, Msg::HistoryUndone { saves: undone }),
+        (folders, Msg::HistoryFoldersUndone { folders }),
         (unknown, Msg::HistoryUnknown { changes: unknown }),
     ] {
         if n > 0 {
@@ -498,6 +521,17 @@ fn print_change(c: &Change) {
                 kept_at(a);
             }
         }
+        Change::FolderUndone {
+            game, place, aside, ..
+        } => {
+            ui::info(Msg::HistoryFolderUndo {
+                game: game.clone(),
+                place: place.as_path().into(),
+            });
+            if let Some(a) = aside {
+                kept_at(a);
+            }
+        }
         Change::Unknown => ui::info(Msg::HistoryUnknown { changes: 1 }),
     }
 }
@@ -613,6 +647,41 @@ mod tests {
         CURRENT.set(None);
         let runs = runs_in(t.path()).unwrap();
         assert_eq!((runs[0].changes.len(), runs[0].damaged), (1, 0));
+    }
+
+    #[test]
+    fn newest_comes_first() {
+        let run = |id: &str, started: &str| Run {
+            id: id.into(),
+            header: Header {
+                version: 1,
+                nisse: "0".into(),
+                command: "undo".into(),
+                started: started.into(),
+            },
+            changes: Vec::new(),
+            end: None,
+            damaged: 0,
+        };
+        let mut runs = [
+            run("z-odd", "?"),
+            run("c-same-second", "2026-12-02T07:24:00.100+01:00"),
+            run("a-same-second", "2026-12-02T07:24:00.200+01:00"),
+            run("20261025-025900-summer", "2026-10-25T02:59:00+02:00"),
+            run("20261025-020100-winter", "2026-10-25T02:01:00+01:00"),
+        ];
+        newest_first(&mut runs);
+        let ids: Vec<_> = runs.iter().map(|r| r.id.as_str()).collect();
+        assert_eq!(
+            ids,
+            [
+                "a-same-second",
+                "c-same-second",
+                "20261025-020100-winter",
+                "20261025-025900-summer",
+                "z-odd"
+            ]
+        );
     }
 
     #[test]

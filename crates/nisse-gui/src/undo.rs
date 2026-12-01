@@ -1,4 +1,4 @@
-//! Undoing a restore: a preview in a dialog, then the same run for real.
+//! Undoing a restore or a repair: a preview in a dialog, then the same run for real.
 
 use crate::{App, Data, Shared, Tone, Undo, UndoItem, job, model, restore, steam};
 use nisse_core::undo::{self, FileReport, Options, Outcome, Report};
@@ -30,6 +30,7 @@ fn items(files: &[FileReport]) -> Vec<UndoItem> {
     let item = |(f, what, n): (&FileReport, String, usize)| UndoItem {
         name: f.game.as_str().into(),
         line: match n {
+            _ if f.folder => what,
             1 => format!("1 file: {what}"),
             n => format!("{n} files: {what}"),
         }
@@ -62,7 +63,14 @@ fn start(
     job(
         app,
         move || {
-            let o = Options { run, only, apply };
+            let folders = nisse_core::runlog::runs()
+                .is_ok_and(|runs| runs.iter().any(|r| r.id == run && crate::undoes_folders(r)));
+            let o = Options {
+                run,
+                only,
+                folders,
+                apply,
+            };
             let run = || report::with_reporter(|_| {}, || undo::run_report(&o));
             match std::panic::catch_unwind(std::panic::AssertUnwindSafe(run)) {
                 Ok(result) => result.map_err(|e| format!("{e:#}")),
@@ -82,6 +90,7 @@ fn start(
                     u.set_items(model(items(&report.files)));
                     u.set_undone(count(Outcome::Undone));
                     u.set_left(count(Outcome::Left) + count(Outcome::Failed));
+                    u.set_folders(report.files.iter().any(|f| f.folder));
                     u.set_others(report.others as i32);
                     u.set_stopped(report.interrupted);
                 }
@@ -103,6 +112,7 @@ fn ask(app: &App, run: &str, only: Option<u64>) {
     u.set_undone(0);
     u.set_left(0);
     u.set_others(0);
+    u.set_folders(false);
     u.set_done(false);
     u.set_open(true);
     let run = (run.to_string(), only);
@@ -184,6 +194,7 @@ mod tests {
     fn files_are_grouped() {
         let f = |game: &str, outcome, what: &str| FileReport {
             game: game.into(),
+            folder: what == "folder",
             file: "/x".into(),
             outcome,
             what: what.into(),
@@ -192,12 +203,20 @@ mod tests {
             f("A", Outcome::Undone, "back"),
             f("B", Outcome::Left, "played"),
             f("A", Outcome::Undone, "back"),
+            f("A", Outcome::Undone, "folder"),
         ]);
         let lines: Vec<_> = got
             .iter()
             .map(|i| (i.name.as_str(), i.line.as_str()))
             .collect();
-        assert_eq!(lines, [("A", "2 files: back"), ("B", "1 file: played")]);
+        assert_eq!(
+            lines,
+            [
+                ("A", "2 files: back"),
+                ("B", "1 file: played"),
+                ("A", "folder")
+            ]
+        );
         assert_eq!(got[1].tone, Tone::Warning);
     }
 }

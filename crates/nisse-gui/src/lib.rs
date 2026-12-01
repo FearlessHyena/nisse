@@ -44,7 +44,7 @@ mod text {
             "restore" => "Restored saves",
             "restore-drive" => "Restored saves from a Windows drive",
             "migrate" => "Migrated games",
-            "undo" => "Undid a restore",
+            "undo" => "Undid a change",
             "prefix create" => "Prepared a game",
             "prefix casefold" => "Turned on Windows-style file names",
             other => other,
@@ -87,8 +87,20 @@ fn run_item(runs: &[runlog::Run], r: &runlog::Run) -> RunItem {
         tone: if done { Tone::Good } else { Tone::Warning },
         when: runlog::short_time(&r.header.started).into(),
         id: r.id.as_str().into(),
-        can_undo: !r.is_newer() && nisse_core::undo::open_saves(runs, r, None) > 0,
+        can_undo: can_undo(runs, r, None),
     }
+}
+
+/// Windows folders are put back only for a run that was about them (a restore that prepared a game first
+/// keeps the prepared folder).
+fn undoes_folders(r: &runlog::Run) -> bool {
+    r.header.command.starts_with("prefix ")
+}
+
+fn can_undo(runs: &[runlog::Run], r: &runlog::Run, only: Option<u64>) -> bool {
+    !r.is_newer()
+        && (nisse_core::undo::open_saves(runs, r, only) > 0
+            || undoes_folders(r) && nisse_core::undo::open_folders(runs, r, only) > 0)
 }
 
 /// Up to two letters for a game without a picture.
@@ -328,6 +340,33 @@ mod tests {
         ] {
             assert_eq!(initials(name), want, "{name}");
         }
+    }
+
+    #[test]
+    fn what_can_be_undone() {
+        let run = |command: &str, kept: Option<&str>| runlog::Run {
+            id: "1".into(),
+            header: runlog::Header {
+                version: 1,
+                nisse: "0".into(),
+                command: command.into(),
+                started: String::new(),
+            },
+            changes: vec![runlog::Change::PrefixCreated {
+                game: "G".into(),
+                appid: 1,
+                place: "/c/1".into(),
+                kept: kept.map(Into::into),
+            }],
+            end: None,
+            damaged: 0,
+        };
+        let kept = Some("/c/1.before-umu-1");
+        let can = |r: runlog::Run| can_undo(std::slice::from_ref(&r), &r, None);
+        assert!(can(run("prefix create", kept)));
+        assert!(!can(run("prefix create", None)), "nothing was there before");
+        assert!(!can(run("restore", kept)), "keeps what it prepared");
+        assert!(!undoes_folders(&run("restore", kept)));
     }
 
     #[test]

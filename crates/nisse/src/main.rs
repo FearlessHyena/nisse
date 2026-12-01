@@ -131,13 +131,17 @@ enum Cmd {
         /// Show everything this run changed
         run: Option<String>,
     },
-    /// Undo a restore: put the kept older saves back
+    /// Undo a restore: put the kept older saves back (with --folders also Windows folders)
     #[command(
         after_help = "Only files that are unchanged since the restore are touched. The restored files are set aside as <name>.undone-<time>, never deleted."
     )]
     Undo {
         /// Run to undo, as shown by: nisse history
         run: String,
+        /// Also put back prefixes and drive_c folders that the run set aside; the current one is set
+        /// aside with everything in it, also saves made since
+        #[arg(long)]
+        folders: bool,
         /// Really undo (without it: dry run)
         #[arg(long)]
         apply: bool,
@@ -289,9 +293,14 @@ fn main() {
             verbose,
         }),
         Cmd::History { run } => runlog::history(run.as_deref()),
-        Cmd::Undo { run, apply } => undo::run(&undo::Options {
+        Cmd::Undo {
+            run,
+            folders,
+            apply,
+        } => undo::run(&undo::Options {
             run,
             only: None,
+            folders,
             apply,
         }),
         Cmd::Doctor => doctor::run(),

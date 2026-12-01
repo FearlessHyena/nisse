@@ -336,14 +336,16 @@ fn whole_flow() {
     x.invoke_ask(FixKind::Fresh);
     x.invoke_run_now();
     assert!(x.get_outcome() == FixOutcome::Warning, "{}", x.get_error());
-    let last = x.get_lines().iter().last().unwrap();
-    assert!(last.text.starts_with("mv -T"), "{}", last.text);
-    let back = std::process::Command::new("sh")
-        .args(["-c", &last.text])
-        .status();
-    assert!(back.unwrap().success());
-    assert_eq!(read(&m.save(2)), "old 2");
     x.invoke_close();
+    let u = app.global::<Undo>();
+    let newest = || g.get_history().iter().next().unwrap();
+    assert!(newest().can_undo && newest().tone == Tone::Warning);
+    u.invoke_ask_game(newest().id, "2".into());
+    assert!(u.get_folders() && u.get_undone() == 1, "{}", u.get_error());
+    u.invoke_undo_now();
+    assert!(u.get_done() && u.get_left() == 0);
+    u.invoke_close();
+    assert_eq!(read(&m.save(2)), "old 2");
     fs::remove_dir_all(m.compat(77)).unwrap();
     fs::remove_file(m.root.join("cfstate")).unwrap();
     m.umu(true);
@@ -363,11 +365,46 @@ fn whole_flow() {
     let saved = "pfx/drive_c/users/steamuser/AppData/Roaming/G1/s.sav";
     assert_eq!(read(&kept[0].join(saved)), "old 1");
     assert_eq!(g.get_history().row_count(), runs + 1);
-    assert!(g.get_history().iter().all(|r| !r.can_undo));
     assert!(g.get_file_names() == FileNamesState::On);
     // pressing again repeats nothing
     x.invoke_run_now();
     assert_eq!(m.kept("1.before-umu").len(), 1);
+
+    // undone: a preview first, never while Steam runs, then the old folder is back
+    x.invoke_close();
+    assert!(newest().can_undo);
+    let fresh = state();
+    u.invoke_ask_game(newest().id, "2".into());
+    assert!(u.get_undone() == 0, "not this game's");
+    u.invoke_undo_now();
+    u.invoke_close();
+    u.invoke_ask_game(newest().id, "1".into());
+    assert!(u.get_folders() && u.get_undone() == 1 && u.get_left() == 0);
+    STEAM_ON.store(true, Relaxed);
+    u.invoke_undo_now();
+    assert!(u.get_steam_ask());
+    shared.invoke_keep_steam();
+    STEAM_ON.store(false, Relaxed);
+    assert!(state() == fresh);
+    u.invoke_undo_now();
+    assert!(u.get_done(), "{}", u.get_error());
+    u.invoke_close();
+    assert_eq!(read(&m.save(1)), "old 1");
+    assert_eq!(
+        (m.kept("1.before-umu").len(), m.kept("1.undone").len()),
+        (0, 1)
+    );
+    assert!(g.get_history().iter().all(|r| !r.can_undo));
+    // that one and the failed attempt
+    assert!(
+        g.get_summary().contains("2 safety copies"),
+        "{}",
+        g.get_summary()
+    );
+    // and fresh again for what follows
+    x.invoke_ask(FixKind::Fresh);
+    x.invoke_run_now();
+    assert!(x.get_outcome() == FixOutcome::Done && !m.save(1).exists());
 
     // to the saves of this game only
     let r = app.global::<Restore>();
@@ -400,13 +437,12 @@ fn whole_flow() {
     assert!(OPENED.lock().unwrap()[1].ends_with("Roaming/G2"));
     let run = g.get_history().iter().next().unwrap();
     assert!(run.can_undo && run.what.contains("1 save"), "{}", run.what);
-    let u = app.global::<Undo>();
     u.invoke_ask_game(run.id.clone(), "".into());
     assert!(!u.get_open());
     u.invoke_ask_game(run.id.clone(), "2".into());
     assert_eq!((u.get_undone(), u.get_items().row_count()), (1, 1));
     u.invoke_undo_now();
-    assert!(u.get_done());
+    assert!(u.get_done() && !u.get_folders());
     assert_eq!(read(&m.save(2)), "old 2");
     assert_eq!(read(&m.save(1)), "backup 1", "the other game stays");
     u.invoke_close();

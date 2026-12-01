@@ -340,7 +340,7 @@ export component App inherits Window {
         y: 0px;
         width: 100%;
         height: 100%;
-        text: @tr("Steam needs to be closed while a restore is undone, or it may overwrite the saves. Nisse can close it, or you quit it yourself (Steam menu > Exit) and press Try again.");
+        text: @tr("Steam needs to be closed while something is undone, or it may overwrite the saves. Nisse can close it, or you quit it yourself (Steam menu > Exit) and press Try again.");
         go-on: @tr("Close Steam and undo");
         retry => { Undo.undo-now(); }
     }

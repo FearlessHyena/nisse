@@ -10,7 +10,7 @@ use nisse_core::overview::{self, Details};
 use nisse_core::prefix::{self, FileNames};
 use nisse_core::report::{self, Event, Level};
 use nisse_core::runlog::{self, Change, Run};
-use nisse_core::{undo, util};
+use nisse_core::util;
 use slint::{ComponentHandle, SharedString};
 use std::cell::RefCell;
 use std::path::PathBuf;
@@ -95,7 +95,7 @@ fn history(runs: &[Run], appid: u64) -> Vec<GameRun> {
             result: runlog::result(r).to_string().into(),
             tone: if done { Tone::Good } else { Tone::Warning },
             id: r.id.as_str().into(),
-            can_undo: !r.is_newer() && undo::open_saves(runs, r, Some(appid)) > 0,
+            can_undo: crate::can_undo(runs, r, Some(appid)),
         });
     }
     out
@@ -306,8 +306,7 @@ struct Done {
 /// Run it in the library and collect what it says.
 fn carry_out(p: &Plan, apply: bool) -> Result<Done, String> {
     let seen: Rc<RefCell<(Vec<FixLine>, bool)>> = Rc::default();
-    let commands: Rc<RefCell<Vec<String>>> = Rc::default();
-    let (add, add_command) = (seen.clone(), commands.clone());
+    let add = seen.clone();
     let reporter = move |e: Event| {
         let mut seen = add.borrow_mut();
         let (text, tone) = match e {
@@ -322,10 +321,6 @@ fn carry_out(p: &Plan, apply: bool) -> Result<Done, String> {
                 (text.to_string(), tone)
             }
             Event::Detail(text) => (text.to_string(), Tone::Neutral),
-            Event::Command(c) => {
-                add_command.borrow_mut().push(c);
-                return;
-            }
             _ => return,
         };
         let text = text.into();
@@ -346,15 +341,7 @@ fn carry_out(p: &Plan, apply: bool) -> Result<Done, String> {
         })
         .map_err(|e| format!("{e:#}")),
     })?;
-    let (mut lines, to_do) = seen.take();
-    // The commands that put the old folder back. (Other results' commands aren't for here: clean up, or
-    // the same work in the terminal.)
-    if p.kind == FixKind::Fresh && code == 2 {
-        lines.extend(commands.take().into_iter().map(|c| FixLine {
-            text: c.into(),
-            tone: Tone::Neutral,
-        }));
-    }
+    let (lines, to_do) = seen.take();
     Ok(Done { code, lines, to_do })
 }
 

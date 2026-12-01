@@ -227,7 +227,7 @@ fn row(
     })
 }
 
-/// Leftover folders that one entry of compatdata is (`<appid>.before-umu-*`, `.failed-umu-*`) or
+/// Leftover folders that one entry of compatdata is (`<appid>.before-umu-*`, `.failed-umu-*`, `.undone-*`) or
 /// has inside (`<appid>/pfx/drive_c.*`).
 pub(crate) fn leftovers_of(c: &Path) -> Vec<Leftover> {
     let fname = file_name(c);
@@ -244,6 +244,15 @@ pub(crate) fn leftovers_of(c: &Path) -> Vec<Leftover> {
         } else {
             let free = place.symlink_metadata().is_err();
             Advice::OnlyCopy(free.then_some(place))
+        });
+    }
+    // Set aside by an undo: can hold newer saves than the one in its place.
+    if let Some((id, _)) = fname.split_once(".undone-") {
+        let there = c.with_file_name(id).join("pfx/drive_c").is_dir();
+        return one(if there {
+            Advice::SafetyCopy
+        } else {
+            Advice::OnlyCopy(None)
         });
     }
     if fname.contains(".failed-umu-") {
@@ -264,7 +273,10 @@ pub(crate) fn leftovers_of(c: &Path) -> Vec<Leftover> {
             let n = file_name(&path);
             let old = n.starts_with("drive_c.no-casefold-");
             let new = n.starts_with("drive_c.casefold-new-");
+            let undone = n.starts_with("drive_c.undone-");
             let advice = match (old, new) {
+                _ if undone && has_drive_c => Advice::SafetyCopy,
+                _ if undone => Advice::OnlyCopy(None),
                 (true, _) if has_drive_c => Advice::SafetyCopy,
                 (true, _) => Advice::OnlyCopy(free.then(|| drive_c.clone())),
                 (_, true) if has_drive_c => Advice::Unneeded,
@@ -530,6 +542,24 @@ mod tests {
             put_back_commands(&[&b, &a]),
             ["mv -T '/my lib/10.before-umu-20260202-120000' '/my lib/10'"]
         );
+    }
+
+    #[test]
+    fn set_aside_by_an_undo() {
+        let (_t, lib, _) = mock();
+        let advice = |p: &Path| {
+            let found = leftovers_of(p).into_iter();
+            found.map(|l| l.advice).collect::<Vec<_>>()
+        };
+        let aside = mkdir(&lib, &format!("10.undone-{T}/pfx/drive_c"));
+        let aside = aside.parent().unwrap().parent().unwrap();
+        assert!(matches!(advice(aside)[..], [Advice::OnlyCopy(None)]));
+        mkdir(&lib, &format!("10/pfx/drive_c.undone-{T}"));
+        let game = lib.join("steamapps/compatdata/10");
+        assert!(matches!(advice(&game)[..], [Advice::OnlyCopy(None)]));
+        mkdir(&lib, "10/pfx/drive_c");
+        assert!(matches!(advice(aside)[..], [Advice::SafetyCopy]));
+        assert!(matches!(advice(&game)[..], [Advice::SafetyCopy]));
     }
 
     #[test]

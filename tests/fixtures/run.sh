@@ -509,6 +509,25 @@ usetup; sed -i 's#"kept":"[^"]*before-ludusavi"#"kept":"/etc/passwd"#' "$RUNS/$i
 check "log with a path that doesn't belong there: left alone" "[[ $rc == 1 && \$(cat $OO/s.sav) == new ]] && grep -q 'fit together' $W/out"
 usetup; cp /bin/sleep "$W/fake/steam"; "$W/fake/steam" 30 & pid=$!; sleep 0.2; UN "$id" --apply; rc=$?; kill $pid; wait $pid 2>/dev/null
 check "Steam is running: refused" "[[ $rc == 1 && \$(cat $OO/s.sav) == new ]] && grep -q 'Steam is running' $W/out"
+fsetup() { setup; rm -rf "$RUNS"; mkdir -p "$C/210970/pfx/drive_c"; echo mine > "$C/210970/pfx/drive_c/save.dat"; CHATTR_OK=1 P --move-existing; id=$(last_run prefix-create); id="${id%.jsonl}"; echo since > "$C/210970/pfx/drive_c/since.dat"; }
+fsetup; UN "$id" --apply; rc=$?
+check "new prefix: without --folders nothing changes" "[[ $rc == 0 && -e $C/210970/pfx/drive_c/since.dat ]] && grep -q 'restored no saves' $W/out"
+b=$(cd "$W" && find steam lib2 -printf '%p|%s|%T@\n' | sort | md5sum); UN "$id" --folders; rc=$?
+check "  ... --folders, dry run: says what it would do, changes nothing" "[[ $rc == 0 && '$b' == \"\$(cd $W && find steam lib2 -printf '%p|%s|%T@\n' | sort | md5sum)\" ]] && grep -q 'older folder goes back' $W/out && grep -q 'Would undo: 1' $W/out"
+UN "$id" --folders --apply; rc=$?
+check "  ... --apply: old prefix back, new one set aside with everything in it" "[[ $rc == 0 && \$(cat $C/210970/pfx/drive_c/save.dat) == mine && \$(cat $C/210970.undone-*/pfx/drive_c/since.dat) == since ]] && ! ls -d $C/210970.before-umu-* >/dev/null 2>&1"
+UN "$id" --folders --apply; rc=$?
+check "  ... again: already undone" "[[ $rc == 0 && \$(cat $C/210970/pfx/drive_c/save.dat) == mine && \$(ls -d $C/210970.undone-* | wc -l) == 1 ]] && grep -q 'already undone' $W/out"
+HS; check "  ... history lists it" "grep -q 'undo .*1 folder(s) put back.*done' $W/out"
+"$BIN" doctor > "$W/out" 2>&1; check "  ... doctor calls the set-aside one a safety copy" "grep -A3 'safety cop' $W/out | grep -q '210970.undone-'"
+fsetup; id1=$id; sleep 1.1; CHATTR_OK=1 P --move-existing; id2=$(last_run prefix-create); id2="${id2%.jsonl}"; UN "$id1" --folders --apply; rc=$?
+check "two new prefixes: the older run can't be undone first" "[[ $rc == 1 && ! -e $C/210970/pfx/drive_c/save.dat ]] && grep -q \"undo that one first: $id2\" $W/out"
+UN "$id2" --folders --apply; check "  ... newest first: the one before it is back" "[[ -e $C/210970/pfx/drive_c/since.dat ]]"
+UN "$id1" --folders --apply; check "  ... then the older one: back to the start" "[[ \$(cat $C/210970/pfx/drive_c/save.dat) == mine ]]"
+fsetup; cp /bin/sleep "$W/fake/wineserver"; "$W/fake/wineserver" 30 & pid=$!; sleep 0.2; UN "$id" --folders --apply; rc=$?; kill $pid; wait $pid 2>/dev/null
+check "a game is running: refused" "[[ $rc == 1 && -e $C/210970/pfx/drive_c/since.dat ]] && grep -q wineserver $W/out"
+fsetup; chmod 555 "$C"; UN "$id" --folders --apply; rc=$?; chmod 755 "$C"
+check "can't rename folders: nothing changed, exit 1" "[[ $rc == 1 && -e $C/210970/pfx/drive_c/since.dat ]] && ls -d $C/210970.before-umu-* >/dev/null"
 UN nope; rc=$?; check "unknown run: says so" "[[ $rc == 1 ]] && grep -q \"no run 'nope'\" $W/out"
 
 # ================= doctor =================

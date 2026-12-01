@@ -19,6 +19,8 @@ export global Undo {
     in property <int> undone;
     in property <int> left;
     in property <int> others;
+    // it is about Windows folders, not about single saves
+    in property <bool> folders;
     callback ask(string);
     // run and game
     callback ask-game(string, string);
@@ -50,11 +52,18 @@ export component UndoDialog inherits Rectangle {
             padding: 24px;
             spacing: 14px;
             Heading {
-                text: !Undo.done ? @tr("Undo this restore?") : Undo.stopped ? @tr("Undo stopped") : Undo.left > 0 ? @tr("Undone, except some files") : @tr("Restore undone");
+                text: !Undo.done ? (Undo.folders ? @tr("Put the old Windows folder back?") : @tr("Undo this restore?"))
+                    : Undo.stopped ? @tr("Undo stopped")
+                    : Undo.left > 0 ? (Undo.undone == 0 ? @tr("Not undone") : @tr("Undone, except some files"))
+                    : Undo.folders ? @tr("The old Windows folder is back") : @tr("Restore undone");
             }
             if Undo.busy: Body { text: Shared.changing ? @tr("Undoing…") : @tr("Checking what can be undone…"); }
             if Undo.error != "": Warning { text: Undo.error; }
-            if !Undo.busy && Undo.error == "": Body {
+            if !Undo.busy && Undo.error == "" && Undo.folders && Undo.undone > 0: Body { text: Undo.done ? @tr("Nothing was deleted.") : @tr("Nothing is deleted: the current folder is set aside.") ; }
+            if !Undo.busy && Undo.error == "" && Undo.folders && Undo.undone > 0: Warning {
+                text: Undo.done ? @tr("Saves made or restored in the newer folder are in the one that was set aside.") : @tr("Saves made or restored since then are in the current folder, so the game goes back to the older ones.");
+            }
+            if !Undo.busy && Undo.error == "" && !(Undo.folders && Undo.undone > 0): Body {
                 text: Undo.done ? @tr("{n} file undone. Nothing was deleted." | "{n} files undone. Nothing was deleted." % Undo.undone)
                     : Undo.undone > 0 ? @tr("{n} file would be undone. The restored saves are set aside, the older ones go back. Nothing is deleted." | "{n} files would be undone. The restored saves are set aside, the older ones go back. Nothing is deleted." % Undo.undone)
                     : @tr("There is nothing to undo.");
@@ -73,13 +82,13 @@ export component UndoDialog inherits Rectangle {
                     }
                 }
             }
-            if !Undo.busy && Undo.others > 0: Body { font-size: Theme.small; text: @tr("Windows folders prepared and games copied by this run stay."); }
+            if !Undo.busy && Undo.others > 0 && !Undo.folders: Body { font-size: Theme.small; text: @tr("Windows folders prepared and games copied by this run stay."); }
             HorizontalLayout {
                 spacing: 12px;
                 alignment: end;
                 if Undo.busy && Shared.changing: Action { text: @tr("Stop safely"); clicked => { Undo.cancel(); } }
                 if !Shared.changing: Action { text: Undo.done || Undo.error != "" || (!Undo.busy && Undo.undone == 0) ? @tr("Close") : @tr("Cancel"); clicked => { Undo.close(); } }
-                if !Undo.busy && !Undo.done && Undo.error == "" && Undo.undone > 0: Action { text: @tr("Undo restore"); kind: ActionKind.go; clicked => { Undo.undo-now(); } }
+                if !Undo.busy && !Undo.done && Undo.error == "" && Undo.undone > 0: Action { text: Undo.folders ? @tr("Put it back") : @tr("Undo restore"); kind: ActionKind.go; clicked => { Undo.undo-now(); } }
             }
         }
     }

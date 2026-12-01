@@ -3,6 +3,9 @@
 //! Only files that are still exactly what the restore put there are touched (compared by SHA-1), so
 //! progress made since is never lost. The restored file is set aside, the kept one is moved back;
 //! nothing is deleted or overwritten.
+//!
+//! With `folders` also the Windows folders that a run set aside (a new prefix, casefold): the current one
+//! is set aside as a whole, the kept one is moved back.
 
 use crate::cloud::sha1;
 use crate::msg::Msg;
@@ -18,6 +21,8 @@ pub struct Options {
     pub run: String,
     /// Only this game's saves.
     pub only: Option<u64>,
+    /// Also put back folders that were set aside.
+    pub folders: bool,
     pub apply: bool,
 }
 
@@ -25,6 +30,8 @@ pub struct Options {
 #[derive(Debug, Clone, PartialEq)]
 pub struct FileReport {
     pub game: String,
+    /// `file` is a folder.
+    pub folder: bool,
     pub file: PathBuf,
     pub outcome: Outcome,
     pub what: Text,
@@ -104,6 +111,62 @@ fn belongs_to(kept: &Path, file: &Path) -> bool {
         return false;
     };
     kept.parent() == file.parent() && util::is_suffixed(k, f, ".before-ludusavi")
+}
+
+/// Names that a run gives to a folder it sets aside.
+const FOLDER_KEPT: &[&str] = &[".before-umu-", ".no-casefold-"];
+
+/// The folder change in `c` that can be undone: game, place and what was kept.
+fn folder_change(c: &Change) -> Option<(&str, u64, &Path, Option<&Path>)> {
+    match c {
+        Change::PrefixCreated {
+            game,
+            appid,
+            place,
+            kept,
+        } => Some((game, *appid, place, kept.as_deref())),
+        Change::CasefoldFixed {
+            game,
+            appid,
+            place,
+            kept,
+        } => Some((game, *appid, place, Some(kept))),
+        _ => None,
+    }
+}
+
+/// The newest run after `run` that changed the same folder and wasn't undone. (`runs` is newest first.)
+fn changed_later<'a>(runs: &'a [Run], run: &Run, place: &Path) -> Option<&'a Run> {
+    let mut later = runs.iter().take_while(|r| r.id != run.id);
+    later.find(|r| {
+        let undone = undone_files(runs, &r.id);
+        let mut changes = r.changes.iter().filter_map(folder_change);
+        changes.any(|(.., p, k)| p == place && !undone.contains(&(p, k)))
+    })
+}
+
+fn plan_folder(runs: &[Run], run: &Run, place: &Path, kept: Option<&Path>) -> Plan {
+    let Some(kept) = kept else {
+        return Plan::Leave(Msg::UndoFolderWasNew);
+    };
+    let fits = || {
+        let (k, p) = (kept.file_name()?, place.file_name()?);
+        let named = |s: &&str| util::is_suffixed(k, p, s);
+        (kept.parent() == place.parent() && FOLDER_KEPT.iter().any(named)).then_some(())
+    };
+    if !place.is_absolute() || fits().is_none() {
+        return Plan::Leave(Msg::UndoLogOdd);
+    }
+    if let Some(r) = changed_later(runs, run, place) {
+        return Plan::Leave(Msg::UndoFolderNewerFirst { run: r.id.clone() });
+    }
+    let is_dir = |p: &Path| p.symlink_metadata().map(|m| m.is_dir());
+    match (is_dir(kept), is_dir(place)) {
+        (Err(_), _) => Plan::Leave(Msg::UndoKeptMissing),
+        (Ok(true), Ok(true)) => Plan::Swap,
+        (Ok(true), Err(e)) if e.kind() == std::io::ErrorKind::NotFound => Plan::MoveBack,
+        _ => Plan::Leave(Msg::UndoFolderOdd),
+    }
 }
 
 /// Do it. Returns where the restored file was set aside, if there was one.
@@ -195,7 +258,9 @@ fn run_logged(o: &Options) -> Result<Report> {
         files,
         others,
     };
-    let save = |c: &&Change| matches!(c, Change::SaveCopied { .. });
+    let save = |c: &&Change| {
+        matches!(c, Change::SaveCopied { .. }) || (o.folders && folder_change(c).is_some())
+    };
     let wanted = |c: &&Change| o.only.is_none() || c.appid() == o.only;
     let others = run
         .changes
@@ -209,31 +274,45 @@ fn run_logged(o: &Options) -> Result<Report> {
             ui::warn(Msg::Interrupted);
             return Ok(report(130, files, others));
         }
-        let Change::SaveCopied {
-            game,
-            appid,
-            file,
-            kept,
-            sha1,
-        } = change
-        else {
-            continue;
+        let (game, appid, file, kept, sha1, folder) = match (change, folder_change(change)) {
+            (
+                Change::SaveCopied {
+                    game,
+                    appid,
+                    file,
+                    kept,
+                    sha1,
+                },
+                _,
+            ) => (
+                game.as_str(),
+                *appid,
+                file.as_path(),
+                kept.as_deref(),
+                sha1.as_deref(),
+                false,
+            ),
+            (_, Some((game, appid, place, kept))) if o.folders => {
+                (game, appid, place, kept, None, true)
+            }
+            _ => continue,
         };
         saves += 1;
         let mut note = |outcome, what: Text| {
             files.push(FileReport {
-                game: game.clone(),
-                file: file.clone(),
+                game: game.to_string(),
+                folder,
+                file: file.to_path_buf(),
                 outcome,
                 what,
             });
         };
         let name: Text = Msg::UndoFile {
-            game: game.clone(),
-            file: file.as_path().into(),
+            game: game.to_string(),
+            file: file.into(),
         }
         .into();
-        if undone.contains(&(file.as_path(), kept.as_deref())) {
+        if undone.contains(&(file, kept)) {
             note(Outcome::Already, Msg::UndoAlready.into());
             ui::same(Text::list(
                 Join::Wide,
@@ -241,7 +320,10 @@ fn run_logged(o: &Options) -> Result<Report> {
             ));
             continue;
         }
-        let plan = plan(file, kept.as_deref(), sha1.as_deref());
+        let plan = match folder {
+            true => plan_folder(&runs, run, file, kept),
+            false => plan(file, kept, sha1),
+        };
         let what = match &plan {
             Plan::Leave(why) => {
                 note(Outcome::Left, why.clone().into());
@@ -259,6 +341,8 @@ fn run_logged(o: &Options) -> Result<Report> {
                 ));
                 continue;
             }
+            Plan::Swap if folder => Msg::UndoFolderSwap,
+            Plan::MoveBack if folder => Msg::UndoFolderMoveBack,
             Plan::Swap => Msg::UndoSwap,
             Plan::SetAside => Msg::UndoSetAside,
             Plan::MoveBack => Msg::UndoMoveBack,
@@ -269,15 +353,27 @@ fn run_logged(o: &Options) -> Result<Report> {
             ui::detail(what);
             continue;
         }
-        match carry_out(&plan, file, kept.as_deref()) {
+        match carry_out(&plan, file, kept) {
             Ok(aside) => {
-                runlog::record(Change::SaveUndone {
-                    run: run.id.clone(),
-                    game: game.clone(),
-                    appid: *appid,
-                    file: file.clone(),
-                    aside: aside.clone(),
-                    back: kept.clone(),
+                let (run, game) = (run.id.clone(), game.to_string());
+                let place = file.to_path_buf();
+                runlog::record(match kept {
+                    Some(back) if folder => Change::FolderUndone {
+                        run,
+                        game,
+                        appid,
+                        place,
+                        aside: aside.clone(),
+                        back: back.to_path_buf(),
+                    },
+                    back => Change::SaveUndone {
+                        run,
+                        game,
+                        appid,
+                        file: place,
+                        aside: aside.clone(),
+                        back: back.map(Path::to_path_buf),
+                    },
                 });
                 note(Outcome::Undone, what.clone().into());
                 ui::ok(name);
@@ -303,7 +399,11 @@ fn run_logged(o: &Options) -> Result<Report> {
     ui::gap();
     ui::rule();
     if saves == 0 {
-        ui::line(Msg::UndoNoSaves);
+        ui::line(if o.folders {
+            Msg::UndoNoFolders
+        } else {
+            Msg::UndoNoSaves
+        });
     } else {
         ui::line(if o.apply {
             Msg::UndoSummary { done, left }
@@ -332,6 +432,16 @@ pub fn open_saves(runs: &[Run], run: &Run, only: Option<u64>) -> usize {
     saves.count()
 }
 
+/// How many folders that this run set aside weren't put back yet.
+pub fn open_folders(runs: &[Run], run: &Run, only: Option<u64>) -> usize {
+    let undone = undone_files(runs, &run.id);
+    let wanted = |c: &&Change| only.is_none() || c.appid() == only;
+    let folders = run.changes.iter().filter(wanted).filter_map(folder_change);
+    folders
+        .filter(|(.., place, kept)| kept.is_some() && !undone.contains(&(place, *kept)))
+        .count()
+}
+
 /// What an earlier undo of this run already put back: file and kept copy. (One run can have changed the
 /// same file twice, each time keeping another copy.)
 fn undone_files<'a>(runs: &'a [Run], id: &str) -> HashSet<(&'a Path, Option<&'a Path>)> {
@@ -341,6 +451,9 @@ fn undone_files<'a>(runs: &'a [Run], id: &str) -> HashSet<(&'a Path, Option<&'a 
             Change::SaveUndone {
                 run, file, back, ..
             } if run == id => Some((file.as_path(), back.as_deref())),
+            Change::FolderUndone {
+                run, place, back, ..
+            } if run == id => Some((place.as_path(), Some(back.as_path()))),
             _ => None,
         })
         .collect()
@@ -478,6 +591,71 @@ mod tests {
             plan(Path::new("s.sav"), None, None),
             Plan::Leave(Msg::UndoLogOdd)
         );
+    }
+
+    #[test]
+    fn folders() {
+        let t = tempfile::tempdir().unwrap();
+        let place = t.path().join("10");
+        let kept = t.path().join("10.before-umu-20260101-000000");
+        let run = |id: &str, changes| Run {
+            id: id.into(),
+            header: runlog::Header {
+                version: 1,
+                nisse: "0".into(),
+                command: "prefix create".into(),
+                started: String::new(),
+            },
+            changes,
+            end: None,
+            damaged: 0,
+        };
+        let created = |kept: Option<&Path>| Change::PrefixCreated {
+            game: "G".into(),
+            appid: 10,
+            place: place.clone(),
+            kept: kept.map(Path::to_path_buf),
+        };
+        let one = run("1", vec![created(Some(&kept))]);
+        let plan = |runs: &[Run], kept: Option<&Path>| plan_folder(runs, &one, &place, kept);
+        let runs = [one.clone()];
+        assert_eq!(plan(&runs, Some(&kept)), Plan::Leave(Msg::UndoKeptMissing));
+        fs::create_dir(&kept).unwrap();
+        assert_eq!(plan(&runs, Some(&kept)), Plan::MoveBack);
+        fs::create_dir(&place).unwrap();
+        assert_eq!(plan(&runs, Some(&kept)), Plan::Swap);
+        assert_eq!(plan(&runs, None), Plan::Leave(Msg::UndoFolderWasNew));
+        for odd in ["/etc", "11.before-umu-1", "10.else-1", "x/10.before-umu-1"] {
+            let odd = t.path().join(odd);
+            assert_eq!(plan(&runs, Some(&odd)), Plan::Leave(Msg::UndoLogOdd));
+        }
+        assert_eq!(
+            (
+                open_folders(&runs, &one, None),
+                open_folders(&runs, &one, Some(9))
+            ),
+            (1, 0)
+        );
+
+        // a later run, until it is undone
+        let two = run("2", vec![created(Some(&t.path().join("10.before-umu-2")))]);
+        let runs = [two.clone(), one.clone()];
+        let newer = Msg::UndoFolderNewerFirst { run: "2".into() };
+        assert_eq!(plan(&runs, Some(&kept)), Plan::Leave(newer));
+        let undone = Change::FolderUndone {
+            run: "2".into(),
+            game: "G".into(),
+            appid: 10,
+            place: place.clone(),
+            aside: None,
+            back: t.path().join("10.before-umu-2"),
+        };
+        let runs = [run("3", vec![undone]), two, one.clone()];
+        assert_eq!(plan(&runs, Some(&kept)), Plan::Swap);
+
+        fs::remove_dir(&place).unwrap();
+        std::os::unix::fs::symlink(&kept, &place).unwrap();
+        assert_eq!(plan(&runs, Some(&kept)), Plan::Leave(Msg::UndoFolderOdd));
     }
 
     #[test]

@@ -105,6 +105,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
         }
         draw("game-5-history")?;
+        // what putting a folder back looks like
+        u.set_folders(true);
+        u.set_undone(1);
+        u.set_open(true);
+        draw("undo-3-folder")?;
+        u.set_done(true);
+        draw("undo-4-folder-done")?;
+        u.set_done(false);
+        u.set_open(false);
     }
     if let Some(drive) = std::env::var_os("DRIVE") {
         app.set_page(Page::Migrate);
