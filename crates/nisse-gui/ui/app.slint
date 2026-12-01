@@ -259,6 +259,9 @@ component NotYet inherits PageFrame {
 
 export component App inherits Window {
     in-out property <Page> page: Page.home;
+    changed page => {
+        if (root.page == Page.restore) { Restore.opened(); }
+    }
     title: "Nisse";
     background: Theme.bg;
     default-font-size: Theme.body;

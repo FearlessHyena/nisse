@@ -61,8 +61,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     if let Some(backup) = std::env::var_os("BACKUP") {
         app.set_page(Page::Restore);
         let r = app.global::<Restore>();
-        r.set_backup(backup.to_string_lossy().as_ref().into());
-        r.invoke_check();
+        r.invoke_use_path(backup.to_string_lossy().as_ref().into());
         draw("restore-1-games")?;
         r.invoke_preview_now();
         draw("restore-2-preview")?;

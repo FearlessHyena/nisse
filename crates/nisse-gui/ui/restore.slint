@@ -17,7 +17,9 @@ export struct PreviewItem {
 }
 
 export global Restore {
-    in-out property <string> backup;
+    in property <string> backup;
+    in property <bool> choosing;
+    in property <bool> no-dialog;
     in-out property <bool> saves-only: true;
     in-out property <bool> prepare: false;
     in-out property <bool> steam-ask;
@@ -41,7 +43,9 @@ export global Restore {
     in property <bool> result-stopped;
     in property <string> cloud-hint;
     callback check();
-    callback backup-edited();
+    callback select-backup();
+    callback use-path(string);
+    callback opened();
     callback options-changed();
     callback toggle(int);
     callback preview-now();
@@ -131,15 +135,33 @@ export component RestorePage inherits PageFrame {
             Text { text: @tr("Ludusavi backup"); color: Theme.text-muted; font-size: 13px; }
             HorizontalLayout {
                 spacing: 12px;
-                LineEdit {
+                Text {
+                    horizontal-stretch: 1;
+                    min-width: 0px;
+                    text: Restore.backup != "" ? Restore.backup : @tr("No backup selected yet");
+                    color: Restore.backup != "" ? Theme.text : Theme.text-hint;
+                    font-size: 15px;
+                    vertical-alignment: center;
+                    wrap: char-wrap;
+                }
+                if Restore.backup != "": Action { text: @tr("Read again"); enabled: !Restore.busy && !Restore.choosing; clicked => { Restore.check(); } }
+                Action {
+                    text: Restore.backup != "" ? @tr("Select another backup") : @tr("Select Backup");
+                    kind: ActionKind.primary;
+                    enabled: !Restore.busy && !Restore.choosing;
+                    clicked => { Restore.select-backup(); }
+                }
+            }
+            // Only if the desktop has no folder dialog.
+            if Restore.no-dialog: HorizontalLayout {
+                spacing: 12px;
+                typed := LineEdit {
                     horizontal-stretch: 1;
                     enabled: !Restore.busy;
                     placeholder-text: @tr("Folder of the backup, e.g. ~/ludusavi-backup");
-                    text <=> Restore.backup;
-                    edited => { Restore.backup-edited(); }
-                    accepted => { Restore.check(); }
+                    accepted(t) => { Restore.use-path(t); }
                 }
-                Action { text: @tr("Read backup"); kind: ActionKind.primary; enabled: !Restore.busy; clicked => { Restore.check(); } }
+                Action { text: @tr("Use"); enabled: !Restore.busy; clicked => { Restore.use-path(typed.text); } }
             }
             CheckBox {
                 text: @tr("Only saves, not Windows settings (recommended)");

@@ -5,9 +5,12 @@ use nisse_core::overview::{GameState, Overview};
 use nisse_core::{overview, runlog, util};
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
 use std::cell::{Cell, RefCell};
+use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
+mod folder_dialog;
 mod restore;
+mod settings;
 
 slint::include_modules!();
 
@@ -252,6 +255,14 @@ pub fn load_now(app: &App) {
     connect(app);
     reload(app);
 }
+
+/// Use another way to choose a folder (tests: no real dialog).
+pub fn set_folder_chooser(choose: FolderChooser) {
+    restore::CHOOSER.set(choose);
+}
+
+/// Title and where to start; Ok(None) = canceled, Err = no dialog available.
+pub type FolderChooser = fn(&str, Option<&Path>) -> Result<Option<PathBuf>, String>;
 
 /// Show the window until it is closed.
 pub fn run() -> Result<(), slint::PlatformError> {

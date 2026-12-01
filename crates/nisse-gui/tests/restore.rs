@@ -118,6 +118,8 @@ fn read(p: &Path) -> String {
     fs::read_to_string(p).unwrap()
 }
 
+static CHOICE: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
+
 fn logs(m: &Mock) -> usize {
     fs::read_dir(m.root.join("home/.local/state/nisse/runs")).map_or(0, |d| d.count())
 }
@@ -131,6 +133,7 @@ fn whole_flow() {
         std::env::set_var("STEAM_ROOT", m.root.join("steam"));
         std::env::remove_var("XDG_STATE_HOME");
         std::env::remove_var("XDG_CACHE_HOME");
+        std::env::remove_var("XDG_CONFIG_HOME");
     }
     let window = MinimalSoftwareWindow::new(RepaintBufferType::NewBuffer);
     slint::platform::set_platform(Box::new(Headless(window))).unwrap();
@@ -144,17 +147,42 @@ fn whole_flow() {
         assert_eq!(logs(&m), 0);
     };
 
-    // no folder, wrong folder
-    r.set_backup("".into());
+    // nothing chosen yet, canceled, no dialog
+    let settings = || fs::read_to_string(m.root.join("home/.config/nisse/settings.json"));
+    r.invoke_opened();
+    assert!(!r.get_checked() && r.get_error().is_empty());
     r.invoke_check();
     assert!(!r.get_error().is_empty() && !r.get_checked());
-    r.set_backup("/nonexistent/backup".into());
-    r.invoke_check();
-    assert!(r.get_error().contains("not found") && !r.get_checked());
+    nisse_gui::set_folder_chooser(|_, _| Ok(None));
+    r.invoke_select_backup();
+    assert!(!r.get_choosing() && r.get_backup().is_empty() && !r.get_no_dialog());
+    nisse_gui::set_folder_chooser(|_, _| Err("no portal".into()));
+    r.invoke_select_backup();
+    assert!(r.get_no_dialog() && r.get_error().contains("no portal") && !r.get_choosing());
+
+    // folders that aren't backups are refused and not remembered
+    for (bad, why) in [
+        ("nothing", "isn't there"),
+        ("home", "isn't a Ludusavi backup"),
+        ("bk/g1", "one game"),
+    ] {
+        r.invoke_use_path(m.root.join(bad).to_str().unwrap().into());
+        assert!(r.get_error().contains(why), "{}", r.get_error());
+        assert!(r.get_backup().is_empty() && !r.get_checked() && settings().is_err());
+    }
 
     // reading the backup: markers, what is ticked, what is hidden
-    r.set_backup(m.root.join("bk").to_str().unwrap().into());
-    r.invoke_check();
+    let path = m.root.join("bk");
+    CHOICE.set(path.clone()).unwrap();
+    nisse_gui::set_folder_chooser(|_, start| {
+        assert!(
+            start.is_some_and(|s| s.ends_with("home")),
+            "starts in the home folder"
+        );
+        Ok(CHOICE.get().cloned())
+    });
+    r.invoke_select_backup();
+    assert!(settings().unwrap().contains(path.to_str().unwrap()));
     assert!(
         r.get_checked() && r.get_error().is_empty(),
         "{}",
@@ -170,6 +198,52 @@ fn whole_flow() {
     assert!(status("Newer Backup").contains("backup is newer"));
     assert!(status("Same").contains("same"));
     untouched();
+
+    // another backup: its games are listed instead, and it is the one remembered
+    let other = m.root.join("bk2");
+    fs::create_dir_all(&other).unwrap();
+    let copy = |id: u64| {
+        let from = m.root.join(format!("bk/g{id}/mapping.yaml"));
+        put(&other.join(format!("g{id}/mapping.yaml")), &read(&from));
+        put(
+            &other.join(format!(
+                "g{id}/drive-C/Users/alex/AppData/Roaming/G{id}/s.sav"
+            )),
+            "other",
+        );
+    };
+    copy(4);
+    r.invoke_preview_now();
+    assert!(r.get_previewed());
+    r.invoke_use_path(other.to_str().unwrap().into());
+    assert!(!r.get_previewed(), "the preview was of the other backup");
+    assert_eq!(games(&app).len(), 1);
+    assert!(settings().unwrap().contains("bk2"));
+    r.invoke_restore_now();
+    untouched();
+    // a wrong choice keeps the current one
+    r.invoke_use_path(m.root.join("home").to_str().unwrap().into());
+    assert!(r.get_error().contains("isn't a Ludusavi backup"));
+    assert!(r.get_backup().ends_with("bk2") && games(&app).len() == 1);
+    assert!(settings().unwrap().contains("bk2"));
+    r.invoke_use_path(path.to_str().unwrap().into());
+    assert_eq!(ticked(&app), ["Fresh", "Newer Backup"]);
+
+    // a new window remembers it and lists the games when the screen is opened
+    let again = nisse_gui::create().unwrap();
+    nisse_gui::load_now(&again);
+    let r2 = again.global::<Restore>();
+    assert!(r2.get_backup().ends_with("bk") && !r2.get_checked());
+    r2.invoke_opened();
+    assert!(r2.get_checked() && games(&again).len() == 4);
+    // and says so if it is gone, without forgetting it
+    fs::rename(&path, m.root.join("away")).unwrap();
+    r2.invoke_check();
+    assert!(r2.get_error().contains("isn't there") && r2.get_backup().ends_with("bk"));
+    fs::rename(m.root.join("away"), &path).unwrap();
+    assert!(settings().unwrap().contains(path.to_str().unwrap()));
+    drop(again);
+    r.invoke_check();
 
     // Restore without a preview does nothing
     r.invoke_restore_now();

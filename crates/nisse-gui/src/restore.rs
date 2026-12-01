@@ -1,14 +1,17 @@
 //! The Restore Saves screen. What may run is decided here, not by which buttons look enabled:
 //! nothing is copied unless a preview of exactly the same selection has run before.
 
-use crate::{App, Data, PreviewItem, Restore, RestoreGame, Tone, job, model};
+use crate::{
+    App, Data, FolderChooser, PreviewItem, Restore, RestoreGame, Tone, folder_dialog, job, model,
+    settings,
+};
 use nisse_core::report::{Event, Level};
 use nisse_core::restore::{self, GameReport, GameState, Report, Source};
 use nisse_core::{msg::Msg, report, util};
 use slint::{ComponentHandle, Global, SharedString};
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 /// Everything that decides what a run does.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -22,6 +25,8 @@ struct Plan {
 
 #[derive(Default)]
 struct State {
+    /// The chosen backup.
+    backup: Option<PathBuf>,
     games: Vec<GameReport>,
     /// The user's own ticks by game name, kept over a new check.
     ticks: HashMap<String, bool>,
@@ -30,6 +35,7 @@ struct State {
 
 thread_local! {
     static STATE: RefCell<State> = RefCell::default();
+    pub(crate) static CHOOSER: Cell<FolderChooser> = const { Cell::new(folder_dialog::choose) };
 }
 
 mod text {
@@ -42,7 +48,11 @@ mod text {
     pub const PREPARE: &str = "prepared first";
     pub const PROBLEM: &str = "problem - see preview";
     pub const NOTHING: &str = "nothing to restore";
-    pub const CHOOSE: &str = "Give the folder of your Ludusavi backup.";
+    pub const CHOOSE: &str = "Select your Ludusavi backup first.";
+    pub const DIALOG: &str = "Select your Ludusavi backup";
+    pub const NOT_A_BACKUP: &str = "isn't a Ludusavi backup (no game folders with a mapping.yaml in it). Choose the folder Ludusavi writes its backups to.";
+    pub const ONE_GAME: &str = "is the folder of one game. Choose the folder above it.";
+    pub const GONE: &str = "isn't there (drive not mounted?). Select another backup, or mount the drive and press Read again.";
     pub const CHECKING: &str = "Reading the backup…";
     pub const PREVIEWING: &str = "Checking what would be copied…";
     pub const RESTORING: &str = "Restoring…";
@@ -59,14 +69,14 @@ mod text {
     }
 }
 
-fn plan(app: &App, only: Vec<String>) -> Plan {
+fn plan(app: &App, s: &State, only: Vec<String>) -> Option<Plan> {
     let r = app.global::<Restore>();
-    Plan {
-        backup: expand(&r.get_backup()),
+    Some(Plan {
+        backup: s.backup.clone()?,
         only,
         saves_only: r.get_saves_only(),
         prepare: r.get_prepare(),
-    }
+    })
 }
 
 /// "~/x" as the user types it.
@@ -75,6 +85,100 @@ fn expand(path: &str) -> PathBuf {
     match (path.strip_prefix("~/"), util::home()) {
         (Some(rest), Some(home)) => home.join(rest),
         _ => PathBuf::from(path),
+    }
+}
+
+/// A Ludusavi backup: a folder with one folder per game, which has a mapping.yaml.
+fn is_backup(folder: &Path) -> bool {
+    std::fs::read_dir(folder).is_ok_and(|rd| {
+        rd.flatten()
+            .any(|e| e.path().join("mapping.yaml").is_file())
+    })
+}
+
+/// Why this folder can't be used; None = it can.
+fn problem(folder: &Path) -> Option<String> {
+    let place = util::tilde(folder);
+    if is_backup(folder) {
+        None
+    } else if !folder.is_dir() {
+        Some(format!("{place} {}", text::GONE))
+    } else if folder.join("mapping.yaml").is_file() {
+        Some(format!("{place} {}", text::ONE_GAME))
+    } else {
+        Some(format!("{place} {}", text::NOT_A_BACKUP))
+    }
+}
+
+fn set_backup(app: &App, s: &mut State, folder: &Path) {
+    forget_preview(app, s);
+    s.backup = Some(folder.to_path_buf());
+    s.games.clear();
+    s.ticks.clear();
+    show_games(app, s);
+    let r = app.global::<Restore>();
+    r.set_backup(util::tilde(folder).into());
+    r.set_checked(false);
+}
+
+/// Use this backup from now on, and list its games. A folder that isn't a backup changes nothing.
+fn use_backup(app: &App, folder: &Path) {
+    let r = app.global::<Restore>();
+    if busy(app) {
+        return;
+    }
+    if let Some(why) = problem(folder) {
+        r.set_error(why.into());
+        return;
+    }
+    let folder = std::path::absolute(folder).unwrap_or_else(|_| folder.to_path_buf());
+    STATE.with_borrow_mut(|s| set_backup(app, s, &folder));
+    let remembered = settings::set_backup(&folder);
+    check(app);
+    if let Err(e) = remembered {
+        r.set_hint(format!("The choice could not be saved for next time: {e}").into());
+    }
+}
+
+/// The desktop's folder dialog.
+fn select(app: &App) {
+    let r = app.global::<Restore>();
+    if busy(app) || r.get_choosing() {
+        return;
+    }
+    r.set_choosing(true);
+    let start = STATE.with_borrow(|s| s.backup.clone()).or_else(util::home);
+    let choose = CHOOSER.get();
+    job(
+        app,
+        move || choose(text::DIALOG, start.as_deref()),
+        |app, result| {
+            let r = app.global::<Restore>();
+            r.set_choosing(false);
+            match result {
+                Ok(Some(folder)) => use_backup(app, &folder),
+                Ok(None) => {}
+                Err(e) => {
+                    r.set_no_dialog(true);
+                    r.set_error(format!("The desktop's folder dialog isn't available ({e}). You can type the folder instead.").into());
+                }
+            }
+        },
+    );
+}
+
+/// The screen is shown: list the games of the remembered backup.
+fn opened(app: &App) {
+    let r = app.global::<Restore>();
+    let chosen = STATE.with_borrow(|s| s.backup.clone());
+    if busy(app) || r.get_checked() || r.get_done() {
+        return;
+    }
+    if let Some(folder) = chosen {
+        match problem(&folder) {
+            Some(why) => r.set_error(why.into()),
+            None => check(app),
+        }
     }
 }
 
@@ -282,29 +386,27 @@ fn check(app: &App) {
         show_games(app, s);
     });
     r.set_checked(false);
-    if r.get_backup().trim().is_empty() {
+    let Some(p) = STATE.with_borrow(|s| plan(app, s, Vec::new())) else {
         r.set_error(text::CHOOSE.into());
+        return;
+    };
+    if let Some(why) = problem(&p.backup) {
+        r.set_error(why.into());
         return;
     }
     // Looking at everything is a dry run over all games.
-    start(
-        app,
-        text::CHECKING,
-        plan(app, Vec::new()),
-        false,
-        |app, result| {
-            let Ok(report) = result else { return };
-            if report.interrupted {
-                return;
-            }
-            app.global::<Restore>().set_checked(true);
-            STATE.with_borrow_mut(|s| {
-                s.games = report.games;
-                s.games.sort_by_key(|g| g.name.to_lowercase());
-                show_games(app, s);
-            });
-        },
-    );
+    start(app, text::CHECKING, p, false, |app, result| {
+        let Ok(report) = result else { return };
+        if report.interrupted {
+            return;
+        }
+        app.global::<Restore>().set_checked(true);
+        STATE.with_borrow_mut(|s| {
+            s.games = report.games;
+            s.games.sort_by_key(|g| g.name.to_lowercase());
+            show_games(app, s);
+        });
+    });
 }
 
 fn toggle(app: &App, index: i32) {
@@ -331,14 +433,13 @@ fn preview(app: &App) {
     if busy(app) {
         return;
     }
-    let names = STATE.with_borrow_mut(|s| {
+    let chosen = STATE.with_borrow_mut(|s| {
         forget_preview(app, s);
-        ticked_names(s)
+        plan(app, s, ticked_names(s))
     });
-    if names.is_empty() {
+    let Some(p) = chosen.filter(|p| !p.only.is_empty()) else {
         return;
-    }
-    let p = plan(app, names);
+    };
     start(
         app,
         text::PREVIEWING,
@@ -362,7 +463,7 @@ fn preview(app: &App) {
 /// The plan to carry out: what was previewed, if that is still exactly what is chosen.
 fn allowed(app: &App) -> Option<Plan> {
     STATE.with_borrow(|s| {
-        let now = plan(app, ticked_names(s));
+        let now = plan(app, s, ticked_names(s))?;
         let previewed = s.previewed.clone()?;
         (previewed == now && !now.only.is_empty()).then_some(previewed)
     })
@@ -409,10 +510,11 @@ fn apply(app: &App) {
 
 pub(crate) fn connect(app: &App) {
     let r = app.global::<Restore>();
-    if let Some(home) = util::home()
-        && home.join("ludusavi-backup").is_dir()
-    {
-        r.set_backup("~/ludusavi-backup".into()); // Ludusavi's own default
+    // The remembered backup, else Ludusavi's own default folder.
+    let default = || util::home().map(|h| h.join("ludusavi-backup"));
+    let start = settings::backup().or_else(|| default().filter(|p| is_backup(p)));
+    if let Some(folder) = start {
+        STATE.with_borrow_mut(|s| set_backup(app, s, &folder));
     }
     macro_rules! on {
         ($on:ident, $f:expr) => {{
@@ -432,19 +534,18 @@ pub(crate) fn connect(app: &App) {
             check(app);
         }
     });
-    on!(on_backup_edited, |app: &App| {
-        STATE.with_borrow_mut(|s| {
-            forget_preview(app, s);
-            s.games.clear();
-            s.ticks.clear();
-            show_games(app, s);
-        });
-        app.global::<Restore>().set_checked(false);
-    });
+    on!(on_select_backup, select);
+    on!(on_opened, opened);
     on!(on_again, |app: &App| app
         .global::<Restore>()
         .set_done(false));
     r.on_cancel(util::cancel);
+    let weak = app.as_weak();
+    r.on_use_path(move |path| {
+        if let Some(app) = weak.upgrade() {
+            use_backup(&app, &expand(&path));
+        }
+    });
     let weak = app.as_weak();
     r.on_toggle(move |i| {
         if let Some(app) = weak.upgrade() {
