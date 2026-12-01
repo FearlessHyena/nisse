@@ -264,17 +264,28 @@ fn json_summary(
 }
 
 pub fn run(o: Options) -> Result<i32> {
-    crate::print::QUIET.store(o.json, std::sync::atomic::Ordering::Relaxed);
+    if o.json && !crate::report::active() {
+        // Only the summary is printed.
+        let o = Options { json: false, ..o };
+        let (code, json) = crate::report::with_reporter(|_| {}, || run_inner(o))?;
+        println!("{json}");
+        return Ok(code);
+    }
+    Ok(run_inner(o)?.0)
+}
+
+/// Exit code and JSON summary.
+fn run_inner(o: Options) -> Result<(i32, String)> {
     if !o.backup.is_dir() {
-        ui::stop(format!("backup folder not found: {}", o.backup.display()));
+        bail!("backup folder not found: {}", o.backup.display());
     }
     if o.apply && util::steam_running() {
-        ui::stop(
+        bail!(
             "Steam is running and may sync or change save files while they are copied. Quit Steam fully (Steam menu > Exit), then run again. Nothing changed.",
         );
     }
     if o.apply && util::wineserver_running() {
-        ui::stop(
+        bail!(
             "a wineserver is running (a Windows program is still open). Close it, then run again. Nothing changed.",
         );
     }
@@ -711,7 +722,7 @@ pub fn run(o: Options) -> Result<i32> {
                     rp.display()
                 );
             } else {
-                let dir = util::state_dir().join("registry");
+                let dir = util::state_dir()?.join("registry");
                 let safe = dir.join(format!("{appid}.reg"));
                 if o.apply
                     && let Err(e) = fs::create_dir_all(&dir).and_then(|()| fs::copy(rp, &safe))
@@ -750,16 +761,13 @@ pub fn run(o: Options) -> Result<i32> {
         );
     }
     println!();
-    if o.json {
-        use std::io::Write as _;
-        let json = json_summary(o.apply, util::interrupted(), &totals, &todo, &regs);
-        let _ = std::writeln!(std::io::stdout(), "{json}");
-    }
-    Ok(if util::interrupted() {
+    let json = json_summary(o.apply, util::interrupted(), &totals, &todo, &regs);
+    let code = if util::interrupted() {
         130
     } else {
         i32::from(totals.failed > 0)
-    })
+    };
+    Ok((code, json))
 }
 
 /// `wine regedit` through protontricks. Its -c text is run by a shell, so the path is quoted again

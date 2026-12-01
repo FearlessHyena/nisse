@@ -33,7 +33,7 @@ pub struct Steam {
 impl Steam {
     /// Find Steam ($STEAM_ROOT, ~/.local/share/Steam or ~/.steam/steam) and read its libraries.
     pub fn locate() -> Result<Steam> {
-        let home = util::home();
+        let home = util::need_home()?;
         let mut candidates = Vec::new();
         if let Some(r) = std::env::var_os("STEAM_ROOT") {
             candidates.push(PathBuf::from(r));

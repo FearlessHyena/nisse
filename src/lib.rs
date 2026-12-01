@@ -6,6 +6,7 @@ mod print;
 pub mod doctor;
 pub mod manifest;
 pub mod prefix;
+pub mod report;
 pub mod restore;
 pub mod steam;
 pub mod ui;

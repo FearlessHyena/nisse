@@ -63,6 +63,10 @@ pub fn create(o: &CreateOptions) -> i32 {
     let Some(umu) = util::which("umu-run") else {
         return fail("umu-run not found (CachyOS package: umu-launcher)".into());
     };
+    let logs = match util::state_dir() {
+        Ok(d) => d,
+        Err(e) => return fail(e.to_string()),
+    };
     if !have_casefold_tools() {
         return fail(NO_CASEFOLD_TOOLS.into());
     }
@@ -188,7 +192,6 @@ pub fn create(o: &CreateOptions) -> i32 {
         rollback(&old);
         return 130;
     }
-    let logs = util::state_dir();
     let _ = fs::create_dir_all(&logs);
     let log_path = logs.join(format!("umu-{}-{}.log", o.appid, util::stamp()));
     let log = fs::File::create(&log_path).ok();
@@ -385,30 +388,27 @@ fn tree_size(root: &Path) -> (u64, usize) {
         .fold((0, 0), |(b, n), s| (b + s, n + 1))
 }
 
-pub fn casefold(o: &CasefoldOptions) -> i32 {
+pub fn casefold(o: &CasefoldOptions) -> anyhow::Result<i32> {
     if o.appids.is_empty() && !o.all {
-        ui::stop("give one or more App IDs, or --all. Nothing changed.");
+        anyhow::bail!("give one or more App IDs, or --all. Nothing changed.");
     }
     if util::is_root() {
-        ui::stop("run as your normal user, not with sudo. Nothing changed.");
+        anyhow::bail!("run as your normal user, not with sudo. Nothing changed.");
     }
     if !have_casefold_tools() {
-        ui::stop(format!("{NO_CASEFOLD_TOOLS}. Nothing changed."));
+        anyhow::bail!("{NO_CASEFOLD_TOOLS}. Nothing changed.");
     }
     if util::steam_running() {
-        ui::stop(
+        anyhow::bail!(
             "Steam is running. Quit Steam fully (Steam menu > Exit), then run again. Nothing changed.",
         );
     }
     if util::wineserver_running() {
-        ui::stop(
+        anyhow::bail!(
             "a wineserver is running (a Windows program is still open). Close it, then run again. Nothing changed.",
         );
     }
-    let steam = match Steam::locate() {
-        Ok(s) => s,
-        Err(e) => ui::stop(e),
-    };
+    let steam = Steam::locate()?;
     ui::title("prefix casefold");
     ui::kv(
         "Mode",
@@ -472,7 +472,7 @@ pub fn casefold(o: &CasefoldOptions) -> i32 {
     }
     if targets.is_empty() {
         println!("\n  Nothing to do.\n");
-        return 0;
+        return Ok(0);
     }
 
     let mut fixed: Vec<(String, PathBuf)> = Vec::new();
@@ -579,10 +579,10 @@ pub fn casefold(o: &CasefoldOptions) -> i32 {
     }
     if util::interrupted() {
         ui::warn("interrupted");
-        return 130;
+        return Ok(130);
     }
     println!();
-    i32::from(problems > 0)
+    Ok(i32::from(problems > 0))
 }
 
 /// Copy drive_c into a new case-insensitive folder, verify, swap. Returns the kept old copy.
@@ -737,5 +737,15 @@ mod tests {
         assert!(kept.is_dir() && place.is_dir());
         fs::remove_dir(&place).unwrap();
         assert!(put_back(&kept, &place).is_ok() && place.is_dir() && !kept.exists());
+    }
+
+    #[test]
+    fn casefold_without_targets_is_an_error_not_an_exit() {
+        let o = CasefoldOptions {
+            appids: Vec::new(),
+            all: false,
+            apply: false,
+        };
+        assert!(casefold(&o).is_err());
     }
 }

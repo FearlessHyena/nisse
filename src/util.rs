@@ -24,12 +24,12 @@ pub fn stamp() -> String {
 
 /// Nisse's own folder for logs and similar: ~/.local/state/nisse. A relative XDG_STATE_HOME is
 /// ignored, as the XDG spec says.
-pub fn state_dir() -> PathBuf {
-    std::env::var_os("XDG_STATE_HOME")
-        .map(PathBuf::from)
-        .filter(|p| p.is_absolute())
-        .unwrap_or_else(|| home().join(".local/state"))
-        .join(crate::ui::APP)
+pub fn state_dir() -> anyhow::Result<PathBuf> {
+    let base = match std::env::var_os("XDG_STATE_HOME").map(PathBuf::from) {
+        Some(p) if p.is_absolute() => p,
+        _ => need_home()?.join(".local/state"),
+    };
+    Ok(base.join(crate::ui::APP))
 }
 
 pub fn is_root() -> bool {
@@ -269,20 +269,26 @@ pub fn set_casefold(p: &Path) -> Result<(), String> {
     Ok(())
 }
 
-/// The user's home folder from $HOME. Stops with an error if HOME is missing or not an absolute
-/// path, instead of guessing (Steam, Ludusavi and the logs are all found from here).
-pub fn home() -> PathBuf {
-    match std::env::var_os("HOME").map(PathBuf::from) {
-        Some(h) if h.is_absolute() => h,
-        _ => crate::ui::stop("HOME is not set to your home folder. Nothing changed."),
-    }
+/// The user's home folder from $HOME; None if HOME is missing or not an absolute path (no guessing:
+/// Steam, Ludusavi and the logs are all found from here).
+pub fn home() -> Option<PathBuf> {
+    std::env::var_os("HOME")
+        .map(PathBuf::from)
+        .filter(|h| h.is_absolute())
+}
+
+/// Like `home`, with an error to show.
+pub fn need_home() -> anyhow::Result<PathBuf> {
+    home().ok_or_else(|| anyhow::anyhow!("HOME is not set to your home folder. Nothing changed."))
 }
 
 /// Shorten $HOME to ~ for display.
 pub fn tilde(p: &Path) -> String {
-    let h = home();
-    match p.strip_prefix(&h) {
-        Ok(rest) if h != Path::new("/") => format!("~/{}", rest.display()),
+    match home() {
+        Some(h) if h != Path::new("/") => match p.strip_prefix(&h) {
+            Ok(rest) => format!("~/{}", rest.display()),
+            Err(_) => p.display().to_string(),
+        },
         _ => p.display().to_string(),
     }
 }
@@ -353,7 +359,7 @@ mod tests {
 
     #[test]
     fn tilde_shortens_home_only() {
-        let h = home();
+        let h = home().unwrap_or_else(|| "/".into());
         if h != Path::new("/") {
             assert_eq!(tilde(&h.join("x/y")), "~/x/y");
         }

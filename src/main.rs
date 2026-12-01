@@ -132,11 +132,7 @@ fn main() {
             }))
         }
         Cmd::Prefix(PrefixCmd::Casefold { appids, all, apply }) => {
-            Ok(prefix::casefold(&prefix::CasefoldOptions {
-                appids,
-                all,
-                apply,
-            }))
+            prefix::casefold(&prefix::CasefoldOptions { appids, all, apply })
         }
         Cmd::Doctor => doctor::run(),
     };

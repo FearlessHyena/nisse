@@ -100,12 +100,12 @@ const MAX_AGE: Duration = Duration::from_secs(7 * 24 * 60 * 60);
 
 /// Nisse's own copy of the manifest, in the user's cache folder (not /tmp, where other users could
 /// put a file of that name). A relative XDG_CACHE_HOME is ignored, as the XDG spec says.
-fn cache_file() -> PathBuf {
-    std::env::var_os("XDG_CACHE_HOME")
-        .map(PathBuf::from)
-        .filter(|p| p.is_absolute())
-        .unwrap_or_else(|| crate::util::home().join(".cache"))
-        .join("nisse/ludusavi-manifest.yaml")
+fn cache_file() -> Result<PathBuf> {
+    let base = match std::env::var_os("XDG_CACHE_HOME").map(PathBuf::from) {
+        Some(p) if p.is_absolute() => p,
+        _ => crate::util::need_home()?.join(".cache"),
+    };
+    Ok(base.join("nisse/ludusavi-manifest.yaml"))
 }
 
 fn curl(dst: &Path) -> bool {
@@ -146,7 +146,7 @@ impl Manifest {
         if let Some(p) = explicit {
             return Ok(p.to_path_buf());
         }
-        let home = crate::util::home();
+        let home = crate::util::need_home()?;
         for p in [
             home.join(".config/ludusavi/manifest.yaml"),
             home.join(".var/app/com.github.mtkennerly.ludusavi/config/ludusavi/manifest.yaml"),
@@ -155,7 +155,7 @@ impl Manifest {
                 return Ok(p);
             }
         }
-        let p = cache_file();
+        let p = cache_file()?;
         if !refresh(&p, curl) {
             bail!(
                 "Ludusavi manifest not found and download failed. Open Ludusavi once (it downloads it) or pass --manifest FILE"
