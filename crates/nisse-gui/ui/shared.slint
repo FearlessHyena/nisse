@@ -1,0 +1,6 @@
+// Only one task at a time, whichever screen started it.
+export global Shared {
+    in-out property <bool> busy;
+    // It is changing files, so closing the window has to wait.
+    in-out property <bool> changing;
+}

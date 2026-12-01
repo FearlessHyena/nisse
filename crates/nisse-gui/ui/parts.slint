@@ -261,3 +261,53 @@ export component Action inherits Rectangle {
         }
     }
 }
+
+export component Warning inherits Rectangle {
+    in property <string> text;
+    background: Theme.warn-bg;
+    border-color: Theme.warn-border;
+    border-width: 1px;
+    border-radius: 14px;
+    HorizontalLayout {
+        padding: 14px;
+        Text { text: root.text; color: Theme.warn-text; wrap: word-wrap; font-size: Theme.body; }
+    }
+}
+
+// Over the whole window, so nothing behind it can be pressed.
+export component SteamDialog inherits Rectangle {
+    in property <string> text;
+    callback cancel;
+    callback retry;
+    background: #000000a0;
+    TouchArea { }
+    FocusScope {
+        init => { self.focus(); }
+        key-pressed(e) => {
+            if (e.text == Key.Escape) { root.cancel(); }
+            accept
+        }
+    }
+    Rectangle {
+        width: min(460px, parent.width - 40px);
+        height: box.preferred-height;
+        background: Theme.surface;
+        border-color: Theme.accent;
+        border-width: 1px;
+        border-radius: 16px;
+        accessible-role: groupbox;
+        accessible-label: @tr("Steam is running");
+        box := VerticalLayout {
+            padding: 24px;
+            spacing: 14px;
+            Heading { text: @tr("Steam is running"); }
+            Body { text: root.text; }
+            HorizontalLayout {
+                spacing: 12px;
+                alignment: end;
+                Action { text: @tr("Cancel"); clicked => { root.cancel(); } }
+                Action { text: @tr("Try again"); kind: ActionKind.go; clicked => { root.retry(); } }
+            }
+        }
+    }
+}

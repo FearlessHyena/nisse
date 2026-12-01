@@ -1,6 +1,7 @@
-import { ScrollView, LineEdit, CheckBox, Spinner } from "std-widgets.slint";
+import { LineEdit, CheckBox, Spinner } from "std-widgets.slint";
 import { Theme } from "theme.slint";
-import { Heading, Body, Card, Chip, Tone, Banner, Tile, Action, ActionKind, PageFrame } from "parts.slint";
+import { Shared } from "shared.slint";
+import { Heading, Body, Card, Chip, Tone, Banner, Tile, Action, ActionKind, PageFrame, Warning } from "parts.slint";
 
 export struct RestoreGame {
     name: string,
@@ -24,7 +25,6 @@ export global Restore {
     in-out property <bool> prepare: false;
     in-out property <bool> steam-ask;
     in property <bool> busy;
-    in property <bool> changing;
     in property <string> busy-text;
     in property <string> error;
     in property <string> hint;
@@ -52,18 +52,6 @@ export global Restore {
     callback restore-now();
     callback cancel();
     callback again();
-}
-
-component Warning inherits Rectangle {
-    in property <string> text;
-    background: Theme.warn-bg;
-    border-color: Theme.warn-border;
-    border-width: 1px;
-    border-radius: 14px;
-    HorizontalLayout {
-        padding: 14px;
-        Text { text: root.text; color: Theme.warn-text; wrap: word-wrap; font-size: Theme.body; }
-    }
 }
 
 component Busy inherits Card {
@@ -144,11 +132,11 @@ export component RestorePage inherits PageFrame {
                     vertical-alignment: center;
                     wrap: char-wrap;
                 }
-                if Restore.backup != "": Action { text: @tr("Read again"); enabled: !Restore.busy && !Restore.choosing; clicked => { Restore.check(); } }
+                if Restore.backup != "": Action { text: @tr("Read again"); enabled: !Shared.busy && !Restore.choosing; clicked => { Restore.check(); } }
                 Action {
                     text: Restore.backup != "" ? @tr("Select another backup") : @tr("Select Backup");
                     kind: ActionKind.primary;
-                    enabled: !Restore.busy && !Restore.choosing;
+                    enabled: !Shared.busy && !Restore.choosing;
                     clicked => { Restore.select-backup(); }
                 }
             }
@@ -157,21 +145,21 @@ export component RestorePage inherits PageFrame {
                 spacing: 12px;
                 typed := LineEdit {
                     horizontal-stretch: 1;
-                    enabled: !Restore.busy;
+                    enabled: !Shared.busy;
                     placeholder-text: @tr("Folder of the backup, e.g. ~/ludusavi-backup");
                     accepted(t) => { Restore.use-path(t); }
                 }
-                Action { text: @tr("Use"); enabled: !Restore.busy; clicked => { Restore.use-path(typed.text); } }
+                Action { text: @tr("Use"); enabled: !Shared.busy; clicked => { Restore.use-path(typed.text); } }
             }
             CheckBox {
                 text: @tr("Only saves, not Windows settings (recommended)");
-                enabled: !Restore.busy;
+                enabled: !Shared.busy;
                 checked <=> Restore.saves-only;
                 toggled => { Restore.options-changed(); }
             }
             CheckBox {
                 text: @tr("Prepare games you haven't started yet");
-                enabled: !Restore.busy;
+                enabled: !Shared.busy;
                 checked <=> Restore.prepare;
                 toggled => { Restore.options-changed(); }
             }
@@ -184,7 +172,7 @@ export component RestorePage inherits PageFrame {
     if !Restore.done && Restore.checked && Restore.games.length == 0: Body { text: @tr("This backup has no games that are installed here."); }
     if !Restore.done && Restore.checked: VerticalLayout {
         spacing: 8px;
-        for g[i] in Restore.games: GameRow { game: g; enabled: !Restore.busy; toggled => { Restore.toggle(i); } }
+        for g[i] in Restore.games: GameRow { game: g; enabled: !Shared.busy; toggled => { Restore.toggle(i); } }
         if Restore.hidden > 0: Body { font-size: Theme.small; text: @tr("{n} game of the backup is not on this PC or can't be used; it is hidden." | "{n} games of the backup are not on this PC or can't be used; they are hidden." % Restore.hidden); }
         Body { font-size: Theme.small; text: @tr("\"Linux save is newer\" means the save here has a newer date. Those games start unticked."); }
     }
@@ -202,8 +190,8 @@ export component RestorePage inherits PageFrame {
             vertical-alignment: center;
             text: Restore.hint != "" ? Restore.hint : Restore.selected == 0 ? @tr("Tick the games to restore.") : Restore.previewed ? @tr("Nothing changes until you press Restore.") : @tr("Run a preview to enable Restore.");
         }
-        Action { text: @tr("Preview"); enabled: !Restore.busy && Restore.selected > 0; clicked => { Restore.preview-now(); } }
-        Action { text: @tr("Restore"); kind: ActionKind.go; enabled: !Restore.busy && Restore.previewed && Restore.preview-files > 0; clicked => { Restore.restore-now(); } }
+        Action { text: @tr("Preview"); enabled: !Shared.busy && Restore.selected > 0; clicked => { Restore.preview-now(); } }
+        Action { text: @tr("Restore"); kind: ActionKind.go; enabled: !Shared.busy && Restore.previewed && Restore.preview-files > 0; clicked => { Restore.restore-now(); } }
     }
 
     if Restore.done: Banner {
@@ -225,40 +213,5 @@ export component RestorePage inherits PageFrame {
         alignment: start;
         Action { text: @tr("Restore more"); kind: ActionKind.primary; clicked => { Restore.again(); } }
         Action { text: @tr("Open Activity"); clicked => { root.go-activity(); } }
-    }
-}
-
-// Over the whole window, so nothing behind it can be pressed.
-export component SteamDialog inherits Rectangle {
-    background: #000000a0;
-    TouchArea { }
-    FocusScope {
-        init => { self.focus(); }
-        key-pressed(e) => {
-            if (e.text == Key.Escape) { Restore.steam-ask = false; }
-            accept
-        }
-    }
-    Rectangle {
-        width: min(460px, parent.width - 40px);
-        height: box.preferred-height;
-        background: Theme.surface;
-        border-color: Theme.accent;
-        border-width: 1px;
-        border-radius: 16px;
-        accessible-role: groupbox;
-        accessible-label: @tr("Steam is running");
-        box := VerticalLayout {
-            padding: 24px;
-            spacing: 14px;
-            Heading { text: @tr("Steam is running"); }
-            Body { text: @tr("Steam needs to be closed while saves are restored, or it may overwrite them. Quit Steam (Steam menu > Exit), wait until it is gone, then try again."); }
-            HorizontalLayout {
-                spacing: 12px;
-                alignment: end;
-                Action { text: @tr("Cancel"); clicked => { Restore.steam-ask = false; } }
-                Action { text: @tr("Try again"); kind: ActionKind.go; clicked => { Restore.restore-now(); } }
-            }
-        }
     }
 }

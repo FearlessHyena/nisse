@@ -5,7 +5,9 @@ use serde_json::{Map, Value};
 use std::fs;
 use std::path::{Path, PathBuf};
 
-const BACKUP: &str = "backup_folder";
+pub const BACKUP: &str = "backup_folder";
+pub const DRIVE: &str = "windows_drive";
+pub const MIGRATE_TO: &str = "migrate_to";
 
 /// A relative XDG_CONFIG_HOME is ignored, as the XDG spec says.
 fn file() -> Option<PathBuf> {
@@ -16,15 +18,15 @@ fn file() -> Option<PathBuf> {
     Some(base.join("nisse/settings.json"))
 }
 
-pub fn backup() -> Option<PathBuf> {
-    let text = read(&file()?)?.get(BACKUP)?.as_str()?.to_string();
+pub fn path(key: &str) -> Option<PathBuf> {
+    let text = read(&file()?)?.get(key)?.as_str()?.to_string();
     Some(PathBuf::from(text)).filter(|p| p.is_absolute())
 }
 
 /// Err = why it could not be remembered.
-pub fn set_backup(folder: &Path) -> Result<(), String> {
+pub fn set_path(key: &str, folder: &Path) -> Result<(), String> {
     let file = file().ok_or("HOME is not set")?;
-    set(&file, BACKUP, Value::from(folder.to_string_lossy()))
+    set(&file, key, Value::from(folder.to_string_lossy()))
 }
 
 fn read(file: &Path) -> Option<Map<String, Value>> {

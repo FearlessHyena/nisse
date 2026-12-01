@@ -1,0 +1,754 @@
+//! The Migrate Games screen. As in `restore`: nothing is copied unless a preview of exactly the same
+//! choice has run before, and that is decided here.
+
+use crate::{
+    App, CHOOSER, Data, DriveChoice, Migrate, MigrateGame, MigrateResult, Page, Shared,
+    TargetChoice, Tone, job, model, settings,
+};
+use nisse_core::migrate::{self, DriveGame, DriveState, GameOutcome, GameResult, Options, Report};
+use nisse_core::msg::Msg;
+use nisse_core::report::{self, Event};
+use nisse_core::{util, windrive};
+use slint::{ComponentHandle, SharedString};
+use std::cell::{Cell, RefCell};
+use std::collections::BTreeSet;
+use std::path::{Path, PathBuf};
+use std::time::{Duration, Instant};
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct Plan {
+    drive: PathBuf,
+    to: PathBuf,
+    /// Never empty: for the library, an empty list only lists the games.
+    appids: Vec<u64>,
+}
+
+#[derive(Default)]
+struct State {
+    drive: Option<PathBuf>,
+    targets: Vec<(PathBuf, u64)>,
+    to: Option<PathBuf>,
+    games: Vec<DriveGame>,
+    ticked: BTreeSet<u64>,
+    previewed: Option<Plan>,
+    /// Copied in the last run, for "Verify in Steam".
+    copied: Vec<u64>,
+}
+
+/// Opens a link; Err = why not.
+pub type LinkOpener = fn(&str) -> Result<(), String>;
+
+thread_local! {
+    static STATE: RefCell<State> = RefCell::default();
+    pub(crate) static OPENER: Cell<LinkOpener> = const { Cell::new(open_link) };
+}
+
+mod text {
+    pub const DIALOG: &str = "Select your Windows drive";
+    pub const CAN_COPY: &str = "can be copied";
+    pub const UNFINISHED: &str = "copy not finished - continues";
+    pub const FOLDER_HERE: &str = "already here, not in Steam yet";
+    pub const UPDATE: &str = "Windows update was pending";
+    pub const READING: &str = "Reading the Windows drive…";
+    pub const PREVIEWING: &str = "Checking sizes and free space…";
+    pub const COPYING: &str = "Copying";
+    pub const CHECKING: &str = "Comparing every byte";
+    pub const CRASHED: &str = "Something went wrong inside Nisse. Check Activity for what was done; nothing on the Windows drive was changed.";
+    pub const CHANGED: &str = "The choice changed. Run the preview again.";
+    pub const WRITABLE: &str =
+        "This drive is mounted writable. Nisse only reads it, but mounting it read-only is safer.";
+}
+
+fn open_link(link: &str) -> Result<(), String> {
+    std::process::Command::new("xdg-open")
+        .arg(link)
+        .stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .spawn()
+        .map(|mut child| {
+            // don't leave a finished process behind
+            std::thread::spawn(move || child.wait());
+        })
+        .map_err(|e| e.to_string())
+}
+
+fn busy(app: &App) -> bool {
+    app.global::<Shared>().get_busy()
+}
+
+fn selectable(g: &DriveGame) -> bool {
+    matches!(
+        g.state,
+        DriveState::CanCopy | DriveState::Unfinished | DriveState::FolderHere
+    )
+}
+
+fn status(g: &DriveGame) -> (&'static str, Tone) {
+    match g.state {
+        DriveState::Unfinished => (text::UNFINISHED, Tone::Warning),
+        DriveState::FolderHere => (text::FOLDER_HERE, Tone::Warning),
+        _ if g.update_pending => (text::UPDATE, Tone::Warning),
+        _ => (text::CAN_COPY, Tone::Good),
+    }
+}
+
+/// The ticked games that can be copied, in a fixed order.
+fn chosen(s: &State) -> Vec<u64> {
+    let mut ids: Vec<u64> = s
+        .games
+        .iter()
+        .filter(|g| selectable(g))
+        .map(|g| g.appid)
+        .collect();
+    ids.retain(|id| s.ticked.contains(id));
+    ids
+}
+
+fn plan(s: &State) -> Option<Plan> {
+    Some(Plan {
+        drive: s.drive.clone()?,
+        to: s.to.clone()?,
+        appids: chosen(s),
+    })
+    .filter(|p| !p.appids.is_empty())
+}
+
+fn options(p: &Plan, apply: bool) -> Options {
+    Options {
+        drive: p.drive.clone(),
+        appids: p.appids.clone(),
+        all: false,
+        to: Some(p.to.clone()),
+        apply,
+    }
+}
+
+fn show(app: &App, s: &State) {
+    let m = app.global::<Migrate>();
+    m.set_drive(
+        s.drive
+            .as_deref()
+            .map(util::tilde)
+            .unwrap_or_default()
+            .into(),
+    );
+    let rows = s.games.iter().filter(|g| selectable(g)).map(|g| {
+        let (status, tone) = status(g);
+        MigrateGame {
+            name: if g.name.is_empty() {
+                g.appid.to_string()
+            } else {
+                g.name.clone()
+            }
+            .into(),
+            size: util::human(g.size).into(),
+            status: status.into(),
+            tone,
+            ticked: s.ticked.contains(&g.appid),
+        }
+    });
+    m.set_games(model(rows.collect()));
+    m.set_on_linux(
+        s.games
+            .iter()
+            .filter(|g| g.state == DriveState::OnLinux)
+            .count() as i32,
+    );
+    m.set_missing(
+        s.games
+            .iter()
+            .filter(|g| g.state == DriveState::FolderMissing)
+            .count() as i32,
+    );
+    let ids = chosen(s);
+    m.set_selected(ids.len() as i32);
+    let size: u64 = s
+        .games
+        .iter()
+        .filter(|g| ids.contains(&g.appid))
+        .map(|g| g.size)
+        .sum();
+    m.set_selected_size(util::human(size).into());
+    let targets = s.targets.iter().map(|(lib, free)| TargetChoice {
+        place: util::tilde(lib).into(),
+        free: util::human(*free).into(),
+        chosen: s.to.as_ref() == Some(lib),
+    });
+    m.set_targets(model(targets.collect()));
+}
+
+fn forget_preview(app: &App, s: &mut State) {
+    s.previewed = None;
+    let m = app.global::<Migrate>();
+    m.set_previewed(false);
+    m.set_no_space(SharedString::new());
+    m.set_preview(model(Vec::new()));
+    m.set_hint(SharedString::new());
+}
+
+/// The choice changed: an earlier preview no longer counts, and the user is told.
+fn changed(app: &App, s: &mut State) {
+    let had = s.previewed.is_some();
+    forget_preview(app, s);
+    if had {
+        app.global::<Migrate>().set_hint(text::CHANGED.into());
+    }
+    show(app, s);
+}
+
+/// Which Windows drives are mounted, which libraries there are; list the remembered drive.
+fn opened(app: &App) {
+    let m = app.global::<Migrate>();
+    if busy(app) || m.get_done() {
+        return;
+    }
+    refresh_drives(app);
+    let found = migrate::targets();
+    STATE.with_borrow_mut(|s| {
+        match found {
+            Ok(t) => s.targets = t,
+            Err(e) => m.set_error(format!("{e:#}").into()),
+        }
+        let there = |p: &PathBuf| s.targets.iter().any(|(l, _)| l == p);
+        let to = s.to.clone().filter(there);
+        let to = to.or_else(|| settings::path(settings::MIGRATE_TO).filter(there));
+        // Only one library: nothing to choose.
+        s.to = to.or_else(|| (s.targets.len() == 1).then(|| s.targets[0].0.clone()));
+        if s.drive.is_none() {
+            s.drive = settings::path(settings::DRIVE).filter(|d| d.is_dir());
+        }
+        show(app, s);
+    });
+    if !m.get_listed() && STATE.with_borrow(|s| s.drive.is_some() && s.to.is_some()) {
+        read(app);
+    }
+}
+
+fn refresh_drives(app: &App) {
+    let current = STATE.with_borrow(|s| s.drive.clone());
+    let drives = windrive::mounted().into_iter().map(|d| DriveChoice {
+        place: util::tilde(&d).into(),
+        path: d.to_string_lossy().as_ref().into(),
+        chosen: current.as_ref() == Some(&d),
+    });
+    app.global::<Migrate>().set_drives(model(drives.collect()));
+}
+
+/// Read the games on the chosen drive.
+fn read(app: &App) {
+    let m = app.global::<Migrate>();
+    if busy(app) {
+        return;
+    }
+    let chosen = STATE.with_borrow_mut(|s| {
+        forget_preview(app, s);
+        s.games.clear();
+        show(app, s);
+        s.drive.clone().zip(s.to.clone())
+    });
+    m.set_listed(false);
+    m.set_error(SharedString::new());
+    let Some((drive, to)) = chosen else { return };
+    set_busy(app, text::READING, false);
+    job(
+        app,
+        move || migrate::list(&drive, &to).map_err(|e| format!("{e:#}")),
+        |app, result| {
+            let m = app.global::<Migrate>();
+            end_busy(app);
+            match result {
+                Ok(list) => STATE.with_borrow_mut(|s| {
+                    s.games = list.games;
+                    s.games.sort_by_key(|g| g.name.to_lowercase());
+                    m.set_warning(if list.writable { text::WRITABLE } else { "" }.into());
+                    m.set_listed(true);
+                    show(app, s);
+                }),
+                Err(e) => m.set_error(e.into()),
+            }
+        },
+    );
+}
+
+/// Use this drive from now on. One without a Steam library changes nothing.
+fn use_drive(app: &App, folder: &Path) {
+    let m = app.global::<Migrate>();
+    if busy(app) {
+        return;
+    }
+    let folder = std::path::absolute(folder).unwrap_or_else(|_| folder.to_path_buf());
+    let to = STATE.with_borrow(|s| {
+        s.to.clone()
+            .or_else(|| s.targets.first().map(|t| t.0.clone()))
+    });
+    let Some(to) = to else { return };
+    set_busy(app, text::READING, false);
+    let place = folder.clone();
+    job(
+        app,
+        move || migrate::list(&place, &to).map_err(|e| format!("{e:#}")),
+        move |app, result| {
+            end_busy(app);
+            if let Err(e) = result {
+                app.global::<Migrate>().set_error(e.into());
+                return;
+            }
+            STATE.with_borrow_mut(|s| {
+                forget_preview(app, s);
+                s.drive = Some(folder.clone());
+                s.ticked.clear();
+                s.games.clear();
+                show(app, s);
+            });
+            refresh_drives(app);
+            read(app);
+            remember(app, settings::DRIVE, &folder);
+        },
+    );
+    m.set_done(false);
+}
+
+fn remember(app: &App, key: &str, value: &Path) {
+    if let Err(e) = settings::set_path(key, value) {
+        let hint = format!("The choice could not be saved for next time: {e}");
+        app.global::<Migrate>().set_hint(hint.into());
+    }
+}
+
+/// The desktop's folder dialog.
+fn select_drive(app: &App) {
+    let m = app.global::<Migrate>();
+    if busy(app) || m.get_choosing() {
+        return;
+    }
+    m.set_choosing(true);
+    let start = STATE.with_borrow(|s| s.drive.clone());
+    let start = start.or_else(|| windrive::mounted().into_iter().next());
+    let choose = CHOOSER.get();
+    job(
+        app,
+        move || choose(text::DIALOG, start.as_deref()),
+        |app, result| {
+            let m = app.global::<Migrate>();
+            m.set_choosing(false);
+            match result {
+                Ok(Some(folder)) => use_drive(app, &folder),
+                Ok(None) => {}
+                Err(e) => m.set_error(format!("The desktop's folder dialog isn't available ({e}). Mounted Windows drives are listed above.").into()),
+            }
+        },
+    );
+}
+
+fn select_target(app: &App, index: i32) {
+    if busy(app) {
+        return;
+    }
+    let chosen = STATE.with_borrow_mut(|s| {
+        let i = usize::try_from(index).ok()?;
+        let lib = s.targets.get(i)?.0.clone();
+        s.to = Some(lib.clone());
+        changed(app, s);
+        Some(lib)
+    });
+    if let Some(lib) = chosen {
+        // What is already there depends on the library.
+        read(app);
+        remember(app, settings::MIGRATE_TO, &lib);
+    }
+}
+
+fn toggle(app: &App, index: i32) {
+    if busy(app) {
+        return;
+    }
+    STATE.with_borrow_mut(|s| {
+        let shown: Vec<u64> = s
+            .games
+            .iter()
+            .filter(|g| selectable(g))
+            .map(|g| g.appid)
+            .collect();
+        let Some(&id) = usize::try_from(index).ok().and_then(|i| shown.get(i)) else {
+            return;
+        };
+        if !s.ticked.remove(&id) {
+            s.ticked.insert(id);
+        }
+        changed(app, s);
+    });
+}
+
+fn set_busy(app: &App, what: &str, changing: bool) {
+    let shared = app.global::<Shared>();
+    shared.set_busy(true);
+    shared.set_changing(changing);
+    let m = app.global::<Migrate>();
+    m.set_busy(true);
+    m.set_changing(changing);
+    m.set_busy_text(what.into());
+    m.set_progress(-1.0);
+    m.set_error(SharedString::new());
+}
+
+fn end_busy(app: &App) {
+    // a cancel belongs to this run only
+    util::reset_interrupted();
+    let shared = app.global::<Shared>();
+    shared.set_busy(false);
+    shared.set_changing(false);
+    let m = app.global::<Migrate>();
+    m.set_busy(false);
+    m.set_changing(false);
+}
+
+/// Why a run didn't happen.
+enum Trouble {
+    NoSpace { needed: u64, free: u64 },
+    Other(String),
+}
+
+fn start(
+    app: &App,
+    p: Plan,
+    apply: bool,
+    done: impl FnOnce(&App, Result<Report, Trouble>) + Send + 'static,
+) {
+    set_busy(app, text::PREVIEWING, apply);
+    let weak = app.as_weak();
+    job(
+        app,
+        move || {
+            let game = RefCell::new(String::new());
+            let last = Cell::new(None::<Instant>);
+            let reporter = move |e: Event| match e {
+                Event::Section { name, .. } => *game.borrow_mut() = name.to_string(),
+                Event::Progress { what, done, total } => {
+                    let end = done >= total;
+                    let recent = last
+                        .get()
+                        .is_some_and(|t| t.elapsed() < Duration::from_millis(100));
+                    if recent && !end {
+                        return;
+                    }
+                    last.set(Some(Instant::now()));
+                    let checking = what == Msg::BusyChecking.into();
+                    let what = if checking {
+                        text::CHECKING
+                    } else {
+                        text::COPYING
+                    };
+                    let line = format!(
+                        "{what}: {} · {} of {}",
+                        game.borrow(),
+                        util::human(done),
+                        util::human(total)
+                    );
+                    let part = if total == 0 {
+                        1.0
+                    } else {
+                        done as f32 / total as f32
+                    };
+                    let _ = weak.upgrade_in_event_loop(move |app| {
+                        let m = app.global::<Migrate>();
+                        m.set_busy_text(line.into());
+                        m.set_progress(part.clamp(0.0, 1.0));
+                    });
+                }
+                _ => {}
+            };
+            let run =
+                || report::with_reporter(reporter, || migrate::run_report(&options(&p, apply)));
+            match std::panic::catch_unwind(std::panic::AssertUnwindSafe(run)) {
+                Ok(result) => result.map_err(|e| match e.downcast_ref::<Msg>() {
+                    Some(Msg::NotEnoughSpace { needed, free }) => Trouble::NoSpace {
+                        needed: needed.0,
+                        free: free.0,
+                    },
+                    _ => Trouble::Other(format!("{e:#}")),
+                }),
+                Err(_) => Err(Trouble::Other(text::CRASHED.into())),
+            }
+        },
+        move |app, result| {
+            end_busy(app);
+            if let Err(t) = &result {
+                let m = app.global::<Migrate>();
+                match t {
+                    Trouble::NoSpace { needed, free } => {
+                        let line = format!(
+                            "Needs {} plus 1G to spare, but {} is free. Untick a game or choose another library.",
+                            util::human(*needed),
+                            util::human(*free)
+                        );
+                        m.set_no_space(line.into());
+                    }
+                    Trouble::Other(e) => m.set_error(e.as_str().into()),
+                }
+            }
+            done(app, result);
+        },
+    );
+}
+
+fn row(g: &GameResult) -> MigrateResult {
+    let size = util::human(g.bytes);
+    let files = g.files;
+    let (line, tone) = match g.outcome {
+        GameOutcome::WouldCopy => (
+            format!("will be copied · {files} files, {size}"),
+            Tone::Good,
+        ),
+        GameOutcome::WouldContinue => (
+            format!("the unfinished copy continues · {files} files, {size}"),
+            Tone::Good,
+        ),
+        GameOutcome::WouldAdd => ("only compared and added to Steam".into(), Tone::Good),
+        GameOutcome::Copied => (format!("✓ all {files} files match · {size}"), Tone::Good),
+        GameOutcome::AlreadyOnLinux => ("already on Linux".into(), Tone::Neutral),
+        GameOutcome::Stopped => (
+            "not finished - migrate it again to continue".into(),
+            Tone::Warning,
+        ),
+        _ => ("not copied".into(), Tone::Warning),
+    };
+    let mut note = g
+        .problem
+        .as_ref()
+        .map(|p| p.to_string())
+        .unwrap_or_default();
+    if g.update_pending && g.outcome != GameOutcome::AlreadyOnLinux {
+        note = format!("{note}\n{}", Msg::WindowsUpdatePending)
+            .trim()
+            .to_string();
+    }
+    MigrateResult {
+        name: if g.name.is_empty() {
+            g.appid.to_string()
+        } else {
+            g.name.clone()
+        }
+        .into(),
+        line: line.into(),
+        note: note.into(),
+        tone,
+        can_verify: g.outcome == GameOutcome::Copied,
+    }
+}
+
+fn preview(app: &App) {
+    if busy(app) {
+        return;
+    }
+    let p = STATE.with_borrow_mut(|s| {
+        forget_preview(app, s);
+        plan(s)
+    });
+    let Some(p) = p else { return };
+    start(app, p.clone(), false, move |app, result| {
+        let Ok(report) = result else { return };
+        if report.interrupted {
+            return;
+        }
+        let m = app.global::<Migrate>();
+        m.set_preview(model(report.games.iter().map(row).collect()));
+        m.set_preview_need(util::human(report.need).into());
+        m.set_preview_left(util::human(report.free.saturating_sub(report.need)).into());
+        m.set_can_start(report.games.iter().any(|g| {
+            matches!(
+                g.outcome,
+                GameOutcome::WouldCopy | GameOutcome::WouldContinue | GameOutcome::WouldAdd
+            )
+        }));
+        m.set_previewed(true);
+        STATE.with_borrow_mut(|s| s.previewed = Some(p));
+    });
+}
+
+/// The plan to carry out: what was previewed, if that is still exactly what is chosen.
+fn allowed() -> Option<Plan> {
+    STATE.with_borrow(|s| {
+        let previewed = s.previewed.clone()?;
+        (plan(s)? == previewed).then_some(previewed)
+    })
+}
+
+fn apply(app: &App) {
+    let m = app.global::<Migrate>();
+    if busy(app) {
+        return;
+    }
+    let Some(p) = allowed() else {
+        STATE.with_borrow_mut(|s| forget_preview(app, s));
+        m.set_hint(text::CHANGED.into());
+        return;
+    };
+    m.set_steam_ask(util::steam_running());
+    if m.get_steam_ask() {
+        return;
+    }
+    start(app, p, true, |app, result| {
+        let m = app.global::<Migrate>();
+        STATE.with_borrow_mut(|s| {
+            forget_preview_but_space(app, s);
+            if let Ok(report) = &result {
+                let copied: Vec<&GameResult> = report
+                    .games
+                    .iter()
+                    .filter(|g| g.outcome == GameOutcome::Copied)
+                    .collect();
+                let count = |o: GameOutcome| report.games.iter().filter(|g| g.outcome == o).count();
+                m.set_result(model(report.games.iter().map(row).collect()));
+                m.set_result_copied(copied.len() as i32);
+                let bytes: u64 = copied.iter().map(|g| g.bytes).sum();
+                m.set_result_size(util::human(bytes).into());
+                m.set_result_failed(count(GameOutcome::Failed) as i32);
+                m.set_result_stopped(report.interrupted);
+                s.copied = report
+                    .games
+                    .iter()
+                    .map(|g| {
+                        if g.outcome == GameOutcome::Copied {
+                            g.appid
+                        } else {
+                            0
+                        }
+                    })
+                    .collect();
+                for g in &copied {
+                    s.ticked.remove(&g.appid);
+                }
+                m.set_done(true);
+            }
+            s.games.clear();
+            show(app, s);
+        });
+        m.set_listed(false);
+        app.global::<Data>().invoke_reload();
+    });
+}
+
+/// After a run: keep the message if it was refused for lack of space.
+fn forget_preview_but_space(app: &App, s: &mut State) {
+    let m = app.global::<Migrate>();
+    let space = m.get_no_space();
+    forget_preview(app, s);
+    m.set_no_space(space);
+}
+
+fn verify(app: &App, index: i32) {
+    let id = STATE.with_borrow(|s| {
+        let i = usize::try_from(index).ok()?;
+        s.copied.get(i).copied().filter(|id| *id != 0)
+    });
+    let Some(id) = id else { return };
+    if let Err(e) = OPENER.get()(&format!("steam://validate/{id}")) {
+        let line = format!(
+            "Steam could not be opened ({e}). In Steam: game > Properties > Installed Files > Verify integrity."
+        );
+        app.global::<Migrate>().set_error(line.into());
+    }
+}
+
+fn again(app: &App) {
+    app.global::<Migrate>().set_done(false);
+    opened(app);
+}
+
+pub(crate) fn connect(app: &App) {
+    STATE.set(State::default());
+    let m = app.global::<Migrate>();
+    macro_rules! on {
+        ($on:ident, $f:expr) => {{
+            let weak = app.as_weak();
+            m.$on(move || {
+                if let Some(app) = weak.upgrade() {
+                    $f(&app);
+                }
+            });
+        }};
+        ($on:ident, $f:expr, $value:ident) => {{
+            let weak = app.as_weak();
+            m.$on(move |$value| {
+                if let Some(app) = weak.upgrade() {
+                    $f(&app, $value);
+                }
+            });
+        }};
+    }
+    on!(on_opened, opened);
+    on!(on_select_drive, select_drive);
+    on!(on_read_again, |app: &App| {
+        refresh_drives(app);
+        read(app);
+    });
+    on!(on_preview_now, preview);
+    on!(on_start_now, apply);
+    on!(on_again, again);
+    on!(on_go_library, |app: &App| app.set_page(Page::Library));
+    on!(on_toggle, toggle, index);
+    on!(on_select_target, select_target, index);
+    on!(on_verify, verify, index);
+    on!(
+        on_use_drive,
+        |app: &App, path: SharedString| use_drive(app, Path::new(path.as_str())),
+        path
+    );
+    m.on_cancel(util::cancel);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn g(appid: u64, state: DriveState) -> DriveGame {
+        DriveGame {
+            appid,
+            name: format!("G{appid}"),
+            size: 1,
+            state,
+            update_pending: false,
+        }
+    }
+
+    #[test]
+    fn only_games_that_can_be_copied_are_chosen() {
+        let mut s = State {
+            drive: Some("/d".into()),
+            to: Some("/l".into()),
+            games: vec![
+                g(1, DriveState::CanCopy),
+                g(2, DriveState::OnLinux),
+                g(3, DriveState::FolderMissing),
+                g(4, DriveState::Unfinished),
+            ],
+            ..State::default()
+        };
+        assert_eq!(plan(&s), None, "nothing ticked is no plan");
+        s.ticked = [1, 2, 3, 4, 99].into();
+        assert_eq!(plan(&s).unwrap().appids, [1, 4]);
+        s.to = None;
+        assert_eq!(plan(&s), None);
+    }
+
+    #[test]
+    fn results_in_words() {
+        let r = |outcome| GameResult {
+            appid: 7,
+            name: String::new(),
+            outcome,
+            files: 2,
+            bytes: 10,
+            update_pending: true,
+            problem: None,
+        };
+        let copied = row(&r(GameOutcome::Copied));
+        assert!(
+            copied.can_verify && copied.name == "7" && copied.line.contains("all 2 files match")
+        );
+        assert!(copied.note.contains("had not finished"));
+        assert!(!row(&r(GameOutcome::Stopped)).can_verify);
+        assert!(row(&r(GameOutcome::AlreadyOnLinux)).note.is_empty());
+    }
+}

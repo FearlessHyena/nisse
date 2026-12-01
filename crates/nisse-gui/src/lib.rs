@@ -1,5 +1,4 @@
-//! Nisse's window. All the work happens in `nisse-core`; this only shows it. Nothing here changes
-//! anything on disk yet.
+//! Nisse's window. All the work happens in `nisse-core`; this shows it and decides what may run.
 
 use nisse_core::overview::{GameState, Overview};
 use nisse_core::{overview, runlog, util};
@@ -9,6 +8,7 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
 mod folder_dialog;
+pub mod migrate;
 mod restore;
 mod settings;
 
@@ -186,6 +186,7 @@ pub fn create() -> Result<App, slint::PlatformError> {
 }
 
 thread_local! {
+    static CHOOSER: Cell<FolderChooser> = const { Cell::new(folder_dialog::choose) };
     /// Close the window as soon as the running copy has stopped.
     static CLOSING: Cell<bool> = const { Cell::new(false) };
     /// Run jobs right here instead of in the background (pictures and tests have no event loop).
@@ -214,12 +215,13 @@ fn job<T: Send + 'static>(
 
 fn connect(app: &App) {
     restore::connect(app);
+    migrate::connect(app);
     // Don't disappear in the middle of a copy: stop safely first, then close.
     let weak = app.as_weak();
     app.window().on_close_requested(move || {
         let changing = weak
             .upgrade()
-            .is_some_and(|app| app.global::<Restore>().get_changing());
+            .is_some_and(|app| app.global::<Shared>().get_changing());
         if changing {
             util::cancel();
             CLOSING.set(true);
@@ -258,7 +260,12 @@ pub fn load_now(app: &App) {
 
 /// Use another way to choose a folder (tests: no real dialog).
 pub fn set_folder_chooser(choose: FolderChooser) {
-    restore::CHOOSER.set(choose);
+    CHOOSER.set(choose);
+}
+
+/// Use another way to open links (tests: no Steam).
+pub fn set_link_opener(open: migrate::LinkOpener) {
+    migrate::OPENER.set(open);
 }
 
 /// Title and where to start; Ok(None) = canceled, Err = no dialog available.
@@ -278,7 +285,7 @@ pub fn run() -> Result<(), slint::PlatformError> {
         std::time::Duration::from_millis(200),
         move || {
             let Some(app) = weak.upgrade() else { return };
-            let busy = app.global::<Restore>().get_busy();
+            let busy = app.global::<Shared>().get_busy();
             if !busy && (CLOSING.get() || util::interrupted()) {
                 let _ = slint::quit_event_loop();
             }

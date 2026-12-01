@@ -1,10 +1,12 @@
 import { LineEdit } from "std-widgets.slint";
 import { Theme } from "theme.slint";
-import { Heading, Body, Card, Chip, Tone, Banner, Tile, Pill, NavItem, PageFrame } from "parts.slint";
+import { Heading, Body, Card, Chip, Tone, Banner, Tile, Pill, NavItem, PageFrame, Warning, SteamDialog } from "parts.slint";
 
-import { Restore, RestoreGame, PreviewItem, RestorePage, SteamDialog } from "restore.slint";
+import { Restore, RestoreGame, PreviewItem, RestorePage } from "restore.slint";
+import { Migrate, MigrateGame, MigrateResult, DriveChoice, TargetChoice, MigratePage } from "migrate.slint";
+import { Shared } from "shared.slint";
 
-export { Tone, Restore, RestoreGame, PreviewItem }
+export { Tone, Shared, Restore, RestoreGame, PreviewItem, Migrate, MigrateGame, MigrateResult, DriveChoice, TargetChoice }
 
 export struct GameItem {
     name: string,
@@ -55,20 +57,8 @@ export global Data {
 
 component Notices inherits VerticalLayout {
     spacing: 8px;
-    if Data.error != "": Rectangle {
-        background: Theme.warn-bg;
-        border-color: Theme.warn-border;
-        border-width: 1px;
-        border-radius: 14px;
-        HorizontalLayout { padding: 14px; Text { text: Data.error; color: Theme.warn-text; wrap: word-wrap; font-size: Theme.body; } }
-    }
-    for n in Data.notices: Rectangle {
-        background: Theme.warn-bg;
-        border-color: Theme.warn-border;
-        border-width: 1px;
-        border-radius: 14px;
-        HorizontalLayout { padding: 14px; Text { text: n; color: Theme.warn-text; wrap: word-wrap; font-size: Theme.body; } }
-    }
+    if Data.error != "": Warning { text: Data.error; }
+    for n in Data.notices: Warning { text: n; }
 }
 
 component Home inherits PageFrame {
@@ -246,21 +236,11 @@ component Settings inherits PageFrame {
     }
 }
 
-component NotYet inherits PageFrame {
-    in property <string> title;
-    in property <string> line;
-    in property <string> command;
-    Banner { eyebrow: @tr("Not built yet"); title: root.title; line: root.line; }
-    Body { text: @tr("Until then, use the command line:"); }
-    Card {
-        HorizontalLayout { padding: 18px; Text { text: root.command; color: Theme.text; font-size: Theme.body; font-family: "monospace"; wrap: word-wrap; } }
-    }
-}
-
 export component App inherits Window {
     in-out property <Page> page: Page.home;
     changed page => {
         if (root.page == Page.restore) { Restore.opened(); }
+        if (root.page == Page.migrate) { Migrate.opened(); }
     }
     title: "Nisse";
     background: Theme.bg;
@@ -294,17 +274,28 @@ export component App inherits Window {
             horizontal-stretch: 1;
             if root.page == Page.home: Home { width: 100%; height: 100%; go(p) => { root.page = p; } }
             if root.page == Page.library: Library { width: 100%; height: 100%; }
-            if root.page == Page.migrate: NotYet {
-                width: 100%;
-                height: 100%;
-                title: @tr("Migrate Games");
-                line: @tr("Copy installed games from a Windows drive");
-                command: "nisse migrate --help";
-            }
+            if root.page == Page.migrate: MigratePage { width: 100%; height: 100%; }
             if root.page == Page.restore: RestorePage { width: 100%; height: 100%; go-activity => { root.page = Page.activity; } }
             if root.page == Page.activity: Activity { width: 100%; height: 100%; }
             if root.page == Page.settings: Settings { width: 100%; height: 100%; }
         }
     }
-    if Restore.steam-ask: SteamDialog { x: 0px; y: 0px; width: 100%; height: 100%; }
+    if Restore.steam-ask: SteamDialog {
+        x: 0px;
+        y: 0px;
+        width: 100%;
+        height: 100%;
+        text: @tr("Steam needs to be closed while saves are restored, or it may overwrite them. Quit Steam (Steam menu > Exit), wait until it is gone, then try again.");
+        cancel => { Restore.steam-ask = false; }
+        retry => { Restore.restore-now(); }
+    }
+    if Migrate.steam-ask: SteamDialog {
+        x: 0px;
+        y: 0px;
+        width: 100%;
+        height: 100%;
+        text: @tr("Steam needs to be closed during migration, so it doesn't see half-copied games. Quit Steam (Steam menu > Exit), wait until it is gone, then try again.");
+        cancel => { Migrate.steam-ask = false; }
+        retry => { Migrate.start-now(); }
+    }
 }

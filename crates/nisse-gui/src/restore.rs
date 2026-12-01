@@ -2,8 +2,7 @@
 //! nothing is copied unless a preview of exactly the same selection has run before.
 
 use crate::{
-    App, Data, FolderChooser, PreviewItem, Restore, RestoreGame, Tone, folder_dialog, job, model,
-    settings,
+    App, CHOOSER, Data, PreviewItem, Restore, RestoreGame, Shared, Tone, job, model, settings,
 };
 use nisse_core::report::{Event, Level};
 use nisse_core::restore::{self, GameReport, GameState, Report, Source};
@@ -35,7 +34,6 @@ struct State {
 
 thread_local! {
     static STATE: RefCell<State> = RefCell::default();
-    pub(crate) static CHOOSER: Cell<FolderChooser> = const { Cell::new(folder_dialog::choose) };
 }
 
 mod text {
@@ -133,7 +131,7 @@ fn use_backup(app: &App, folder: &Path) {
     }
     let folder = std::path::absolute(folder).unwrap_or_else(|_| folder.to_path_buf());
     STATE.with_borrow_mut(|s| set_backup(app, s, &folder));
-    let remembered = settings::set_backup(&folder);
+    let remembered = settings::set_path(settings::BACKUP, &folder);
     check(app);
     if let Err(e) = remembered {
         r.set_hint(format!("The choice could not be saved for next time: {e}").into());
@@ -327,7 +325,9 @@ fn start(
 ) {
     let r = app.global::<Restore>();
     r.set_busy(true);
-    r.set_changing(apply);
+    let shared = app.global::<Shared>();
+    shared.set_busy(true);
+    shared.set_changing(apply);
     r.set_busy_text(what.into());
     r.set_error(SharedString::new());
     let weak = app.as_weak();
@@ -361,7 +361,9 @@ fn start(
             util::reset_interrupted();
             let r = app.global::<Restore>();
             r.set_busy(false);
-            r.set_changing(false);
+            let shared = app.global::<Shared>();
+            shared.set_busy(false);
+            shared.set_changing(false);
             if let Err(e) = &result {
                 r.set_error(e.as_str().into());
             }
@@ -371,7 +373,7 @@ fn start(
 }
 
 fn busy(app: &App) -> bool {
-    app.global::<Restore>().get_busy()
+    app.global::<Shared>().get_busy()
 }
 
 fn check(app: &App) {
@@ -512,7 +514,7 @@ pub(crate) fn connect(app: &App) {
     let r = app.global::<Restore>();
     // The remembered backup, else Ludusavi's own default folder.
     let default = || util::home().map(|h| h.join("ludusavi-backup"));
-    let start = settings::backup().or_else(|| default().filter(|p| is_backup(p)));
+    let start = settings::path(settings::BACKUP).or_else(|| default().filter(|p| is_backup(p)));
     if let Some(folder) = start {
         STATE.with_borrow_mut(|s| set_backup(app, s, &folder));
     }

@@ -40,6 +40,49 @@ const STEAM_DIRS: &[&str] = &[
     "Games/Steam",
 ];
 
+/// Where Windows drives are mounted now.
+pub fn mounted() -> Vec<PathBuf> {
+    parse_mounts(&fs::read_to_string("/proc/self/mounts").unwrap_or_default())
+}
+
+/// Lines like "/dev/sda1 /run/media/alex/My\\040Games ntfs3 ro 0 0" (spaces etc. as octal numbers).
+fn parse_mounts(text: &str) -> Vec<PathBuf> {
+    use std::os::unix::ffi::OsStringExt;
+    let mut out: Vec<PathBuf> = text
+        .lines()
+        .filter_map(|line| {
+            let mut parts = line.split(' ');
+            let (device, place, kind) = (parts.next()?, parts.next()?, parts.next()?);
+            // ntfs-3g and others that run as a program show up as fuseblk
+            if !["ntfs", "ntfs3", "fuseblk"].contains(&kind) || !device.starts_with("/dev/") {
+                return None;
+            }
+            let mut bytes = Vec::new();
+            let mut rest = place.as_bytes();
+            while let Some((&b, after)) = rest.split_first() {
+                let octal = (b == b'\\' && after.len() >= 3)
+                    .then(|| std::str::from_utf8(&after[..3]).ok())
+                    .flatten()
+                    .and_then(|o| u8::from_str_radix(o, 8).ok());
+                match octal {
+                    Some(o) => {
+                        bytes.push(o);
+                        rest = &after[3..];
+                    }
+                    None => {
+                        bytes.push(b);
+                        rest = after;
+                    }
+                }
+            }
+            Some(PathBuf::from(std::ffi::OsString::from_vec(bytes)))
+        })
+        .collect();
+    out.sort();
+    out.dedup();
+    out
+}
+
 /// The user folder to look in.
 pub fn user(d: &Drive) -> Result<String> {
     let users = ci_path(&d.root.join("Users"));
@@ -320,6 +363,19 @@ mod tests {
         put(other.path(), "Game/s.sav");
         std::os::unix::fs::symlink(other.path(), r.join("out")).unwrap();
         assert!(expanded(r, "out", "Game/s.sav").is_empty());
+    }
+
+    #[test]
+    fn mounted_windows_drives() {
+        let text = "/dev/nvme0n1p2 / btrfs rw 0 0\n\
+            /dev/sdb2 /run/media/alex/My\\040Games ntfs3 ro,nosuid 0 0\n\
+            /dev/sda1 /mnt/win fuseblk rw 0 0\n\
+            /dev/sda1 /mnt/win fuseblk rw 0 0\n\
+            portal /run/user/1000/doc fuse.portal rw 0 0\n\
+            broken\n";
+        let want = ["/mnt/win", "/run/media/alex/My Games"].map(PathBuf::from);
+        assert_eq!(parse_mounts(text), want);
+        assert!(parse_mounts("").is_empty());
     }
 
     #[test]

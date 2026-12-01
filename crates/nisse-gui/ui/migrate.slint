@@ -1,0 +1,205 @@
+import { CheckBox, ProgressIndicator } from "std-widgets.slint";
+import { Theme } from "theme.slint";
+import { Shared } from "shared.slint";
+import { Heading, Body, Card, Chip, Tone, Banner, Tile, Pill, Action, ActionKind, PageFrame, Warning } from "parts.slint";
+
+export struct DriveChoice { place: string, path: string, chosen: bool }
+export struct TargetChoice { place: string, free: string, chosen: bool }
+export struct MigrateGame { name: string, size: string, status: string, tone: Tone, ticked: bool }
+export struct MigrateResult { name: string, line: string, note: string, tone: Tone, can-verify: bool }
+
+export global Migrate {
+    in property <string> drive;
+    in property <[DriveChoice]> drives;
+    in property <[TargetChoice]> targets;
+    in property <[MigrateGame]> games;
+    in property <bool> listed;
+    in property <int> on-linux;
+    in property <int> missing;
+    in property <int> selected;
+    in property <string> selected-size;
+    in property <bool> choosing;
+    in property <bool> busy;
+    in property <bool> changing;
+    in property <string> busy-text;
+    in property <float> progress: -1;
+    in property <string> error;
+    in property <string> warning;
+    in property <string> hint;
+    in property <string> no-space;
+    in property <bool> previewed;
+    in property <bool> can-start;
+    in property <[MigrateResult]> preview;
+    in property <string> preview-need;
+    in property <string> preview-left;
+    in-out property <bool> steam-ask;
+    in property <bool> done;
+    in property <[MigrateResult]> result;
+    in property <int> result-copied;
+    in property <string> result-size;
+    in property <int> result-failed;
+    in property <bool> result-stopped;
+    callback opened();
+    callback select-drive();
+    callback use-drive(string);
+    callback read-again();
+    callback select-target(int);
+    callback toggle(int);
+    callback preview-now();
+    callback start-now();
+    callback cancel();
+    callback verify(int);
+    callback again();
+    callback go-library();
+}
+
+component Busy inherits Card {
+    VerticalLayout {
+        padding: 16px;
+        spacing: 12px;
+        HorizontalLayout {
+            spacing: 14px;
+            Text { text: Migrate.busy-text; color: Theme.text; font-size: Theme.body; vertical-alignment: center; horizontal-stretch: 1; min-width: 0px; wrap: word-wrap; }
+            if Migrate.changing: Action { text: @tr("Stop safely"); clicked => { Migrate.cancel(); } }
+        }
+        ProgressIndicator { indeterminate: Migrate.progress < 0; progress: Migrate.progress; height: 10px; }
+        if Migrate.changing: Body { font-size: Theme.small; text: @tr("You can stop at any time; migrating again continues where it stopped."); }
+    }
+}
+
+component Row inherits Rectangle {
+    in property <MigrateGame> game;
+    callback toggled;
+    min-height: 50px;
+    border-radius: 12px;
+    border-width: 1px;
+    border-color: game.ticked ? Theme.accent : Theme.border;
+    background: game.ticked ? Theme.accent.with-alpha(0.08) : Theme.surface;
+    HorizontalLayout {
+        padding-left: 14px;
+        padding-right: 14px;
+        spacing: 12px;
+        VerticalLayout {
+            alignment: center;
+            horizontal-stretch: 1;
+            CheckBox { text: root.game.name; enabled: !Shared.busy; checked: root.game.ticked; toggled => { root.toggled(); } }
+        }
+        VerticalLayout { alignment: center; Chip { text: root.game.status; tone: root.game.tone; } }
+        Text { text: root.game.size; color: Theme.text-muted; font-size: 13px; vertical-alignment: center; min-width: 48px; horizontal-alignment: right; }
+    }
+}
+
+component Results inherits Rectangle {
+    in property <[MigrateResult]> items;
+    in property <string> top;
+    in property <bool> finished;
+    background: Theme.parchment;
+    border-radius: 14px;
+    VerticalLayout {
+        padding: 20px;
+        spacing: 12px;
+        Text { text: root.top; color: Theme.ink-muted; font-size: 13px; font-italic: true; wrap: word-wrap; }
+        for r[i] in root.items: HorizontalLayout {
+            spacing: 12px;
+            VerticalLayout {
+                horizontal-stretch: 1;
+                min-width: 0px;
+                spacing: 3px;
+                Text { text: r.name; color: Theme.ink; font-size: 17px; font-weight: 700; wrap: word-wrap; }
+                Text { text: r.line; color: Theme.ink; font-size: 13px; wrap: word-wrap; }
+                if r.note != "": Text { text: r.note; color: #8a3a26; font-size: 13px; wrap: word-wrap; }
+            }
+            if root.finished && r.can-verify: VerticalLayout {
+                alignment: center;
+                Action { text: @tr("Verify in Steam"); kind: ActionKind.primary; clicked => { Migrate.verify(i); } }
+            }
+        }
+    }
+}
+
+export component MigratePage inherits PageFrame {
+    if !Migrate.done: Banner {
+        eyebrow: "";
+        title: @tr("Migrate Games");
+        line: @tr("Copy installed games from Windows to Linux - no re-download");
+    }
+    if !Migrate.done: Card {
+        VerticalLayout {
+            padding: 18px;
+            spacing: 12px;
+            Text { text: @tr("Windows drive"); color: Theme.text-muted; font-size: 13px; }
+            for d in Migrate.drives: HorizontalLayout {
+                alignment: start;
+                Pill { text: d.place; selected: d.chosen; clicked => { Migrate.use-drive(d.path); } }
+            }
+            HorizontalLayout {
+                spacing: 12px;
+                Text {
+                    horizontal-stretch: 1;
+                    min-width: 0px;
+                    text: Migrate.drive != "" ? Migrate.drive : Migrate.drives.length > 0 ? @tr("Choose a mounted drive, or a folder") : @tr("No mounted Windows drive found. Mount it (read-only is best), or select its folder.");
+                    color: Migrate.drive != "" ? Theme.text : Theme.text-hint;
+                    font-size: 15px;
+                    vertical-alignment: center;
+                    wrap: char-wrap;
+                }
+                Action { text: @tr("Read again"); enabled: !Shared.busy && !Migrate.choosing; clicked => { Migrate.read-again(); } }
+                Action { text: @tr("Select drive"); kind: ActionKind.primary; enabled: !Shared.busy && !Migrate.choosing; clicked => { Migrate.select-drive(); } }
+            }
+            Body { font-size: Theme.small; text: @tr("The Windows drive is only read. Nothing on it changes."); }
+            if Migrate.targets.length > 1: Text { text: @tr("Copy to"); color: Theme.text-muted; font-size: 13px; }
+            if Migrate.targets.length > 1: VerticalLayout {
+                spacing: 8px;
+                for t[i] in Migrate.targets: HorizontalLayout {
+                    alignment: start;
+                    Pill { text: @tr("{0} · {1} free", t.place, t.free); selected: t.chosen; clicked => { Migrate.select-target(i); } }
+                }
+            }
+        }
+    }
+    if Migrate.error != "": Warning { text: Migrate.error; }
+    if !Migrate.done && Migrate.warning != "": Warning { text: Migrate.warning; }
+    if Migrate.busy: Busy { }
+    if !Migrate.done && Migrate.listed: Heading { text: Migrate.selected == 0 ? @tr("Games") : @tr("Games · {0} selected, {1}", Migrate.selected, Migrate.selected-size); }
+    if !Migrate.done && Migrate.listed && Migrate.games.length == 0: Body { text: @tr("Nothing left to copy from this drive."); }
+    if !Migrate.done && Migrate.listed: VerticalLayout {
+        spacing: 8px;
+        for g[i] in Migrate.games: Row { game: g; toggled => { Migrate.toggle(i); } }
+        if Migrate.on-linux > 0: Body { font-size: Theme.small; text: @tr("{n} game is already on Linux and hidden." | "{n} games are already on Linux and hidden." % Migrate.on-linux); }
+        if Migrate.missing > 0: Body { font-size: Theme.small; text: @tr("{n} game is listed by Windows Steam, but its folder is missing; it is hidden." | "{n} games are listed by Windows Steam, but their folders are missing; they are hidden." % Migrate.missing); }
+    }
+    if !Migrate.done && Migrate.no-space != "": Heading { text: @tr("Not enough space"); }
+    if !Migrate.done && Migrate.no-space != "": Warning { text: Migrate.no-space; }
+    if !Migrate.done && Migrate.previewed: Heading { text: @tr("Preview · {0} to copy, {1} free after", Migrate.preview-need, Migrate.preview-left); }
+    if !Migrate.done && Migrate.previewed: Results { items: Migrate.preview; top: @tr("Preview only - nothing copied yet. Every byte is compared after copying."); }
+    if !Migrate.done && Migrate.listed && Migrate.games.length > 0: HorizontalLayout {
+        spacing: 12px;
+        Body {
+            horizontal-stretch: 1;
+            vertical-alignment: center;
+            text: Migrate.hint != "" ? Migrate.hint : Migrate.targets.length > 1 && Migrate.selected == 0 ? @tr("Choose where to copy to, and tick the games.") : Migrate.selected == 0 ? @tr("Tick the games to copy.") : Migrate.previewed ? @tr("You can stop at any time.") : @tr("Run a preview to enable Start migration.");
+        }
+        Action { text: @tr("Preview"); enabled: !Shared.busy && Migrate.selected > 0; clicked => { Migrate.preview-now(); } }
+        Action { text: @tr("Start migration"); kind: ActionKind.go; enabled: !Shared.busy && Migrate.previewed && Migrate.can-start; clicked => { Migrate.start-now(); } }
+    }
+
+    if Migrate.done: Banner {
+        eyebrow: "";
+        title: Migrate.result-stopped ? @tr("Stopped safely") : Migrate.result-failed > 0 ? @tr("Migrated with problems") : @tr("Migration complete");
+        line: Migrate.result-stopped ? @tr("Finished games are ready. Migrate again to continue with the rest.") : @tr("Your Windows drive was not changed.");
+    }
+    if Migrate.done: HorizontalLayout {
+        spacing: 14px;
+        Tile { horizontal-stretch: 1; preferred-width: 0px; min-width: 0px; label: @tr("Games migrated"); value: Migrate.result-copied; value-color: Theme.good-text; }
+        Tile { horizontal-stretch: 1; preferred-width: 0px; min-width: 0px; label: @tr("Copied and checked"); value: Migrate.result-size; }
+        Tile { horizontal-stretch: 1; preferred-width: 0px; min-width: 0px; label: @tr("Problems"); value: Migrate.result-failed; value-color: Migrate.result-failed > 0 ? Theme.accent : Theme.text; }
+    }
+    if Migrate.done: Results { items: Migrate.result; finished: true; top: @tr("Start Steam and let it check each copied game once. Some games copied from Windows had damaged files; Steam fixes them without a full download."); }
+    if Migrate.done: Body { text: @tr("Keep the Windows copy until each game has started once here."); }
+    if Migrate.done: HorizontalLayout {
+        spacing: 12px;
+        alignment: start;
+        Action { text: @tr("Migrate more"); kind: ActionKind.primary; clicked => { Migrate.again(); } }
+        Action { text: @tr("Back to library"); clicked => { Migrate.go-library(); } }
+    }
+}
