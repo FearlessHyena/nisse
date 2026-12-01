@@ -178,18 +178,37 @@ pub fn copy_keep_time(src: &Path, dst: &Path) -> std::io::Result<()> {
 
 pub fn same_file(a: &Path, b: &Path) -> bool {
     match (fs::metadata(a), fs::metadata(b)) {
-        (Ok(ma), Ok(mb)) if ma.len() == mb.len() => {
-            matches!((fs::read(a), fs::read(b)), (Ok(x), Ok(y)) if x == y)
-        }
+        (Ok(ma), Ok(mb)) if ma.len() == mb.len() => same_contents(a, b).unwrap_or(false),
         _ => false,
+    }
+}
+
+/// Compare piece by piece, so big files don't have to fit into memory.
+fn same_contents(a: &Path, b: &Path) -> std::io::Result<bool> {
+    use std::io::Read;
+    const PIECE: u64 = 64 * 1024;
+    let (mut fa, mut fb) = (fs::File::open(a)?, fs::File::open(b)?);
+    let (mut x, mut y) = (Vec::new(), Vec::new());
+    loop {
+        x.clear();
+        y.clear();
+        (&mut fa).take(PIECE).read_to_end(&mut x)?;
+        (&mut fb).take(PIECE).read_to_end(&mut y)?;
+        if x != y {
+            return Ok(false);
+        }
+        if x.is_empty() {
+            return Ok(true);
+        }
     }
 }
 
 /// Free bytes on the filesystem holding `p`.
 pub fn free_bytes(p: &Path) -> Option<u64> {
     let c = CString::new(p.as_os_str().as_bytes()).ok()?;
-    // SAFETY: zeroed statvfs is a valid out-parameter; path is NUL-terminated.
+    // SAFETY: statvfs is a plain C struct of numbers, for which all zeros is a valid value.
     let mut st: libc::statvfs = unsafe { std::mem::zeroed() };
+    // SAFETY: the path is NUL-terminated and `st` is a valid place for the result.
     let rc = unsafe { libc::statvfs(c.as_ptr(), &mut st) };
     (rc == 0).then(|| st.f_bavail as u64 * st.f_frsize as u64)
 }
@@ -229,15 +248,25 @@ pub fn has_casefold(p: &Path) -> bool {
         .unwrap_or(false)
 }
 
-pub fn set_casefold(p: &Path) -> bool {
-    Command::new("chattr")
+/// Turn casefold on for an empty folder. Err = the reason, as chattr gave it.
+pub fn set_casefold(p: &Path) -> Result<(), String> {
+    let out = Command::new("chattr")
         .arg("+F")
         .arg(p)
-        .stderr(std::process::Stdio::null())
-        .status()
-        .map(|s| s.success())
-        .unwrap_or(false)
-        && has_casefold(p)
+        .output()
+        .map_err(|e| format!("chattr: {e}"))?;
+    if !out.status.success() {
+        let why = String::from_utf8_lossy(&out.stderr).trim().to_string();
+        return Err(if why.is_empty() {
+            format!("chattr: {}", out.status)
+        } else {
+            why
+        });
+    }
+    if !has_casefold(p) {
+        return Err("chattr reported no error, but the folder has no F flag".into());
+    }
+    Ok(())
 }
 
 /// The user's home folder from $HOME. Stops with an error if HOME is missing or not an absolute
@@ -258,8 +287,9 @@ pub fn tilde(p: &Path) -> String {
     }
 }
 
-/// Quote a path for a shell command line (bash and fish both accept single quotes;
-/// a single quote inside is written as '\'' which both understand).
+/// Quote a path for a shell command line, for bash and fish: in single quotes, with ' written as
+/// '\'' and \ as '\\' (outside the quotes, where both read it the same way; inside single quotes fish
+/// treats backslashes specially and bash doesn't).
 pub fn shq(p: &Path) -> String {
     let s = p.display().to_string();
     if s.chars()
@@ -267,7 +297,16 @@ pub fn shq(p: &Path) -> String {
     {
         s
     } else {
-        format!("'{}'", s.replace('\'', r"'\''"))
+        let mut out = String::from("'");
+        for c in s.chars() {
+            match c {
+                '\'' => out.push_str(r"'\''"),
+                '\\' => out.push_str(r"'\\'"),
+                _ => out.push(c),
+            }
+        }
+        out.push('\'');
+        out
     }
 }
 
@@ -293,6 +332,7 @@ mod tests {
         assert_eq!(shq(Path::new("/games/a/b.txt")), "/games/a/b.txt");
         assert_eq!(shq(Path::new("/a b/c")), "'/a b/c'");
         assert_eq!(shq(Path::new("/it's")), r"'/it'\''s'");
+        assert_eq!(shq(Path::new(r"/a\b")), r"'/a'\\'b'");
     }
 
     #[test]
@@ -374,6 +414,14 @@ mod tests {
         assert!(!same_file(&p("a"), &p("c")));
         assert!(!same_file(&p("a"), &p("e")));
         assert!(!same_file(&p("a"), &p("missing")));
+        // longer than one piece, different only at the very end
+        let mut big = vec![7u8; 200_000];
+        fs::write(p("big1"), &big).unwrap();
+        fs::write(p("big2"), &big).unwrap();
+        assert!(same_file(&p("big1"), &p("big2")));
+        *big.last_mut().unwrap() = 8;
+        fs::write(p("big2"), &big).unwrap();
+        assert!(!same_file(&p("big1"), &p("big2")));
     }
 
     #[test]

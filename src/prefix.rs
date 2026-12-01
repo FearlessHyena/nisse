@@ -168,19 +168,19 @@ pub fn create(o: &CreateOptions) -> i32 {
         return 1;
     }
     // Real pfx/drive_c (not umu's pfx symlink), case-insensitive while still empty - like Steam does.
-    if util::set_casefold(&drive_c) {
-        ui::ok("drive_c created and set case-insensitive (casefold)");
-    } else if let Some(r) = &reference {
-        ui::fail(format!(
-            "could not set casefold on the new drive_c, but Steam's prefixes here have it (e.g. {})",
-            util::tilde(r)
-        ));
-        rollback(&old);
-        return 1;
-    } else {
-        ui::info(
+    match (util::set_casefold(&drive_c), &reference) {
+        (Ok(()), _) => ui::ok("drive_c created and set case-insensitive (casefold)"),
+        (Err(why), Some(r)) => {
+            ui::fail(format!(
+                "could not set casefold on the new drive_c ({why}), but Steam's prefixes here have it (e.g. {})",
+                util::tilde(r)
+            ));
+            rollback(&old);
+            return 1;
+        }
+        (Err(_), None) => ui::info(
             "casefold not available here (no Steam prefix in this library has it) - continuing without",
-        );
+        ),
     }
 
     if util::interrupted() {
@@ -596,12 +596,11 @@ fn fix_one(pfx: &Path, dc: &Path) -> Result<PathBuf, String> {
     let new = pfx.join(format!("drive_c.casefold-new-{t}"));
     let old = pfx.join(format!("drive_c.no-casefold-{t}"));
     fs::create_dir(&new).map_err(|e| format!("could not create {}: {e}", new.display()))?;
-    if !util::set_casefold(&new) {
+    if let Err(why) = util::set_casefold(&new) {
         let _ = fs::remove_dir(&new);
-        return Err(
-            "could not turn casefold on for a new folder here. Nothing changed for this prefix."
-                .into(),
-        );
+        return Err(format!(
+            "could not turn casefold on for a new folder here ({why}). Nothing changed for this prefix."
+        ));
     }
     let sp = ui::spinner("copying");
     let status = Command::new("cp")
