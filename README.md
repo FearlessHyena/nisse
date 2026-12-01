@@ -25,6 +25,7 @@ and curl if Ludusavi's manifest isn't already on disk.
 ```sh
 nisse doctor
 nisse restore BACKUP [--only GAME...] [--saves-only] [--create-prefix [--proton DIR]] [--json] [--apply]
+nisse restore-drive DRIVE [--user NAME] [--path GAME=PATH] [same options as restore]
 nisse prefix create APPID --proton DIR [--move-existing]
 nisse prefix casefold (APPID... | --all) [--apply]
 ```
@@ -33,10 +34,14 @@ nisse prefix casefold (APPID... | --all) [--apply]
 with its Proton version, casefold status and leftover folders, and says which of them may be the only
 copy.
 
-`restore` and `prefix casefold` are dry runs unless you pass `--apply`. Nothing gets deleted:
+`restore-drive` copies saves straight from a mounted Windows drive: from the places in Ludusavi's
+manifest (for installed games) and from every `--path`. It only reads the drive; mount it read-only
+anyway. It doesn't read the Windows registry or Steam Auto-Cloud settings.
+
+`restore`, `restore-drive` and `prefix casefold` are dry runs unless you pass `--apply`. Nothing gets deleted:
 replaced files are renamed to `*.before-ludusavi`, replaced prefixes to
 `<appid>.before-umu-<time>`, and old `drive_c` folders to `drive_c.no-casefold-<time>`. The
-`prefix` commands and `restore --apply` refuse to run while Steam or a Windows program is open, and
+`prefix` commands and `--apply` refuse to run while Steam or a Windows program is open, and
 Ctrl+C rolls back an unfinished prefix. umu-run logs and registry saves (`registry/`) go to
 `~/.local/state/nisse/`.
 

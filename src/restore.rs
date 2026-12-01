@@ -2,6 +2,7 @@
 
 use crate::manifest::{Manifest, Ordered};
 use crate::steam::{Game, Steam};
+use crate::windrive::{self, Drive};
 use crate::{prefix, ui, util};
 use anyhow::{Context, Result, bail};
 use regex::Regex;
@@ -12,8 +13,16 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
+/// Where the saves come from.
+pub enum Source {
+    /// A Ludusavi backup folder.
+    Backup(PathBuf),
+    /// A mounted Windows drive (only read).
+    Drive(Drive),
+}
+
 pub struct Options {
-    pub backup: PathBuf,
+    pub source: Source,
     pub only: Vec<String>,
     pub saves_only: bool,
     pub apply: bool,
@@ -39,6 +48,23 @@ struct BackupEntry {
     name: Option<String>,
     files: Option<Ordered<IgnoredAny>>,
     children: Option<Vec<IgnoredAny>>,
+}
+
+impl Mapping {
+    /// A Windows drive looks like a backup whose "C:" is the drive's own top folder.
+    fn of_drive(name: String, files: Vec<String>) -> Mapping {
+        Mapping {
+            name: Some(name),
+            drives: Some(HashMap::from([(".".into(), "C:".into())])),
+            backups: vec![BackupEntry {
+                name: Some(".".into()),
+                files: Some(Ordered(
+                    files.into_iter().map(|f| (f, IgnoredAny)).collect(),
+                )),
+                children: None,
+            }],
+        }
+    }
 }
 
 /// Files Steam itself maintains inside userdata/<id>/<appid>/ - restoring Windows copies could confuse Steam Cloud.
@@ -276,9 +302,22 @@ pub fn run(o: Options) -> Result<i32> {
 
 /// Exit code and JSON summary.
 fn run_inner(o: Options) -> Result<(i32, String)> {
-    if !o.backup.is_dir() {
-        bail!("backup folder not found: {}", o.backup.display());
+    let from = match &o.source {
+        Source::Backup(p) => p.clone(),
+        Source::Drive(d) => std::path::absolute(&d.root).unwrap_or_else(|_| d.root.clone()),
+    };
+    let drive = match &o.source {
+        Source::Backup(_) => None,
+        Source::Drive(d) => Some(d),
+    };
+    if !from.is_dir() {
+        bail!(
+            "{} folder not found: {}",
+            if drive.is_some() { "drive" } else { "backup" },
+            from.display()
+        );
     }
+    let drive_user = drive.map(windrive::user).transpose()?;
     if o.apply && util::steam_running() {
         bail!(
             "Steam is running and may sync or change save files while they are copied. Quit Steam fully (Steam menu > Exit), then run again. Nothing changed.",
@@ -296,8 +335,22 @@ fn run_inner(o: Options) -> Result<(i32, String)> {
     let man = Manifest::load(&man_path)?;
     sp.finish_and_clear();
 
-    ui::title("restore");
-    ui::kv("Backup", util::tilde(&o.backup));
+    ui::title(if drive.is_some() {
+        "restore-drive"
+    } else {
+        "restore"
+    });
+    ui::kv(
+        if drive.is_some() {
+            "Windows drive"
+        } else {
+            "Backup"
+        },
+        util::tilde(&from),
+    );
+    if let Some(u) = &drive_user {
+        ui::kv("Windows user", u);
+    }
     ui::kv(
         "Manifest",
         format!(
@@ -354,33 +407,65 @@ fn run_inner(o: Options) -> Result<(i32, String)> {
     let mut todo: Vec<String> = Vec::new();
     let mut regs: Vec<(String, u64, PathBuf)> = Vec::new();
 
-    let mut entries: Vec<String> = fs::read_dir(&o.backup)
-        .with_context(|| format!("reading {}", o.backup.display()))?
-        .flatten()
-        .map(|e| e.file_name().to_string_lossy().into_owned())
-        .collect();
-    entries.sort();
+    if drive.is_some() && util::read_only(&from) == Some(false) {
+        println!();
+        ui::warn(
+            "the Windows drive is mounted writable. Nisse only reads it, but a read-only mount is safer: udisksctl mount -b DEVICE -o ro",
+        );
+    }
+    let entries: Vec<(String, Option<Mapping>)> = match drive {
+        Some(d) => {
+            let sp = ui::spinner("Looking for saves on the Windows drive");
+            let found = windrive::find(&man, &steam, d, &only);
+            sp.finish_and_clear();
+            found?
+                .into_iter()
+                .map(|(name, files)| (name.clone(), Some(Mapping::of_drive(name, files))))
+                .collect()
+        }
+        None => {
+            let mut names: Vec<String> = fs::read_dir(&from)
+                .with_context(|| format!("reading {}", from.display()))?
+                .flatten()
+                .map(|e| e.file_name().to_string_lossy().into_owned())
+                .collect();
+            names.sort();
+            names.into_iter().map(|n| (n, None)).collect()
+        }
+    };
+    if drive.is_some() && entries.is_empty() {
+        println!();
+        ui::info("no saves found on the Windows drive");
+    }
 
-    'games: for entry in entries {
+    'games: for (entry, mapping) in entries {
         if util::interrupted() {
             break;
         }
-        let gdir = o.backup.join(&entry);
-        let mp = gdir.join("mapping.yaml");
-        if !mp.is_file() {
-            continue;
-        }
-        let mapping: Mapping = match fs::read_to_string(&mp)
-            .map_err(anyhow::Error::from)
-            .and_then(|t| Ok(serde_norway::from_str(&t)?))
-        {
-            Ok(m) => m,
-            Err(e) => {
-                ui::section(&entry, "");
-                ui::fail(format!("cannot read mapping.yaml: {e}"));
-                totals.failed += 1;
-                todo.push(format!("{entry}: mapping.yaml could not be read"));
-                continue;
+        let gdir = match drive {
+            Some(_) => from.clone(),
+            None => from.join(&entry),
+        };
+        let mapping = match mapping {
+            Some(m) => m,
+            None => {
+                let mp = gdir.join("mapping.yaml");
+                if !mp.is_file() {
+                    continue;
+                }
+                match fs::read_to_string(&mp)
+                    .map_err(anyhow::Error::from)
+                    .and_then(|t| Ok(serde_norway::from_str::<Mapping>(&t)?))
+                {
+                    Ok(m) => m,
+                    Err(e) => {
+                        ui::section(&entry, "");
+                        ui::fail(format!("cannot read mapping.yaml: {e}"));
+                        totals.failed += 1;
+                        todo.push(format!("{entry}: mapping.yaml could not be read"));
+                        continue;
+                    }
+                }
             }
         };
         let name = mapping.name.clone().unwrap_or_else(|| entry.clone());
@@ -659,6 +744,9 @@ fn run_inner(o: Options) -> Result<(i32, String)> {
             ));
         }
         for regname in ["registry.reg", "registry.yaml"] {
+            if drive.is_some() {
+                break;
+            }
             let rp = gdir.join(&bname).join(regname);
             if rp.is_file() {
                 regs.push((name.clone(), appid, rp));
@@ -669,7 +757,12 @@ fn run_inner(o: Options) -> Result<(i32, String)> {
     for o in only.difference(&seen) {
         println!();
         ui::warn(format!(
-            "not in the backup: '{o}' (use the game name exactly as Ludusavi shows it)"
+            "{}: '{o}' (use the game name exactly as Ludusavi shows it)",
+            if drive.is_some() {
+                "no saves found on the drive"
+            } else {
+                "not in the backup"
+            }
         ));
     }
 
@@ -747,7 +840,12 @@ fn run_inner(o: Options) -> Result<(i32, String)> {
     if o.apply && totals.copied > 0 {
         println!("\n  {}", ui::bold("Before you delete anything"));
         println!(
-            "  Keep your Ludusavi backup until you've started each game once and seen its saves."
+            "  Keep your {} until you've started each game once and seen its saves.",
+            if drive.is_some() {
+                "Windows drive as it is"
+            } else {
+                "Ludusavi backup"
+            }
         );
         println!(
             "  If Steam asks which save to keep: \"Local\" is the one just restored. Compare both first - a newer date can hold less progress."

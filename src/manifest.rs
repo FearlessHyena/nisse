@@ -217,7 +217,10 @@ impl Manifest {
             .unwrap_or(&[])
     }
 
-    fn windows_rules<'a>(&'a self, name: &str) -> impl Iterator<Item = (&'a str, &'a Rule)> + 'a {
+    pub(crate) fn windows_rules<'a>(
+        &'a self,
+        name: &str,
+    ) -> impl Iterator<Item = (&'a str, &'a Rule)> + 'a {
         self.games
             .get(name)
             .into_iter()
@@ -350,7 +353,7 @@ impl Manifest {
     }
 }
 
-static PLACEHOLDER_HEAD: LazyLock<Regex> =
+pub(crate) static PLACEHOLDER_HEAD: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^(<[A-Za-z]+>)/(.+)$").unwrap());
 static PATTERN_PARTS: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"<[A-Za-z]+>|\*\*/|\*\*|\*|\?").unwrap());

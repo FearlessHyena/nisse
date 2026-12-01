@@ -11,3 +11,4 @@ pub mod restore;
 pub mod steam;
 pub mod ui;
 pub mod util;
+pub mod windrive;

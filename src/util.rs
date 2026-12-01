@@ -213,6 +213,16 @@ pub fn free_bytes(p: &Path) -> Option<u64> {
     (rc == 0).then(|| st.f_bavail as u64 * st.f_frsize as u64)
 }
 
+/// Is the filesystem holding `p` mounted read-only? None if that can't be found out.
+pub fn read_only(p: &Path) -> Option<bool> {
+    let c = cstr(p).ok()?;
+    // SAFETY: statvfs is a plain C struct of numbers, for which all zeros is a valid value.
+    let mut st: libc::statvfs = unsafe { std::mem::zeroed() };
+    // SAFETY: the path is NUL-terminated and `st` is a valid place for the result.
+    let rc = unsafe { libc::statvfs(c.as_ptr(), &mut st) };
+    (rc == 0).then_some(st.f_flag & libc::ST_RDONLY != 0)
+}
+
 pub fn human(bytes: u64) -> String {
     let units = ["B", "K", "M", "G", "T"];
     let mut v = bytes as f64;

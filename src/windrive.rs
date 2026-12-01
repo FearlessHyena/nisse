@@ -1,0 +1,335 @@
+//! Find saves on a mounted Windows drive, where the Ludusavi manifest says games keep them.
+//! Only reads.
+
+use crate::manifest::{Manifest, PLACEHOLDER_HEAD, rest_regex};
+use crate::restore::ci_path;
+use crate::steam::Steam;
+use crate::util;
+use anyhow::{Result, bail};
+use regex::Regex;
+use std::collections::{BTreeMap, BTreeSet};
+use std::fs;
+use std::path::{Path, PathBuf};
+
+pub struct Drive {
+    /// The mounted drive (the folder that has `Users` in it).
+    pub root: PathBuf,
+    /// Windows user folder; None = the only one there is.
+    pub user: Option<String>,
+    /// More places to look in: game name (as in the manifest) and path on the drive.
+    pub paths: Vec<(String, String)>,
+}
+
+/// Windows' own folders in `Users`.
+const NOT_USERS: &[&str] = &[
+    "public",
+    "default",
+    "default user",
+    "all users",
+    "defaultuser0",
+    "wdagutilityaccount",
+];
+
+/// Where Steam (or a library) usually is on a Windows drive.
+const STEAM_DIRS: &[&str] = &[
+    "Program Files (x86)/Steam",
+    "Program Files/Steam",
+    "Steam",
+    "SteamLibrary",
+    "Games/Steam",
+];
+
+/// The user folder to look in.
+pub fn user(d: &Drive) -> Result<String> {
+    let users = ci_path(&d.root.join("Users"));
+    let Ok(rd) = fs::read_dir(&users) else {
+        bail!(
+            "no readable Users folder in {} - give the folder where the Windows drive (C:) is mounted",
+            d.root.display()
+        );
+    };
+    let mut names: Vec<String> = rd
+        .flatten()
+        .filter(|e| e.file_type().is_ok_and(|t| t.is_dir()))
+        .map(|e| e.file_name().to_string_lossy().into_owned())
+        .filter(|n| !NOT_USERS.contains(&n.to_lowercase().as_str()))
+        .collect();
+    names.sort();
+    match &d.user {
+        Some(u) => match names.iter().find(|n| n.to_lowercase() == u.to_lowercase()) {
+            Some(n) => Ok(n.clone()),
+            None => bail!("no Windows user '{u}' there (found: {})", names.join(", ")),
+        },
+        None if names.len() == 1 => Ok(names.remove(0)),
+        None if names.is_empty() => bail!("no Windows user folder in {}", users.display()),
+        None => bail!(
+            "several Windows users there, choose one with --user: {}",
+            names.join(", ")
+        ),
+    }
+}
+
+/// Folders on the drive that a manifest placeholder can mean.
+fn bases(placeholder: &str, user: &str, installdir: &str) -> Vec<String> {
+    let home = |sub: &str| vec![format!("Users/{user}{sub}")];
+    match placeholder {
+        "<home>" => home(""),
+        "<winDocuments>" => [home("/Documents"), home("/OneDrive/Documents")].concat(),
+        "<winAppData>" => home("/AppData/Roaming"),
+        "<winLocalAppData>" => home("/AppData/Local"),
+        "<winLocalAppDataLow>" => home("/AppData/LocalLow"),
+        "<winPublic>" => vec!["Users/Public".into()],
+        "<winProgramData>" => vec!["ProgramData".into()],
+        "<root>" => STEAM_DIRS.iter().map(|s| s.to_string()).collect(),
+        "<base>" if !installdir.is_empty() => STEAM_DIRS
+            .iter()
+            .map(|s| format!("{s}/steamapps/common/{installdir}"))
+            .collect(),
+        _ => Vec::new(),
+    }
+}
+
+fn has_dotdot(p: &str) -> bool {
+    p.split(['/', '\\']).any(|part| part == "..")
+}
+
+/// Is `p` really on the drive, also when links on the way are followed?
+fn on_drive(root: &Path, p: &Path) -> bool {
+    match (fs::canonicalize(root), fs::canonicalize(p)) {
+        (Ok(r), Ok(p)) => p.starts_with(r),
+        _ => false,
+    }
+}
+
+/// Files below `dir` (or `dir` itself), with paths relative to the drive. Links and Windows
+/// junctions are not followed. `wanted` decides about a path by its parts below `dir`:
+/// Some(true) = take it and everything below, Some(false) = look further down, None = leave it.
+fn walk(
+    root: &Path,
+    path: &Path,
+    below: &str,
+    wanted: &dyn Fn(&str) -> Option<bool>,
+    out: &mut BTreeSet<String>,
+) {
+    if util::interrupted() {
+        return;
+    }
+    let Ok(meta) = path.symlink_metadata() else {
+        return;
+    };
+    let Some(take) = wanted(below) else { return };
+    if meta.is_file() {
+        if take && let Ok(rel) = path.strip_prefix(root) {
+            // a name that isn't valid text couldn't be found again
+            if let Some(rel) = rel.to_str() {
+                out.insert(rel.to_string());
+            }
+        }
+    } else if meta.is_dir() {
+        for e in fs::read_dir(path).into_iter().flatten().flatten() {
+            let name = e.file_name().to_string_lossy().into_owned();
+            let sub = if below.is_empty() {
+                name
+            } else {
+                format!("{below}/{name}")
+            };
+            let everything = |_: &str| Some(true);
+            if take {
+                walk(root, &e.path(), &sub, &everything, out);
+            } else {
+                walk(root, &e.path(), &sub, wanted, out);
+            }
+        }
+    }
+}
+
+/// Files that one manifest rule (`rest` is the part after the placeholder) means below `base`.
+fn expand(root: &Path, base: &str, rest: &str, installdir: &str, out: &mut BTreeSet<String>) {
+    if has_dotdot(rest) || has_dotdot(base) {
+        return;
+    }
+    let Some(re) =
+        rest_regex(rest, installdir).and_then(|rx| Regex::new(&format!("(?i)^(?:{rx})$")).ok())
+    else {
+        return;
+    };
+    let parts: Vec<&str> = rest.split('/').filter(|p| !p.is_empty()).collect();
+    let fixed = parts
+        .iter()
+        .take_while(|p| !p.contains(['*', '?', '<']))
+        .count();
+    let start = parts[..fixed].join("/");
+    let dir = ci_path(&root.join(base).join(&start));
+    if !on_drive(root, &dir) {
+        return;
+    }
+    let any_depth = rest.contains("**");
+    let depth = parts.len();
+    let wanted = move |below: &str| {
+        let full = match (start.is_empty(), below.is_empty()) {
+            (true, _) => below.to_string(),
+            (_, true) => start.clone(),
+            _ => format!("{start}/{below}"),
+        };
+        let n = full.split('/').filter(|p| !p.is_empty()).count();
+        if n > 0 && re.is_match(&full) {
+            Some(true)
+        } else if any_depth || n < depth {
+            Some(false)
+        } else {
+            None
+        }
+    };
+    walk(root, &dir, "", &wanted, out);
+}
+
+/// Games (manifest names) with the files found, as Windows paths ("C:/Users/..."). Only games
+/// installed on Linux, or named in `only` (lower case).
+pub fn find(
+    man: &Manifest,
+    steam: &Steam,
+    d: &Drive,
+    only: &BTreeSet<String>,
+) -> Result<Vec<(String, Vec<String>)>> {
+    let user = user(d)?;
+    let root = ci_path(&d.root);
+    let mut found: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+    for (name, g) in &man.games {
+        let installed = g.steam_ids.iter().find_map(|id| steam.games.get(id));
+        let wanted = if only.is_empty() {
+            installed.is_some()
+        } else {
+            only.contains(&name.to_lowercase())
+        };
+        if !wanted {
+            continue;
+        }
+        let installdir = installed.map(|g| g.installdir.as_str()).unwrap_or_default();
+        let mut files = BTreeSet::new();
+        for (pattern, _) in man.windows_rules(name) {
+            let Some(c) = PLACEHOLDER_HEAD.captures(pattern) else {
+                continue;
+            };
+            for base in bases(&c[1], &user, installdir) {
+                expand(&root, &base, &c[2], installdir, &mut files);
+            }
+        }
+        if !files.is_empty() {
+            found.insert(name.clone(), files);
+        }
+    }
+    for (game, path) in &d.paths {
+        let Some(name) = man
+            .games
+            .keys()
+            .find(|n| n.to_lowercase() == game.to_lowercase())
+        else {
+            bail!("--path: no game '{game}' in the Ludusavi manifest");
+        };
+        if !only.is_empty() && !only.contains(&name.to_lowercase()) {
+            continue;
+        }
+        let p = path.replace('\\', "/");
+        let p = p
+            .strip_prefix("C:/")
+            .or(p.strip_prefix("c:/"))
+            .unwrap_or(&p);
+        if has_dotdot(p) || p.is_empty() || p.starts_with('/') {
+            bail!("--path: '{path}' is not a path on the Windows drive, like C:/Users/NAME/...");
+        }
+        let place = ci_path(&root.join(p));
+        if place.symlink_metadata().is_err() {
+            bail!("--path: nothing at {}", place.display());
+        }
+        if !on_drive(&root, &place) {
+            bail!("--path: {} leads off the drive", place.display());
+        }
+        walk(
+            &root,
+            &place,
+            "",
+            &|_| Some(true),
+            found.entry(name.clone()).or_default(),
+        );
+    }
+    Ok(found
+        .into_iter()
+        .filter(|(_, files)| !files.is_empty())
+        .map(|(n, files)| {
+            let files = files.into_iter().map(|f| format!("C:/{f}")).collect();
+            (n, files)
+        })
+        .collect())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn put(root: &Path, p: &str) {
+        let p = root.join(p);
+        fs::create_dir_all(p.parent().unwrap()).unwrap();
+        fs::write(p, "x").unwrap();
+    }
+
+    fn expanded(root: &Path, base: &str, rest: &str) -> Vec<String> {
+        let mut out = BTreeSet::new();
+        expand(root, base, rest, "", &mut out);
+        out.into_iter().collect()
+    }
+
+    #[test]
+    fn expands_rules() {
+        let t = tempfile::tempdir().unwrap();
+        let r = t.path();
+        for p in [
+            "b/Game/s1.sav",
+            "b/Game/s2.SAV",
+            "b/Game/x.ini",
+            "b/Game/sub/deep/s3.sav",
+            "b/Other/s.sav",
+        ] {
+            put(r, p);
+        }
+        std::os::unix::fs::symlink(r.join("b/Other"), r.join("b/Game/link")).unwrap();
+        assert_eq!(expanded(r, "b", "game/s1.sav"), ["b/Game/s1.sav"]);
+        assert_eq!(
+            expanded(r, "b", "Game/*.sav"),
+            ["b/Game/s1.sav", "b/Game/s2.SAV"]
+        );
+        assert_eq!(expanded(r, "b", "Game/sub"), ["b/Game/sub/deep/s3.sav"]);
+        assert_eq!(expanded(r, "b", "*/sub"), ["b/Game/sub/deep/s3.sav"]);
+        assert_eq!(
+            expanded(r, "b", "Game").len(),
+            4,
+            "the link is not followed"
+        );
+        assert_eq!(expanded(r, "b", "Game/**/*.sav").len(), 3);
+        assert!(expanded(r, "b", "../b/Game").is_empty());
+        assert!(expanded(r, "b", "Missing").is_empty());
+        // a link in the middle of the path that leads off the drive
+        let other = tempfile::tempdir().unwrap();
+        put(other.path(), "Game/s.sav");
+        std::os::unix::fs::symlink(other.path(), r.join("out")).unwrap();
+        assert!(expanded(r, "out", "Game/s.sav").is_empty());
+    }
+
+    #[test]
+    fn picks_the_user() {
+        let t = tempfile::tempdir().unwrap();
+        let d = |user: Option<&str>| Drive {
+            root: t.path().into(),
+            user: user.map(Into::into),
+            paths: Vec::new(),
+        };
+        assert!(user(&d(None)).is_err(), "no Users folder");
+        for u in ["Public", "Default", "alex"] {
+            fs::create_dir_all(t.path().join("Users").join(u)).unwrap();
+        }
+        assert_eq!(user(&d(None)).unwrap(), "alex");
+        fs::create_dir_all(t.path().join("Users/Robin")).unwrap();
+        assert!(user(&d(None)).is_err(), "must choose");
+        assert_eq!(user(&d(Some("robin"))).unwrap(), "Robin");
+        assert!(user(&d(Some("public"))).is_err());
+    }
+}

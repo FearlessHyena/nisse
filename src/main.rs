@@ -2,7 +2,7 @@
 //! All the work happens in the library (src/lib.rs), so a GUI such as Heinzel can reuse it.
 
 use clap::{Parser, Subcommand};
-use nisse::{doctor, prefix, restore, ui, util};
+use nisse::{doctor, prefix, restore, ui, util, windrive};
 use std::path::PathBuf;
 
 #[derive(Parser)]
@@ -24,6 +24,44 @@ enum Cmd {
     Restore {
         /// Ludusavi backup folder (default "simple" format)
         backup: PathBuf,
+        /// Only these games (names as Ludusavi shows them, any case)
+        #[arg(long, num_args = 1..)]
+        only: Vec<String>,
+        /// Skip files Ludusavi tags as settings (unless the game has no save-tagged files)
+        #[arg(long)]
+        saves_only: bool,
+        /// Really copy (without it: dry run)
+        #[arg(long)]
+        apply: bool,
+        /// Create missing prefixes first (Steam must be closed)
+        #[arg(long)]
+        create_prefix: bool,
+        /// Proton folder for --create-prefix when a game has no Proton forced in Steam
+        #[arg(long, value_name = "DIR")]
+        proton: Option<PathBuf>,
+        /// Ludusavi manifest.yaml (default: Ludusavi's own copy)
+        #[arg(long, value_name = "FILE")]
+        manifest: Option<PathBuf>,
+        /// Show full paths and identical files too
+        #[arg(short, long)]
+        verbose: bool,
+        /// Print only a summary as JSON (errors go to stderr; the exit code stays the same)
+        #[arg(long, conflicts_with = "verbose")]
+        json: bool,
+    },
+    /// Copy saves from a mounted Windows drive (only read) into the games' Proton prefixes
+    #[command(
+        after_help = "Looks where the Ludusavi manifest says installed games keep their saves, and in every --path.\nMount the drive read-only first, e.g.: udisksctl mount -b /dev/disk/by-label/LABEL -o ro\nExample: restore-drive /run/media/alex/Windows --only \"Abzû\" --path \"Abzû=C:/Users/alex/Saves\""
+    )]
+    RestoreDrive {
+        /// Where the Windows drive (C:) is mounted
+        drive: PathBuf,
+        /// Windows user folder, if there are several
+        #[arg(long, value_name = "NAME")]
+        user: Option<String>,
+        /// Look in this place too (can be given several times)
+        #[arg(long, value_name = "GAME=PATH", value_parser = game_path)]
+        path: Vec<(String, String)>,
         /// Only these games (names as Ludusavi shows them, any case)
         #[arg(long, num_args = 1..)]
         only: Vec<String>,
@@ -82,6 +120,13 @@ enum PrefixCmd {
     },
 }
 
+fn game_path(s: &str) -> Result<(String, String), String> {
+    match s.split_once('=') {
+        Some((g, p)) if !g.is_empty() && !p.is_empty() => Ok((g.into(), p.into())),
+        _ => Err("use GAME=PATH".into()),
+    }
+}
+
 fn main() {
     let cli = Cli::parse();
     if cli.no_color {
@@ -107,7 +152,40 @@ fn main() {
             }
             let proton = proton.map(|p| std::path::absolute(&p).unwrap_or(p));
             restore::run(restore::Options {
-                backup,
+                source: restore::Source::Backup(backup),
+                only,
+                saves_only,
+                apply,
+                create_prefix,
+                proton,
+                manifest,
+                verbose,
+                json,
+            })
+        }
+        Cmd::RestoreDrive {
+            drive,
+            user,
+            path,
+            only,
+            saves_only,
+            apply,
+            create_prefix,
+            proton,
+            manifest,
+            verbose,
+            json,
+        } => {
+            if (apply || create_prefix) && util::is_root() {
+                ui::stop("run as your normal user, not with sudo. Nothing changed.");
+            }
+            let proton = proton.map(|p| std::path::absolute(&p).unwrap_or(p));
+            restore::run(restore::Options {
+                source: restore::Source::Drive(windrive::Drive {
+                    root: std::path::absolute(&drive).unwrap_or(drive),
+                    user,
+                    paths: path,
+                }),
                 only,
                 saves_only,
                 apply,

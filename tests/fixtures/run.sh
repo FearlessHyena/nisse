@@ -344,6 +344,37 @@ check "summary table lines up in color" "[[ \$(sed 's/\x1b\[[0-9;]*m//g' $W/out 
 rsetup; "$BIN" restore "$W/bk" --manifest "$W/manifest.yaml" --json > "$W/out" 2> "$W/err"; rc=$?
 check "--json: stdout is only the JSON summary" "[[ $rc == 0 && \$(wc -l < $W/out) == 1 ]] && python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d[\"version\"]==1 and not d[\"applied\"] and d[\"copied\"]>0 and d[\"todo\"]' $W/out"
 
+# ================= restore-drive =================
+section "restore-drive"
+dsetup() {
+  rsetup; WD="$W/win drive"; rm -rf "$WD"; mkdir -p "$WD/Users/Public" "$WD/Users/Default" "$WD/Windows"
+  local a="$WD/Users/alex/AppData"; mkdir -p "$a/Roaming/OOAM" "$a/Roaming/GRANDIA1/Saves/0" "$a/Local/Hidden" "$WD/Users/alex/OneDrive/Documents/My Games/Sherlock Holmes - Crimes and Punishments/SH7Game"
+  echo drv > "$a/Roaming/OOAM/s.sav"; echo g > "$a/Roaming/GRANDIA1/Saves/0/S00"; echo c > "$a/Roaming/GRANDIA1/config.ini"; echo h > "$a/Local/Hidden/h.sav"; echo sh > "$WD/Users/alex/OneDrive/Documents/My Games/Sherlock Holmes - Crimes and Punishments/SH7Game/1.sav"
+  mkdir -p "$WD/Program Files (x86)/Steam/userdata/123456789/787480/remote"; echo pw > "$WD/Program Files (x86)/Steam/userdata/123456789/787480/remote/systemdata"
+}
+RD() { "$BIN" restore-drive "$WD" --manifest "$W/manifest.yaml" "$@" > "$W/out" 2>&1; }
+drive_sum() { (cd "$WD" && find . -printf '%p|%s|%T@|%m\n' | sort | md5sum); }
+dsetup; b=$(drive_sum); RD; rc=$?
+check "dry run: exit 0, finds saves, changes nothing" "[[ $rc == 0 && \$(cat $OO/s.sav) == old ]] && grep -q 'OOAM/s.sav' $W/out && grep -q 'Windows user.*alex' $W/out"
+dsetup; b=$(drive_sum); RD --saves-only --apply; rc=$?
+check "apply: saves copied, old one kept, settings skipped" "[[ $rc == 0 && \$(cat $OO/s.sav) == drv && \$(cat $OO/s.sav.before-ludusavi) == old ]] && grep -q 'config.ini.*settings file' $W/out"
+check "  ... Documents in OneDrive and Steam userdata found" "[[ -f '$C/241260/pfx/$U/Documents/my games/Sherlock Holmes - Crimes and Punishments/SH7Game/1.sav' && -f $ST/userdata/123456789/787480/remote/systemdata ]]"
+check "  ... Windows drive unchanged" "[[ '$b' == \"\$(drive_sum)\" ]]"
+RD --saves-only --apply
+check "  ... second run copies nothing" "grep -E '^ +│ 0 +┆ [1-9]' $W/out >/dev/null"
+dsetup; RD --only "Of Orcs And Men" --path 'of orcs and men=C:\Users\alex\AppData\Local\Hidden' --apply; rc=$?
+check "--path: files from there are copied to the same place in the prefix" "[[ $rc == 0 && -f $C/216910/pfx/$U/AppData/Local/Hidden/h.sav ]]"
+dsetup; RD --path 'Of Orcs And Men=../x' --apply; rc=$?
+check "--path that leaves the drive is refused" "[[ $rc == 1 && \$(cat $OO/s.sav) == old ]] && grep -q 'not a path on the Windows drive' $W/out"
+dsetup; mkdir "$WD/Users/Robin"; RD; rc=$?
+check "several Windows users: asks for --user" "[[ $rc == 1 ]] && grep -q -- '--user: Robin, alex' $W/out"
+RD --user ALEX; rc=$?
+check "  ... --user in any case works" "[[ $rc == 0 ]] && grep -q 'OOAM/s.sav' $W/out"
+"$BIN" restore-drive "$W/bk" --manifest "$W/manifest.yaml" > "$W/out" 2>&1; rc=$?
+check "not a Windows drive: says so" "[[ $rc == 1 ]] && grep -q 'no readable Users folder' $W/out"
+dsetup; rm -rf "$WD/Users/alex/AppData/Roaming/OOAM"; mkdir -p "$W/elsewhere"; echo x > "$W/elsewhere/s.sav"; ln -s "$W/elsewhere" "$WD/Users/alex/AppData/Roaming/OOAM"; RD --only "Of Orcs And Men"
+check "links on the drive are not followed" "grep -q 'no saves found on the drive' $W/out"
+
 # ================= doctor =================
 section "doctor"
 setup; mkdir -p "$C/210970.before-umu-20261028-003746/pfx"; "$BIN" doctor > "$W/out" 2>&1; rc=$?
