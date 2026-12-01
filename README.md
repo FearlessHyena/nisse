@@ -24,7 +24,7 @@ and curl if Ludusavi's manifest isn't already on disk.
 
 ```sh
 nisse doctor
-nisse restore BACKUP [--only GAME...] [--saves-only] [--create-prefix [--proton DIR]] [--apply]
+nisse restore BACKUP [--only GAME...] [--saves-only] [--create-prefix [--proton DIR]] [--json] [--apply]
 nisse prefix create APPID --proton DIR [--move-existing]
 nisse prefix casefold (APPID... | --all) [--apply]
 ```

@@ -341,6 +341,9 @@ check "after copying: hint to keep the backup and compare Steam Cloud saves" "gr
 rsetup; env -u NO_COLOR TERM=xterm-256color script -qec "stty cols 80 rows 40; '$BIN' restore '$W/bk' --manifest '$W/manifest.yaml'" /dev/null > "$W/out"
 check "summary table lines up in color" "[[ \$(sed 's/\x1b\[[0-9;]*m//g' $W/out | tr -d '\r' | grep '[│╭╰╞]' | python3 -c 'import sys; print(len({len(l) for l in sys.stdin.buffer.read().decode().splitlines()}))') == 1 ]]"
 
+rsetup; "$BIN" restore "$W/bk" --manifest "$W/manifest.yaml" --json > "$W/out" 2> "$W/err"; rc=$?
+check "--json: stdout is only the JSON summary" "[[ $rc == 0 && \$(wc -l < $W/out) == 1 ]] && python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d[\"version\"]==1 and not d[\"applied\"] and d[\"copied\"]>0 and d[\"todo\"]' $W/out"
+
 # ================= doctor =================
 section "doctor"
 setup; mkdir -p "$C/210970.before-umu-20261028-003746/pfx"; "$BIN" doctor > "$W/out" 2>&1; rc=$?

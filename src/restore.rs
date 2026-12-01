@@ -21,6 +21,8 @@ pub struct Options {
     pub proton: Option<PathBuf>,
     pub manifest: Option<PathBuf>,
     pub verbose: bool,
+    /// Print only a JSON summary.
+    pub json: bool,
 }
 
 #[derive(Deserialize, Default)]
@@ -213,7 +215,56 @@ fn short_dst(
     util::tilde(dst)
 }
 
+/// A string as JSON.
+fn json_str(s: &str) -> String {
+    let mut out = String::from("\"");
+    for c in s.chars() {
+        match c {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            c if c.is_control() => out.push_str(&format!("\\u{:04x}", c as u32)),
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
+/// The `--json` summary. "version" goes up if a field changes its meaning or disappears.
+fn json_summary(
+    apply: bool,
+    interrupted: bool,
+    t: &Totals,
+    todo: &[String],
+    regs: &[(String, u64, PathBuf)],
+) -> String {
+    let todo: Vec<String> = todo.iter().map(|s| json_str(s)).collect();
+    let regs: Vec<String> = regs
+        .iter()
+        .map(|(name, appid, p)| {
+            format!(
+                "{{\"game\":{},\"appid\":{appid},\"file\":{}}}",
+                json_str(name),
+                json_str(&p.to_string_lossy())
+            )
+        })
+        .collect();
+    format!(
+        "{{\"version\":1,\"applied\":{apply},\"interrupted\":{interrupted},\"copied\":{},\"identical\":{},\"old_kept\":{},\"skipped\":{},\"settings_skipped\":{},\"steam_records\":{},\"failed\":{},\"todo\":[{}],\"registry\":[{}]}}",
+        t.copied,
+        t.same,
+        t.kept_old,
+        t.skipped,
+        t.settings,
+        t.steam_own,
+        t.failed,
+        todo.join(","),
+        regs.join(",")
+    )
+}
+
 pub fn run(o: Options) -> Result<i32> {
+    crate::print::QUIET.store(o.json, std::sync::atomic::Ordering::Relaxed);
     if !o.backup.is_dir() {
         ui::stop(format!("backup folder not found: {}", o.backup.display()));
     }
@@ -699,6 +750,11 @@ pub fn run(o: Options) -> Result<i32> {
         );
     }
     println!();
+    if o.json {
+        use std::io::Write as _;
+        let json = json_summary(o.apply, util::interrupted(), &totals, &todo, &regs);
+        let _ = std::writeln!(std::io::stdout(), "{json}");
+    }
     Ok(if util::interrupted() {
         130
     } else {
@@ -913,6 +969,20 @@ mod tests {
         assert!(apply_copy(&src, &folder).is_err());
         assert!(folder.is_dir());
         assert_eq!(fs::read_dir(d.path()).unwrap().count(), 3);
+    }
+
+    #[test]
+    fn json_is_escaped() {
+        assert_eq!(json_str("a\"b\\c\nü"), r#""a\"b\\c\u000aü""#);
+        let t = Totals {
+            copied: 2,
+            ..Default::default()
+        };
+        let regs = [("A".to_string(), 1, PathBuf::from("/r.reg"))];
+        assert_eq!(
+            json_summary(true, false, &t, &["x".into()], &regs),
+            r#"{"version":1,"applied":true,"interrupted":false,"copied":2,"identical":0,"old_kept":0,"skipped":0,"settings_skipped":0,"steam_records":0,"failed":0,"todo":["x"],"registry":[{"game":"A","appid":1,"file":"/r.reg"}]}"#
+        );
     }
 
     #[test]

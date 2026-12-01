@@ -45,6 +45,9 @@ enum Cmd {
         /// Show full paths and identical files too
         #[arg(short, long)]
         verbose: bool,
+        /// Print only a summary as JSON (errors go to stderr; the exit code stays the same)
+        #[arg(long, conflicts_with = "verbose")]
+        json: bool,
     },
     /// Create or repair Proton prefixes
     #[command(subcommand)]
@@ -96,6 +99,7 @@ fn main() {
             proton,
             manifest,
             verbose,
+            json,
         } => {
             // files copied as root would belong to root, and the game couldn't save
             if (apply || create_prefix) && util::is_root() {
@@ -111,6 +115,7 @@ fn main() {
                 proton,
                 manifest,
                 verbose,
+                json,
             })
         }
         Cmd::Prefix(PrefixCmd::Create {
