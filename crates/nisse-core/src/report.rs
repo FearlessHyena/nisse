@@ -25,6 +25,29 @@ pub enum Tone {
     Good,
     Caution,
     Faint,
+    Strong,
+}
+
+/// How the texts of a list belong together.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Join {
+    Lines,
+    /// Side by side.
+    Parts,
+    /// A problem, then its cause.
+    Causes,
+    Sentences,
+}
+
+impl Join {
+    fn separator(self) -> &'static str {
+        match self {
+            Join::Lines => "\n",
+            Join::Parts => " ",
+            Join::Causes => ": ",
+            Join::Sentences => ". ",
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -34,42 +57,81 @@ pub enum Content {
     Msg(Msg),
     /// Names, paths, numbers; also texts that aren't in `Msg` yet.
     Raw(String),
-    /// Several texts, one per line.
-    Lines(Vec<Text>),
+    /// Several texts next to or below each other.
+    List(Join, Vec<Text>),
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Text {
     pub content: Content,
     pub tone: Tone,
+    /// Values of the message that stand out, by name.
+    pub marks: Vec<(&'static str, Tone)>,
+}
+
+impl Tone {
+    fn paint(self, s: String) -> String {
+        let s = console::style(s);
+        match self {
+            Tone::Normal => return s.to_string(),
+            Tone::Good => s.green(),
+            Tone::Caution => s.yellow(),
+            Tone::Faint => s.dim(),
+            Tone::Strong => s.bold(),
+        }
+        .to_string()
+    }
 }
 
 impl Text {
+    fn new(content: Content) -> Text {
+        Text {
+            content,
+            tone: Tone::Normal,
+            marks: Vec::new(),
+        }
+    }
+
+    pub fn list(join: Join, texts: Vec<Text>) -> Text {
+        Text::new(Content::List(join, texts))
+    }
+
     pub fn tone(self, tone: Tone) -> Text {
         Text { tone, ..self }
     }
 
+    /// Let one value of the message stand out.
+    pub fn mark(mut self, value: &'static str, tone: Tone) -> Text {
+        self.marks.push((value, tone));
+        self
+    }
+
     /// Without color codes that came in with a raw text.
     fn clean(self) -> Text {
-        match self.content {
-            Content::Raw(s) => Text {
-                content: Content::Raw(plain(s)),
-                tone: self.tone,
-            },
-            _ => self,
-        }
+        let content = match self.content {
+            Content::Raw(s) => Content::Raw(plain(s)),
+            Content::List(j, l) => Content::List(j, l.into_iter().map(Text::clean).collect()),
+            c => c,
+        };
+        Text { content, ..self }
     }
 
     /// For the terminal, with color.
     pub(crate) fn styled(&self) -> String {
-        let s = console::style(self.to_string());
-        match self.tone {
-            Tone::Normal => return self.to_string(),
-            Tone::Good => s.green(),
-            Tone::Caution => s.yellow(),
-            Tone::Faint => s.dim(),
-        }
-        .to_string()
+        let s = match &self.content {
+            Content::Msg(m) if !self.marks.is_empty() => m.render_with(m.english(), |name, v| {
+                match self.marks.iter().find(|(n, _)| *n == name) {
+                    Some((_, tone)) => tone.paint(v),
+                    None => v,
+                }
+            }),
+            Content::List(j, l) => {
+                let l: Vec<String> = l.iter().map(Text::styled).collect();
+                l.join(j.separator())
+            }
+            _ => self.to_string(),
+        };
+        self.tone.paint(s)
     }
 }
 
@@ -79,9 +141,9 @@ impl std::fmt::Display for Text {
             // pad: also with a width, as for the labels of the header block
             Content::Msg(m) => f.pad(&m.to_string()),
             Content::Raw(s) => f.pad(s),
-            Content::Lines(l) => {
-                let lines: Vec<String> = l.iter().map(Text::to_string).collect();
-                f.pad(&lines.join("\n"))
+            Content::List(j, l) => {
+                let l: Vec<String> = l.iter().map(Text::to_string).collect();
+                f.pad(&l.join(j.separator()))
             }
         }
     }
@@ -89,18 +151,12 @@ impl std::fmt::Display for Text {
 
 impl From<Msg> for Text {
     fn from(m: Msg) -> Text {
-        Text {
-            content: Content::Msg(m),
-            tone: Tone::Normal,
-        }
+        Text::new(Content::Msg(m))
     }
 }
 impl From<String> for Text {
     fn from(s: String) -> Text {
-        Text {
-            content: Content::Raw(s),
-            tone: Tone::Normal,
-        }
+        Text::new(Content::Raw(s))
     }
 }
 impl From<&String> for Text {
@@ -118,12 +174,24 @@ impl From<usize> for Text {
         n.to_string().into()
     }
 }
+/// The problem as a message (if it is one), then the causes, e.g. the system's reason.
+impl From<&anyhow::Error> for Text {
+    fn from(e: &anyhow::Error) -> Text {
+        let mut parts: Vec<Text> = e.chain().map(|c| c.to_string().into()).collect();
+        if let Some(m) = e.downcast_ref::<Msg>()
+            && m.to_string() == e.to_string()
+        {
+            parts[0] = m.clone().into();
+        }
+        match parts.len() {
+            1 => parts.remove(0),
+            _ => Text::list(Join::Causes, parts),
+        }
+    }
+}
 impl From<Vec<Msg>> for Text {
     fn from(l: Vec<Msg>) -> Text {
-        Text {
-            content: Content::Lines(l.into_iter().map(Text::from).collect()),
-            tone: Tone::Normal,
-        }
+        Text::list(Join::Lines, l.into_iter().map(Text::from).collect())
     }
 }
 
@@ -151,7 +219,7 @@ pub enum Event {
     /// Header row and the rows below it.
     Table(Vec<Vec<Text>>),
     /// Any other text.
-    Text(String),
+    Text(Text),
     /// Something slow starts; it ends with `Idle`.
     Busy(Text),
     /// How far something with a known size is, in bytes; ends with `Idle`.
@@ -215,7 +283,7 @@ pub(crate) fn plain(text: impl std::fmt::Display) -> String {
 
 /// One line of free text (the crate's `println!`).
 pub(crate) fn line(text: &str) {
-    let sent = send(|| Event::Text(plain(text).trim().to_string()));
+    let sent = send(|| Event::Text(plain(text).trim().into()));
     if !sent {
         use std::io::Write as _;
         let _ = std::writeln!(std::io::stdout(), "{text}");
@@ -262,7 +330,7 @@ mod tests {
                     level: Level::Warning,
                     text: "w color".into()
                 },
-                Event::Text(s("free 1")),
+                Event::Text("free 1".into()),
                 Event::Busy("slow".into()),
                 Event::Idle,
                 Event::Table(vec![
@@ -272,6 +340,26 @@ mod tests {
             ]
         );
         assert!(!send(|| Event::Idle), "the reporter is gone afterwards");
+    }
+
+    #[test]
+    fn errors_keep_their_message_and_cause() {
+        use anyhow::Context;
+        let m = Msg::NoPrefixes;
+        let e = Err::<(), _>(std::io::Error::other("disk full"))
+            .context(m.clone())
+            .unwrap_err();
+        let t = Text::from(&e);
+        assert_eq!(t.to_string(), format!("{e:#}"));
+        let Content::List(Join::Causes, parts) = t.content else {
+            panic!()
+        };
+        assert_eq!(parts[0].content, Content::Msg(m.clone()));
+        assert_eq!(Text::from(&anyhow::Error::from(m.clone())), m.into());
+        assert_eq!(
+            Text::from(&anyhow::anyhow!("other")).content,
+            Content::Raw("other".into())
+        );
     }
 
     #[test]

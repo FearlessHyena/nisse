@@ -2,6 +2,7 @@
 //! Only reads.
 
 use crate::manifest::{Manifest, PLACEHOLDER_HEAD, rest_regex};
+use crate::msg::Msg;
 use crate::restore::ci_path;
 use crate::steam::Steam;
 use crate::util;
@@ -43,10 +44,9 @@ const STEAM_DIRS: &[&str] = &[
 pub fn user(d: &Drive) -> Result<String> {
     let users = ci_path(&d.root.join("Users"));
     let Ok(rd) = fs::read_dir(&users) else {
-        bail!(
-            "no readable Users folder in {} - give the folder where the Windows drive (C:) is mounted",
-            d.root.display()
-        );
+        bail!(Msg::WindowsNoUsersFolder {
+            folder: d.root.as_path().into()
+        });
     };
     let mut names: Vec<String> = rd
         .flatten()
@@ -58,14 +58,18 @@ pub fn user(d: &Drive) -> Result<String> {
     match &d.user {
         Some(u) => match names.iter().find(|n| n.to_lowercase() == u.to_lowercase()) {
             Some(n) => Ok(n.clone()),
-            None => bail!("no Windows user '{u}' there (found: {})", names.join(", ")),
+            None => bail!(Msg::WindowsNoSuchUser {
+                user: u.clone(),
+                found: names.join(", ")
+            }),
         },
         None if names.len() == 1 => Ok(names.remove(0)),
-        None if names.is_empty() => bail!("no Windows user folder in {}", users.display()),
-        None => bail!(
-            "several Windows users there, choose one with --user: {}",
-            names.join(", ")
-        ),
+        None if names.is_empty() => bail!(Msg::WindowsNoUser {
+            folder: users.as_path().into()
+        }),
+        None => bail!(Msg::WindowsSeveralUsers {
+            users: names.join(", ")
+        }),
     }
 }
 
@@ -224,7 +228,7 @@ pub fn find(
             .keys()
             .find(|n| n.to_lowercase() == game.to_lowercase())
         else {
-            bail!("--path: no game '{game}' in the Ludusavi manifest");
+            bail!(Msg::PathUnknownGame { game: game.clone() });
         };
         if !only.is_empty() && !only.contains(&name.to_lowercase()) {
             continue;
@@ -235,14 +239,18 @@ pub fn find(
             .or(p.strip_prefix("c:/"))
             .unwrap_or(&p);
         if has_dotdot(p) || p.is_empty() || p.starts_with('/') {
-            bail!("--path: '{path}' is not a path on the Windows drive, like C:/Users/NAME/...");
+            bail!(Msg::PathNotOnDrive { path: path.clone() });
         }
         let place = ci_path(&root.join(p));
         if place.symlink_metadata().is_err() {
-            bail!("--path: nothing at {}", place.display());
+            bail!(Msg::PathNothingThere {
+                path: place.as_path().into()
+            });
         }
         if !on_drive(&root, &place) {
-            bail!("--path: {} leads off the drive", place.display());
+            bail!(Msg::PathLeadsOff {
+                path: place.as_path().into()
+            });
         }
         walk(
             &root,

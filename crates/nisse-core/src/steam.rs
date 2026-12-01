@@ -1,5 +1,6 @@
 //! Steam side: root folder, libraries, installed games, prefixes, compatibility tools.
 
+use crate::msg::Msg;
 use crate::util;
 use anyhow::{Result, bail};
 use regex::Regex;
@@ -45,10 +46,9 @@ impl Steam {
             .find(|r| r.join("steamapps/libraryfolders.vdf").is_file())
         else {
             let tried: Vec<String> = candidates.iter().map(|c| util::tilde(c)).collect();
-            bail!(
-                "Steam not found (no steamapps/libraryfolders.vdf in {})",
-                tried.join(", ")
-            );
+            bail!(Msg::SteamNotFound {
+                places: tried.join(", ")
+            });
         };
         let mut steam = Steam::at(root);
         // Also searched for custom tools: $STEAM_EXTRA_COMPAT_TOOLS_PATHS (colon-separated, set

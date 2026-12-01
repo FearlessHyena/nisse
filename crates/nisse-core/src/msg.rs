@@ -16,6 +16,21 @@ pub struct Place(pub PathBuf);
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct FullPath(pub PathBuf);
 
+/// A size in bytes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Bytes(pub u64);
+
+impl fmt::Display for Bytes {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        f.write_str(&util::human(self.0))
+    }
+}
+impl From<Bytes> for Value {
+    fn from(b: Bytes) -> Self {
+        Value::Bytes(b)
+    }
+}
+
 impl From<&Path> for Place {
     fn from(p: &Path) -> Self {
         Place(p.into())
@@ -43,6 +58,7 @@ impl fmt::Display for FullPath {
 pub enum Value {
     Text(String),
     Number(u64),
+    Bytes(Bytes),
     Place(Place),
     FullPath(FullPath),
 }
@@ -52,6 +68,7 @@ impl fmt::Display for Value {
         match self {
             Value::Text(s) => f.write_str(s),
             Value::Number(n) => n.fmt(f),
+            Value::Bytes(b) => b.fmt(f),
             Value::Place(p) => p.fmt(f),
             Value::FullPath(p) => p.fmt(f),
         }
@@ -97,6 +114,12 @@ macro_rules! messages {
                 }
             }
 
+            pub fn english(&self) -> &'static str {
+                match self {
+                    $(Msg::$name $({ $($field: _),* })? => $english,)*
+                }
+            }
+
             pub fn values(&self) -> Vec<(&'static str, Value)> {
                 match self {
                     $(Msg::$name $({ $($field),* })? => {
@@ -121,6 +144,14 @@ impl std::error::Error for Msg {}
 impl Msg {
     /// The message in other words: `{name}` in `template` is replaced by the value of that name.
     pub fn render(&self, template: &str) -> String {
+        self.render_with(template, |_, v| v)
+    }
+
+    pub(crate) fn render_with(
+        &self,
+        template: &str,
+        show: impl Fn(&str, String) -> String,
+    ) -> String {
         let values = self.values();
         let mut out = String::new();
         let mut rest = template;
@@ -132,7 +163,7 @@ impl Msg {
             let hole = &rest[start..=start + len];
             let name = &hole[1..hole.len() - 1];
             match values.iter().find(|(n, _)| *n == name) {
-                Some((_, v)) => out.push_str(&v.to_string()),
+                Some((_, v)) => out.push_str(&show(name, v.to_string())),
                 None => out.push_str(hole),
             }
             rest = &rest[start + len + 1..];
@@ -181,6 +212,78 @@ messages! {
     NotInBackup { game: String } => "not in the backup: '{game}' (use the game name exactly as Ludusavi shows it)";
     CannotReadMapping { error: String } => "cannot read mapping.yaml: {error}";
     LabelBackup => "Backup";
+    LabelWindowsDrive => "Windows drive";
+    LabelCopyTo => "Copy to";
+    LabelMode => "Mode";
+    ModeDryRun => "DRY RUN";
+    ModeNothingChanged => "- nothing is changed (add --apply)";
+    Writing { file: FullPath } => "writing {file}";
+    Creating { file: FullPath } => "creating {file}";
+    Parsing { file: FullPath } => "parsing {file}";
+    NotAsRoot => "run as your normal user, not with sudo. Nothing changed.";
+    HomeNotSet => "HOME is not set to your home folder. Nothing changed.";
+    SteamNotFound { places: String } => "Steam not found (no steamapps/libraryfolders.vdf in {places})";
+    SteamRunning => "Steam is running. Quit Steam fully (Steam menu > Exit), then run again. Nothing changed.";
+    ManifestNotFound => "Ludusavi manifest not found and download failed. Open Ludusavi once (it downloads it) or pass --manifest FILE";
+    DriveFolderNotFound { folder: FullPath } => "drive folder not found: {folder}";
+    DriveWritable => "the Windows drive is mounted writable. Nisse only reads it, but a read-only mount is safer: udisksctl mount -b DEVICE -o ro";
+    NotAFolder { path: FullPath } => "{path} is not a folder";
+
+    // saves on a Windows drive
+    WindowsNoUsersFolder { folder: FullPath } => "no readable Users folder in {folder} - give the folder where the Windows drive (C:) is mounted";
+    WindowsNoSuchUser { user: String, found: String } => "no Windows user '{user}' there (found: {found})";
+    WindowsNoUser { folder: FullPath } => "no Windows user folder in {folder}";
+    WindowsSeveralUsers { users: String } => "several Windows users there, choose one with --user: {users}";
+    PathUnknownGame { game: String } => "--path: no game '{game}' in the Ludusavi manifest";
+    PathNotOnDrive { path: String } => "--path: '{path}' is not a path on the Windows drive, like C:/Users/NAME/...";
+    PathNothingThere { path: FullPath } => "--path: nothing at {path}";
+    PathLeadsOff { path: FullPath } => "--path: {path} leads off the drive";
+
+    // migrate
+    LinkOrSpecialFile { path: FullPath } => "{path} is a link or special file";
+    BusyChecking => "checking";
+    BusyCopying => "copying";
+    BusyReadingGames => "Reading the games' folders";
+    FilesDontMatch { count: u64, example: FullPath } => "{count} file(s) or folder(s) don't match, e.g. {example} - not added to Steam; run it again to copy them again";
+    NotASteamLibrary { folder: FullPath, libraries: String } => "{folder} is not one of Steam's libraries ({libraries})";
+    ChooseLibrary { libraries: String } => "choose the library to copy to with --to: {libraries}";
+    DriveAndLibrarySame => "the drive and the Steam library to copy to are in the same place. Nothing changed.";
+    NoLibraryOnDrive { folder: FullPath } => "no Steam library found on {folder}";
+    ModeApplyGames => "APPLY - copying games";
+    GameNotOnDrive { appid: u64 } => "{appid}: not on the Windows drive";
+    GameAlreadyOnLinux { game: String, appid: u64 } => "{game} ({appid}): already on Linux";
+    GameFolderNotOnDrive { game: String, appid: u64 } => "{game} ({appid}): its folder is not on the Windows drive";
+    GameFolderEmpty { game: String, appid: u64 } => "{game} ({appid}): its folder is empty";
+    GameLabel { game: String, appid: u64 } => "{game} ({appid})";
+    NothingToCopy => "Nothing to copy.";
+    ToCopyAndFree { size: Bytes, free: Bytes } => "to copy: {size} · free: {free}";
+    NotEnoughSpace { needed: Bytes, free: Bytes } => "not enough space: needs {needed} plus 1G to spare, but {free} is free. Choose fewer games or another library. Nothing copied.";
+    GameFilesAndSize { appid: u64, files: u64, size: Bytes } => "{appid} · {files} file(s), {size}";
+    WindowsUpdatePending => "Windows Steam had not finished installing or updating it - expect a download in Steam";
+    WouldAddShared => "shares its folder with a game above; would be added to Steam";
+    WouldContinue => "would continue the unfinished copy";
+    WouldCompareAndAdd => "its folder is already here; would be compared and added to Steam";
+    WouldCopyGame => "would be copied";
+    SharedFolderNotCopied => "its folder (shared with a game above) was not copied";
+    FolderHereDiffers { folder: FullPath, example: FullPath } => "{folder} is already here and differs (e.g. {example}) - nothing changed; move it away first";
+    PuttingCopyInPlace => "putting the copy in place";
+    GameFolderMissing => "its folder is missing";
+    GameCopied => "copied, all files match, added to Steam";
+    DryRunAddToCopy { option: String } => "Dry run only. Add {option} to copy.";
+    CopiedAndProblems { copied: u64, problems: u64 } => "Copied: {copied}   Problems: {problems}";
+    VerifyEachGame => "Start Steam, then let it check each game once (Verify integrity):";
+    KeepWindowsCopy => "Keep the Windows copy until each game has started once here.";
+    MigrateStopped => "stopped safely. Finished games are done; run the same command again to continue";
+    ColumnSize => "Size";
+    ColumnState => "State";
+    StateOnLinux => "already on Linux";
+    StateFolderMissing => "folder is missing";
+    StateUnfinished => "copy not finished";
+    StateNotInSteam => "folder here, not in Steam";
+    StateUpdatePending => "can be copied (update pending)";
+    StateCanCopy => "can be copied";
+    NoGames => "no games";
+    CopyWith => "Copy with:";
 
     // cloud-check
     LabelComparedWith => "Compared with";
@@ -256,6 +359,7 @@ mod tests {
             unknown: 4,
         };
         let english = Msg::ALL.iter().find(|(id, _)| *id == m.id()).unwrap().1;
+        assert_eq!(m.english(), english);
         assert_eq!(m.render(english), m.to_string());
         // another word order, and a name that doesn't exist
         assert_eq!(m.render("{unknown}/{same} {nope} {"), "4/1 {nope} {");

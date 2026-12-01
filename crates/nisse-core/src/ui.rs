@@ -1,7 +1,8 @@
 //! Terminal output: colors, symbols, spinners, tables. Colors switch off automatically when the
 //! output is not a terminal, or with NO_COLOR=1 / --no-color.
 
-use crate::report::{self, Event, Level, Text, Tone, plain, text};
+use crate::msg::Msg;
+use crate::report::{self, Event, Join, Level, Text, Tone, plain, text};
 use comfy_table::{Attribute, Cell, Color};
 use console::{Style, style};
 use indicatif::{ProgressBar, ProgressStyle};
@@ -38,6 +39,13 @@ pub fn kv(key: impl Into<Text>, value: impl Into<Text>) {
         return;
     }
     println!("  {:<13} {}", style(key).dim(), value.styled());
+}
+
+/// Value of "Mode" in a dry run.
+pub fn dry_run() -> Text {
+    let mode = Text::from(Msg::ModeDryRun).tone(Tone::Caution);
+    let why = Text::from(Msg::ModeNothingChanged).tone(Tone::Faint);
+    Text::list(Join::Parts, vec![mode, why])
 }
 
 /// Section header for one game / prefix.
@@ -84,6 +92,22 @@ pub fn note(message: impl Into<Text>) {
         return;
     }
     println!("\n  {} {message}", yellow("!"));
+}
+
+/// Line outside a section.
+pub fn line(message: impl Into<Text>) {
+    let message = message.into();
+    if report::send(|| Event::Text(text(message.clone()))) {
+        return;
+    }
+    println!("  {}", message.styled());
+}
+
+/// Empty line; nothing for a GUI.
+pub fn gap() {
+    if !report::active() {
+        println!();
+    }
 }
 
 /// Indented line before a command.
@@ -308,6 +332,7 @@ fn cell(t: &Text) -> Cell {
         Tone::Good => c.fg(Color::DarkGreen),
         Tone::Caution => c.fg(Color::DarkYellow),
         Tone::Faint => c.add_attribute(Attribute::Dim),
+        Tone::Strong => c.add_attribute(Attribute::Bold),
     }
 }
 

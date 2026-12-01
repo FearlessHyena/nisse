@@ -1,5 +1,6 @@
 //! Ludusavi manifest: which files a game saves, their tags, and the game's Steam AppIDs.
 
+use crate::msg::Msg;
 use anyhow::{Context, Result, bail};
 use regex::Regex;
 use serde::Deserialize;
@@ -157,18 +158,16 @@ impl Manifest {
         }
         let p = cache_file()?;
         if !refresh(&p, curl) {
-            bail!(
-                "Ludusavi manifest not found and download failed. Open Ludusavi once (it downloads it) or pass --manifest FILE"
-            );
+            bail!(Msg::ManifestNotFound);
         }
         Ok(p)
     }
 
     pub fn load(path: &Path) -> Result<Manifest> {
         let text =
-            std::fs::read_to_string(path).with_context(|| format!("reading {}", path.display()))?;
+            std::fs::read_to_string(path).with_context(|| Msg::Reading { file: path.into() })?;
         let raw: HashMap<String, Option<RawGame>> =
-            serde_norway::from_str(&text).with_context(|| format!("parsing {}", path.display()))?;
+            serde_norway::from_str(&text).with_context(|| Msg::Parsing { file: path.into() })?;
         let games = raw
             .into_iter()
             .map(|(name, g)| {

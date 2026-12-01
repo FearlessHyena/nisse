@@ -289,7 +289,7 @@ pub fn home() -> Option<PathBuf> {
 
 /// Like `home`, with an error to show.
 pub fn need_home() -> anyhow::Result<PathBuf> {
-    home().ok_or_else(|| anyhow::anyhow!("HOME is not set to your home folder. Nothing changed."))
+    home().ok_or_else(|| crate::msg::Msg::HomeNotSet.into())
 }
 
 /// Shorten $HOME to ~ for display.
