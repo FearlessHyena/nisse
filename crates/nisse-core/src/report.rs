@@ -34,6 +34,12 @@ pub enum Join {
     Lines,
     /// Side by side.
     Parts,
+    /// Side by side, set apart more.
+    Wide,
+    /// Facts in a row.
+    Dots,
+    /// What happened, then why.
+    Dash,
     /// A problem, then its cause.
     Causes,
     Sentences,
@@ -44,6 +50,9 @@ impl Join {
         match self {
             Join::Lines => "\n",
             Join::Parts => " ",
+            Join::Wide => "  ",
+            Join::Dots => " · ",
+            Join::Dash => " - ",
             Join::Causes => ": ",
             Join::Sentences => ". ",
         }
@@ -189,6 +198,11 @@ impl From<&anyhow::Error> for Text {
         }
     }
 }
+impl From<u64> for Text {
+    fn from(n: u64) -> Text {
+        n.to_string().into()
+    }
+}
 impl From<Vec<Msg>> for Text {
     fn from(l: Vec<Msg>) -> Text {
         Text::list(Join::Lines, l.into_iter().map(Text::from).collect())
@@ -216,6 +230,9 @@ pub enum Event {
     Detail(Text),
     /// A command the user can copy.
     Command(String),
+    /// A heading with items below it.
+    Heading(Text),
+    Item(Text),
     /// Header row and the rows below it.
     Table(Vec<Vec<Text>>),
     /// Any other text.

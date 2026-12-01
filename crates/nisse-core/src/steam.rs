@@ -169,7 +169,7 @@ impl Steam {
         &self,
         appid: u64,
         override_dir: Option<&Path>,
-    ) -> std::result::Result<(PathBuf, String), String> {
+    ) -> std::result::Result<(PathBuf, Msg), Msg> {
         let cfg = vdf_load(&self.root.join("config/config.vdf"));
         let mapping = cfg.path(&[
             "installconfigstore",
@@ -178,32 +178,30 @@ impl Steam {
             "steam",
             "compattoolmapping",
         ]);
-        for (key, label) in [
-            (appid.to_string(), "game's Steam setting"),
-            ("0".to_string(), "Steam default setting"),
-        ] {
-            let name = mapping
+        for key in [appid.to_string(), "0".to_string()] {
+            let tool = mapping
                 .and_then(|m| m.get(&key))
                 .and_then(|e| e.get("name"))
                 .and_then(Vdf::as_str)
-                .unwrap_or("");
-            if name.is_empty() {
+                .unwrap_or("")
+                .to_string();
+            if tool.is_empty() {
                 continue;
             }
             if key == "0" && override_dir.is_some() {
                 break; // an explicit --proton beats the global default
             }
-            return match self.resolve_tool(name) {
-                Some(d) => Ok((d, format!("{label}: {name}"))),
-                None => Err(format!(
-                    "{label} is '{name}' but its folder was not found - use --proton DIR"
-                )),
+            return match (self.resolve_tool(&tool), key == "0") {
+                (Some(d), false) => Ok((d, Msg::ProtonGameSetting { tool })),
+                (Some(d), true) => Ok((d, Msg::ProtonSteamDefault { tool })),
+                (None, false) => Err(Msg::ProtonGameSettingMissing { tool }),
+                (None, true) => Err(Msg::ProtonSteamDefaultMissing { tool }),
             };
         }
         match override_dir {
-            Some(d) if tool_dir_ok(d) => Ok((d.to_path_buf(), "--proton".into())),
-            Some(d) => Err(format!("--proton {}: no executable 'proton' there", d.display())),
-            None => Err("no Proton forced for this game in Steam - check Properties > Compatibility and add --proton DIR".into()),
+            Some(d) if tool_dir_ok(d) => Ok((d.to_path_buf(), Msg::ProtonOption)),
+            Some(d) => Err(Msg::ProtonOptionWrong { folder: d.into() }),
+            None => Err(Msg::ProtonUnknown),
         }
     }
 
@@ -486,19 +484,40 @@ mod tests {
         let s = Steam::at(&root);
 
         let (dir, how) = s.proton_for(20, None).unwrap();
-        assert_eq!((dir, how.as_str()), (my, "game's Steam setting: MyTool"));
+        assert_eq!(
+            (dir, how.to_string().as_str()),
+            (my, "(game's Steam setting: MyTool)")
+        );
         let (dir, how) = s.proton_for(10, None).unwrap();
-        assert_eq!((dir, how.as_str()), (p9, "Steam default setting: proton_9"));
+        assert_eq!(
+            (dir, how.to_string().as_str()),
+            (p9, "(Steam default setting: proton_9)")
+        );
         // --proton beats the global default, but not a game's own setting
         let (dir, how) = s.proton_for(10, Some(&other)).unwrap();
-        assert_eq!((dir, how.as_str()), (other.clone(), "--proton"));
-        assert!(s.proton_for(20, Some(&other)).unwrap().1.contains("MyTool"));
+        assert_eq!(
+            (dir, how.to_string().as_str()),
+            (other.clone(), "(--proton)")
+        );
+        assert!(
+            s.proton_for(20, Some(&other))
+                .unwrap()
+                .1
+                .to_string()
+                .contains("MyTool")
+        );
         assert!(
             s.proton_for(10, Some(&t.path().join("nothing")))
                 .unwrap_err()
+                .to_string()
                 .contains("no executable")
         );
-        assert!(s.proton_for(40, None).unwrap_err().contains("not found"));
+        assert!(
+            s.proton_for(40, None)
+                .unwrap_err()
+                .to_string()
+                .contains("not found")
+        );
     }
 
     #[test]

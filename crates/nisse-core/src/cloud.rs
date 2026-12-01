@@ -229,7 +229,7 @@ pub fn run(o: &Options) -> Result<i32> {
     for o in only.difference(&seen) {
         ui::warn(Msg::NotInBackup { game: o.clone() });
     }
-    println!();
+    ui::gap();
     Ok(i32::from(failed))
 }
 

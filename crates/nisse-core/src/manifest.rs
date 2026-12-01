@@ -260,11 +260,11 @@ impl Manifest {
         win_path: &str,
         prefix: &Path,
         installdir: &str,
-    ) -> Option<(PathBuf, String)> {
+    ) -> Option<(PathBuf, Msg)> {
         if win_path.split(['/', '\\']).any(|part| part == "..") {
             return None;
         }
-        let mut best: Option<(usize, PathBuf, String)> = None;
+        let mut best: Option<(usize, PathBuf, Msg)> = None;
         for (pattern, _) in self.windows_rules(name) {
             let Some(c) = PLACEHOLDER_HEAD.captures(pattern) else {
                 continue;
@@ -295,7 +295,11 @@ impl Manifest {
             };
             let len = hit.get(1).unwrap().as_str().len();
             if best.as_ref().is_none_or(|b| len > b.0) {
-                best = Some((len, base_path.join(tail), format!("manifest {ph}")));
+                best = Some((
+                    len,
+                    base_path.join(tail),
+                    Msg::PlaceManifest { rule: ph.into() },
+                ));
             }
         }
         best.map(|(_, p, why)| (p, why))
@@ -473,7 +477,7 @@ mod tests {
             t,
             PathBuf::from("/p/pfx/drive_c/users/steamuser/Documents/my games/SH/SH7Game/1.sav")
         );
-        assert_eq!(why, "manifest <winDocuments>");
+        assert_eq!(why.to_string(), "[manifest <winDocuments>]");
         let tags = m
             .file_tags(
                 "Sherlock",

@@ -62,7 +62,7 @@ pub fn section(name: impl Into<Text>, meta: impl Into<Text>) {
         "{} {}  {}",
         style("▸").cyan().bold(),
         style(name).bold(),
-        style(meta).dim()
+        style(meta.styled()).dim()
     );
 }
 
@@ -101,6 +101,40 @@ pub fn line(message: impl Into<Text>) {
         return;
     }
     println!("  {}", message.styled());
+}
+
+/// Heading of a list at the end.
+pub fn heading(message: impl Into<Text>) {
+    let message = message.into();
+    if report::send(|| Event::Heading(text(message.clone()))) {
+        return;
+    }
+    println!("\n  {}", bold(&message));
+}
+
+/// Item below a heading; `Tone::Caution` if the user has to do something.
+pub fn bullet(message: impl Into<Text>) {
+    let message = message.into();
+    if report::send(|| Event::Item(text(message.clone()))) {
+        return;
+    }
+    let dot = match message.tone {
+        Tone::Caution => yellow("•"),
+        _ => cyan("•"),
+    };
+    println!("  {dot} {message}");
+}
+
+/// What to do next.
+pub fn next(message: impl Into<Text>) {
+    let message = message.into();
+    if report::send(|| Event::Message {
+        level: Level::Step,
+        text: text(message.clone()),
+    }) {
+        return;
+    }
+    println!("\n  {} {}", cyan("→"), message.styled());
 }
 
 /// Empty line; nothing for a GUI.

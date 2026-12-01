@@ -1,6 +1,8 @@
 //! `restore`: put a Windows Ludusavi backup into Linux Steam/Proton prefixes.
 
 use crate::manifest::{Manifest, Ordered};
+use crate::msg::Msg;
+use crate::report::{Join, Text, Tone};
 use crate::steam::{Game, Steam};
 use crate::windrive::{self, Drive};
 use crate::{prefix, ui, util};
@@ -167,7 +169,7 @@ pub(crate) fn backed_up_files(gdir: &Path, m: &Mapping) -> Vec<(String, Option<P
         .collect()
 }
 
-/// Linux destination for one backed-up Windows file: (path or None, reason).
+/// Linux destination for one backed-up Windows file and which rule gave it, or why there is none.
 fn target_for(
     win_path: &str,
     prefix: Option<&Path>,
@@ -176,39 +178,31 @@ fn target_for(
     winuser: Option<&str>,
     name: &str,
     man: &Manifest,
-) -> (Option<PathBuf>, String) {
+) -> std::result::Result<(PathBuf, Msg), Msg> {
     let p = win_path.replace('\\', "/");
     if unsafe_path(&p) {
-        return (None, "unsafe path in the backup - not copied".into());
+        return Err(Msg::UnsafePath);
     }
     if let Some(m) = STEAMAPPS_COMMON.captures(&p) {
         if m[1].to_lowercase() != game.installdir.to_lowercase() {
-            return (None, "install folder name differs".into());
+            return Err(Msg::InstallFolderDiffers);
         }
-        return (
-            Some(
-                game.lib
-                    .join("steamapps/common")
-                    .join(&game.installdir)
-                    .join(&m[2]),
-            ),
-            "game folder".into(),
-        );
+        return Ok((
+            game.lib
+                .join("steamapps/common")
+                .join(&game.installdir)
+                .join(&m[2]),
+            Msg::PlaceGameFolder,
+        ));
     }
     if let Some(m) = STEAM_USERDATA.captures(&p) {
-        return (
-            Some(steam_root.join("userdata").join(&m[1])),
-            "Steam userdata".into(),
-        );
+        return Ok((steam_root.join("userdata").join(&m[1]), Msg::PlaceUserdata));
     }
     let Some(prefix) = prefix else {
-        return (
-            None,
-            "no prefix yet - start the game once in Steam, quit, run again".into(),
-        );
+        return Err(Msg::NoPrefixYet);
     };
     if let Some((t, why)) = man.target(name, &p, prefix, &game.installdir) {
-        return (Some(t), why);
+        return Ok((t, why));
     }
     if let Some(u) = winuser {
         let re = Regex::new(&format!(r"(?i)^[A-Za-z]:/Users/{}/(.*)$", regex::escape(u))).unwrap();
@@ -221,13 +215,13 @@ fn target_for(
             {
                 rest = format!("My Documents/{}", &rest["Documents/".len()..]);
             }
-            return (Some(base.join(rest)), "prefix user folder".into());
+            return Ok((base.join(rest), Msg::PlaceUserFolder));
         }
     }
     if let Some(m) = DRIVE_C.captures(&p) {
-        return (Some(prefix.join("drive_c").join(&m[1])), "prefix C:".into());
+        return Ok((prefix.join("drive_c").join(&m[1]), Msg::PlaceC));
     }
-    (None, "not on C: and not in a Steam game folder".into())
+    Err(Msg::NotOnC)
 }
 
 /// Path with each missing component replaced by an existing entry that differs only in
@@ -315,10 +309,10 @@ fn json_summary(
     apply: bool,
     interrupted: bool,
     t: &Totals,
-    todo: &[String],
+    todo: &[Text],
     regs: &[(String, u64, PathBuf)],
 ) -> String {
-    let todo: Vec<String> = todo.iter().map(|s| json_str(s)).collect();
+    let todo: Vec<String> = todo.iter().map(|t| json_str(&t.to_string())).collect();
     let regs: Vec<String> = regs
         .iter()
         .map(|(name, appid, p)| {
@@ -365,26 +359,23 @@ fn run_inner(o: Options) -> Result<(i32, String)> {
         Source::Drive(d) => Some(d),
     };
     if !from.is_dir() {
-        bail!(
-            "{} folder not found: {}",
-            if drive.is_some() { "drive" } else { "backup" },
-            from.display()
-        );
+        let folder = from.as_path().into();
+        bail!(if drive.is_some() {
+            Msg::DriveFolderNotFound { folder }
+        } else {
+            Msg::BackupFolderNotFound { folder }
+        });
     }
     let drive_user = drive.map(windrive::user).transpose()?;
     if o.apply && util::steam_running() {
-        bail!(
-            "Steam is running and may sync or change save files while they are copied. Quit Steam fully (Steam menu > Exit), then run again. Nothing changed.",
-        );
+        bail!(Msg::SteamRunningMaySync);
     }
     if o.apply && util::wineserver_running() {
-        bail!(
-            "a wineserver is running (a Windows program is still open). Close it, then run again. Nothing changed.",
-        );
+        bail!(Msg::WineserverRunning);
     }
     let steam = Steam::locate()?;
     let man_path = Manifest::locate(o.manifest.as_deref())?;
-    let sp = ui::spinner("Reading Ludusavi manifest");
+    let sp = ui::spinner(Msg::BusyReadingManifest);
     let t0 = std::time::Instant::now();
     let man = Manifest::load(&man_path)?;
     sp.finish_and_clear();
@@ -396,29 +387,29 @@ fn run_inner(o: Options) -> Result<(i32, String)> {
     });
     ui::kv(
         if drive.is_some() {
-            "Windows drive"
+            Msg::LabelWindowsDrive
         } else {
-            "Backup"
+            Msg::LabelBackup
         },
         util::tilde(&from),
     );
     if let Some(u) = &drive_user {
-        ui::kv("Windows user", u);
+        ui::kv(Msg::LabelWindowsUser, u);
     }
+    let seconds = format!("{:.1}", t0.elapsed().as_secs_f64());
+    let games = man.games.len() as u64;
     ui::kv(
-        "Manifest",
-        format!(
-            "{} {}",
-            util::tilde(&man.path),
-            ui::dim(format!(
-                "({} games, {:.1}s)",
-                man.games.len(),
-                t0.elapsed().as_secs_f64()
-            ))
+        Msg::LabelManifest,
+        Text::list(
+            Join::Parts,
+            vec![
+                util::tilde(&man.path).into(),
+                Text::from(Msg::GamesAndSeconds { games, seconds }).tone(Tone::Faint),
+            ],
         ),
     );
     ui::kv(
-        "Libraries",
+        Msg::LabelLibraries,
         steam
             .libs
             .iter()
@@ -427,49 +418,43 @@ fn run_inner(o: Options) -> Result<(i32, String)> {
             .join(", "),
     );
     ui::kv(
-        "Mode",
+        Msg::LabelMode,
         if o.apply {
-            ui::green("APPLY - copying files")
+            Text::from(Msg::ModeApplyFiles).tone(Tone::Good)
         } else {
-            format!(
-                "{} {}",
-                ui::yellow("DRY RUN"),
-                ui::dim("- nothing is changed (add --apply)")
-            )
+            ui::dry_run()
         },
     );
-    let mut opts = Vec::new();
+    let mut opts: Vec<Text> = Vec::new();
     if o.saves_only {
-        opts.push("saves only (settings files skipped)".to_string());
+        opts.push(Msg::OptionSavesOnly.into());
     }
     if o.create_prefix {
         opts.push(match &o.proton {
-            Some(p) => format!(
-                "create missing prefixes (default Proton: {})",
-                util::tilde(p)
-            ),
-            None => "create missing prefixes".to_string(),
+            Some(p) => Msg::OptionCreatePrefixesWith {
+                proton: p.as_path().into(),
+            }
+            .into(),
+            None => Msg::OptionCreatePrefixes.into(),
         });
     }
     if !opts.is_empty() {
-        ui::kv("Options", opts.join(" · "));
+        ui::kv(Msg::LabelOptions, Text::list(Join::Dots, opts));
     }
 
     let only: BTreeSet<String> = o.only.iter().map(|s| s.to_lowercase()).collect();
     let mut seen = BTreeSet::new();
     let mut totals = Totals::default();
-    let mut todo: Vec<String> = Vec::new();
+    let mut todo: Vec<Text> = Vec::new();
     let mut regs: Vec<(String, u64, PathBuf)> = Vec::new();
 
     if drive.is_some() && util::read_only(&from) == Some(false) {
-        println!();
-        ui::warn(
-            "the Windows drive is mounted writable. Nisse only reads it, but a read-only mount is safer: udisksctl mount -b DEVICE -o ro",
-        );
+        ui::gap();
+        ui::warn(Msg::DriveWritable);
     }
     let entries: Vec<(String, Option<Mapping>)> = match drive {
         Some(d) => {
-            let sp = ui::spinner("Looking for saves on the Windows drive");
+            let sp = ui::spinner(Msg::BusyLookingForSaves);
             let found = windrive::find(&man, &steam, d, &only);
             sp.finish_and_clear();
             found?
@@ -479,7 +464,9 @@ fn run_inner(o: Options) -> Result<(i32, String)> {
         }
         None => {
             let mut names: Vec<String> = fs::read_dir(&from)
-                .with_context(|| format!("reading {}", from.display()))?
+                .with_context(|| Msg::Reading {
+                    file: from.as_path().into(),
+                })?
                 .flatten()
                 .map(|e| e.file_name().to_string_lossy().into_owned())
                 .collect();
@@ -488,8 +475,8 @@ fn run_inner(o: Options) -> Result<(i32, String)> {
         }
     };
     if drive.is_some() && entries.is_empty() {
-        println!();
-        ui::info("no saves found on the Windows drive");
+        ui::gap();
+        ui::info(Msg::NoSavesOnDrive);
     }
 
     'games: for (entry, mapping) in entries {
@@ -511,9 +498,11 @@ fn run_inner(o: Options) -> Result<(i32, String)> {
                     Ok(m) => m,
                     Err(e) => {
                         ui::section(&entry, "");
-                        ui::fail(format!("cannot read mapping.yaml: {e}"));
+                        ui::fail(Msg::CannotReadMapping {
+                            error: e.to_string(),
+                        });
                         totals.failed += 1;
-                        todo.push(format!("{entry}: mapping.yaml could not be read"));
+                        todo.push(Msg::TodoMappingUnreadable { game: entry }.into());
                         continue;
                     }
                 }
@@ -544,71 +533,79 @@ fn run_inner(o: Options) -> Result<(i32, String)> {
         let mut prefix = appid.and_then(|a| steam.find_prefix(a));
         let winuser = windows_user(&files);
         let state = match (appid, game, &prefix) {
-            (None, _, _) => ui::yellow("no Steam AppID in manifest"),
-            (Some(_), None, _) => ui::yellow("not installed on Linux"),
-            (_, _, Some(_)) => ui::green("prefix OK"),
-            _ => ui::yellow("NO PREFIX YET"),
+            (None, _, _) => Text::from(Msg::StateNoAppId).tone(Tone::Caution),
+            (Some(_), None, _) => Text::from(Msg::StateNotInstalled).tone(Tone::Caution),
+            (_, _, Some(_)) => Text::from(Msg::StatePrefixOk).tone(Tone::Good),
+            _ => Text::from(Msg::StateNoPrefix).tone(Tone::Caution),
         };
         ui::section(
             &name,
-            format!(
-                "{} · {} file{} · {}",
-                appid.map(|a| a.to_string()).unwrap_or("?".into()),
-                files.len(),
-                if files.len() == 1 { "" } else { "s" },
-                state
+            Text::list(
+                Join::Dots,
+                vec![
+                    appid.map(|a| a.to_string()).unwrap_or("?".into()).into(),
+                    match files.len() {
+                        1 => Msg::OneFile.into(),
+                        n => Msg::Files { files: n as u64 }.into(),
+                    },
+                    state,
+                ],
             ),
         );
         if full.children.as_ref().is_some_and(|c| !c.is_empty()) {
-            ui::warn("has differential backups; using the full backup only");
-            todo.push(format!(
-                "{name}: newer differential backups were not used - check its save date, or make a full backup in Ludusavi"
-            ));
+            ui::warn(Msg::DifferentialBackups);
+            todo.push(Msg::TodoDifferential { game: name.clone() }.into());
         }
         if bname.to_lowercase().ends_with(".zip") || !plain_name(&bname) {
             ui::fail(if plain_name(&bname) {
-                "zip backups are not supported - make a backup in Ludusavi's simple format"
+                Msg::ZipBackup
             } else {
-                "unsafe backup name in mapping.yaml - nothing copied for this game"
+                Msg::UnsafeBackupName
             });
             totals.failed += 1;
             totals.skipped += files.len();
-            todo.push(format!("{name}: its backup could not be used (see above)"));
+            todo.push(Msg::TodoBackupUnusable { game: name }.into());
             continue;
         }
         let (Some(appid), Some(game)) = (appid, game) else {
             totals.skipped += files.len();
-            todo.push(format!(
-                "{name}: {}",
-                if appid.is_none() {
-                    "no Steam AppID in manifest"
-                } else {
-                    "not installed on Linux"
-                }
-            ));
+            todo.push(if appid.is_none() {
+                Msg::TodoNoAppId { game: name }.into()
+            } else {
+                Msg::TodoNotInstalled { game: name }.into()
+            });
             continue;
         };
 
-        let mut cant_create = String::new();
+        let mut cant_create: Option<Msg> = None;
         if prefix.is_none() && o.create_prefix {
             match steam.proton_for(appid, o.proton.as_deref()) {
                 Err(why) => {
-                    ui::warn(format!("cannot create prefix: {why}"));
-                    cant_create = why;
+                    ui::warn(Text::list(
+                        Join::Causes,
+                        vec![Msg::CannotCreatePrefix.into(), why.clone().into()],
+                    ));
+                    cant_create = Some(why);
                 }
                 Ok((dir, how)) if !o.apply => {
-                    ui::step(format!(
-                        "would create the prefix with {} {}",
-                        util::tilde(&dir),
-                        ui::dim(format!("({how})"))
+                    let proton = dir.as_path().into();
+                    ui::step(Text::list(
+                        Join::Parts,
+                        vec![
+                            Msg::WouldCreatePrefix { proton }.into(),
+                            Text::from(how).tone(Tone::Faint),
+                        ],
                     ));
                     prefix = steam.compat_dir(appid).map(|c| c.join("pfx"));
                 }
                 Ok((dir, how)) => {
-                    ui::step(format!(
-                        "creating the prefix with {} {}",
-                        util::tilde(&dir),
-                        ui::dim(format!("({how})"))
+                    let proton = dir.as_path().into();
+                    ui::step(Text::list(
+                        Join::Parts,
+                        vec![
+                            Msg::CreatingPrefix { proton }.into(),
+                            Text::from(how).tone(Tone::Faint),
+                        ],
                     ));
                     let rc = prefix::create(&prefix::CreateOptions {
                         appid,
@@ -622,12 +619,12 @@ fn run_inner(o: Options) -> Result<(i32, String)> {
                         None
                     };
                     if prefix.is_none() {
-                        ui::fail(format!(
-                            "prefix not created (exit code {rc}) - nothing copied for this game"
-                        ));
+                        ui::fail(Msg::PrefixNotCreated {
+                            code: rc.to_string(),
+                        });
                         totals.skipped += files.len();
                         totals.failed += 1;
-                        todo.push(format!("{name}: prefix creation failed (see above)"));
+                        todo.push(Msg::TodoPrefixFailed { game: name }.into());
                         continue 'games;
                     }
                 }
@@ -635,9 +632,7 @@ fn run_inner(o: Options) -> Result<(i32, String)> {
         }
         let no_save_tags = o.saves_only && man.has_files(&name) && !man.has_save_tags(&name);
         if no_save_tags {
-            ui::info(
-                "Ludusavi tags no file of this game as a save, so its 'settings' files may hold progress - copying them",
-            );
+            ui::info(Msg::NoSaveTags);
         }
 
         let mut missing_prefix = false;
@@ -657,35 +652,44 @@ fn run_inner(o: Options) -> Result<(i32, String)> {
                 && STEAM_OWN_FILES.contains(&base_lower.as_str())
             {
                 totals.steam_own += 1;
-                ui::skip(format!(
-                    "{wp}  {}",
-                    ui::dim("Steam's own sync record - left to Steam")
+                ui::skip(Text::list(
+                    Join::Wide,
+                    vec![
+                        wp.into(),
+                        Text::from(Msg::SteamsOwnRecord).tone(Tone::Faint),
+                    ],
                 ));
                 continue;
             }
-            let mut kind = String::new();
+            let mut kind: Option<Msg> = None;
             if o.saves_only {
                 let tags = man.file_tags(&name, wp, &game.installdir);
                 let is_setting = tags.as_ref().is_some_and(|t| !t.contains("save"));
                 if is_setting && PROGRESS_FILES.contains(&base_lower.as_str()) {
-                    kind = "Ren'Py unlocks - always copied".into();
+                    kind = Some(Msg::KindUnlocks);
                 } else if is_setting && no_save_tags {
-                    kind = "tagged settings, but the game has no save-tagged files - copied as possible save".into();
+                    kind = Some(Msg::KindPossibleSave);
                 } else if is_setting {
                     totals.settings += 1;
-                    ui::skip(format!("{wp}  {}", ui::dim("settings file (--saves-only)")));
+                    ui::skip(Text::list(
+                        Join::Wide,
+                        vec![wp.into(), Text::from(Msg::SettingsFile).tone(Tone::Faint)],
+                    ));
                     continue;
                 } else if tags.is_none() {
-                    kind = "type unknown - not in the manifest".into();
+                    kind = Some(Msg::KindUnknown);
                 }
             }
             let Some(mut src) = source_of(&gdir, &bname, &drives, wp) else {
                 totals.skipped += 1;
                 totals.failed += 1;
-                ui::fail(format!("{wp}  unsafe path in the backup - not copied"));
+                ui::fail(Text::list(
+                    Join::Wide,
+                    vec![wp.into(), Msg::UnsafePath.into()],
+                ));
                 continue;
             };
-            let (dst, why) = target_for(
+            let target = target_for(
                 wp,
                 prefix.as_deref(),
                 game,
@@ -697,24 +701,32 @@ fn run_inner(o: Options) -> Result<(i32, String)> {
             if !src.is_file() {
                 src = ci_path(&src);
             }
-            let Some(dst) = dst.map(|d| ci_path(&d)) else {
-                totals.skipped += 1;
-                ui::skip(format!("{wp}  {}", ui::dim(&why)));
-                missing_prefix |= why.starts_with("no prefix");
-                continue;
+            let (dst, rule) = match target {
+                Ok((d, rule)) => (ci_path(&d), rule),
+                Err(why) => {
+                    totals.skipped += 1;
+                    missing_prefix |= why == Msg::NoPrefixYet;
+                    ui::skip(Text::list(
+                        Join::Wide,
+                        vec![wp.into(), Text::from(why).tone(Tone::Faint)],
+                    ));
+                    continue;
+                }
             };
             if !src.is_file() {
                 totals.skipped += 1;
                 totals.failed += 1;
-                ui::fail(format!("missing in backup: {}", src.display()));
+                ui::fail(Msg::MissingInBackup {
+                    file: src.as_path().into(),
+                });
                 continue;
             }
             if !taken.insert(dst.to_string_lossy().to_lowercase()) {
                 totals.skipped += 1;
                 clashing = true;
-                ui::skip(format!(
-                    "{wp}  {}",
-                    ui::dim("another file of this backup already goes to the same place")
+                ui::skip(Text::list(
+                    Join::Wide,
+                    vec![wp.into(), Text::from(Msg::SamePlaceTaken).tone(Tone::Faint)],
                 ));
                 continue;
             }
@@ -727,29 +739,27 @@ fn run_inner(o: Options) -> Result<(i32, String)> {
             }
             let exists = dst.symlink_metadata().is_ok();
             let label = if exists { "replace" } else { "copy" };
-            let note = if kind.is_empty() {
-                String::new()
-            } else {
-                format!("  {}", ui::yellow(format!("({kind})")))
-            };
             if o.apply
                 && let Err(e) = apply_copy(&src, &dst)
             {
-                ui::fail(format!("{wp}  → {}: {e:#}", dst.display()));
+                let what = Msg::CopyFileTo {
+                    file: wp.clone(),
+                    place: dst.as_path().into(),
+                };
+                ui::fail(Text::list(Join::Causes, vec![what.into(), (&e).into()]));
                 totals.skipped += 1;
                 totals.failed += 1;
                 continue;
             }
-            ui::copy(label, format!("{wp}{note}"));
-            ui::detail(format!(
-                "→ {}  [{why}]{}",
-                short_dst(&dst, prefix.as_deref(), game, &steam.root, o.verbose),
-                if exists {
-                    "  old file kept as .before-ludusavi"
-                } else {
-                    ""
-                }
-            ));
+            let mut line: Vec<Text> = vec![wp.into()];
+            line.extend(kind.map(|k| Text::from(k).tone(Tone::Caution)));
+            ui::copy(label, Text::list(Join::Wide, line));
+            let place = short_dst(&dst, prefix.as_deref(), game, &steam.root, o.verbose);
+            let mut line: Vec<Text> = vec![format!("→ {place}").into(), rule.into()];
+            if exists {
+                line.push(Msg::OldFileKept.into());
+            }
+            ui::detail(Text::list(Join::Wide, line));
             totals.copied += 1;
             if exists {
                 totals.kept_old += 1;
@@ -757,22 +767,23 @@ fn run_inner(o: Options) -> Result<(i32, String)> {
         }
         let same_here = totals.same - same_before;
         if same_here > 0 && !o.verbose {
-            ui::same(format!(
-                "{same_here} file{} already identical",
-                if same_here == 1 { "" } else { "s" }
-            ));
+            ui::same(match same_here {
+                1 => Msg::OneIdentical,
+                n => Msg::Identical { files: n as u64 },
+            });
         }
         if clashing {
-            todo.push(format!(
-                "{name}: several backed-up files belong in the same place; only the first was used (see above)"
-            ));
+            todo.push(Msg::TodoSamePlace { game: name.clone() }.into());
         }
-        if missing_prefix && !cant_create.is_empty() {
-            todo.push(format!("{name}: prefix not created - {cant_create}"));
-        } else if missing_prefix {
-            todo.push(format!(
-                "{name}: start it once in Steam, quit, then run this again (or use --create-prefix)"
-            ));
+        if missing_prefix {
+            let game = name.clone();
+            todo.push(match cant_create {
+                Some(why) => Text::list(
+                    Join::Dash,
+                    vec![Msg::TodoPrefixNotCreated { game }.into(), why.into()],
+                ),
+                None => Msg::TodoStartOnce { game }.into(),
+            });
         }
         for regname in ["registry.reg", "registry.yaml"] {
             if drive.is_some() {
@@ -786,27 +797,29 @@ fn run_inner(o: Options) -> Result<(i32, String)> {
     }
 
     for o in only.difference(&seen) {
-        println!();
-        ui::warn(format!(
-            "{}: '{o}' (use the game name exactly as Ludusavi shows it)",
-            if drive.is_some() {
-                "no saves found on the drive"
-            } else {
-                "not in the backup"
-            }
-        ));
+        ui::gap();
+        let game = o.clone();
+        ui::warn(if drive.is_some() {
+            Msg::NoSavesOnDriveFor { game }
+        } else {
+            Msg::NotInBackup { game }
+        });
     }
 
-    println!();
+    ui::gap();
     ui::rule();
     let mut t = ui::table();
     t.set_header(vec![
-        if o.apply { "Copied" } else { "Would copy" },
-        "Identical",
-        "Old kept",
-        "Skipped",
-        "Settings skipped",
-        "Steam records",
+        if o.apply {
+            Msg::ColumnCopied
+        } else {
+            Msg::ColumnWouldCopy
+        },
+        Msg::ColumnIdentical,
+        Msg::ColumnOldKept,
+        Msg::ColumnSkipped,
+        Msg::ColumnSettingsSkipped,
+        Msg::ColumnSteamRecords,
     ]);
     t.add_row(vec![
         ui::green_cell(totals.copied),
@@ -822,74 +835,61 @@ fn run_inner(o: Options) -> Result<(i32, String)> {
     ]);
     ui::print_table(&t);
     if util::interrupted() {
-        ui::warn("interrupted - stopped after the last file shown above");
+        ui::warn(Msg::RestoreInterrupted);
     }
     if !todo.is_empty() {
-        println!("\n  {}", ui::bold("To do"));
+        ui::heading(Msg::HeadingToDo);
         for t in &todo {
-            println!("  {} {t}", ui::yellow("•"));
+            ui::bullet(t.clone().tone(Tone::Caution));
         }
     }
     if !regs.is_empty() {
-        println!("\n  {}", ui::bold("Registry saves"));
-        println!(
-            "  {}",
-            ui::dim(
-                "Import by hand after the game has started once. They can hold PROGRESS (Unity games keep progress in the registry):"
-            )
-        );
+        ui::heading(Msg::HeadingRegistry);
+        ui::line(Text::from(Msg::RegistryHowTo).tone(Tone::Faint));
         for (name, appid, rp) in &regs {
             if rp.extension().is_some_and(|e| e == "yaml") {
-                println!(
-                    "  {} {name}: {} is the old YAML format; re-run the backup with Ludusavi 0.31+",
-                    ui::yellow("•"),
-                    rp.display()
-                );
+                let msg = Msg::RegistryOldFormat {
+                    game: name.clone(),
+                    file: rp.as_path().into(),
+                };
+                ui::bullet(Text::from(msg).tone(Tone::Caution));
             } else {
                 let dir = util::state_dir()?.join("registry");
                 let safe = dir.join(format!("{appid}.reg"));
                 if o.apply
                     && let Err(e) = fs::create_dir_all(&dir).and_then(|()| fs::copy(rp, &safe))
                 {
-                    ui::fail(format!("{name}: could not write {}: {e}", safe.display()));
+                    ui::fail(Msg::CouldNotWriteFor {
+                        game: name.clone(),
+                        file: safe.as_path().into(),
+                        error: e.to_string(),
+                    });
                     totals.failed += 1;
                     continue;
                 }
-                println!(
-                    "  {} {name}{}",
-                    ui::cyan("•"),
-                    if o.apply {
-                        ""
-                    } else {
-                        "  (file is put there by --apply)"
-                    }
-                );
+                let mut line: Vec<Text> = vec![name.into()];
+                if !o.apply {
+                    line.push(Msg::RegistryPutThereByApply.into());
+                }
+                ui::bullet(Text::list(Join::Wide, line));
                 ui::command(regedit_command(&safe, *appid));
             }
         }
     }
     if o.apply && totals.copied > 0 {
-        println!("\n  {}", ui::bold("Before you delete anything"));
-        println!(
-            "  Keep your {} until you've started each game once and seen its saves.",
-            if drive.is_some() {
-                "Windows drive as it is"
-            } else {
-                "Ludusavi backup"
-            }
-        );
-        println!(
-            "  If Steam asks which save to keep: \"Local\" is the one just restored. Compare both first - a newer date can hold less progress."
-        );
+        ui::heading(Msg::HeadingBeforeDelete);
+        ui::line(if drive.is_some() {
+            Msg::KeepDrive
+        } else {
+            Msg::KeepBackup
+        });
+        ui::line(Msg::CloudLocalHint);
     }
     if !o.apply && totals.copied > 0 {
-        println!(
-            "\n  {} add {} to copy these files",
-            ui::cyan("→"),
-            ui::bold("--apply")
-        );
+        let option = "--apply".to_string();
+        ui::next(Text::from(Msg::AddToCopy { option }).mark("option", Tone::Strong));
     }
-    println!();
+    ui::gap();
     let json = json_summary(o.apply, util::interrupted(), &totals, &todo, &regs);
     let code = if util::interrupted() {
         130
@@ -910,10 +910,12 @@ fn regedit_command(reg: &Path, appid: u64) -> String {
 /// disk or an error never leaves the game with half a save or none. An existing file is kept.
 fn apply_copy(src: &Path, dst: &Path) -> Result<()> {
     if dst.is_dir() {
-        bail!("there is a folder with this name");
+        bail!(Msg::FolderWithThisName);
     }
-    let parent = dst.parent().context("no parent folder")?;
-    fs::create_dir_all(parent).with_context(|| format!("creating {}", parent.display()))?;
+    let parent = dst.parent().context(Msg::NoParentFolder)?;
+    fs::create_dir_all(parent).with_context(|| Msg::Creating {
+        file: parent.into(),
+    })?;
     let part = util::unique(util::with_suffix(
         dst,
         &format!(".nisse-part-{}", std::process::id()),
@@ -927,9 +929,9 @@ fn apply_copy(src: &Path, dst: &Path) -> Result<()> {
 }
 
 fn copy_checked(src: &Path, part: &Path) -> Result<()> {
-    util::copy_keep_time(src, part).context("copying")?;
+    util::copy_keep_time(src, part).context(Msg::BusyCopying)?;
     if !util::same_file(src, part) {
-        bail!("the copy does not match the backup");
+        bail!(Msg::CopyDiffersFromBackup);
     }
     // A read-only backup must not give a save that the game can't write.
     use std::os::unix::fs::PermissionsExt;
@@ -952,12 +954,18 @@ fn swap_in(part: &Path, dst: &Path) -> Result<()> {
         n += 1;
         keep = util::with_suffix(dst, &format!(".before-ludusavi-{n}"));
     }
-    util::rename(dst, &keep).context("keeping the old file")?;
+    util::rename(dst, &keep).context(Msg::KeepingOldFile)?;
     if let Err(e) = util::rename(part, dst) {
         if let Err(back) = util::rename(&keep, dst) {
-            bail!("{e}; the old file is now {} ({back})", keep.display());
+            bail!(Msg::OldFileNow {
+                error: e.to_string(),
+                place: keep.as_path().into(),
+                problem: back.to_string(),
+            });
         }
-        bail!("{e}; the old file was put back");
+        bail!(Msg::OldFilePutBack {
+            error: e.to_string(),
+        });
     }
     Ok(())
 }
@@ -1017,7 +1025,8 @@ mod tests {
             "Foo",
             &man(),
         )
-        .0
+        .ok()
+        .map(|(p, _)| p)
     }
 
     #[test]

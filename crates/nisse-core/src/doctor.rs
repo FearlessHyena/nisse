@@ -133,7 +133,7 @@ pub fn run() -> anyhow::Result<i32> {
         ui::warn(Msg::LibraryMissing);
     }
     print_leftovers(&leftovers);
-    println!();
+    ui::gap();
     Ok(0)
 }
 
