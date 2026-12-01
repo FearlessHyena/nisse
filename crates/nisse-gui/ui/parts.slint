@@ -1,3 +1,4 @@
+import { ScrollView } from "std-widgets.slint";
 import { Theme } from "theme.slint";
 
 export component Heading inherits Text {
@@ -207,6 +208,56 @@ export component NavItem inherits Rectangle {
                 background: Theme.red;
                 Text { text: root.badge; color: white; font-size: Theme.small; }
             }
+        }
+    }
+}
+
+export component PageFrame inherits ScrollView {
+    VerticalLayout {
+        width: root.visible-width;
+        padding: 24px;
+        spacing: 20px;
+        alignment: start;
+        @children
+    }
+}
+
+// go = the final positive action only (Restore, Start migration)
+export enum ActionKind { secondary, primary, go }
+
+export component Action inherits Rectangle {
+    in property <string> text;
+    in property <ActionKind> kind: ActionKind.secondary;
+    in property <bool> enabled: true;
+    callback clicked;
+    height: 44px;
+    border-radius: 22px;
+    border-width: focus.has-focus ? 2px : kind == ActionKind.secondary ? 1px : 0px;
+    border-color: focus.has-focus ? Theme.text : enabled ? Theme.border-strong : Theme.border;
+    background: !enabled ? Theme.disabled : kind == ActionKind.go ? (area.has-hover ? Theme.good-hover : Theme.good) : kind == ActionKind.primary ? (area.has-hover ? Theme.accent-hover : Theme.accent) : area.has-hover ? Theme.surface : transparent;
+    animate background { duration: 150ms; }
+    accessible-role: button;
+    accessible-label: text;
+    accessible-enabled: enabled;
+    accessible-action-default => { if (root.enabled) { root.clicked(); } }
+    focus := FocusScope {
+        enabled: root.enabled;
+        key-pressed(e) => {
+            if (e.text == " " || e.text == "\n") { root.clicked(); return accept; }
+            reject
+        }
+    }
+    area := TouchArea { enabled: root.enabled; clicked => { root.clicked(); } }
+    HorizontalLayout {
+        padding-left: 22px;
+        padding-right: 22px;
+        Text {
+            text: root.text;
+            color: !root.enabled ? Theme.on-disabled : root.kind == ActionKind.go ? Theme.on-good : root.kind == ActionKind.primary ? Theme.on-accent : Theme.text;
+            font-size: Theme.body;
+            font-weight: 700;
+            vertical-alignment: center;
+            horizontal-alignment: center;
         }
     }
 }

@@ -20,7 +20,8 @@ install -Dm755 target/release/nisse ~/.local/bin/nisse
 Needs Rust 1.100+. At runtime: umu-launcher (for `prefix create`), e2fsprogs (`chattr`/`lsattr`),
 and curl if Ludusavi's manifest isn't already on disk.
 
-The graphical interface is optional and still being built. It only shows things so far:
+The graphical interface is optional and still being built. It shows your library and what Nisse did, and can
+restore saves; migrating games and undo are only on the command line so far:
 
 ```sh
 cargo build --release --locked -p nisse-gui

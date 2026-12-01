@@ -1,8 +1,9 @@
 //! Draws every screen into a picture without opening a window (PPM files), to check how it looks:
 //! `cargo run -p nisse-gui --example pictures -- FOLDER [WIDTH HEIGHT]`
-//! It shows the Steam that STEAM_ROOT points to; use a mock one.
+//! It shows the Steam that STEAM_ROOT points to; use a mock one. With BACKUP set, the Restore Saves
+//! screen is drawn at every step, up to a real restore into that (mock!) Steam.
 
-use nisse_gui::{App, Page};
+use nisse_gui::{App, Page, Restore};
 use slint::platform::software_renderer::{MinimalSoftwareWindow, RepaintBufferType};
 use slint::platform::{Platform, WindowAdapter};
 use slint::{ComponentHandle, PhysicalSize, Rgb8Pixel};
@@ -31,15 +32,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     nisse_gui::load_now(&app);
     app.show()?;
     window.set_size(PhysicalSize::new(w, h));
-    for (page, name) in [
-        (Page::Home, "home"),
-        (Page::Library, "library"),
-        (Page::Migrate, "migrate"),
-        (Page::Restore, "restore"),
-        (Page::Activity, "activity"),
-        (Page::Settings, "settings"),
-    ] {
-        app.set_page(page);
+    let draw = |name: &str| -> std::io::Result<()> {
         for _ in 0..3 {
             slint::platform::update_timers_and_animations();
             std::thread::sleep(std::time::Duration::from_millis(120));
@@ -52,7 +45,32 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let mut f = std::fs::File::create(format!("{folder}/{name}.ppm"))?;
         write!(f, "P6\n{w} {h}\n255\n")?;
         let bytes: Vec<u8> = pixels.iter().flat_map(|p| [p.r, p.g, p.b]).collect();
-        f.write_all(&bytes)?;
+        f.write_all(&bytes)
+    };
+    for (page, name) in [
+        (Page::Home, "home"),
+        (Page::Library, "library"),
+        (Page::Migrate, "migrate"),
+        (Page::Restore, "restore"),
+        (Page::Activity, "activity"),
+        (Page::Settings, "settings"),
+    ] {
+        app.set_page(page);
+        draw(name)?;
+    }
+    if let Some(backup) = std::env::var_os("BACKUP") {
+        app.set_page(Page::Restore);
+        let r = app.global::<Restore>();
+        r.set_backup(backup.to_string_lossy().as_ref().into());
+        r.invoke_check();
+        draw("restore-1-games")?;
+        r.invoke_preview_now();
+        draw("restore-2-preview")?;
+        r.set_steam_ask(true);
+        draw("restore-3-steam")?;
+        r.set_steam_ask(false);
+        r.invoke_restore_now();
+        draw("restore-4-done")?;
     }
     Ok(())
 }

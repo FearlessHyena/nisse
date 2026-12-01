@@ -1,0 +1,258 @@
+//! The Restore Saves screen from start to end, without a window, on mock data. One test only: it sets
+//! environment variables, which count for the whole process.
+
+use nisse_gui::{App, Restore, Tone};
+use slint::platform::software_renderer::{MinimalSoftwareWindow, RepaintBufferType};
+use slint::platform::{Platform, WindowAdapter};
+use slint::{ComponentHandle, Model};
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::rc::Rc;
+use std::time::{Duration, SystemTime};
+
+struct Headless(Rc<MinimalSoftwareWindow>);
+
+impl Platform for Headless {
+    fn create_window_adapter(&self) -> Result<Rc<dyn WindowAdapter>, slint::PlatformError> {
+        Ok(self.0.clone())
+    }
+}
+
+fn put(p: &Path, text: &str) {
+    fs::create_dir_all(p.parent().unwrap()).unwrap();
+    fs::write(p, text).unwrap();
+}
+
+fn set_age(p: &Path, days: u64) {
+    let t = SystemTime::now() - Duration::from_secs(days * 86400);
+    let f = fs::File::options().write(true).open(p).unwrap();
+    f.set_modified(t).unwrap();
+}
+
+const GAMES: [(u64, &str); 5] = [
+    (1, "Newer Backup"),
+    (2, "Newer Here"),
+    (3, "Same"),
+    (4, "Fresh"),
+    (5, "Elsewhere"), // not installed
+];
+
+struct Mock {
+    _dir: tempfile::TempDir,
+    root: PathBuf,
+}
+
+impl Mock {
+    fn save(&self, id: u64) -> PathBuf {
+        self.root.join(format!(
+            "steam/steamapps/compatdata/{id}/pfx/drive_c/users/steamuser/AppData/Roaming/G{id}/s.sav"
+        ))
+    }
+    fn backup(&self, id: u64) -> PathBuf {
+        self.root.join(format!(
+            "bk/g{id}/drive-C/Users/alex/AppData/Roaming/G{id}/s.sav"
+        ))
+    }
+    fn new() -> Mock {
+        let dir = tempfile::tempdir().unwrap();
+        let m = Mock {
+            root: dir.path().to_path_buf(),
+            _dir: dir,
+        };
+        let sa = m.root.join("steam/steamapps");
+        put(&sa.join("libraryfolders.vdf"), "");
+        let mut manifest = String::new();
+        for (id, name) in GAMES {
+            manifest += &format!(
+                "\"{name}\": {{files: {{\"<winAppData>/G{id}\": {{tags: [save]}}}}, steam: {{id: {id}}}}}\n"
+            );
+            put(&m.backup(id), &format!("backup {id}"));
+            put(
+                &m.root.join(format!("bk/g{id}/mapping.yaml")),
+                &format!(
+                    "name: \"{name}\"\ndrives: {{drive-C: \"C:\"}}\nbackups:\n  - name: \".\"\n    files: {{\"C:/Users/alex/AppData/Roaming/G{id}/s.sav\": {{}}}}\n"
+                ),
+            );
+            set_age(&m.backup(id), 10);
+            if id != 5 {
+                put(
+                    &sa.join(format!("appmanifest_{id}.acf")),
+                    &format!(
+                        r#""AppState" {{ "appid" "{id}" "name" "{name}" "installdir" "G{id}" }}"#
+                    ),
+                );
+                fs::create_dir_all(m.save(id).parent().unwrap()).unwrap();
+            }
+        }
+        put(
+            &m.root.join("home/.config/ludusavi/manifest.yaml"),
+            &manifest,
+        );
+        put(&m.save(1), "old");
+        set_age(&m.save(1), 20);
+        put(&m.save(2), "played");
+        set_age(&m.save(2), 1);
+        put(&m.save(3), "backup 3");
+        m
+    }
+}
+
+fn games(app: &App) -> Vec<(String, bool, Tone)> {
+    let g = app.global::<Restore>().get_games();
+    g.iter()
+        .map(|g| (g.name.to_string(), g.ticked, g.tone))
+        .collect()
+}
+
+fn ticked(app: &App) -> Vec<String> {
+    let g = games(app).into_iter().filter(|g| g.1);
+    g.map(|g| g.0).collect()
+}
+
+fn toggle(app: &App, name: &str) {
+    let i = games(app).iter().position(|g| g.0 == name).unwrap();
+    app.global::<Restore>().invoke_toggle(i as i32);
+}
+
+fn read(p: &Path) -> String {
+    fs::read_to_string(p).unwrap()
+}
+
+fn logs(m: &Mock) -> usize {
+    fs::read_dir(m.root.join("home/.local/state/nisse/runs")).map_or(0, |d| d.count())
+}
+
+#[test]
+fn whole_flow() {
+    let m = Mock::new();
+    // SAFETY: the only test of this process, and no other thread is running yet that reads them.
+    unsafe {
+        std::env::set_var("HOME", m.root.join("home"));
+        std::env::set_var("STEAM_ROOT", m.root.join("steam"));
+        std::env::remove_var("XDG_STATE_HOME");
+        std::env::remove_var("XDG_CACHE_HOME");
+    }
+    let window = MinimalSoftwareWindow::new(RepaintBufferType::NewBuffer);
+    slint::platform::set_platform(Box::new(Headless(window))).unwrap();
+    let app = nisse_gui::create().unwrap();
+    nisse_gui::load_now(&app);
+    let r = app.global::<Restore>();
+    let untouched = || {
+        assert_eq!(read(&m.save(1)), "old");
+        assert_eq!(read(&m.save(2)), "played");
+        assert!(!m.save(4).exists());
+        assert_eq!(logs(&m), 0);
+    };
+
+    // no folder, wrong folder
+    r.set_backup("".into());
+    r.invoke_check();
+    assert!(!r.get_error().is_empty() && !r.get_checked());
+    r.set_backup("/nonexistent/backup".into());
+    r.invoke_check();
+    assert!(r.get_error().contains("not found") && !r.get_checked());
+
+    // reading the backup: markers, what is ticked, what is hidden
+    r.set_backup(m.root.join("bk").to_str().unwrap().into());
+    r.invoke_check();
+    assert!(
+        r.get_checked() && r.get_error().is_empty(),
+        "{}",
+        r.get_error()
+    );
+    assert_eq!(ticked(&app), ["Fresh", "Newer Backup"]);
+    assert_eq!(r.get_hidden(), 1);
+    let status = |name: &str| {
+        let g = r.get_games().iter().find(|g| g.name == name).unwrap();
+        g.status.to_string()
+    };
+    assert!(status("Newer Here").contains("Linux save is newer"));
+    assert!(status("Newer Backup").contains("backup is newer"));
+    assert!(status("Same").contains("same"));
+    untouched();
+
+    // Restore without a preview does nothing
+    r.invoke_restore_now();
+    assert!(!r.get_done());
+    untouched();
+
+    // a preview changes nothing, and is forgotten when anything changes
+    r.invoke_preview_now();
+    assert!(r.get_previewed());
+    assert_eq!(r.get_preview_files(), 2);
+    untouched();
+    toggle(&app, "Newer Here");
+    assert!(!r.get_previewed());
+    r.invoke_restore_now();
+    assert!(!r.get_done());
+    untouched();
+    r.invoke_preview_now();
+    let p = r.get_preview().iter().find(|p| p.name == "Newer Here");
+    assert!(p.unwrap().note.contains("newer date"));
+    r.set_saves_only(false); // changed behind the screen's back
+    r.invoke_restore_now();
+    assert!(!r.get_done() && !r.get_previewed());
+    untouched();
+    r.set_saves_only(true);
+
+    // nothing ticked must never mean everything
+    for g in ticked(&app) {
+        toggle(&app, &g);
+    }
+    assert_eq!(r.get_selected(), 0);
+    r.invoke_preview_now();
+    assert!(!r.get_previewed());
+    r.invoke_restore_now();
+    assert!(!r.get_done());
+    untouched();
+
+    // own ticks stay after another check
+    toggle(&app, "Newer Backup");
+    r.invoke_options_changed();
+    assert_eq!(ticked(&app), ["Newer Backup"]);
+
+    // the real thing, for one game only
+    r.invoke_preview_now();
+    r.invoke_restore_now();
+    assert!(r.get_done(), "{}", r.get_error());
+    assert_eq!(read(&m.save(1)), "backup 1");
+    assert_eq!(
+        read(&m.save(1).with_file_name("s.sav.before-ludusavi")),
+        "old"
+    );
+    assert_eq!(read(&m.save(2)), "played");
+    assert!(!m.save(4).exists());
+    assert_eq!(
+        (
+            r.get_result_copied(),
+            r.get_result_kept(),
+            r.get_result_failed()
+        ),
+        (1, 1, 0)
+    );
+    assert_eq!(logs(&m), 1);
+    assert_eq!(app.global::<nisse_gui::Data>().get_runs().row_count(), 1);
+
+    // pressing Restore again repeats nothing
+    r.invoke_restore_now();
+    assert_eq!(logs(&m), 1);
+
+    // after that, the list is read anew
+    r.invoke_again();
+    assert!(!r.get_checked() && !r.get_done());
+    r.invoke_check();
+    assert!(status("Newer Backup").contains("same"));
+
+    // a problem while copying is shown as one
+    toggle(&app, "Same");
+    toggle(&app, "Same");
+    assert_eq!(ticked(&app), ["Fresh"]);
+    let dir = m.save(4).parent().unwrap().to_path_buf();
+    use std::os::unix::fs::PermissionsExt;
+    r.invoke_preview_now();
+    fs::set_permissions(&dir, fs::Permissions::from_mode(0o555)).unwrap();
+    r.invoke_restore_now();
+    fs::set_permissions(&dir, fs::Permissions::from_mode(0o755)).unwrap();
+    assert!(r.get_done() && r.get_result_failed() == 1 && r.get_result_copied() == 0);
+    assert!(!m.save(4).exists());
+}

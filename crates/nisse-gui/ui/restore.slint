@@ -1,0 +1,242 @@
+import { ScrollView, LineEdit, CheckBox, Spinner } from "std-widgets.slint";
+import { Theme } from "theme.slint";
+import { Heading, Body, Card, Chip, Tone, Banner, Tile, Action, ActionKind, PageFrame } from "parts.slint";
+
+export struct RestoreGame {
+    name: string,
+    status: string,
+    tone: Tone,
+    ticked: bool,
+}
+
+export struct PreviewItem {
+    name: string,
+    lines: string,
+    note: string,
+    tone: Tone,
+}
+
+export global Restore {
+    in-out property <string> backup;
+    in-out property <bool> saves-only: true;
+    in-out property <bool> prepare: false;
+    in-out property <bool> steam-ask;
+    in property <bool> busy;
+    in property <bool> changing;
+    in property <string> busy-text;
+    in property <string> error;
+    in property <string> hint;
+    in property <bool> checked;
+    in property <[RestoreGame]> games;
+    in property <int> hidden;
+    in property <int> selected;
+    in property <bool> previewed;
+    in property <[PreviewItem]> preview;
+    in property <int> preview-files;
+    in property <bool> done;
+    in property <[PreviewItem]> result;
+    in property <int> result-copied;
+    in property <int> result-kept;
+    in property <int> result-failed;
+    in property <bool> result-stopped;
+    in property <string> cloud-hint;
+    callback check();
+    callback backup-edited();
+    callback options-changed();
+    callback toggle(int);
+    callback preview-now();
+    callback restore-now();
+    callback cancel();
+    callback again();
+}
+
+component Warning inherits Rectangle {
+    in property <string> text;
+    background: Theme.warn-bg;
+    border-color: Theme.warn-border;
+    border-width: 1px;
+    border-radius: 14px;
+    HorizontalLayout {
+        padding: 14px;
+        Text { text: root.text; color: Theme.warn-text; wrap: word-wrap; font-size: Theme.body; }
+    }
+}
+
+component Busy inherits Card {
+    HorizontalLayout {
+        padding: 16px;
+        spacing: 14px;
+        Spinner { indeterminate: true; width: 28px; height: 28px; }
+        Text { text: Restore.busy-text; color: Theme.text; font-size: Theme.body; vertical-alignment: center; horizontal-stretch: 1; }
+        Action { text: @tr("Stop safely"); clicked => { Restore.cancel(); } }
+    }
+}
+
+component GameRow inherits Rectangle {
+    in property <RestoreGame> game;
+    in property <bool> enabled: true;
+    callback toggled;
+    min-height: 46px;
+    border-radius: 12px;
+    border-width: 1px;
+    border-color: game.ticked ? Theme.accent : Theme.border;
+    background: game.ticked ? Theme.accent.with-alpha(0.08) : Theme.surface;
+    HorizontalLayout {
+        padding-left: 14px;
+        padding-right: 14px;
+        spacing: 10px;
+        VerticalLayout {
+            alignment: center;
+            horizontal-stretch: 1;
+            CheckBox {
+                text: root.game.name;
+                enabled: root.enabled;
+                checked: root.game.ticked;
+                toggled => { root.toggled(); }
+            }
+        }
+        VerticalLayout { alignment: center; Chip { text: root.game.status; tone: root.game.tone; } }
+    }
+}
+
+component Parchment inherits Rectangle {
+    in property <[PreviewItem]> items;
+    in property <string> top;
+    background: Theme.parchment;
+    border-radius: 14px;
+    VerticalLayout {
+        padding: 20px;
+        spacing: 12px;
+        Text { text: root.top; color: Theme.ink-muted; font-size: 13px; font-italic: true; wrap: word-wrap; }
+        for p in root.items: VerticalLayout {
+            spacing: 3px;
+            Text { text: p.name; color: Theme.ink; font-size: 17px; font-weight: 700; wrap: word-wrap; }
+            if p.lines != "": Text { text: p.lines; color: Theme.ink; font-size: 13px; wrap: word-wrap; }
+            if p.note != "": Text { text: p.note; color: #8a3a26; font-size: 13px; wrap: word-wrap; }
+        }
+    }
+}
+
+export component RestorePage inherits PageFrame {
+    callback go-activity();
+    if !Restore.done: Banner {
+        eyebrow: "";
+        title: @tr("Restore Saves");
+        line: @tr("Restore saves from a Windows backup to Linux");
+    }
+    if !Restore.done: Card {
+        VerticalLayout {
+            padding: 18px;
+            spacing: 10px;
+            Text { text: @tr("Ludusavi backup"); color: Theme.text-muted; font-size: 13px; }
+            HorizontalLayout {
+                spacing: 12px;
+                LineEdit {
+                    horizontal-stretch: 1;
+                    enabled: !Restore.busy;
+                    placeholder-text: @tr("Folder of the backup, e.g. ~/ludusavi-backup");
+                    text <=> Restore.backup;
+                    edited => { Restore.backup-edited(); }
+                    accepted => { Restore.check(); }
+                }
+                Action { text: @tr("Read backup"); kind: ActionKind.primary; enabled: !Restore.busy; clicked => { Restore.check(); } }
+            }
+            CheckBox {
+                text: @tr("Only saves, not Windows settings (recommended)");
+                enabled: !Restore.busy;
+                checked <=> Restore.saves-only;
+                toggled => { Restore.options-changed(); }
+            }
+            CheckBox {
+                text: @tr("Prepare games you haven't started yet");
+                enabled: !Restore.busy;
+                checked <=> Restore.prepare;
+                toggled => { Restore.options-changed(); }
+            }
+            Body { font-size: Theme.small; text: @tr("Preparing needs umu-launcher and can take a few minutes per game."); }
+        }
+    }
+    if Restore.error != "": Warning { text: Restore.error; }
+    if Restore.busy: Busy { }
+    if !Restore.done && Restore.checked: Heading { text: @tr("Games"); }
+    if !Restore.done && Restore.checked && Restore.games.length == 0: Body { text: @tr("This backup has no games that are installed here."); }
+    if !Restore.done && Restore.checked: VerticalLayout {
+        spacing: 8px;
+        for g[i] in Restore.games: GameRow { game: g; enabled: !Restore.busy; toggled => { Restore.toggle(i); } }
+        if Restore.hidden > 0: Body { font-size: Theme.small; text: @tr("{n} game of the backup is not on this PC or can't be used; it is hidden." | "{n} games of the backup are not on this PC or can't be used; they are hidden." % Restore.hidden); }
+        Body { font-size: Theme.small; text: @tr("\"Linux save is newer\" means the save here has a newer date. Those games start unticked."); }
+    }
+    if !Restore.done && Restore.previewed: Heading {
+        text: Restore.preview-files == 0 ? @tr("Preview · nothing to restore") : @tr("Preview · {n} file to restore" | "Preview · {n} files to restore" % Restore.preview-files);
+    }
+    if !Restore.done && Restore.previewed: Parchment {
+        items: Restore.preview;
+        top: @tr("Preview only - no changes made. Files that get replaced are kept as safety copies.");
+    }
+    if !Restore.done && Restore.checked && Restore.games.length > 0: HorizontalLayout {
+        spacing: 12px;
+        Body {
+            horizontal-stretch: 1;
+            vertical-alignment: center;
+            text: Restore.hint != "" ? Restore.hint : Restore.selected == 0 ? @tr("Tick the games to restore.") : Restore.previewed ? @tr("Nothing changes until you press Restore.") : @tr("Run a preview to enable Restore.");
+        }
+        Action { text: @tr("Preview"); enabled: !Restore.busy && Restore.selected > 0; clicked => { Restore.preview-now(); } }
+        Action { text: @tr("Restore"); kind: ActionKind.go; enabled: !Restore.busy && Restore.previewed && Restore.preview-files > 0; clicked => { Restore.restore-now(); } }
+    }
+
+    if Restore.done: Banner {
+        eyebrow: "";
+        title: Restore.result-stopped ? @tr("Restore stopped") : Restore.result-failed > 0 ? @tr("Restored with problems") : @tr("Restore complete");
+        line: @tr("Start each game once to check your progress.");
+    }
+    if Restore.done: HorizontalLayout {
+        spacing: 14px;
+        Tile { horizontal-stretch: 1; preferred-width: 0px; min-width: 0px; label: @tr("Files restored"); value: Restore.result-copied; value-color: Theme.good-text; }
+        Tile { horizontal-stretch: 1; preferred-width: 0px; min-width: 0px; label: @tr("Older files kept"); value: Restore.result-kept; }
+        Tile { horizontal-stretch: 1; preferred-width: 0px; min-width: 0px; label: @tr("Problems"); value: Restore.result-failed; value-color: Restore.result-failed > 0 ? Theme.accent : Theme.text; }
+    }
+    if Restore.done: Parchment { items: Restore.result; top: @tr("What was done"); }
+    if Restore.done: Warning { text: Restore.cloud-hint; }
+    if Restore.done: Body { text: @tr("Keep your Ludusavi backup until you've started each game once and seen its saves."); }
+    if Restore.done: HorizontalLayout {
+        spacing: 12px;
+        alignment: start;
+        Action { text: @tr("Restore more"); kind: ActionKind.primary; clicked => { Restore.again(); } }
+        Action { text: @tr("Open Activity"); clicked => { root.go-activity(); } }
+    }
+}
+
+// Over the whole window, so nothing behind it can be pressed.
+export component SteamDialog inherits Rectangle {
+    background: #000000a0;
+    TouchArea { }
+    FocusScope {
+        init => { self.focus(); }
+        key-pressed(e) => {
+            if (e.text == Key.Escape) { Restore.steam-ask = false; }
+            accept
+        }
+    }
+    Rectangle {
+        width: min(460px, parent.width - 40px);
+        height: box.preferred-height;
+        background: Theme.surface;
+        border-color: Theme.accent;
+        border-width: 1px;
+        border-radius: 16px;
+        accessible-role: groupbox;
+        accessible-label: @tr("Steam is running");
+        box := VerticalLayout {
+            padding: 24px;
+            spacing: 14px;
+            Heading { text: @tr("Steam is running"); }
+            Body { text: @tr("Steam needs to be closed while saves are restored, or it may overwrite them. Quit Steam (Steam menu > Exit), wait until it is gone, then try again."); }
+            HorizontalLayout {
+                spacing: 12px;
+                alignment: end;
+                Action { text: @tr("Cancel"); clicked => { Restore.steam-ask = false; } }
+                Action { text: @tr("Try again"); kind: ActionKind.go; clicked => { Restore.restore-now(); } }
+            }
+        }
+    }
+}

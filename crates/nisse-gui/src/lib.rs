@@ -4,8 +4,10 @@
 use nisse_core::overview::{GameState, Overview};
 use nisse_core::{overview, runlog, util};
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel};
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::rc::Rc;
+
+mod restore;
 
 slint::include_modules!();
 
@@ -181,11 +183,48 @@ pub fn create() -> Result<App, slint::PlatformError> {
 }
 
 thread_local! {
+    /// Close the window as soon as the running copy has stopped.
+    static CLOSING: Cell<bool> = const { Cell::new(false) };
+    /// Run jobs right here instead of in the background (pictures and tests have no event loop).
+    static INLINE: Cell<bool> = const { Cell::new(false) };
     /// What was loaded last, for filtering. (Only the user interface's thread uses it.)
     static CURRENT: Rc<RefCell<Overview>> = Rc::default();
 }
 
+/// Do `work` away from the user interface's thread, then `done` on it.
+fn job<T: Send + 'static>(
+    app: &App,
+    work: impl FnOnce() -> T + Send + 'static,
+    done: impl FnOnce(&App, T) + Send + 'static,
+) {
+    if INLINE.get() {
+        let result = work();
+        done(app, result);
+        return;
+    }
+    let weak = app.as_weak();
+    std::thread::spawn(move || {
+        let result = work();
+        let _ = weak.upgrade_in_event_loop(move |app| done(&app, result));
+    });
+}
+
 fn connect(app: &App) {
+    restore::connect(app);
+    // Don't disappear in the middle of a copy: stop safely first, then close.
+    let weak = app.as_weak();
+    app.window().on_close_requested(move || {
+        let changing = weak
+            .upgrade()
+            .is_some_and(|app| app.global::<Restore>().get_changing());
+        if changing {
+            util::cancel();
+            CLOSING.set(true);
+            slint::CloseRequestResponse::KeepWindowShown
+        } else {
+            slint::CloseRequestResponse::HideWindow
+        }
+    });
     let weak = app.as_weak();
     app.global::<Data>().on_refilter(move || {
         if let Some(app) = weak.upgrade() {
@@ -193,33 +232,47 @@ fn connect(app: &App) {
         }
     });
     let weak = app.as_weak();
-    app.global::<Data>()
-        .on_reload(move || load_in_background(&weak));
-}
-
-fn load_in_background(weak: &slint::Weak<App>) {
-    let weak = weak.clone();
-    std::thread::spawn(move || {
-        let loaded = load();
-        let _ = weak.upgrade_in_event_loop(move |app| {
-            let o = show(&app, loaded);
-            CURRENT.with(|c| *c.borrow_mut() = o);
-        });
+    app.global::<Data>().on_reload(move || {
+        if let Some(app) = weak.upgrade() {
+            reload(&app);
+        }
     });
 }
 
-/// Load right here instead of in the background (for pictures and tests).
+fn reload(app: &App) {
+    job(app, load, |app, loaded| {
+        let o = show(app, loaded);
+        CURRENT.with(|c| *c.borrow_mut() = o);
+    });
+}
+
+/// Load right here instead of in the background, and run jobs like that too (for pictures and tests).
 pub fn load_now(app: &App) {
+    INLINE.set(true);
     connect(app);
-    let o = show(app, load());
-    CURRENT.with(|c| *c.borrow_mut() = o);
+    reload(app);
 }
 
 /// Show the window until it is closed.
 pub fn run() -> Result<(), slint::PlatformError> {
     let app = create()?;
     connect(&app);
-    load_in_background(&app.as_weak());
+    reload(&app);
+    // Ctrl+C in the terminal stops a running copy safely instead of killing it halfway.
+    util::install_ctrlc();
+    let weak = app.as_weak();
+    let timer = slint::Timer::default();
+    timer.start(
+        slint::TimerMode::Repeated,
+        std::time::Duration::from_millis(200),
+        move || {
+            let Some(app) = weak.upgrade() else { return };
+            let busy = app.global::<Restore>().get_busy();
+            if !busy && (CLOSING.get() || util::interrupted()) {
+                let _ = slint::quit_event_loop();
+            }
+        },
+    );
     app.run()
 }
 

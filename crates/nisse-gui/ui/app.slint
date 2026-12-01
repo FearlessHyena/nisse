@@ -1,8 +1,10 @@
-import { ScrollView, LineEdit } from "std-widgets.slint";
+import { LineEdit } from "std-widgets.slint";
 import { Theme } from "theme.slint";
-import { Heading, Body, Card, Chip, Tone, Banner, Tile, Pill, NavItem } from "parts.slint";
+import { Heading, Body, Card, Chip, Tone, Banner, Tile, Pill, NavItem, PageFrame } from "parts.slint";
 
-export { Tone }
+import { Restore, RestoreGame, PreviewItem, RestorePage, SteamDialog } from "restore.slint";
+
+export { Tone, Restore, RestoreGame, PreviewItem }
 
 export struct GameItem {
     name: string,
@@ -49,16 +51,6 @@ export global Data {
     in-out property <string> search;
     callback refilter();
     callback reload();
-}
-
-component PageFrame inherits ScrollView {
-    VerticalLayout {
-        width: root.visible-width;
-        padding: 24px;
-        spacing: 20px;
-        alignment: start;
-        @children
-    }
 }
 
 component Notices inherits VerticalLayout {
@@ -306,15 +298,10 @@ export component App inherits Window {
                 line: @tr("Copy installed games from a Windows drive");
                 command: "nisse migrate --help";
             }
-            if root.page == Page.restore: NotYet {
-                width: 100%;
-                height: 100%;
-                title: @tr("Restore Saves");
-                line: @tr("Restore saves from a Windows backup to Linux");
-                command: "nisse restore --help";
-            }
+            if root.page == Page.restore: RestorePage { width: 100%; height: 100%; go-activity => { root.page = Page.activity; } }
             if root.page == Page.activity: Activity { width: 100%; height: 100%; }
             if root.page == Page.settings: Settings { width: 100%; height: 100%; }
         }
     }
+    if Restore.steam-ask: SteamDialog { x: 0px; y: 0px; width: 100%; height: 100%; }
 }

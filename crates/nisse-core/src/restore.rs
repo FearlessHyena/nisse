@@ -86,7 +86,7 @@ const STEAM_OWN_FILES: &[&str] = &["remotecache.vdf"];
 /// Files the manifest tags "config" that actually hold progress (Ren'Py "persistent" = unlocks).
 const PROGRESS_FILES: &[&str] = &["persistent"];
 
-#[derive(Default)]
+#[derive(Debug, Default, Clone, Copy, PartialEq)]
 struct Totals {
     copied: usize,
     same: usize,
@@ -96,6 +96,90 @@ struct Totals {
     settings: usize,
     /// Something went wrong (unlike skipped, which is expected): the exit code is 1.
     failed: usize,
+    /// Files that would replace an existing one with a newer / older date.
+    newer_here: usize,
+    newer_in_backup: usize,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum GameState {
+    /// Its files can be restored (or are already the same).
+    Ready,
+    /// Like `Ready`; its prefix was or would be created first.
+    Prepare,
+    /// It has no prefix, and none was asked for or possible.
+    NoPrefix,
+    NotInstalled,
+    NoAppId,
+    /// The backup of this game can't be read, or preparing it failed.
+    Unusable,
+}
+
+/// What a run did for one game, or would do (dry run).
+#[derive(Debug, Clone, PartialEq)]
+pub struct GameReport {
+    /// As Ludusavi names it; this is what `Options::only` takes.
+    pub name: String,
+    pub appid: Option<u64>,
+    pub state: GameState,
+    /// Files in the backup.
+    pub files: usize,
+    /// Copied, or would be.
+    pub copied: usize,
+    /// Of those: how many replace a file that is there (it is kept).
+    pub replaced: usize,
+    /// Of those: how many replace a file with a newer date. A newer date can hold less progress.
+    pub newer_here: usize,
+    pub newer_in_backup: usize,
+    pub same: usize,
+    pub skipped: usize,
+    pub settings_skipped: usize,
+    pub failed: usize,
+    /// What the user should know or do about it.
+    pub todo: Vec<Text>,
+}
+
+#[derive(Debug, Clone)]
+pub struct Report {
+    pub exit_code: i32,
+    pub applied: bool,
+    pub interrupted: bool,
+    pub games: Vec<GameReport>,
+    json: String,
+}
+
+impl GameReport {
+    fn new(name: &str, appid: Option<u64>, state: GameState, files: usize) -> GameReport {
+        GameReport {
+            name: name.into(),
+            appid,
+            state,
+            files,
+            copied: 0,
+            replaced: 0,
+            newer_here: 0,
+            newer_in_backup: 0,
+            same: 0,
+            skipped: 0,
+            settings_skipped: 0,
+            failed: 0,
+            todo: Vec::new(),
+        }
+    }
+
+    /// Fill in what happened between two states of the totals.
+    fn fill(&mut self, before: &Totals, after: &Totals, todo: &[Text]) {
+        self.copied = after.copied - before.copied;
+        self.replaced = after.kept_old - before.kept_old;
+        self.newer_here = after.newer_here - before.newer_here;
+        self.newer_in_backup = after.newer_in_backup - before.newer_in_backup;
+        self.same = after.same - before.same;
+        self.skipped = after.skipped - before.skipped;
+        self.settings_skipped = after.settings - before.settings;
+        self.failed = after.failed - before.failed;
+        self.todo = todo.to_vec();
+    }
 }
 
 static STEAMAPPS_COMMON: LazyLock<Regex> =
@@ -342,25 +426,25 @@ pub fn run(o: Options) -> Result<i32> {
     if o.json && !crate::report::active() {
         // Only the summary is printed.
         let o = Options { json: false, ..o };
-        let (code, json) = crate::report::with_reporter(|_| {}, || run_inner(o))?;
-        println!("{json}");
-        return Ok(code);
+        let report = crate::report::with_reporter(|_| {}, || run_report(o))?;
+        println!("{}", report.json);
+        return Ok(report.exit_code);
     }
-    Ok(run_inner(o)?.0)
+    Ok(run_report(o)?.exit_code)
 }
 
-/// Exit code and JSON summary.
-fn run_inner(o: Options) -> Result<(i32, String)> {
+/// Like `run`, with the result as data. Messages are sent as usual.
+pub fn run_report(o: Options) -> Result<Report> {
     let log = runlog::start(match o.source {
         Source::Backup(_) => "restore",
         Source::Drive(_) => "restore-drive",
     });
     let result = run_logged(o);
-    log.finish(result.as_ref().map_or(1, |(code, _)| *code));
+    log.finish(result.as_ref().map_or(1, |r| r.exit_code));
     result
 }
 
-fn run_logged(o: Options) -> Result<(i32, String)> {
+fn run_logged(o: Options) -> Result<Report> {
     let from = match &o.source {
         // absolute, so that upper/lower case can be matched (see ci_path)
         Source::Backup(p) => std::path::absolute(p).unwrap_or_else(|_| p.clone()),
@@ -459,6 +543,9 @@ fn run_logged(o: Options) -> Result<(i32, String)> {
     let mut totals = Totals::default();
     let mut todo: Vec<Text> = Vec::new();
     let mut regs: Vec<(String, u64, PathBuf)> = Vec::new();
+    // One entry per game; the numbers are filled in when the next game starts.
+    let mut games: Vec<GameReport> = Vec::new();
+    let mut mark = (Totals::default(), 0);
 
     if drive.is_some() && util::read_only(&from) == Some(false) {
         ui::gap();
@@ -509,6 +596,11 @@ fn run_logged(o: Options) -> Result<(i32, String)> {
                 match Mapping::read(&gdir) {
                     Ok(m) => m,
                     Err(e) => {
+                        if let Some(g) = games.last_mut() {
+                            g.fill(&mark.0, &totals, &todo[mark.1..]);
+                        }
+                        mark = (totals, todo.len());
+                        games.push(GameReport::new(&entry, None, GameState::Unusable, 0));
                         ui::section(&entry, "");
                         ui::fail(Msg::CannotReadMapping {
                             error: e.to_string(),
@@ -544,6 +636,18 @@ fn run_logged(o: Options) -> Result<(i32, String)> {
         let game = appid.and_then(|a| steam.games.get(&a));
         let mut prefix = appid.and_then(|a| steam.find_prefix(a));
         let winuser = windows_user(&files);
+        if let Some(g) = games.last_mut() {
+            g.fill(&mark.0, &totals, &todo[mark.1..]);
+        }
+        mark = (totals, todo.len());
+        let game_state = match (appid, game, &prefix) {
+            (None, _, _) => GameState::NoAppId,
+            (Some(_), None, _) => GameState::NotInstalled,
+            (_, _, Some(_)) => GameState::Ready,
+            _ => GameState::NoPrefix,
+        };
+        games.push(GameReport::new(&name, appid, game_state, files.len()));
+        let here = games.len() - 1;
         let state = match (appid, game, &prefix) {
             (None, _, _) => Text::from(Msg::StateNoAppId).tone(Tone::Caution),
             (Some(_), None, _) => Text::from(Msg::StateNotInstalled).tone(Tone::Caution),
@@ -576,6 +680,7 @@ fn run_logged(o: Options) -> Result<(i32, String)> {
             });
             totals.failed += 1;
             totals.skipped += files.len();
+            games[here].state = GameState::Unusable;
             todo.push(Msg::TodoBackupUnusable { game: name }.into());
             continue;
         }
@@ -608,6 +713,7 @@ fn run_logged(o: Options) -> Result<(i32, String)> {
                             Text::from(how).tone(Tone::Faint),
                         ],
                     ));
+                    games[here].state = GameState::Prepare;
                     prefix = steam.compat_dir(appid).map(|c| c.join("pfx"));
                 }
                 Ok((dir, how)) => {
@@ -636,9 +742,11 @@ fn run_logged(o: Options) -> Result<(i32, String)> {
                         });
                         totals.skipped += files.len();
                         totals.failed += 1;
+                        games[here].state = GameState::Unusable;
                         todo.push(Msg::TodoPrefixFailed { game: name }.into());
                         continue 'games;
                     }
+                    games[here].state = GameState::Prepare;
                 }
             }
         }
@@ -779,6 +887,8 @@ fn run_logged(o: Options) -> Result<(i32, String)> {
                 continue;
             }
             let exists = dst.symlink_metadata().is_ok();
+            let date = |p: &Path| fs::metadata(p).and_then(|m| m.modified()).ok();
+            let dates = (date(&src), date(&dst));
             let label = if exists { "replace" } else { "copy" };
             let copied = match o.apply {
                 true => apply_copy(&src, &dst),
@@ -815,6 +925,11 @@ fn run_logged(o: Options) -> Result<(i32, String)> {
             totals.copied += 1;
             if exists {
                 totals.kept_old += 1;
+                match dates {
+                    (Some(backup), Some(here)) if here > backup => totals.newer_here += 1,
+                    (Some(backup), Some(here)) if here < backup => totals.newer_in_backup += 1,
+                    _ => {}
+                }
             }
         }
         let same_here = totals.same - same_before;
@@ -848,6 +963,9 @@ fn run_logged(o: Options) -> Result<(i32, String)> {
         }
     }
 
+    if let Some(g) = games.last_mut() {
+        g.fill(&mark.0, &totals, &todo[mark.1..]);
+    }
     for o in only.difference(&seen) {
         ui::gap();
         let game = o.clone();
@@ -952,12 +1070,19 @@ fn run_logged(o: Options) -> Result<(i32, String)> {
     }
     ui::gap();
     let json = json_summary(o.apply, util::interrupted(), &totals, &todo, &regs);
-    let code = if util::interrupted() {
+    let interrupted = util::interrupted();
+    let exit_code = if interrupted {
         130
     } else {
         i32::from(totals.failed > 0)
     };
-    Ok((code, json))
+    Ok(Report {
+        exit_code,
+        applied: o.apply,
+        interrupted,
+        games,
+        json,
+    })
 }
 
 /// Copy an exported registry file into Nisse's own folder, with normal permissions (the backup may be

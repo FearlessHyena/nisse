@@ -2930,10 +2930,10 @@ dependencies = [
 name = "nisse-gui"
 version = "0.1.0"
 dependencies = [
- "anyhow",
  "nisse-core",
  "slint",
  "slint-build",
+ "tempfile",
 ]
 
 [[package]]
