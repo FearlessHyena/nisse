@@ -453,6 +453,16 @@ messages! {
     UndoWould { done: u64, left: u64 } => "Dry run only. Would undo: {done}   Left alone: {left}";
     UndoAddApply { option: String } => "add {option} to undo";
 
+    // safety copies
+    CopyTrashed { place: FullPath } => "moved to the Trash: {place}";
+    CopyNotOne => "isn't a safety copy (any more) - left alone";
+    CopyOnlyOne => "may be the only copy - left alone";
+    TrashFailed { error: String } => "could not be moved to the Trash ({error}); it is where it was";
+    TrashNotUsable { folder: FullPath } => "the Trash can't be used for it ({folder}); it is where it was";
+    TrashOtherDrive => "it is a drive of its own; left alone";
+    HistoryTrashedCount { copies: u64 } => "{copies} safety copy/copies moved to the Trash";
+    HistoryTrashed { game: String, place: FullPath } => "{game}: moved to the Trash: {place}";
+
     // saves on a Windows drive
     WindowsNoUsersFolder { folder: FullPath } => "no readable Users folder in {folder} - give the folder where the Windows drive (C:) is mounted";
     WindowsNoSuchUser { user: String, found: String } => "no Windows user '{user}' there (found: {found})";

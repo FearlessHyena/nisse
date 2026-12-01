@@ -4,7 +4,7 @@
 //! screen is drawn at every step, up to a real restore into that (mock!) Steam; with DRIVE set, the same
 //! for Migrate Games.
 
-use nisse_gui::{App, Data, Fix, FixKind, Game, Migrate, Page, Restore, Undo};
+use nisse_gui::{App, Copies, Data, Fix, FixKind, Game, Migrate, Page, Restore, Undo};
 use slint::platform::software_renderer::{MinimalSoftwareWindow, RepaintBufferType};
 use slint::platform::{Platform, WindowAdapter};
 use slint::{ComponentHandle, Model, PhysicalSize, Rgb8Pixel};
@@ -105,6 +105,20 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
         }
         draw("game-5-history")?;
+        // only looks and asks
+        let c = app.global::<Copies>();
+        app.set_page(Page::Copies);
+        c.invoke_opened();
+        draw("copies-1")?;
+        for i in 0..c.get_items().row_count() as i32 {
+            c.invoke_toggle(i);
+        }
+        c.invoke_keep(0);
+        draw("copies-2-ticked")?;
+        c.invoke_ask();
+        draw("copies-3-question")?;
+        c.invoke_never_mind();
+        c.invoke_keep(0);
         // what putting a folder back looks like
         u.set_folders(true);
         u.set_undone(1);

@@ -5,6 +5,7 @@ use crate::{
     App, Data, DetailRow, FileNamesState, Fix, FixKind, FixLine, FixOutcome, Game, GameRun, Page,
     Shared, Tone, game_item, initials, job, migrate, model, restore, steam,
 };
+use nisse_core::copies;
 use nisse_core::msg::Msg;
 use nisse_core::overview::{self, Details};
 use nisse_core::prefix::{self, FileNames};
@@ -52,12 +53,16 @@ mod text {
 
 struct Loaded {
     details: Result<Details, String>,
+    safety_copies: usize,
     runs: Result<Vec<Run>, String>,
 }
 
 fn load(appid: u64) -> Loaded {
     Loaded {
         details: overview::details(appid).map_err(|e| format!("{e:#}")),
+        safety_copies: copies::list(false).map_or(0, |all| {
+            all.iter().filter(|c| c.appid == Some(appid)).count()
+        }),
         runs: runlog::runs().map_err(|e| format!("{e:#}")),
     }
 }
@@ -131,14 +136,14 @@ fn technical(d: &Details) -> Vec<DetailRow> {
     rows.into_iter().map(row).collect()
 }
 
-fn summary(d: &Details, history: &[GameRun]) -> String {
+fn summary(d: &Details, safety_copies: usize, history: &[GameRun]) -> String {
     let mut parts = Vec::new();
     if let Ok((dir, _)) = &d.proton
         && let Some(name) = dir.file_name()
     {
         parts.push(format!("{} (same as Steam)", name.to_string_lossy()));
     }
-    match d.info.safety_copies {
+    match safety_copies {
         0 => {}
         1 => parts.push("1 safety copy".into()),
         n => parts.push(format!("{n} safety copies")),
@@ -191,7 +196,7 @@ fn show(app: &App, appid: u64, loaded: Loaded) {
             g.set_status(item.status);
             g.set_tone(item.tone);
             g.set_note(item.detail);
-            g.set_summary(summary(&d, &past).into());
+            g.set_summary(summary(&d, loaded.safety_copies, &past).into());
             g.set_technical(model(technical(&d)));
             g.set_has_folder(d.has_windows_folder);
             g.set_file_names(match d.file_names {

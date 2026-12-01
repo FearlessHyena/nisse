@@ -442,6 +442,25 @@ pub fn open_folders(runs: &[Run], run: &Run, only: Option<u64>) -> usize {
         .count()
 }
 
+/// Everything kept that an undo would put back.
+pub(crate) fn kept_for_undo(runs: &[Run]) -> HashSet<&Path> {
+    let mut out = HashSet::new();
+    for r in runs {
+        let undone = undone_files(runs, &r.id);
+        for c in &r.changes {
+            let (place, kept) = match (c, folder_change(c)) {
+                (Change::SaveCopied { file, kept, .. }, _) => (file.as_path(), kept.as_deref()),
+                (_, Some((.., place, kept))) => (place, kept),
+                _ => continue,
+            };
+            if let Some(k) = kept.filter(|_| !undone.contains(&(place, kept))) {
+                out.insert(k);
+            }
+        }
+    }
+    out
+}
+
 /// What an earlier undo of this run already put back: file and kept copy. (One run can have changed the
 /// same file twice, each time keeping another copy.)
 fn undone_files<'a>(runs: &'a [Run], id: &str) -> HashSet<(&'a Path, Option<&'a Path>)> {

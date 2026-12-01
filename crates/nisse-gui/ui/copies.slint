@@ -1,0 +1,190 @@
+import { Theme } from "theme.slint";
+import { Shared } from "shared.slint";
+import { Heading, Body, Tone, Banner, Action, ActionKind, PageFrame, Warning } from "parts.slint";
+
+export struct CopyItem {
+    game: string,
+    what: string,
+    note: string,
+    tone: Tone,
+    date: string,
+    size: string,
+    ticked: bool,
+    can-tick: bool,
+    kept: bool,
+    can-keep: bool,
+}
+
+export global Copies {
+    in property <bool> loading;
+    in property <string> error;
+    in property <string> done;
+    in property <[CopyItem]> items;
+    in property <int> total;
+    in property <string> total-size;
+    // of games that aren't installed
+    in property <int> hidden;
+    in-out property <bool> show-all;
+    in property <int> selected;
+    in property <string> selected-size;
+    in-out property <bool> asking;
+    in property <[string]> asked-lines;
+    in property <int> asked-for-undo;
+    callback opened();
+    callback toggle(int);
+    callback keep(int);
+    callback open-folder(int);
+    callback ask();
+    callback clean-up();
+    callback never-mind();
+    callback show-all-changed();
+}
+
+component CopyRow inherits Rectangle {
+    in property <CopyItem> item;
+    callback toggled;
+    callback keep;
+    callback open;
+    min-height: max(64px, row.min-height);
+    border-radius: 14px;
+    border-width: focus.has-focus ? 2px : 1px;
+    border-color: focus.has-focus ? Theme.text : item.kept ? Theme.warn-border : item.ticked ? Theme.accent : Theme.border;
+    background: item.kept ? Theme.warn-bg : item.ticked ? Theme.accent.with-alpha(0.06) : Theme.surface;
+    accessible-role: checkbox;
+    accessible-label: item.game + ", " + item.what + ", " + item.note + ", " + item.size;
+    accessible-checkable: true;
+    accessible-checked: item.ticked;
+    accessible-enabled: item.can-tick && !Shared.busy;
+    accessible-action-default => { if (item.can-tick && !Shared.busy) { root.toggled(); } }
+    focus := FocusScope {
+        enabled: root.item.can-tick && !Shared.busy;
+        key-pressed(e) => {
+            if (e.text == " " || e.text == "\n") { root.toggled(); return accept; }
+            reject
+        }
+    }
+    TouchArea { enabled: root.item.can-tick && !Shared.busy; clicked => { root.toggled(); } }
+    row := HorizontalLayout {
+        padding: 10px;
+        padding-left: 14px;
+        spacing: 12px;
+        VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: 20px;
+                height: 20px;
+                border-radius: 5px;
+                border-width: root.item.ticked ? 0px : 1px;
+                border-color: root.item.can-tick ? Theme.border-strong : Theme.border;
+                background: root.item.ticked ? Theme.accent : Theme.bg-sidebar;
+                if root.item.ticked: Text { text: "✓"; color: Theme.on-accent; font-size: 14px; font-weight: 700; }
+            }
+        }
+        VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: center;
+            spacing: 2px;
+            Text { min-width: 0px; text: root.item.game; color: Theme.text; font-size: 15px; font-weight: 600; wrap: word-wrap; }
+            Text { min-width: 0px; text: root.item.what; color: Theme.text-muted; font-size: 13px; wrap: word-wrap; }
+            Text { min-width: 0px; text: root.item.note; color: root.item.tone == Tone.good ? Theme.good-text : root.item.tone == Tone.warning ? Theme.warn-text : Theme.text-hint; font-size: Theme.small; wrap: word-wrap; }
+        }
+        VerticalLayout {
+            alignment: center;
+            spacing: 2px;
+            Text { text: root.item.date; color: Theme.text-muted; font-size: Theme.small; horizontal-alignment: right; }
+            Text { text: root.item.size; color: Theme.text; font-size: 13px; horizontal-alignment: right; }
+        }
+        VerticalLayout { alignment: center; Action { text: @tr("Open"); clicked => { root.open(); } } }
+        if root.item.can-keep: VerticalLayout { alignment: center; Action { text: root.item.kept ? @tr("Kept") : @tr("Keep"); kind: root.item.kept ? ActionKind.primary : ActionKind.secondary; enabled: !Shared.busy; clicked => { root.keep(); } } }
+    }
+}
+
+export component CopiesPage inherits PageFrame {
+    callback back;
+    HorizontalLayout {
+        alignment: start;
+        Action { text: @tr("← Library"); clicked => { root.back(); } }
+    }
+    Banner {
+        eyebrow: Copies.loading ? @tr("Looking…") : @tr("{n} copy" | "{n} copies" % Copies.total) + " · " + Copies.total-size;
+        title: @tr("Safety copies");
+        line: @tr("Old saves and Windows folders Nisse kept for you");
+    }
+    Body { text: @tr("Tick what you don't need any more. Pin a copy with Keep and it is never cleaned up. \"Started since\" only means the game was opened; check yourself that your saves are right."); }
+    if Copies.error != "": Warning { text: Copies.error; }
+    if Copies.done != "": Body { color: Theme.good-text; text: Copies.done; }
+    if !Copies.loading && Copies.total == 0 && Copies.error == "": Body { text: @tr("There are none."); }
+    VerticalLayout {
+        spacing: 8px;
+        for c[i] in Copies.items: CopyRow {
+            item: c;
+            toggled => { Copies.toggle(i); }
+            keep => { Copies.keep(i); }
+            open => { Copies.open-folder(i); }
+        }
+    }
+    if Copies.hidden > 0: HorizontalLayout {
+        spacing: 12px;
+        Body {
+            horizontal-stretch: 1;
+            vertical-alignment: center;
+            font-size: Theme.small;
+            text: Copies.show-all ? @tr("{n} copy is of a game that isn't installed." | "{n} copies are of games that aren't installed." % Copies.hidden) : @tr("{n} copy of a game that isn't installed is hidden." | "{n} copies of games that aren't installed are hidden." % Copies.hidden);
+        }
+        Action { text: Copies.show-all ? @tr("Hide them") : @tr("Show all"); enabled: !Shared.busy; clicked => { Copies.show-all = !Copies.show-all; Copies.show-all-changed(); } }
+    }
+    if Copies.total > 0: HorizontalLayout {
+        spacing: 12px;
+        Body {
+            horizontal-stretch: 1;
+            vertical-alignment: center;
+            text: Copies.selected == 0 ? @tr("Nothing selected.") : @tr("{0} selected · {1}. Moved to the Trash, not deleted. The space is free once you empty it.", Copies.selected, Copies.selected-size);
+        }
+        Action { text: @tr("Clean up…"); kind: ActionKind.primary; enabled: !Shared.busy && !Copies.loading && Copies.selected > 0; clicked => { Copies.ask(); } }
+    }
+}
+
+export component CleanUpDialog inherits Rectangle {
+    background: #000000a0;
+    TouchArea { }
+    FocusScope {
+        init => { self.focus(); }
+        key-pressed(e) => {
+            if (e.text == Key.Escape) { Copies.never-mind(); }
+            accept
+        }
+    }
+    Rectangle {
+        width: min(620px, parent.width - 40px);
+        height: min(box.preferred-height, parent.height - 40px);
+        background: Theme.surface;
+        border-color: Theme.accent;
+        border-width: 1px;
+        border-radius: 16px;
+        accessible-role: groupbox;
+        accessible-label: title.text;
+        box := VerticalLayout {
+            padding: 24px;
+            spacing: 14px;
+            title := Heading { text: @tr("Move {n} copy to the Trash?" | "Move {n} copies to the Trash?" % Copies.selected); }
+            Body { text: @tr("You can put them back from the Trash until you empty it."); }
+            if Copies.asked-for-undo > 0: Warning { text: @tr("{n} of them is needed by Undo. Without it, that change can't be undone." | "{n} of them are needed by Undo. Without them, those changes can't be undone." % Copies.asked-for-undo); }
+            Flickable {
+                min-height: 40px;
+                preferred-height: min(list.preferred-height, 240px);
+                content-height: list.preferred-height;
+                list := VerticalLayout {
+                    width: parent.width;
+                    spacing: 4px;
+                    for l in Copies.asked-lines: Text { text: l; color: Theme.text-muted; font-size: 13px; wrap: word-wrap; }
+                }
+            }
+            HorizontalLayout {
+                spacing: 12px;
+                alignment: end;
+                Action { text: @tr("Cancel"); clicked => { Copies.never-mind(); } }
+                Action { text: @tr("Move to the Trash"); kind: ActionKind.primary; clicked => { Copies.clean-up(); } }
+            }
+        }
+    }
+}

@@ -80,6 +80,13 @@ pub enum Change {
         aside: Option<PathBuf>,
         back: PathBuf,
     },
+    /// A safety copy was moved to the Trash.
+    Trashed {
+        game: String,
+        appid: Option<u64>,
+        place: PathBuf,
+        moved_to: PathBuf,
+    },
     /// Written by a newer Nisse.
     #[serde(other)]
     Unknown,
@@ -97,6 +104,7 @@ impl Change {
             | Change::GameCopied { appid, .. }
             | Change::FolderUndone { appid, .. }
             | Change::SaveUndone { appid, .. } => Some(*appid),
+            Change::Trashed { appid, .. } => *appid,
             Change::Unknown => None,
         }
     }
@@ -379,6 +387,7 @@ pub fn summary(changes: &[Change]) -> Text {
     let failed = count(|c| matches!(c, Change::PrefixFailed { .. } | Change::LeftAside { .. }));
     let undone = count(|c| matches!(c, Change::SaveUndone { .. }));
     let folders = count(|c| matches!(c, Change::FolderUndone { .. }));
+    let trashed = count(|c| matches!(c, Change::Trashed { .. }));
     let unknown = count(|c| matches!(c, Change::Unknown));
     for (n, msg) in [
         (saves, Msg::HistorySaves { saves, kept }),
@@ -388,6 +397,7 @@ pub fn summary(changes: &[Change]) -> Text {
         (failed, Msg::HistoryFailedPrefixes { folders: failed }),
         (undone, Msg::HistoryUndone { saves: undone }),
         (folders, Msg::HistoryFoldersUndone { folders }),
+        (trashed, Msg::HistoryTrashedCount { copies: trashed }),
         (unknown, Msg::HistoryUnknown { changes: unknown }),
     ] {
         if n > 0 {
@@ -531,6 +541,18 @@ fn print_change(c: &Change) {
             if let Some(a) = aside {
                 kept_at(a);
             }
+        }
+        Change::Trashed {
+            game,
+            place,
+            moved_to,
+            ..
+        } => {
+            ui::info(Msg::HistoryTrashed {
+                game: game.clone(),
+                place: place.as_path().into(),
+            });
+            kept_at(moved_to);
         }
         Change::Unknown => ui::info(Msg::HistoryUnknown { changes: 1 }),
     }

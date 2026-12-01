@@ -4,6 +4,7 @@
 mod print;
 
 pub mod cloud;
+pub mod copies;
 pub mod doctor;
 pub mod manifest;
 pub mod migrate;
@@ -14,6 +15,7 @@ pub mod report;
 pub mod restore;
 pub mod runlog;
 pub mod steam;
+mod trash;
 pub mod ui;
 pub mod undo;
 pub mod util;

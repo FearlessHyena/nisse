@@ -8,6 +8,8 @@ use std::path::{Path, PathBuf};
 pub const BACKUP: &str = "backup_folder";
 pub const DRIVE: &str = "windows_drive";
 pub const MIGRATE_TO: &str = "migrate_to";
+/// Safety copies that are never cleaned up.
+pub const KEPT: &str = "kept_copies";
 
 /// A relative XDG_CONFIG_HOME is ignored, as the XDG spec says.
 fn file() -> Option<PathBuf> {
@@ -27,6 +29,20 @@ pub fn path(key: &str) -> Option<PathBuf> {
 pub fn set_path(key: &str, folder: &Path) -> Result<(), String> {
     let file = file().ok_or("HOME is not set")?;
     set(&file, key, Value::from(folder.to_string_lossy()))
+}
+
+pub fn paths(key: &str) -> Vec<PathBuf> {
+    let all = file().and_then(|f| read(&f)).unwrap_or_default();
+    let list = all.get(key).and_then(Value::as_array);
+    let texts = list.into_iter().flatten().filter_map(Value::as_str);
+    texts.map(PathBuf::from).collect()
+}
+
+/// Only paths that are text. Err = why they could not be remembered.
+pub fn set_paths<'a>(key: &str, list: impl IntoIterator<Item = &'a PathBuf>) -> Result<(), String> {
+    let file = file().ok_or("HOME is not set")?;
+    let texts = list.into_iter().filter_map(|p| p.to_str());
+    set(&file, key, texts.map(Value::from).collect())
 }
 
 fn read(file: &Path) -> Option<Map<String, Value>> {

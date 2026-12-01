@@ -7,6 +7,7 @@ use std::cell::{Cell, RefCell};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
+mod copies;
 mod folder_dialog;
 mod game;
 pub mod migrate;
@@ -24,6 +25,7 @@ struct Loaded {
     overview: Result<Overview, String>,
     runs: Result<Vec<RunItem>, String>,
     helpers: Vec<HelperItem>,
+    safety_copies: usize,
 }
 
 /// Texts that come from Rust. (The ones in the .slint files are marked with @tr; these follow when
@@ -44,6 +46,7 @@ mod text {
             "restore" => "Restored saves",
             "restore-drive" => "Restored saves from a Windows drive",
             "migrate" => "Migrated games",
+            "clean up" => "Moved safety copies to the Trash",
             "undo" => "Undid a change",
             "prefix create" => "Prepared a game",
             "prefix casefold" => "Turned on Windows-style file names",
@@ -58,6 +61,8 @@ fn load() -> Loaded {
         runs: runlog::runs()
             .map(|runs| runs.iter().map(|r| run_item(&runs, r)).collect())
             .map_err(|e| format!("{e:#}")),
+        // an error shows up in the overview already
+        safety_copies: nisse_core::copies::list(false).map_or(0, |c| c.len()),
         helpers: vec![
             helper("umu-launcher", text::UMU, util::which("umu-run").is_some()),
             helper(
@@ -172,7 +177,7 @@ fn show(app: &App, loaded: Loaded) -> Overview {
     data.set_ready(count(|s| *s == GameState::Ready));
     data.set_not_started(count(|s| *s == GameState::NotStarted));
     data.set_attention(count(|s| matches!(s, GameState::NeedsAttention(_))));
-    data.set_safety_copies(o.safety_copies as i32);
+    data.set_safety_copies(loaded.safety_copies as i32);
     let gone = o.missing_libraries.iter().map(|l| {
         let place = util::tilde(l);
         format!("Steam lists the library {place}, but it isn't there (drive not mounted?)")
@@ -238,6 +243,7 @@ fn connect(app: &App) {
     migrate::connect(app);
     undo::connect(app);
     game::connect(app);
+    copies::connect(app);
     steam::connect(app);
     // Don't disappear in the middle of a copy: stop safely first, then close.
     let weak = app.as_weak();
