@@ -311,3 +311,143 @@ export component SteamDialog inherits Rectangle {
         }
     }
 }
+
+// A line that can be ticked: the whole line reacts, the text wraps.
+export component TickRow inherits Rectangle {
+    in property <string> text;
+    in property <string> chip;
+    in property <Tone> tone: Tone.neutral;
+    in property <string> right;
+    in property <bool> ticked;
+    in property <bool> enabled: true;
+    // without a frame, for options
+    in property <bool> plain;
+    callback toggled;
+    min-height: max(plain ? 32px : 50px, row.min-height);
+    border-radius: 12px;
+    border-width: focus.has-focus ? 2px : plain ? 0px : 1px;
+    border-color: focus.has-focus ? Theme.text : ticked ? Theme.accent : Theme.border;
+    background: plain ? transparent : ticked ? Theme.accent.with-alpha(0.08) : area.has-hover && enabled ? Theme.surface.brighter(0.15) : Theme.surface;
+    accessible-role: checkbox;
+    accessible-label: chip == "" ? text : text + ", " + chip;
+    accessible-checkable: true;
+    accessible-checked: ticked;
+    accessible-enabled: enabled;
+    accessible-action-default => { if (root.enabled) { root.toggled(); } }
+    focus := FocusScope {
+        enabled: root.enabled;
+        key-pressed(e) => {
+            if (e.text == " " || e.text == "\n") { root.toggled(); return accept; }
+            reject
+        }
+    }
+    area := TouchArea { enabled: root.enabled; clicked => { root.toggled(); } }
+    row := HorizontalLayout {
+        padding-left: root.plain ? 0px : 14px;
+        padding-right: root.plain ? 0px : 14px;
+        padding-top: 6px;
+        padding-bottom: 6px;
+        spacing: 12px;
+        VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: 20px;
+                height: 20px;
+                border-radius: 5px;
+                border-width: root.ticked ? 0px : 1px;
+                border-color: root.enabled ? Theme.border-strong : Theme.border;
+                background: !root.ticked ? Theme.bg-sidebar : root.enabled ? Theme.accent : Theme.on-disabled;
+                if root.ticked: Text { text: "✓"; color: Theme.on-accent; font-size: 14px; font-weight: 700; }
+            }
+        }
+        Text {
+            horizontal-stretch: 1;
+            min-width: 0px;
+            text: root.text;
+            color: root.enabled ? Theme.text : Theme.on-disabled;
+            font-size: Theme.body;
+            vertical-alignment: center;
+            wrap: word-wrap;
+        }
+        if root.chip != "": VerticalLayout { alignment: center; Chip { text: root.chip; tone: root.tone; } }
+        if root.right != "": Text { text: root.right; color: Theme.text-muted; font-size: 13px; vertical-alignment: center; horizontal-alignment: TextHorizontalAlignment.right; min-width: 48px; }
+    }
+}
+
+// One of several; the text (often a path) wraps.
+export component Choice inherits Rectangle {
+    in property <string> text;
+    in property <string> right;
+    in property <bool> chosen;
+    in property <bool> enabled: true;
+    callback clicked;
+    min-height: max(44px, row.min-height);
+    border-radius: 12px;
+    border-width: focus.has-focus ? 2px : 1px;
+    border-color: focus.has-focus ? Theme.text : chosen ? Theme.accent : Theme.border;
+    background: chosen ? Theme.accent.with-alpha(0.08) : area.has-hover && enabled ? Theme.surface.brighter(0.15) : Theme.bg-sidebar;
+    accessible-role: radio-button;
+    accessible-label: right == "" ? text : text + ", " + right;
+    accessible-checkable: true;
+    accessible-checked: chosen;
+    accessible-enabled: enabled;
+    accessible-action-default => { if (root.enabled) { root.clicked(); } }
+    focus := FocusScope {
+        enabled: root.enabled;
+        key-pressed(e) => {
+            if (e.text == " " || e.text == "\n") { root.clicked(); return accept; }
+            reject
+        }
+    }
+    area := TouchArea { enabled: root.enabled; clicked => { root.clicked(); } }
+    row := HorizontalLayout {
+        padding: 8px;
+        padding-left: 14px;
+        padding-right: 14px;
+        spacing: 12px;
+        VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: 18px;
+                height: 18px;
+                border-radius: 9px;
+                border-width: 1px;
+                border-color: root.chosen ? Theme.accent : Theme.border-strong;
+                if root.chosen: Rectangle { width: 10px; height: 10px; border-radius: 5px; background: Theme.accent; }
+            }
+        }
+        Text {
+            horizontal-stretch: 1;
+            min-width: 0px;
+            text: root.text;
+            color: root.enabled ? Theme.text : Theme.on-disabled;
+            font-size: Theme.body;
+            vertical-alignment: center;
+            wrap: char-wrap;
+        }
+        if root.right != "": Text { text: root.right; color: Theme.text-muted; font-size: 13px; vertical-alignment: center; }
+    }
+}
+
+// progress < 0: not known, shown without a number.
+export component Progress inherits Rectangle {
+    in property <float> progress;
+    height: 14px;
+    border-radius: 7px;
+    border-width: 1px;
+    border-color: Theme.border;
+    background: Theme.bg-sidebar;
+    clip: true;
+    accessible-role: progress-indicator;
+    accessible-value-minimum: 0;
+    accessible-value-maximum: 1;
+    accessible-value: progress < 0 ? 0 : progress;
+    Rectangle {
+        x: 0px;
+        width: root.progress < 0 ? parent.width * 0.15 : max(14px, parent.width * root.progress);
+        height: 100%;
+        border-radius: 7px;
+        background: root.progress < 0 ? Theme.on-disabled : #4f8a43;
+        animate width { duration: 400ms; easing: ease-out; }
+    }
+}

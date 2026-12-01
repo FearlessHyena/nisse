@@ -1,7 +1,7 @@
-import { LineEdit, CheckBox, Spinner } from "std-widgets.slint";
+import { LineEdit } from "std-widgets.slint";
 import { Theme } from "theme.slint";
 import { Shared } from "shared.slint";
-import { Heading, Body, Card, Chip, Tone, Banner, Tile, Action, ActionKind, PageFrame, Warning } from "parts.slint";
+import { Heading, Body, Card, Tone, Banner, Tile, Action, ActionKind, PageFrame, Warning, TickRow, Progress } from "parts.slint";
 
 export struct RestoreGame {
     name: string,
@@ -58,36 +58,9 @@ component Busy inherits Card {
     HorizontalLayout {
         padding: 16px;
         spacing: 14px;
-        Spinner { indeterminate: true; width: 28px; height: 28px; }
+        VerticalLayout { alignment: center; Progress { width: 90px; progress: -1; } }
         Text { text: Restore.busy-text; color: Theme.text; font-size: Theme.body; vertical-alignment: center; horizontal-stretch: 1; }
         Action { text: @tr("Stop safely"); clicked => { Restore.cancel(); } }
-    }
-}
-
-component GameRow inherits Rectangle {
-    in property <RestoreGame> game;
-    in property <bool> enabled: true;
-    callback toggled;
-    min-height: 46px;
-    border-radius: 12px;
-    border-width: 1px;
-    border-color: game.ticked ? Theme.accent : Theme.border;
-    background: game.ticked ? Theme.accent.with-alpha(0.08) : Theme.surface;
-    HorizontalLayout {
-        padding-left: 14px;
-        padding-right: 14px;
-        spacing: 10px;
-        VerticalLayout {
-            alignment: center;
-            horizontal-stretch: 1;
-            CheckBox {
-                text: root.game.name;
-                enabled: root.enabled;
-                checked: root.game.ticked;
-                toggled => { root.toggled(); }
-            }
-        }
-        VerticalLayout { alignment: center; Chip { text: root.game.status; tone: root.game.tone; } }
     }
 }
 
@@ -151,17 +124,25 @@ export component RestorePage inherits PageFrame {
                 }
                 Action { text: @tr("Use"); enabled: !Shared.busy; clicked => { Restore.use-path(typed.text); } }
             }
-            CheckBox {
+            TickRow {
+                plain: true;
                 text: @tr("Only saves, not Windows settings (recommended)");
                 enabled: !Shared.busy;
-                checked <=> Restore.saves-only;
-                toggled => { Restore.options-changed(); }
+                ticked: Restore.saves-only;
+                toggled => {
+                    Restore.saves-only = !Restore.saves-only;
+                    Restore.options-changed();
+                }
             }
-            CheckBox {
+            TickRow {
+                plain: true;
                 text: @tr("Prepare games you haven't started yet");
                 enabled: !Shared.busy;
-                checked <=> Restore.prepare;
-                toggled => { Restore.options-changed(); }
+                ticked: Restore.prepare;
+                toggled => {
+                    Restore.prepare = !Restore.prepare;
+                    Restore.options-changed();
+                }
             }
             Body { font-size: Theme.small; text: @tr("Preparing needs umu-launcher and can take a few minutes per game."); }
         }
@@ -172,7 +153,7 @@ export component RestorePage inherits PageFrame {
     if !Restore.done && Restore.checked && Restore.games.length == 0: Body { text: @tr("This backup has no games that are installed here."); }
     if !Restore.done && Restore.checked: VerticalLayout {
         spacing: 8px;
-        for g[i] in Restore.games: GameRow { game: g; enabled: !Shared.busy; toggled => { Restore.toggle(i); } }
+        for g[i] in Restore.games: TickRow { text: g.name; chip: g.status; tone: g.tone; ticked: g.ticked; enabled: !Shared.busy; toggled => { Restore.toggle(i); } }
         if Restore.hidden > 0: Body { font-size: Theme.small; text: @tr("{n} game of the backup is not on this PC or can't be used; it is hidden." | "{n} games of the backup are not on this PC or can't be used; they are hidden." % Restore.hidden); }
         Body { font-size: Theme.small; text: @tr("\"Linux save is newer\" means the save here has a newer date. Those games start unticked."); }
     }

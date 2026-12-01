@@ -1,9 +1,10 @@
 //! Draws every screen into a picture without opening a window (PPM files), to check how it looks:
 //! `cargo run -p nisse-gui --example pictures -- FOLDER [WIDTH HEIGHT]`
 //! It shows the Steam that STEAM_ROOT points to; use a mock one. With BACKUP set, the Restore Saves
-//! screen is drawn at every step, up to a real restore into that (mock!) Steam.
+//! screen is drawn at every step, up to a real restore into that (mock!) Steam; with DRIVE set, the same
+//! for Migrate Games.
 
-use nisse_gui::{App, Page, Restore};
+use nisse_gui::{App, Migrate, Page, Restore};
 use slint::platform::software_renderer::{MinimalSoftwareWindow, RepaintBufferType};
 use slint::platform::{Platform, WindowAdapter};
 use slint::{ComponentHandle, PhysicalSize, Rgb8Pixel};
@@ -70,6 +71,32 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         r.set_steam_ask(false);
         r.invoke_restore_now();
         draw("restore-4-done")?;
+    }
+    if let Some(drive) = std::env::var_os("DRIVE") {
+        app.set_page(Page::Migrate);
+        let m = app.global::<Migrate>();
+        m.invoke_opened();
+        draw("migrate-0-start")?;
+        m.invoke_use_drive(drive.to_string_lossy().as_ref().into());
+        m.invoke_select_target(0);
+        draw("migrate-1-games")?;
+        m.invoke_toggle(0);
+        m.invoke_toggle(1);
+        m.invoke_preview_now();
+        draw("migrate-2-preview")?;
+        m.set_steam_ask(true);
+        draw("migrate-3-steam")?;
+        m.set_steam_ask(false);
+        // what a running copy looks like
+        m.set_busy(true);
+        m.set_changing(true);
+        m.set_progress(0.42);
+        m.set_busy_text("Copying: ELDEN RING · 20G of 49G".into());
+        draw("migrate-4-copying")?;
+        m.set_busy(false);
+        m.set_changing(false);
+        m.invoke_start_now();
+        draw("migrate-5-done")?;
     }
     Ok(())
 }

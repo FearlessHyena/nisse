@@ -1,7 +1,6 @@
-import { CheckBox, ProgressIndicator } from "std-widgets.slint";
 import { Theme } from "theme.slint";
 import { Shared } from "shared.slint";
-import { Heading, Body, Card, Chip, Tone, Banner, Tile, Pill, Action, ActionKind, PageFrame, Warning } from "parts.slint";
+import { Heading, Body, Card, Tone, Banner, Tile, Action, ActionKind, PageFrame, Warning, TickRow, Choice, Progress } from "parts.slint";
 
 export struct DriveChoice { place: string, path: string, chosen: bool }
 export struct TargetChoice { place: string, free: string, chosen: bool }
@@ -62,30 +61,8 @@ component Busy inherits Card {
             Text { text: Migrate.busy-text; color: Theme.text; font-size: Theme.body; vertical-alignment: center; horizontal-stretch: 1; min-width: 0px; wrap: word-wrap; }
             if Migrate.changing: Action { text: @tr("Stop safely"); clicked => { Migrate.cancel(); } }
         }
-        ProgressIndicator { indeterminate: Migrate.progress < 0; progress: Migrate.progress; height: 10px; }
+        Progress { progress: Migrate.progress; }
         if Migrate.changing: Body { font-size: Theme.small; text: @tr("You can stop at any time; migrating again continues where it stopped."); }
-    }
-}
-
-component Row inherits Rectangle {
-    in property <MigrateGame> game;
-    callback toggled;
-    min-height: 50px;
-    border-radius: 12px;
-    border-width: 1px;
-    border-color: game.ticked ? Theme.accent : Theme.border;
-    background: game.ticked ? Theme.accent.with-alpha(0.08) : Theme.surface;
-    HorizontalLayout {
-        padding-left: 14px;
-        padding-right: 14px;
-        spacing: 12px;
-        VerticalLayout {
-            alignment: center;
-            horizontal-stretch: 1;
-            CheckBox { text: root.game.name; enabled: !Shared.busy; checked: root.game.ticked; toggled => { root.toggled(); } }
-        }
-        VerticalLayout { alignment: center; Chip { text: root.game.status; tone: root.game.tone; } }
-        Text { text: root.game.size; color: Theme.text-muted; font-size: 13px; vertical-alignment: center; min-width: 48px; horizontal-alignment: right; }
     }
 }
 
@@ -128,10 +105,7 @@ export component MigratePage inherits PageFrame {
             padding: 18px;
             spacing: 12px;
             Text { text: @tr("Windows drive"); color: Theme.text-muted; font-size: 13px; }
-            for d in Migrate.drives: HorizontalLayout {
-                alignment: start;
-                Pill { text: d.place; selected: d.chosen; clicked => { Migrate.use-drive(d.path); } }
-            }
+            for d in Migrate.drives: Choice { text: d.place; chosen: d.chosen; enabled: !Shared.busy; clicked => { Migrate.use-drive(d.path); } }
             HorizontalLayout {
                 spacing: 12px;
                 Text {
@@ -150,10 +124,7 @@ export component MigratePage inherits PageFrame {
             if Migrate.targets.length > 1: Text { text: @tr("Copy to"); color: Theme.text-muted; font-size: 13px; }
             if Migrate.targets.length > 1: VerticalLayout {
                 spacing: 8px;
-                for t[i] in Migrate.targets: HorizontalLayout {
-                    alignment: start;
-                    Pill { text: @tr("{0} · {1} free", t.place, t.free); selected: t.chosen; clicked => { Migrate.select-target(i); } }
-                }
+                for t[i] in Migrate.targets: Choice { text: t.place; right: @tr("{0} free", t.free); chosen: t.chosen; enabled: !Shared.busy; clicked => { Migrate.select-target(i); } }
             }
         }
     }
@@ -164,7 +135,7 @@ export component MigratePage inherits PageFrame {
     if !Migrate.done && Migrate.listed && Migrate.games.length == 0: Body { text: @tr("Nothing left to copy from this drive."); }
     if !Migrate.done && Migrate.listed: VerticalLayout {
         spacing: 8px;
-        for g[i] in Migrate.games: Row { game: g; toggled => { Migrate.toggle(i); } }
+        for g[i] in Migrate.games: TickRow { text: g.name; chip: g.status; tone: g.tone; right: g.size; ticked: g.ticked; enabled: !Shared.busy; toggled => { Migrate.toggle(i); } }
         if Migrate.on-linux > 0: Body { font-size: Theme.small; text: @tr("{n} game is already on Linux and hidden." | "{n} games are already on Linux and hidden." % Migrate.on-linux); }
         if Migrate.missing > 0: Body { font-size: Theme.small; text: @tr("{n} game is listed by Windows Steam, but its folder is missing; it is hidden." | "{n} games are listed by Windows Steam, but their folders are missing; they are hidden." % Migrate.missing); }
     }

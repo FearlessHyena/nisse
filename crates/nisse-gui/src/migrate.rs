@@ -494,18 +494,21 @@ fn start(
 
 fn row(g: &GameResult) -> MigrateResult {
     let size = util::human(g.bytes);
-    let files = g.files;
+    let files = match g.files {
+        1 => "1 file".to_string(),
+        n => format!("{n} files"),
+    };
     let (line, tone) = match g.outcome {
-        GameOutcome::WouldCopy => (
-            format!("will be copied · {files} files, {size}"),
-            Tone::Good,
-        ),
+        GameOutcome::WouldCopy => (format!("will be copied · {files}, {size}"), Tone::Good),
         GameOutcome::WouldContinue => (
-            format!("the unfinished copy continues · {files} files, {size}"),
+            format!("the unfinished copy continues · {files}, {size}"),
             Tone::Good,
         ),
         GameOutcome::WouldAdd => ("only compared and added to Steam".into(), Tone::Good),
-        GameOutcome::Copied => (format!("✓ all {files} files match · {size}"), Tone::Good),
+        GameOutcome::Copied => (
+            format!("✓ {files} compared, all the same · {size}"),
+            Tone::Good,
+        ),
         GameOutcome::AlreadyOnLinux => ("already on Linux".into(), Tone::Neutral),
         GameOutcome::Stopped => (
             "not finished - migrate it again to continue".into(),
@@ -733,6 +736,42 @@ mod tests {
     }
 
     #[test]
+    fn only_what_was_previewed_may_run() {
+        let mut s = State {
+            drive: Some("/d".into()),
+            to: Some("/l".into()),
+            games: vec![g(1, DriveState::CanCopy), g(2, DriveState::CanCopy)],
+            ticked: [1].into(),
+            ..State::default()
+        };
+        s.previewed = plan(&s);
+        let with = |change: fn(&mut State)| {
+            STATE.with_borrow_mut(change);
+            allowed()
+        };
+        STATE.set(s);
+        assert!(allowed().is_some());
+        assert_eq!(with(|s| s.ticked = [1, 2].into()), None);
+        assert_eq!(with(|s| s.ticked.clear()), None);
+        assert!(with(|s| s.ticked = [1].into()).is_some());
+        assert_eq!(with(|s| s.to = Some("/other".into())), None);
+        assert_eq!(
+            with(|s| {
+                s.to = Some("/l".into());
+                s.drive = Some("/other".into());
+            }),
+            None
+        );
+        assert_eq!(
+            with(|s| {
+                s.drive = Some("/d".into());
+                s.previewed = None;
+            }),
+            None
+        );
+    }
+
+    #[test]
     fn results_in_words() {
         let r = |outcome| GameResult {
             appid: 7,
@@ -745,7 +784,7 @@ mod tests {
         };
         let copied = row(&r(GameOutcome::Copied));
         assert!(
-            copied.can_verify && copied.name == "7" && copied.line.contains("all 2 files match")
+            copied.can_verify && copied.name == "7" && copied.line.contains("2 files compared")
         );
         assert!(copied.note.contains("had not finished"));
         assert!(!row(&r(GameOutcome::Stopped)).can_verify);
