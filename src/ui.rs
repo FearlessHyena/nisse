@@ -1,6 +1,7 @@
 //! Terminal output: colors, symbols, spinners, tables. Colors switch off automatically when the
 //! output is not a terminal, or with NO_COLOR=1 / --no-color.
 
+use comfy_table::{Attribute, Cell, Color};
 use console::{Style, style};
 use indicatif::{ProgressBar, ProgressStyle};
 use std::fmt::Display;
@@ -123,7 +124,26 @@ pub fn table() -> comfy_table::Table {
     if !console::colors_enabled() {
         t.force_no_tty();
     }
+    // Wrap to the terminal, minus the indent of print_table. Piped output is never wrapped.
+    let term = console::Term::stdout();
+    if term.is_term()
+        && let Some((_, columns)) = term.size_checked()
+    {
+        t.set_width(columns.saturating_sub(2).max(40));
+    }
     t
+}
+
+/// Colored table cells. Cells must not contain text colored with `dim`, `green` etc.: the table
+/// counts the invisible color codes as text, which breaks columns and wrapping.
+pub fn dim_cell(text: impl Display) -> Cell {
+    Cell::new(text).add_attribute(Attribute::Dim)
+}
+pub fn green_cell(text: impl Display) -> Cell {
+    Cell::new(text).fg(Color::DarkGreen)
+}
+pub fn yellow_cell(text: impl Display) -> Cell {
+    Cell::new(text).fg(Color::DarkYellow)
 }
 
 pub fn print_table(t: &comfy_table::Table) {

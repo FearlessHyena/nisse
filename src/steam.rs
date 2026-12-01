@@ -23,6 +23,8 @@ pub struct Game {
 pub struct Steam {
     pub root: PathBuf,
     pub libs: Vec<PathBuf>,
+    /// Libraries Steam lists that have no steamapps folder right now (e.g. drive not mounted).
+    pub missing_libs: Vec<PathBuf>,
     pub games: BTreeMap<u64, Game>,
     /// Folders searched for custom compatibility tools (GE-Proton etc.), in this order.
     pub tool_dirs: Vec<PathBuf>,
@@ -77,9 +79,13 @@ impl Steam {
             _ => Vec::new(),
         };
         let mut libs: Vec<PathBuf> = Vec::new();
+        let mut missing_libs: Vec<PathBuf> = Vec::new();
         let mut seen = Vec::new();
         for p in std::iter::once(root.clone()).chain(listed) {
             if !p.join("steamapps").is_dir() {
+                if !missing_libs.contains(&p) {
+                    missing_libs.push(p);
+                }
                 continue;
             }
             let canon = fs::canonicalize(&p).unwrap_or_else(|_| p.clone());
@@ -127,6 +133,7 @@ impl Steam {
         Steam {
             root,
             libs,
+            missing_libs,
             games,
             tool_dirs,
         }
@@ -432,6 +439,7 @@ mod tests {
         let (_t, root, lib2) = mock();
         let s = Steam::at(&root);
         assert_eq!(s.libs, vec![root.clone(), lib2.clone()]);
+        assert_eq!(s.missing_libs, vec![root.with_file_name("gone")]);
         assert_eq!(s.games[&10].name, r#"Foo "Bar""#);
         assert_eq!(s.games[&10].installdir, "Foo");
         assert_eq!(s.games[&20].lib, lib2);
