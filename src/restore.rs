@@ -36,8 +36,8 @@ pub struct Options {
 
 #[derive(Deserialize, Default)]
 #[serde(default)]
-struct Mapping {
-    name: Option<String>,
+pub(crate) struct Mapping {
+    pub(crate) name: Option<String>,
     drives: Option<HashMap<String, String>>,
     backups: Vec<BackupEntry>,
 }
@@ -51,6 +51,17 @@ struct BackupEntry {
 }
 
 impl Mapping {
+    pub(crate) fn read(gdir: &Path) -> Result<Mapping> {
+        let text = fs::read_to_string(gdir.join("mapping.yaml"))?;
+        Ok(serde_norway::from_str(&text)?)
+    }
+
+    /// Folder in the backup -> drive, turned around.
+    fn drive_folders(&self) -> HashMap<String, String> {
+        let drives = self.drives.clone().unwrap_or_default();
+        drives.into_iter().map(|(k, v)| (v, k)).collect()
+    }
+
     /// A Windows drive looks like a backup whose "C:" is the drive's own top folder.
     fn of_drive(name: String, files: Vec<String>) -> Mapping {
         Mapping {
@@ -111,6 +122,49 @@ fn unsafe_path(p: &str) -> bool {
 /// A backup or drive folder name from mapping.yaml: one plain name ("." = the game's own folder).
 fn plain_name(n: &str) -> bool {
     n == "." || (!n.is_empty() && n != ".." && !n.contains(['/', '\\', '\0']))
+}
+
+/// Where a backed-up Windows file is in the backup; None if its path is unsafe.
+fn source_of(
+    gdir: &Path,
+    bname: &str,
+    drives: &HashMap<String, String>,
+    wp: &str,
+) -> Option<PathBuf> {
+    let drive = if DRIVE.is_match(wp) { &wp[..2] } else { "" };
+    let folder = drives.get(drive).cloned().unwrap_or_else(|| {
+        if drive.is_empty() {
+            "drive-0".into()
+        } else {
+            format!("drive-{}", drive.trim_end_matches(':'))
+        }
+    });
+    let rel = if drive.is_empty() {
+        wp.trim_start_matches('/')
+    } else {
+        wp.get(3..).unwrap_or("")
+    };
+    (!unsafe_path(wp) && plain_name(&folder) && plain_name(bname))
+        .then(|| gdir.join(bname).join(&folder).join(rel))
+}
+
+/// The files of a game's latest full backup: Windows path, and where it is (None = unsafe path).
+pub(crate) fn backed_up_files(gdir: &Path, m: &Mapping) -> Vec<(String, Option<PathBuf>)> {
+    let drives = m.drive_folders();
+    let Some(full) = m.backups.last() else {
+        return Vec::new();
+    };
+    let bname = full.name.as_deref().unwrap_or(".");
+    let files = full.files.iter().flat_map(|f| &f.0);
+    files
+        .map(|(wp, _)| {
+            let src = source_of(gdir, bname, &drives, wp);
+            (
+                wp.clone(),
+                src.map(|s| if s.is_file() { s } else { ci_path(&s) }),
+            )
+        })
+        .collect()
 }
 
 /// Linux destination for one backed-up Windows file: (path or None, reason).
@@ -453,10 +507,7 @@ fn run_inner(o: Options) -> Result<(i32, String)> {
                 if !mp.is_file() {
                     continue;
                 }
-                match fs::read_to_string(&mp)
-                    .map_err(anyhow::Error::from)
-                    .and_then(|t| Ok(serde_norway::from_str::<Mapping>(&t)?))
-                {
+                match Mapping::read(&gdir) {
                     Ok(m) => m,
                     Err(e) => {
                         ui::section(&entry, "");
@@ -482,13 +533,7 @@ fn run_inner(o: Options) -> Result<(i32, String)> {
             .map(|f| f.0.iter().map(|(k, _)| k.clone()).collect())
             .unwrap_or_default();
         let bname = full.name.clone().unwrap_or_else(|| ".".into());
-        let drives: HashMap<String, String> = mapping
-            .drives
-            .clone()
-            .unwrap_or_default()
-            .into_iter()
-            .map(|(k, v)| (v, k))
-            .collect();
+        let drives = mapping.drive_folders();
         let cand = man.steam_ids(&name);
         let appid = cand
             .iter()
@@ -634,26 +679,12 @@ fn run_inner(o: Options) -> Result<(i32, String)> {
                     kind = "type unknown - not in the manifest".into();
                 }
             }
-            let drive = if DRIVE.is_match(wp) { &wp[..2] } else { "" };
-            let folder = drives.get(drive).cloned().unwrap_or_else(|| {
-                if drive.is_empty() {
-                    "drive-0".into()
-                } else {
-                    format!("drive-{}", drive.trim_end_matches(':'))
-                }
-            });
-            let rel = if drive.is_empty() {
-                wp.trim_start_matches('/')
-            } else {
-                wp.get(3..).unwrap_or("")
-            };
-            if unsafe_path(wp) || !plain_name(&folder) {
+            let Some(mut src) = source_of(&gdir, &bname, &drives, wp) else {
                 totals.skipped += 1;
                 totals.failed += 1;
                 ui::fail(format!("{wp}  unsafe path in the backup - not copied"));
                 continue;
-            }
-            let mut src = gdir.join(&bname).join(&folder).join(rel);
+            };
             let (dst, why) = target_for(
                 wp,
                 prefix.as_deref(),

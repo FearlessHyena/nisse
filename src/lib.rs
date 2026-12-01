@@ -3,6 +3,7 @@
 #[macro_use]
 mod print;
 
+pub mod cloud;
 pub mod doctor;
 pub mod manifest;
 pub mod prefix;

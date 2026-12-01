@@ -26,6 +26,7 @@ and curl if Ludusavi's manifest isn't already on disk.
 nisse doctor
 nisse restore BACKUP [--only GAME...] [--saves-only] [--create-prefix [--proton DIR]] [--json] [--apply]
 nisse restore-drive DRIVE [--user NAME] [--path GAME=PATH] [same options as restore]
+nisse cloud-check BACKUP [--only GAME...]
 nisse prefix create APPID --proton DIR [--move-existing]
 nisse prefix casefold (APPID... | --all) [--apply]
 ```
@@ -37,6 +38,9 @@ copy.
 `restore-drive` copies saves straight from a mounted Windows drive: from the places in Ludusavi's
 manifest (for installed games) and from every `--path`. It only reads the drive; mount it read-only
 anyway. It doesn't read the Windows registry or Steam Auto-Cloud settings.
+
+`cloud-check` only reads: it compares a backup with the list of cloud files Steam kept from its last
+sync on this PC, so a matching game probably needs no restore. Valve doesn't document that list.
 
 `restore`, `restore-drive` and `prefix casefold` are dry runs unless you pass `--apply`. Nothing gets deleted:
 replaced files are renamed to `*.before-ludusavi`, replaced prefixes to

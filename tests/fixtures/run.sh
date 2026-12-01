@@ -375,6 +375,19 @@ check "not a Windows drive: says so" "[[ $rc == 1 ]] && grep -q 'no readable Use
 dsetup; rm -rf "$WD/Users/alex/AppData/Roaming/OOAM"; mkdir -p "$W/elsewhere"; echo x > "$W/elsewhere/s.sav"; ln -s "$W/elsewhere" "$WD/Users/alex/AppData/Roaming/OOAM"; RD --only "Of Orcs And Men"
 check "links on the drive are not followed" "grep -q 'no saves found on the drive' $W/out"
 
+# ================= cloud-check =================
+section "cloud-check"
+CC() { "$BIN" cloud-check "$W/bk" --manifest "$W/manifest.yaml" "$@" > "$W/out" 2>&1; }
+rc_list() { mkdir -p "$ST/userdata/123456789/216910"; printf '"216910"\n{\n "ChangeNumber" "1"\n "%%WinAppDataRoaming%%OOAM/s.sav" { "size" "4" "sha" "%s" }\n}\n' "$1" > "$ST/userdata/123456789/216910/remotecache.vdf"; }
+rsetup; rc_list "$(sha1sum "$W/bk/Of Orcs And Men/drive-C/Users/alex/AppData/Roaming/OOAM/s.sav" | cut -c1-40)"; b=$(cd "$W" && find steam lib2 bk -printf '%p|%s|%T@\n' | sort | md5sum); CC; rc=$?
+check "cloud-check: same file - restore probably not needed" "[[ $rc == 0 ]] && grep -q 'all 1 file(s) match' $W/out"
+check "  ... games without a list say so" "grep -q 'no list of cloud files' $W/out"
+check "  ... nothing changed on disk" "[[ '$b' == \"\$(cd $W && find steam lib2 bk -printf '%p|%s|%T@\n' | sort | md5sum)\" ]]"
+rc_list 1111111111111111111111111111111111111111; CC --only "of orcs and men"
+check "cloud-check: different file - reported, sync first" "grep -q 'differs' $W/out && grep -q 'steam://nav/games/details/216910' $W/out && ! grep -q 'probably not needed' $W/out"
+rc_list 0000000000000000000000000000000000000000; CC --only "Of Orcs And Men"
+check "cloud-check: no hash in the list - not called the same" "grep -q 'not comparable' $W/out && ! grep -q 'probably not needed' $W/out"
+
 # ================= doctor =================
 section "doctor"
 setup; mkdir -p "$C/210970.before-umu-20261028-003746/pfx"; "$BIN" doctor > "$W/out" 2>&1; rc=$?

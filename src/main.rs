@@ -2,7 +2,7 @@
 //! All the work happens in the library (src/lib.rs), so a GUI such as Heinzel can reuse it.
 
 use clap::{Parser, Subcommand};
-use nisse::{doctor, prefix, restore, ui, util, windrive};
+use nisse::{cloud, doctor, prefix, restore, ui, util, windrive};
 use std::path::PathBuf;
 
 #[derive(Parser)]
@@ -90,6 +90,20 @@ enum Cmd {
     /// Create or repair Proton prefixes
     #[command(subcommand)]
     Prefix(PrefixCmd),
+    /// Compare a Ludusavi backup with Steam's list of cloud files (only reads)
+    CloudCheck {
+        /// Ludusavi backup folder (default "simple" format)
+        backup: PathBuf,
+        /// Only these games (names as Ludusavi shows them, any case)
+        #[arg(long, num_args = 1..)]
+        only: Vec<String>,
+        /// Ludusavi manifest.yaml (default: Ludusavi's own copy)
+        #[arg(long, value_name = "FILE")]
+        manifest: Option<PathBuf>,
+        /// Show identical files too
+        #[arg(short, long)]
+        verbose: bool,
+    },
     /// Overview of all prefixes: Proton version, casefold, leftover folders
     Doctor,
 }
@@ -212,6 +226,17 @@ fn main() {
         Cmd::Prefix(PrefixCmd::Casefold { appids, all, apply }) => {
             prefix::casefold(&prefix::CasefoldOptions { appids, all, apply })
         }
+        Cmd::CloudCheck {
+            backup,
+            only,
+            manifest,
+            verbose,
+        } => cloud::run(&cloud::Options {
+            backup,
+            only,
+            manifest,
+            verbose,
+        }),
         Cmd::Doctor => doctor::run(),
     };
     match code {
