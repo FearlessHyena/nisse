@@ -20,6 +20,15 @@ install -Dm755 target/release/nisse ~/.local/bin/nisse
 Needs Rust 1.100+. At runtime: umu-launcher (for `prefix create`), e2fsprogs (`chattr`/`lsattr`),
 and curl if Ludusavi's manifest isn't already on disk.
 
+The graphical interface is optional and still being built. It only shows things so far:
+
+```sh
+cargo build --release --locked -p nisse-gui
+```
+
+It uses [Slint](https://slint.dev) under the GPL-3.0-only option, so the finished `nisse-gui` program as a
+whole is under GPL version 3. Nisse's own source, the library and the command line are GPL-3.0-or-later.
+
 ## Usage
 
 ```sh

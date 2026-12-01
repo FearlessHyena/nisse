@@ -11,6 +11,10 @@ All checks below must pass before a change is shared or committed.
 | Mock tests | `cargo build --release && tests/fixtures/run.sh` |
 | Dependency audit (optional) | `cargo audit` (needs `cargo install cargo-audit --locked`) |
 
+## Pictures of the window
+`cargo run -p nisse-gui --example pictures -- FOLDER` draws every screen into a file without opening a
+window. It shows the Steam that `STEAM_ROOT` points to: use a mock one, and a mock `HOME`.
+
 ## Mock tests (`tests/fixtures/run.sh`)
 Runs the release binary against fake Steam libraries in a temporary folder (deleted afterwards).
 Nothing outside that folder is touched, so it is safe on a real gaming PC. Steam must be closed

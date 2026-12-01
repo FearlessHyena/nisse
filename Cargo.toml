@@ -1,6 +1,8 @@
 [workspace]
 resolver = "3"
-members = ["crates/nisse-core", "crates/nisse"]
+members = ["crates/nisse-core", "crates/nisse", "crates/nisse-gui"]
+# The command line and library build without the GUI and its packages.
+default-members = ["crates/nisse-core", "crates/nisse"]
 
 [workspace.package]
 version = "0.1.0"

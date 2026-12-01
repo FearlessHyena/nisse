@@ -306,7 +306,7 @@ fn read(path: &Path) -> Option<Run> {
 }
 
 /// "2026-12-01 20:15" of an RFC 3339 time, in the time zone it was written in.
-fn short_time(t: &str) -> String {
+pub fn short_time(t: &str) -> String {
     match chrono::DateTime::parse_from_rfc3339(t) {
         Ok(t) => t.format("%Y-%m-%d %H:%M").to_string(),
         Err(_) => t.to_string(),
@@ -314,7 +314,7 @@ fn short_time(t: &str) -> String {
 }
 
 /// "3 saves · 1 prefix"
-fn summary(changes: &[Change]) -> Text {
+pub fn summary(changes: &[Change]) -> Text {
     let count = |f: fn(&Change) -> bool| changes.iter().filter(|c| f(c)).count() as u64;
     let mut parts: Vec<Text> = Vec::new();
     let saves = count(|c| matches!(c, Change::SaveCopied { .. }));
@@ -341,7 +341,8 @@ fn summary(changes: &[Change]) -> Text {
     Text::list(Join::Dots, parts)
 }
 
-fn result(run: &Run) -> Text {
+/// How a run ended.
+pub fn result(run: &Run) -> Text {
     match &run.end {
         None if run.is_newer() => ui::yellow_cell(Msg::HistoryNewerNisse),
         None => ui::yellow_cell(Msg::HistoryNotFinished),

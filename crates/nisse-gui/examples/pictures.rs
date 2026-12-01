@@ -1,0 +1,58 @@
+//! Draws every screen into a picture without opening a window (PPM files), to check how it looks:
+//! `cargo run -p nisse-gui --example pictures -- FOLDER [WIDTH HEIGHT]`
+//! It shows the Steam that STEAM_ROOT points to; use a mock one.
+
+use nisse_gui::{App, Page};
+use slint::platform::software_renderer::{MinimalSoftwareWindow, RepaintBufferType};
+use slint::platform::{Platform, WindowAdapter};
+use slint::{ComponentHandle, PhysicalSize, Rgb8Pixel};
+use std::io::Write;
+use std::rc::Rc;
+
+struct Headless(Rc<MinimalSoftwareWindow>);
+
+impl Platform for Headless {
+    fn create_window_adapter(&self) -> Result<Rc<dyn WindowAdapter>, slint::PlatformError> {
+        Ok(self.0.clone())
+    }
+}
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let folder = args.first().ok_or("give a folder")?;
+    let size = |i: usize, default: u32| args.get(i).and_then(|a| a.parse().ok()).unwrap_or(default);
+    let (w, h) = (size(1, 1280), size(2, 860));
+    if std::env::var_os("STEAM_ROOT").is_none() {
+        return Err("set STEAM_ROOT to a mock Steam folder".into());
+    }
+    let window = MinimalSoftwareWindow::new(RepaintBufferType::NewBuffer);
+    slint::platform::set_platform(Box::new(Headless(window.clone())))?;
+    let app: App = nisse_gui::create()?;
+    nisse_gui::load_now(&app);
+    app.show()?;
+    window.set_size(PhysicalSize::new(w, h));
+    for (page, name) in [
+        (Page::Home, "home"),
+        (Page::Library, "library"),
+        (Page::Migrate, "migrate"),
+        (Page::Restore, "restore"),
+        (Page::Activity, "activity"),
+        (Page::Settings, "settings"),
+    ] {
+        app.set_page(page);
+        for _ in 0..3 {
+            slint::platform::update_timers_and_animations();
+            std::thread::sleep(std::time::Duration::from_millis(120));
+        }
+        let mut pixels = vec![Rgb8Pixel::default(); (w * h) as usize];
+        window.request_redraw();
+        window.draw_if_needed(|r| {
+            r.render(&mut pixels, w as usize);
+        });
+        let mut f = std::fs::File::create(format!("{folder}/{name}.ppm"))?;
+        write!(f, "P6\n{w} {h}\n255\n")?;
+        let bytes: Vec<u8> = pixels.iter().flat_map(|p| [p.r, p.g, p.b]).collect();
+        f.write_all(&bytes)?;
+    }
+    Ok(())
+}

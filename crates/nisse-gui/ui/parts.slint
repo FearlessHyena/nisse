@@ -1,0 +1,212 @@
+import { Theme } from "theme.slint";
+
+export component Heading inherits Text {
+    color: Theme.text;
+    font-size: Theme.section;
+    font-weight: 700;
+    wrap: word-wrap;
+    accessible-role: text;
+}
+
+export component Body inherits Text {
+    color: Theme.text-muted;
+    font-size: Theme.body;
+    wrap: word-wrap;
+}
+
+export component Card inherits Rectangle {
+    background: Theme.surface;
+    border-color: Theme.border;
+    border-width: 1px;
+    border-radius: 16px;
+    Rectangle {
+        x: 5px;
+        y: 5px;
+        width: parent.width - 10px;
+        height: parent.height - 10px;
+        border-radius: 12px;
+        border-width: 1px;
+        border-color: Theme.accent.with-alpha(0.14);
+    }
+    @children
+}
+
+export enum Tone { good, warning, neutral }
+
+export component Chip inherits Rectangle {
+    in property <string> text;
+    in property <Tone> tone: Tone.neutral;
+    border-radius: self.height / 2;
+    border-width: 1px;
+    height: 26px;
+    background: tone == Tone.warning ? Theme.warn-bg : Theme.bg;
+    border-color: tone == Tone.warning ? Theme.warn-border : tone == Tone.good ? Theme.good.with-alpha(0.4) : Theme.border;
+    HorizontalLayout {
+        padding-left: 12px;
+        padding-right: 12px;
+        Text {
+            text: root.text;
+            font-size: Theme.small;
+            vertical-alignment: center;
+            overflow: elide;
+            color: root.tone == Tone.warning ? Theme.warn-text : root.tone == Tone.good ? Theme.good-text : Theme.text-muted;
+        }
+    }
+}
+
+// Night sky with hills; the text is never part of a picture, so it can be translated.
+export component Banner inherits Rectangle {
+    in property <string> eyebrow;
+    in property <string> title;
+    in property <string> line;
+    height: 180px;
+    border-radius: 18px;
+    clip: true;
+    background: @linear-gradient(180deg, Theme.sky 0%, Theme.hills 100%);
+    Rectangle {
+        x: -60px;
+        y: parent.height - 62px;
+        width: parent.width * 0.7;
+        height: 160px;
+        border-radius: 80px;
+        background: Theme.hills.brighter(0.35);
+    }
+    Rectangle {
+        x: parent.width * 0.35;
+        y: parent.height - 38px;
+        width: parent.width;
+        height: 160px;
+        border-radius: 80px;
+        background: Theme.snow.darker(0.15);
+    }
+    for star in [{ x: 0.12, y: 14px }, { x: 0.31, y: 30px }, { x: 0.52, y: 18px }, { x: 0.68, y: 40px }, { x: 0.83, y: 22px }, { x: 0.93, y: 60px }]: Rectangle {
+        x: root.width * star.x;
+        y: star.y;
+        width: 3px;
+        height: 3px;
+        border-radius: 1.5px;
+        background: Theme.snow;
+    }
+    Rectangle {
+        x: parent.width - 110px;
+        y: 26px;
+        width: 40px;
+        height: 40px;
+        border-radius: 20px;
+        background: Theme.parchment;
+        Rectangle {
+            x: 11px;
+            y: -5px;
+            width: 38px;
+            height: 38px;
+            border-radius: 19px;
+            background: #15263c;
+        }
+    }
+    VerticalLayout {
+        padding: 24px;
+        spacing: 4px;
+        alignment: start;
+        Text { text: root.eyebrow; color: Theme.snow.darker(0.1); font-size: 13px; }
+        Text {
+            text: root.title;
+            color: Theme.text;
+            font-size: Theme.title;
+            font-weight: 700;
+            accessible-role: text;
+        }
+        Text { text: root.line; color: Theme.snow; font-size: Theme.body; wrap: word-wrap; }
+    }
+}
+
+export component Tile inherits Card {
+    in property <string> label;
+    in property <string> value;
+    in property <color> value-color: Theme.text;
+    height: 84px;
+    VerticalLayout {
+        padding: 14px;
+        padding-left: 18px;
+        Text { text: root.label; color: Theme.text-muted; font-size: 13px; overflow: elide; }
+        Text { text: root.value; color: root.value-color; font-size: 30px; font-weight: 700; }
+    }
+}
+
+export component Pill inherits Rectangle {
+    in property <string> text;
+    in property <bool> selected;
+    callback clicked;
+    height: 40px;
+    border-radius: 20px;
+    border-width: focus.has-focus ? 2px : 1px;
+    border-color: focus.has-focus ? Theme.accent : Theme.border-strong;
+    background: selected ? Theme.text : area.has-hover ? Theme.surface : transparent;
+    accessible-role: button;
+    accessible-label: text;
+    accessible-checked: selected;
+    accessible-action-default => { root.clicked(); }
+    focus := FocusScope {
+        key-pressed(e) => {
+            if (e.text == " " || e.text == "\n") { root.clicked(); return accept; }
+            reject
+        }
+    }
+    area := TouchArea { clicked => { root.clicked(); } }
+    HorizontalLayout {
+        padding-left: 16px;
+        padding-right: 16px;
+        Text {
+            text: root.text;
+            color: root.selected ? Theme.ink : Theme.text-muted;
+            font-size: 13px;
+            font-weight: 600;
+            vertical-alignment: center;
+        }
+    }
+}
+
+export component NavItem inherits Rectangle {
+    in property <string> text;
+    in property <bool> current;
+    in property <int> badge;
+    callback clicked;
+    height: 46px;
+    border-radius: 10px;
+    border-width: focus.has-focus ? 2px : 0px;
+    border-color: Theme.text;
+    background: current ? Theme.accent : area.has-hover ? Theme.surface : transparent;
+    animate background { duration: 150ms; }
+    accessible-role: tab;
+    accessible-label: text;
+    accessible-item-selected: current;
+    accessible-action-default => { root.clicked(); }
+    focus := FocusScope {
+        key-pressed(e) => {
+            if (e.text == " " || e.text == "\n") { root.clicked(); return accept; }
+            reject
+        }
+    }
+    area := TouchArea { clicked => { root.clicked(); } }
+    HorizontalLayout {
+        padding-left: 16px;
+        padding-right: 12px;
+        Text {
+            text: root.text;
+            color: root.current ? Theme.on-accent : Theme.text;
+            font-size: 15px;
+            font-weight: root.current ? 700 : 500;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+        if root.badge > 0: VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: 24px;
+                height: 20px;
+                border-radius: 10px;
+                background: Theme.red;
+                Text { text: root.badge; color: white; font-size: Theme.small; }
+            }
+        }
+    }
+}

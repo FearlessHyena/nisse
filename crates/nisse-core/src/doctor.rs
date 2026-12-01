@@ -34,7 +34,7 @@ struct Row {
 
 /// What may happen to a folder left over from an earlier fix.
 #[derive(Debug, PartialEq)]
-enum Advice {
+pub(crate) enum Advice {
     /// The folder it was set aside from is gone, so this may be the only copy. The path is where
     /// it can be put back; None if something else is in the way or it isn't known to be complete.
     OnlyCopy(Option<PathBuf>),
@@ -45,9 +45,9 @@ enum Advice {
 }
 
 #[derive(Debug, PartialEq)]
-struct Leftover {
-    path: PathBuf,
-    advice: Advice,
+pub(crate) struct Leftover {
+    pub(crate) path: PathBuf,
+    pub(crate) advice: Advice,
 }
 
 pub fn run() -> anyhow::Result<i32> {
@@ -138,7 +138,7 @@ pub fn run() -> anyhow::Result<i32> {
 }
 
 /// Everything in a library's compatdata folder, sorted. No compatdata folder = empty.
-fn compat_dirs(lib: &Path) -> std::io::Result<Vec<PathBuf>> {
+pub(crate) fn compat_dirs(lib: &Path) -> std::io::Result<Vec<PathBuf>> {
     let rd = match fs::read_dir(lib.join("steamapps/compatdata")) {
         Ok(rd) => rd,
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
@@ -229,7 +229,7 @@ fn row(
 
 /// Leftover folders that one entry of compatdata is (`<appid>.before-umu-*`, `.failed-umu-*`) or
 /// has inside (`<appid>/pfx/drive_c.*`).
-fn leftovers_of(c: &Path) -> Vec<Leftover> {
+pub(crate) fn leftovers_of(c: &Path) -> Vec<Leftover> {
     let fname = file_name(c);
     let one = |advice| {
         vec![Leftover {

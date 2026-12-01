@@ -1,0 +1,15 @@
+[package]
+name = "nisse-gui"
+description = "Graphical interface for nisse"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+nisse-core = { path = "../nisse-core", version = "0.1.0" }
+slint = { version = "1.19.1", default-features = false, features = ["std", "compat-1-2", "backend-winit", "renderer-femtovg", "renderer-software", "software-renderer-systemfonts", "accessibility"] }
+
+[build-dependencies]
+slint-build = "1.19.1"

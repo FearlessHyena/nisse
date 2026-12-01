@@ -8,6 +8,7 @@ pub mod doctor;
 pub mod manifest;
 pub mod migrate;
 pub mod msg;
+pub mod overview;
 pub mod prefix;
 pub mod report;
 pub mod restore;

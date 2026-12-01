@@ -538,6 +538,7 @@ messages! {
     PfxSymlinkElsewhere => "pfx is a symlink to another place";
     SavesWithoutCasefold => "users/steamuser (saves) has no casefold";
     DriveCMissingCopyLeft => "drive_c is missing, a copy is left (see below)";
+    GameFolderMissingCopyLeft => "the Windows folder is missing, a kept copy is left";
     OldCopyLeft => "old copy left (see below)";
     NoName => "(no name)";
     NoAppId => "(no App ID)";
