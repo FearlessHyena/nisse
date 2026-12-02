@@ -9,6 +9,7 @@ use std::rc::Rc;
 
 mod compat;
 mod copies;
+mod covers;
 mod folder_dialog;
 mod game;
 pub mod migrate;
@@ -154,24 +155,6 @@ fn can_undo(runs: &[runlog::Run], r: &runlog::Run, only: Option<u64>) -> bool {
 }
 
 /// A picture that can't be read is no picture.
-/// The format comes from the contents, not the name: Steam keeps some PNG pictures as ".jpg". Kept in
-/// memory by file and time, so that filtering the library doesn't decode them again.
-fn cover(p: Option<&Path>) -> slint::Image {
-    let Some(p) = p else {
-        return slint::Image::default();
-    };
-    let changed = std::fs::metadata(p).and_then(|m| m.modified()).ok();
-    let known =
-        COVERS.with_borrow(|c| c.get(p).filter(|(t, _)| *t == changed).map(|c| c.1.clone()));
-    if let Some(image) = known {
-        return image;
-    }
-    let bytes = std::fs::read(p).unwrap_or_default();
-    let image = slint::Image::load_from_data(&bytes, None).unwrap_or_default();
-    COVERS.with_borrow_mut(|c| c.insert(p.to_path_buf(), (changed, image.clone())));
-    image
-}
-
 /// Up to two letters for a game without a picture.
 fn initials(name: &str) -> SharedString {
     let mut words = name
@@ -203,7 +186,7 @@ fn game_item(g: &overview::GameInfo) -> GameItem {
     GameItem {
         name: g.name.as_str().into(),
         initials: initials(&g.name),
-        cover: cover(g.cover.as_deref()),
+        has_cover: covers::has(g.appid),
         detail: detail.into(),
         status: status.into(),
         tone,
@@ -250,9 +233,6 @@ fn show_games(app: &App, o: &Overview) {
 }
 
 thread_local! {
-    /// Pictures of the games, decoded once.
-    static COVERS: RefCell<std::collections::HashMap<PathBuf, (Option<std::time::SystemTime>, slint::Image)>> =
-        RefCell::default();
     /// Badges of the library's games, as last loaded.
     static COMPAT: RefCell<std::collections::HashMap<u64, compat::Known>> = RefCell::default();
     /// The windows, for texts in their language. Only on their own thread; elsewhere texts stay English.
@@ -302,6 +282,13 @@ fn fill(text: &str, values: &[&dyn std::fmt::Display]) -> String {
 }
 
 fn show(app: &App, loaded: Loaded) -> Overview {
+    if let Ok(o) = &loaded.overview {
+        let paths = o
+            .games
+            .iter()
+            .filter_map(|g| Some((g.appid, g.cover.clone()?)));
+        covers::set_paths(paths.collect());
+    }
     COMPAT.set(loaded.compat);
     let data = app.global::<Data>();
     let (o, error) = match loaded.overview {
@@ -450,6 +437,11 @@ fn connect(app: &App) {
             CURRENT.with(|c| show_games(&app, &c.borrow()));
         }
     });
+    app.global::<Data>().on_cover(|appid| {
+        appid
+            .parse()
+            .map_or_else(|_| slint::Image::default(), covers::card)
+    });
     let weak = app.as_weak();
     app.global::<Data>().on_refilter_runs(move || {
         if let Some(app) = weak.upgrade() {
@@ -504,6 +496,11 @@ pub type DiskUnmounter = fn(&str) -> Result<(), String>;
 /// Another way to ask the desktop for light or dark (tests: not the real desktop).
 pub fn set_desktop_light(ask: fn() -> Option<bool>) {
     prefs::DESKTOP_LIGHT.set(ask);
+}
+
+/// How many card pictures are kept in memory (tests).
+pub fn pictures_kept() -> usize {
+    covers::kept()
 }
 
 /// Another way to download compatibility data (tests: no network).

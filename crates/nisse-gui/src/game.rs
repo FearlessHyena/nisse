@@ -208,7 +208,10 @@ fn show(app: &App, appid: u64, loaded: Loaded) {
             let item = game_item(&d.info);
             g.set_name(item.name);
             g.set_initials(initials(&d.info.name));
-            g.set_cover(item.cover);
+            let picture = d.info.cover.as_deref();
+            g.set_cover(picture.map_or_else(slint::Image::default, |p| {
+                crate::covers::load(p, crate::covers::PAGE)
+            }));
             g.set_status(crate::t(&item.status).into());
             g.set_tone(item.tone);
             g.set_note(item.detail);

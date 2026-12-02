@@ -16,8 +16,8 @@ export { Words, Theme, Tone, Shared, Prefs, HelperItem, Copies, CopyItem, Undo, 
 export struct GameItem {
     name: string,
     initials: string,
-    // empty: none, the initials are shown
-    cover: image,
+    // Steam has a picture of it; the card asks for it when it is shown (Data.cover)
+    has-cover: bool,
     detail: string,
     status: string,
     tone: Tone,
@@ -64,6 +64,8 @@ export global Data {
     in property <string> last-run;
     callback refilter();
     callback refilter-runs();
+    // a game's picture, card-sized; asked for only by cards on screen
+    pure callback cover(string) -> image;
     callback reload();
 }
 
@@ -115,6 +117,8 @@ component Home inherits PageFrame {
 
 component GameCard inherits Card {
     in property <GameItem> game;
+    // on screen (or nearly): only then is its picture made
+    in property <bool> shown: true;
     height: 104px;
     border-color: focus.has-focus ? Theme.text : area.has-hover ? Theme.accent : Theme.border;
     focus := FocusScope {
@@ -134,8 +138,12 @@ component GameCard inherits Card {
             border-width: 1px;
             border-color: Theme.accent.with-alpha(0.3);
             clip: true;
-            if root.game.cover.width == 0: Text { text: root.game.initials; color: Theme.text; font-size: 18px; font-weight: 700; }
-            if root.game.cover.width > 0: Image { width: 100%; height: 100%; source: root.game.cover; image-fit: cover; accessible-role: none; }
+            // under the picture: shows while there is none, or it can't be read
+            Text { text: root.game.initials; color: Theme.text; font-size: 18px; font-weight: 700; }
+            if root.game.has-cover && root.shown: Rectangle {
+                background: Theme.hills;
+                Image { width: 100%; height: 100%; source: Data.cover(root.game.appid); image-fit: cover; accessible-role: none; }
+            }
         }
         VerticalLayout {
             horizontal-stretch: 1;
@@ -195,13 +203,16 @@ component Library inherits PageFrame {
         Pill { text: @tr("Not started on Linux {0}", Data.not-started); selected: Data.filter == Filter.not-started; clicked => { Data.filter = Filter.not-started; Data.refilter(); } }
         Rectangle { horizontal-stretch: 1; min-width: 0px; }
     }
-    Rectangle {
+    grid := Rectangle {
         height: Math.ceil(Data.games.length / columns) * 118px;
         for g[i] in Data.games: GameCard {
             x: Math.mod(i, columns) * (card-width + 14px);
             y: floor(i / columns) * 118px;
             width: card-width;
             game: g;
+            // a screen's height before and after counts as on screen, for smooth scrolling
+            shown: grid.y + self.y + self.height > -root.content-y - root.visible-height
+                && grid.y + self.y < -root.content-y + 2 * root.visible-height;
         }
     }
     if !Data.loading && Data.games.length == 0: Body { text: Data.total == 0 ? @tr("No games found.") : @tr("No game matches."); }

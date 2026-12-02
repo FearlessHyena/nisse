@@ -296,12 +296,23 @@ fn whole_flow() {
 
     // the details, with Steam's picture if there is one
     app.global::<nisse_gui::Data>().invoke_reload();
-    let covers = app.global::<nisse_gui::Data>().get_games();
-    let sizes: Vec<_> = covers
+    let data = app.global::<nisse_gui::Data>();
+    let covers = data.get_games();
+    let has: Vec<_> = covers.iter().map(|g| g.has_cover).collect();
+    assert_eq!(has, [true, true, true], "Steam has a file for each");
+    // only made when a card asks; the unreadable one gives no picture, the PNG one does
+    assert_eq!(nisse_gui::pictures_kept(), 0);
+    let sizes: Vec<_> = ["1", "2", "3"]
         .iter()
-        .map(|g| (g.cover.size().width, g.cover.size().height))
+        .map(|id| data.invoke_cover((*id).into()).size())
+        .map(|s| (s.width, s.height))
         .collect();
-    assert_eq!(sizes, [(2, 3), (0, 0), (4, 6)]);
+    assert_eq!(
+        sizes,
+        [(2, 3), (0, 0), (4, 6)],
+        "small ones aren't made larger"
+    );
+    assert_eq!(nisse_gui::pictures_kept(), 3);
     g.invoke_open("2".into());
     assert_eq!(g.get_cover().size().width, 0);
     g.invoke_open("1".into());

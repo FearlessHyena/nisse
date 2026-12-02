@@ -2930,6 +2930,7 @@ dependencies = [
 name = "nisse-gui"
 version = "0.1.0"
 dependencies = [
+ "image",
  "nisse-core",
  "regex",
  "serde_json",
