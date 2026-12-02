@@ -45,6 +45,48 @@ fn database_line() -> String {
     }
 }
 
+/// The languages there are: what Slint calls them, and their names. ("en" is the texts as written.)
+/// The others are folders in lang/.
+pub(crate) const LANGUAGES: &[(&str, &str)] = &[
+    ("", "System language"),
+    ("en", "English"),
+    ("en-XA", "Test language (accented English)"),
+];
+
+/// Use the remembered language (after the window was made).
+pub(crate) fn use_language() {
+    let wanted = settings::text(settings::LANGUAGE).unwrap_or_default();
+    if !wanted.is_empty() {
+        let _ = slint::select_bundled_translation(&wanted);
+    }
+}
+
+fn set_language(app: &App, index: i32) {
+    let Some(&(code, _)) = usize::try_from(index).ok().and_then(|i| LANGUAGES.get(i)) else {
+        return;
+    };
+    said(app, settings::set_text(settings::LANGUAGE, code));
+    if code.is_empty() {
+        // back to the system's: takes effect the next time Nisse starts
+        let p = app.global::<Prefs>();
+        p.set_error("The system language is used from the next start.".into());
+    } else if let Err(e) = slint::select_bundled_translation(code) {
+        let p = app.global::<Prefs>();
+        p.set_error(format!("This language can't be shown ({e:?}).").into());
+    }
+    show_languages(app);
+}
+
+fn show_languages(app: &App) {
+    let now = settings::text(settings::LANGUAGE).unwrap_or_default();
+    let rows = LANGUAGES.iter().map(|(code, name)| TargetChoice {
+        place: (*name).into(),
+        free: SharedString::new(),
+        chosen: *code == now,
+    });
+    app.global::<Prefs>().set_languages(model(rows.collect()));
+}
+
 /// Read what the screen shows.
 pub(crate) fn load(app: &App) {
     let p = app.global::<Prefs>();
@@ -54,6 +96,7 @@ pub(crate) fn load(app: &App) {
     app.global::<Shared>()
         .set_reduce_motion(p.get_reduce_motion());
     p.set_saves_only(settings::flag(settings::SAVES_ONLY).unwrap_or(true));
+    show_languages(app);
     job(
         app,
         || (migrate_targets(), database_line(), protons()),
@@ -158,6 +201,12 @@ pub(crate) fn connect(app: &App) {
     p.on_select_proton(move |i| {
         if let Some(app) = weak.upgrade() {
             set_proton(&app, i);
+        }
+    });
+    let weak = app.as_weak();
+    p.on_select_language(move |i| {
+        if let Some(app) = weak.upgrade() {
+            set_language(&app, i);
         }
     });
     let weak = app.as_weak();

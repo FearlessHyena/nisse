@@ -251,6 +251,7 @@ fn show_runs(app: &App) {
 /// The window, not loaded yet.
 pub fn create() -> Result<App, slint::PlatformError> {
     let app = App::new()?;
+    prefs::use_language();
     app.global::<Data>()
         .set_version(env!("CARGO_PKG_VERSION").into());
     Ok(app)

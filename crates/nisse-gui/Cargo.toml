@@ -18,3 +18,5 @@ slint-build = "1.19.1"
 
 [dev-dependencies]
 tempfile = "3.27.0"
+# finds the texts to translate (already used by nisse-core)
+regex = "1.13.1"

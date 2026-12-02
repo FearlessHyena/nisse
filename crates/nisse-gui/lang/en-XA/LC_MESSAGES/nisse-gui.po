@@ -1,0 +1,717 @@
+# Test language for Nisse: accented English. Made by tests/translations.rs; don't edit.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "About"
+msgstr "[Åböüt]"
+
+msgid "Activity"
+msgstr "[Åçtïvïty]"
+
+msgid "All"
+msgstr "[Åll]"
+
+msgid "All {0}"
+msgstr "[Åll {0}]"
+
+msgid "Back to library"
+msgstr "[Båçk tö lïbråry]"
+
+msgid "Cancel"
+msgstr "[Cåñçél]"
+
+msgid "Check again"
+msgstr "[Chéçk ågåïñ]"
+
+msgid "Checking what can be undone…"
+msgstr "[Chéçkïñg whåt çåñ bé üñdöñé…]"
+
+msgid "Checking…"
+msgstr "[Chéçkïñg…]"
+
+msgid "Choose a mounted drive, or a folder"
+msgstr "[Chööšé å möüñtéd drïvé, ör å földér]"
+
+msgid "Choose where to copy to, and tick the games."
+msgstr "[Chööšé whéré tö çöpy tö, åñd tïçk thé gåméš.]"
+
+msgid "Clean up…"
+msgstr "[Cléåñ üp…]"
+
+msgid "Close"
+msgstr "[Clöšé]"
+
+msgid "Close Steam and go on"
+msgstr "[Clöšé Štéåm åñd gö öñ]"
+
+msgid "Close Steam and migrate"
+msgstr "[Clöšé Štéåm åñd mïgråté]"
+
+msgid "Close Steam and restore"
+msgstr "[Clöšé Štéåm åñd réštöré]"
+
+msgid "Close Steam and undo"
+msgstr "[Clöšé Štéåm åñd üñdö]"
+
+msgid "Closing Steam…"
+msgstr "[Clöšïñg Štéåm…]"
+
+msgid "Copied and checked"
+msgstr "[Cöpïéd åñd çhéçkéd]"
+
+msgid "Copy installed games from Windows to Linux - no re-download"
+msgstr "[Cöpy ïñštålléd gåméš fröm Wïñdöwš tö Lïñüx - ñö ré-döwñlöåd]"
+
+msgid "Copy to"
+msgstr "[Cöpy tö]"
+
+msgid "Created with woofs by {0}"
+msgstr "[Créåtéd wïth wööfš by {0}]"
+
+msgid "Defaults"
+msgstr "[Défåültš]"
+
+msgid "Don't start the game yet: the new Windows folder doesn't have Windows-style file names. The old folder is kept; Undo in the history below puts it back."
+msgstr "[Döñ't štårt thé gåmé yét: thé ñéw Wïñdöwš földér döéšñ't håvé Wïñdöwš-štylé fïlé ñåméš. Thé öld földér ïš képt; Uñdö ïñ thé hïštöry bélöw pütš ït båçk.]"
+
+msgid "Done"
+msgstr "[Döñé]"
+
+msgid "Done, but something is missing"
+msgstr "[Döñé, büt šöméthïñg ïš mïššïñg]"
+
+msgid "Each game has its own Windows folder, a private set of Windows files. Your saves live inside it."
+msgstr "[Éåçh gåmé håš ïtš öwñ Wïñdöwš földér, å prïvåté šét öf Wïñdöwš fïléš. Yöür šåvéš lïvé ïñšïdé ït.]"
+
+msgid "Everything Nisse has changed, newest first"
+msgstr "[Évérythïñg Nïššé håš çhåñgéd, ñéwéšt fïršt]"
+
+msgid "Files restored"
+msgstr "[Fïléš réštöréd]"
+
+msgid "Find Windows drives that aren't mounted"
+msgstr "[Fïñd Wïñdöwš drïvéš thåt åréñ't möüñtéd]"
+
+msgid "Finished games are ready. Migrate again to continue with the rest."
+msgstr "[Fïñïšhéd gåméš åré réådy. Mïgråté ågåïñ tö çöñtïñüé wïth thé réšt.]"
+
+msgid "Fixes"
+msgstr "[Fïxéš]"
+
+msgid "Folder of the backup, e.g. ~/ludusavi-backup"
+msgstr "[Földér öf thé båçküp, é.g. ~/lüdüšåvï-båçküp]"
+
+msgid "Game save database"
+msgstr "[Gåmé šåvé dåtåbåšé]"
+
+msgid "Games"
+msgstr "[Gåméš]"
+
+msgid "Games migrated"
+msgstr "[Gåméš mïgråtéd]"
+
+msgid "Games · {0} selected, {1}"
+msgstr "[Gåméš · {0} šéléçtéd, {1}]"
+
+msgid "Getting started"
+msgstr "[Géttïñg štårtéd]"
+
+msgid "Helpers"
+msgstr "[Hélpérš]"
+
+msgid "Helpers, defaults, look and about"
+msgstr "[Hélpérš, défåültš, löök åñd åböüt]"
+
+msgid "Hide them"
+msgstr "[Hïdé thém]"
+
+msgid "History"
+msgstr "[Hïštöry]"
+
+msgid "Home"
+msgstr "[Hömé]"
+
+msgid "If something's wrong"
+msgstr "[If šöméthïñg'š wröñg]"
+
+msgid "If the game won't start. The old folder is kept, with the saves in it, and can be put back."
+msgstr "[If thé gåmé wöñ't štårt. Thé öld földér ïš képt, wïth thé šåvéš ïñ ït, åñd çåñ bé püt båçk.]"
+
+msgid "In Nordic folklore, a nisse is a small house spirit in a red cap and grey clothes. He quietly looks after the farm and keeps its people and animals safe."
+msgstr "[Iñ Nördïç fölklöré, å ñïššé ïš å šmåll höüšé špïrït ïñ å réd çåp åñd gréy çlöthéš. Hé qüïétly löökš åftér thé fårm åñd kéépš ïtš péöplé åñd åñïmålš šåfé.]"
+
+msgid "Install migrated games to"
+msgstr "[Iñštåll mïgråtéd gåméš tö]"
+
+msgid "Keep"
+msgstr "[Kéép]"
+
+msgid "Keep the Windows copy until each game has started once here."
+msgstr "[Kéép thé Wïñdöwš çöpy üñtïl éåçh gåmé håš štårtéd öñçé héré.]"
+
+msgid "Keep your Ludusavi backup until you've started each game once and seen its saves."
+msgstr "[Kéép yöür Lüdüšåvï båçküp üñtïl yöü'vé štårtéd éåçh gåmé öñçé åñd šééñ ïtš šåvéš.]"
+
+msgid "Kept"
+msgstr "[Képt]"
+
+msgid "Language"
+msgstr "[Låñgüågé]"
+
+msgid "Last run {0}"
+msgstr "[Låšt rüñ {0}]"
+
+msgid "Library"
+msgstr "[Lïbråry]"
+
+msgid "Look & language"
+msgstr "[Löök & låñgüågé]"
+
+msgid "Looking for your games…"
+msgstr "[Löökïñg för yöür gåméš…]"
+
+msgid "Looking…"
+msgstr "[Löökïñg…]"
+
+msgid "Ludusavi backup"
+msgstr "[Lüdüšåvï båçküp]"
+
+msgid "Made with Slint"
+msgstr "[Mådé wïth Šlïñt]"
+
+msgid "Migrate Games"
+msgstr "[Mïgråté Gåméš]"
+
+msgid "Migrate games and restore saves on Linux · GPL-3.0"
+msgstr "[Mïgråté gåméš åñd réštöré šåvéš öñ Lïñüx · GPL-3.0]"
+
+msgid "Migrate more"
+msgstr "[Mïgråté möré]"
+
+msgid "Migrated with problems"
+msgstr "[Mïgråtéd wïth pröblémš]"
+
+msgid "Migration complete"
+msgstr "[Mïgråtïöñ çömplété]"
+
+msgid "Migrations"
+msgstr "[Mïgråtïöñš]"
+
+msgid "More languages will come. Some texts are still English in every language."
+msgstr "[Möré låñgüågéš wïll çömé. Šömé téxtš åré štïll Éñglïšh ïñ évéry låñgüågé.]"
+
+msgid "Mount read-only"
+msgstr "[Möüñt réåd-öñly]"
+
+msgid "Mounted read-only, so nothing on it can change. For a drive inside the PC your system may ask for your password."
+msgstr "[Möüñtéd réåd-öñly, šö ñöthïñg öñ ït çåñ çhåñgé. För å drïvé ïñšïdé thé PC yöür šyštém måy åšk för yöür påššwörd.]"
+
+msgid "Move to the Trash"
+msgstr "[Mövé tö thé Tråšh]"
+
+msgid "Move {n} copy to the Trash?"
+msgid_plural "Move {n} copies to the Trash?"
+msgstr[0] "[Mövé {n} çöpy tö thé Tråšh?]"
+msgstr[1] "[Mövé {n} çöpïéš tö thé Tråšh?]"
+
+msgid "Needs attention"
+msgstr "[Néédš åttéñtïöñ]"
+
+msgid "Needs attention {0}"
+msgstr "[Néédš åttéñtïöñ {0}]"
+
+msgid "Next: their saves"
+msgstr "[Néxt: théïr šåvéš]"
+
+msgid "Nisse copies the Windows folder into one with Windows-style file names, compares every file and then swaps them. The old one is kept as a safety copy."
+msgstr "[Nïššé çöpïéš thé Wïñdöwš földér ïñtö öñé wïth Wïñdöwš-štylé fïlé ñåméš, çömpåréš évéry fïlé åñd théñ šwåpš thém. Thé öld öñé ïš képt åš å šåféty çöpy.]"
+
+msgid "Nisse hasn't changed anything for this game yet."
+msgstr "[Nïššé håšñ't çhåñgéd åñythïñg för thïš gåmé yét.]"
+
+msgid "Nisse makes a new, empty Windows folder for this game. The current one is kept as a safety copy."
+msgstr "[Nïššé måkéš å ñéw, émpty Wïñdöwš földér för thïš gåmé. Thé çürréñt öñé ïš képt åš å šåféty çöpy.]"
+
+msgid "Nisse moves your Windows games and saves to Linux. Every change is previewed first."
+msgstr "[Nïššé mövéš yöür Wïñdöwš gåméš åñd šåvéš tö Lïñüx. Évéry çhåñgé ïš prévïéwéd fïršt.]"
+
+msgid "Nisse {0}"
+msgstr "[Nïššé {0}]"
+
+msgid "Nisse · the house spirit for your games"
+msgstr "[Nïššé · thé höüšé špïrït för yöür gåméš]"
+
+msgid "No Steam library found."
+msgstr "[Nö Štéåm lïbråry föüñd.]"
+
+msgid "No Windows folder yet"
+msgstr "[Nö Wïñdöwš földér yét]"
+
+msgid "No Windows folder yet {0}"
+msgstr "[Nö Wïñdöwš földér yét {0}]"
+
+msgid "No backup selected yet"
+msgstr "[Nö båçküp šéléçtéd yét]"
+
+msgid "No game matches."
+msgstr "[Nö gåmé måtçhéš.]"
+
+msgid "No games found."
+msgstr "[Nö gåméš föüñd.]"
+
+msgid "No mounted Windows drive found. Mount it (read-only is best), or select its folder."
+msgstr "[Nö möüñtéd Wïñdöwš drïvé föüñd. Möüñt ït (réåd-öñly ïš béšt), ör šéléçt ïtš földér.]"
+
+msgid "No other Windows drive found."
+msgstr "[Nö öthér Wïñdöwš drïvé föüñd.]"
+
+msgid "None of these yet."
+msgstr "[Nöñé öf théšé yét.]"
+
+msgid "Not available on this drive, as far as Nisse can tell. Most games don't need it."
+msgstr "[Nöt åvåïlåblé öñ thïš drïvé, åš får åš Nïššé çåñ téll. Möšt gåméš döñ't ñééd ït.]"
+
+msgid "Not enough space"
+msgstr "[Nöt éñöügh špåçé]"
+
+msgid "Not undone"
+msgstr "[Nöt üñdöñé]"
+
+msgid "Nothing changes until you press Restore."
+msgstr "[Nöthïñg çhåñgéš üñtïl yöü préšš Réštöré.]"
+
+msgid "Nothing is deleted: the current folder is set aside."
+msgstr "[Nöthïñg ïš délétéd: thé çürréñt földér ïš šét åšïdé.]"
+
+msgid "Nothing left to copy from this drive."
+msgstr "[Nöthïñg léft tö çöpy fröm thïš drïvé.]"
+
+msgid "Nothing selected."
+msgstr "[Nöthïñg šéléçtéd.]"
+
+msgid "Nothing was deleted."
+msgstr "[Nöthïñg wåš délétéd.]"
+
+msgid "Nothing yet. Runs that change something are listed here."
+msgstr "[Nöthïñg yét. Rüñš thåt çhåñgé šöméthïñg åré lïštéd héré.]"
+
+msgid "Off: plain words like \"Windows folder\" and \"Windows-style file names\"."
+msgstr "[Öff: plåïñ wördš lïké \"Wïñdöwš földér\" åñd \"Wïñdöwš-štylé fïlé ñåméš\".]"
+
+msgid "Old saves and Windows folders Nisse kept for you"
+msgstr "[Öld šåvéš åñd Wïñdöwš földérš Nïššé képt för yöü]"
+
+msgid "Older files kept"
+msgstr "[Öldér fïléš képt]"
+
+msgid "On: e.g. run numbers in Activity, technical details opened on a game's page."
+msgstr "[Öñ: é.g. rüñ ñümbérš ïñ Åçtïvïty, téçhñïçål détåïlš öpéñéd öñ å gåmé'š pågé.]"
+
+msgid "Only saves, not Windows settings (recommended)"
+msgstr "[Öñly šåvéš, ñöt Wïñdöwš šéttïñgš (réçömméñdéd)]"
+
+msgid "Open"
+msgstr "[Öpéñ]"
+
+msgid "Open Activity"
+msgstr "[Öpéñ Åçtïvïty]"
+
+msgid "Open Windows folder"
+msgstr "[Öpéñ Wïñdöwš földér]"
+
+msgid "Open library"
+msgstr "[Öpéñ lïbråry]"
+
+msgid "Open save folder"
+msgstr "[Öpéñ šåvé földér]"
+
+msgid "Prepare games you haven't started yet"
+msgstr "[Prépåré gåméš yöü håvéñ't štårtéd yét]"
+
+msgid "Preparing needs umu-launcher and can take a few minutes per game."
+msgstr "[Prépårïñg ñéédš ümü-låüñçhér åñd çåñ tåké å féw mïñütéš pér gåmé.]"
+
+msgid "Preview"
+msgstr "[Prévïéw]"
+
+msgid "Preview only - no changes made. Files that get replaced are kept as safety copies."
+msgstr "[Prévïéw öñly - ñö çhåñgéš mådé. Fïléš thåt gét réplåçéd åré képt åš šåféty çöpïéš.]"
+
+msgid "Preview only - nothing copied yet. Every byte is compared after copying."
+msgstr "[Prévïéw öñly - ñöthïñg çöpïéd yét. Évéry byté ïš çömpåréd åftér çöpyïñg.]"
+
+msgid "Preview · nothing to restore"
+msgstr "[Prévïéw · ñöthïñg tö réštöré]"
+
+msgid "Preview · {0} to copy, {1} free after"
+msgstr "[Prévïéw · {0} tö çöpy, {1} fréé åftér]"
+
+msgid "Preview · {n} file to restore"
+msgid_plural "Preview · {n} files to restore"
+msgstr[0] "[Prévïéw · {n} fïlé tö réštöré]"
+msgstr[1] "[Prévïéw · {n} fïléš tö réštöré]"
+
+msgid "Problems"
+msgstr "[Pröblémš]"
+
+msgid "Proton for games without their own setting"
+msgstr "[Prötöñ för gåméš wïthöüt théïr öwñ šéttïñg]"
+
+msgid "Put it back"
+msgstr "[Püt ït båçk]"
+
+msgid "Put the old Windows folder back?"
+msgstr "[Püt thé öld Wïñdöwš földér båçk?]"
+
+msgid "Read again"
+msgstr "[Réåd ågåïñ]"
+
+msgid "Ready"
+msgstr "[Réådy]"
+
+msgid "Reduce motion"
+msgstr "[Rédüçé mötïöñ]"
+
+msgid "Restore"
+msgstr "[Réštöré]"
+
+msgid "Restore Saves"
+msgstr "[Réštöré Šåvéš]"
+
+msgid "Restore complete"
+msgstr "[Réštöré çömplété]"
+
+msgid "Restore more"
+msgstr "[Réštöré möré]"
+
+msgid "Restore saves"
+msgstr "[Réštöré šåvéš]"
+
+msgid "Restore saves from a Windows backup to Linux"
+msgstr "[Réštöré šåvéš fröm å Wïñdöwš båçküp tö Lïñüx]"
+
+msgid "Restore stopped"
+msgstr "[Réštöré štöppéd]"
+
+msgid "Restore their saves…"
+msgstr "[Réštöré théïr šåvéš…]"
+
+msgid "Restore undone"
+msgstr "[Réštöré üñdöñé]"
+
+msgid "Restored with problems"
+msgstr "[Réštöréd wïth pröblémš]"
+
+msgid "Restores"
+msgstr "[Réštöréš]"
+
+msgid "Restores these games' saves from your Ludusavi backup. You see a preview first. The games' Windows folders are prepared for it with umu-launcher, which can take a few minutes and may download what it needs the first time."
+msgstr "[Réštöréš théšé gåméš' šåvéš fröm yöür Lüdüšåvï båçküp. Yöü šéé å prévïéw fïršt. Thé gåméš' Wïñdöwš földérš åré prépåréd för ït wïth ümü-låüñçhér, whïçh çåñ tåké å féw mïñütéš åñd måy döwñlöåd whåt ït ñéédš thé fïršt tïmé.]"
+
+msgid "Restoring saves"
+msgstr "[Réštörïñg šåvéš]"
+
+msgid "Review safety copies"
+msgstr "[Révïéw šåféty çöpïéš]"
+
+msgid "Run a preview to enable Restore."
+msgstr "[Rüñ å prévïéw tö éñåblé Réštöré.]"
+
+msgid "Run a preview to enable Start migration."
+msgstr "[Rüñ å prévïéw tö éñåblé Štårt mïgråtïöñ.]"
+
+msgid "Safety copies"
+msgstr "[Šåféty çöpïéš]"
+
+msgid "Saves in the old folder are not in the new one. Have a backup or Steam Cloud ready, or the game starts from zero until you put them back."
+msgstr "[Šåvéš ïñ thé öld földér åré ñöt ïñ thé ñéw öñé. Håvé å båçküp ör Štéåm Clöüd réådy, ör thé gåmé štårtš fröm zérö üñtïl yöü püt thém båçk.]"
+
+msgid "Saves made or restored in the newer folder are in the one that was set aside."
+msgstr "[Šåvéš mådé ör réštöréd ïñ thé ñéwér földér åré ïñ thé öñé thåt wåš šét åšïdé.]"
+
+msgid "Saves made or restored since then are in the current folder, so the game goes back to the older ones."
+msgstr "[Šåvéš mådé ör réštöréd šïñçé théñ åré ïñ thé çürréñt földér, šö thé gåmé göéš båçk tö thé öldér öñéš.]"
+
+msgid "Search games"
+msgstr "[Šéårçh gåméš]"
+
+msgid "Select Backup"
+msgstr "[Šéléçt Båçküp]"
+
+msgid "Select another backup"
+msgstr "[Šéléçt åñöthér båçküp]"
+
+msgid "Select drive"
+msgstr "[Šéléçt drïvé]"
+
+msgid "Settings"
+msgstr "[Šéttïñgš]"
+
+msgid "Show all"
+msgstr "[Šhöw åll]"
+
+msgid "Show technical terms"
+msgstr "[Šhöw téçhñïçål térmš]"
+
+msgid "Start Steam and let it check each copied game once. Some games copied from Windows had damaged files; Steam fixes them without a full download."
+msgstr "[Štårt Štéåm åñd lét ït çhéçk éåçh çöpïéd gåmé öñçé. Šömé gåméš çöpïéd fröm Wïñdöwš håd dåmågéd fïléš; Štéåm fïxéš thém wïthöüt å füll döwñlöåd.]"
+
+msgid "Start each game once to check your progress."
+msgstr "[Štårt éåçh gåmé öñçé tö çhéçk yöür prögréšš.]"
+
+msgid "Start fresh"
+msgstr "[Štårt fréšh]"
+
+msgid "Start fresh…"
+msgstr "[Štårt fréšh…]"
+
+msgid "Start migration"
+msgstr "[Štårt mïgråtïöñ]"
+
+msgid "Start the Windows folder fresh"
+msgstr "[Štårt thé Wïñdöwš földér fréšh]"
+
+msgid "Start the Windows folder fresh?"
+msgstr "[Štårt thé Wïñdöwš földér fréšh?]"
+
+msgid "Start the game once to check it. The old folder is kept."
+msgstr "[Štårt thé gåmé öñçé tö çhéçk ït. Thé öld földér ïš képt.]"
+
+msgid "Steam is running"
+msgstr "[Štéåm ïš rüññïñg]"
+
+msgid "Steam needs to be closed during migration, so it doesn't see half-copied games. Nisse can close it, or you quit it yourself (Steam menu > Exit) and press Try again."
+msgstr "[Štéåm ñéédš tö bé çlöšéd dürïñg mïgråtïöñ, šö ït döéšñ't šéé hålf-çöpïéd gåméš. Nïššé çåñ çlöšé ït, ör yöü qüït ït yöüršélf (Štéåm méñü > Éxït) åñd préšš Try ågåïñ.]"
+
+msgid "Steam needs to be closed while a Windows folder is changed. Nisse can close it, or you quit it yourself (Steam menu > Exit) and press Try again."
+msgstr "[Štéåm ñéédš tö bé çlöšéd whïlé å Wïñdöwš földér ïš çhåñgéd. Nïššé çåñ çlöšé ït, ör yöü qüït ït yöüršélf (Štéåm méñü > Éxït) åñd préšš Try ågåïñ.]"
+
+msgid "Steam needs to be closed while saves are restored, or it may overwrite them. Nisse can close it, or you quit it yourself (Steam menu > Exit) and press Try again."
+msgstr "[Štéåm ñéédš tö bé çlöšéd whïlé šåvéš åré réštöréd, ör ït måy övérwrïté thém. Nïššé çåñ çlöšé ït, ör yöü qüït ït yöüršélf (Štéåm méñü > Éxït) åñd préšš Try ågåïñ.]"
+
+msgid "Steam needs to be closed while something is undone, or it may overwrite the saves. Nisse can close it, or you quit it yourself (Steam menu > Exit) and press Try again."
+msgstr "[Štéåm ñéédš tö bé çlöšéd whïlé šöméthïñg ïš üñdöñé, ör ït måy övérwrïté thé šåvéš. Nïššé çåñ çlöšé ït, ör yöü qüït ït yöüršélf (Štéåm méñü > Éxït) åñd préšš Try ågåïñ.]"
+
+msgid "Stop safely"
+msgstr "[Štöp šåfély]"
+
+msgid "Stopped"
+msgstr "[Štöppéd]"
+
+msgid "Stopped safely"
+msgstr "[Štöppéd šåfély]"
+
+msgid "Stops moving parts such as the band on progress bars. Progress still shows."
+msgstr "[Štöpš mövïñg pårtš šüçh åš thé båñd öñ prögréšš bårš. Prögréšš štïll šhöwš.]"
+
+msgid "That didn't work"
+msgstr "[Thåt dïdñ't wörk]"
+
+msgid "The Windows drive is only read. Nothing on it changes."
+msgstr "[Thé Wïñdöwš drïvé ïš öñly réåd. Nöthïñg öñ ït çhåñgéš.]"
+
+msgid "The game has a new Windows folder. Its saves are still in the old one: restore them from your backup, or let Steam Cloud bring them back."
+msgstr "[Thé gåmé håš å ñéw Wïñdöwš földér. Itš šåvéš åré štïll ïñ thé öld öñé: réštöré thém fröm yöür båçküp, ör lét Štéåm Clöüd brïñg thém båçk.]"
+
+msgid "The old Windows folder is back"
+msgstr "[Thé öld Wïñdöwš földér ïš båçk]"
+
+msgid "There are none."
+msgstr "[Théré åré ñöñé.]"
+
+msgid "There is nothing to undo."
+msgstr "[Théré ïš ñöthïñg tö üñdö.]"
+
+msgid "This backup has no games that are installed here."
+msgstr "[Thïš båçküp håš ñö gåméš thåt åré ïñštålléd héré.]"
+
+msgid "This can take a few minutes. The first time, umu-launcher may download what it needs to run Windows programs."
+msgstr "[Thïš çåñ tåké å féw mïñütéš. Thé fïršt tïmé, ümü-låüñçhér måy döwñlöåd whåt ït ñéédš tö rüñ Wïñdöwš prögråmš.]"
+
+msgid "This can take half a minute. Nisse goes on by itself."
+msgstr "[Thïš çåñ tåké hålf å mïñüté. Nïššé göéš öñ by ïtšélf.]"
+
+msgid "Tick the games to copy."
+msgstr "[Tïçk thé gåméš tö çöpy.]"
+
+msgid "Tick the games to restore."
+msgstr "[Tïçk thé gåméš tö réštöré.]"
+
+msgid "Tick what you don't need any more. Pin a copy with Keep and it is never cleaned up. \"Started since\" only means the game was opened; check yourself that your saves are right."
+msgstr "[Tïçk whåt yöü döñ't ñééd åñy möré. Pïñ å çöpy wïth Kéép åñd ït ïš ñévér çléåñéd üp. \"Štårtéd šïñçé\" öñly méåñš thé gåmé wåš öpéñéd; çhéçk yöüršélf thåt yöür šåvéš åré rïght.]"
+
+msgid "Treat him well - a bowl of porridge with butter on Christmas Eve - and the home does well."
+msgstr "[Tréåt hïm wéll - å böwl öf pörrïdgé wïth büttér öñ Chrïštmåš Évé - åñd thé hömé döéš wéll.]"
+
+msgid "Try again"
+msgstr "[Try ågåïñ]"
+
+msgid "Turn on"
+msgstr "[Türñ öñ]"
+
+msgid "Turn on Windows-style file names?"
+msgstr "[Türñ öñ Wïñdöwš-štylé fïlé ñåméš?]"
+
+msgid "Turn on…"
+msgstr "[Türñ öñ…]"
+
+msgid "Undo restore"
+msgstr "[Uñdö réštöré]"
+
+msgid "Undo restore…"
+msgstr "[Uñdö réštöré…]"
+
+msgid "Undo stopped"
+msgstr "[Uñdö štöppéd]"
+
+msgid "Undo this restore?"
+msgstr "[Uñdö thïš réštöré?]"
+
+msgid "Undoing…"
+msgstr "[Uñdöïñg…]"
+
+msgid "Undone, except some files"
+msgstr "[Uñdöñé, éxçépt šömé fïléš]"
+
+msgid "Undo…"
+msgstr "[Uñdö…]"
+
+msgid "Use"
+msgstr "[Ušé]"
+
+msgid "Used when Nisse prepares a game's Windows folder. A game's own choice in Steam always comes first."
+msgstr "[Ušéd whéñ Nïššé prépåréš å gåmé'š Wïñdöwš földér. Å gåmé'š öwñ çhöïçé ïñ Štéåm ålwåyš çöméš fïršt.]"
+
+msgid "Verify in Steam"
+msgstr "[Vérïfy ïñ Štéåm]"
+
+msgid "Welcome home"
+msgstr "[Wélçömé hömé]"
+
+msgid "What was done"
+msgstr "[Whåt wåš döñé]"
+
+msgid "What's a nisse?"
+msgstr "[Whåt'š å ñïššé?]"
+
+msgid "Windows drive"
+msgstr "[Wïñdöwš drïvé]"
+
+msgid "Windows folders prepared and games copied by this run stay."
+msgstr "[Wïñdöwš földérš prépåréd åñd gåméš çöpïéd by thïš rüñ štåy.]"
+
+msgid "Windows-style file names"
+msgstr "[Wïñdöwš-štylé fïlé ñåméš]"
+
+msgid "Working… Stopping waits until the current step is finished."
+msgstr "[Wörkïñg… Štöppïñg wåïtš üñtïl thé çürréñt štép ïš fïñïšhéd.]"
+
+msgid "You can put them back from the Trash until you empty it."
+msgstr "[Yöü çåñ püt thém båçk fröm thé Tråšh üñtïl yöü émpty ït.]"
+
+msgid "You can stop at any time."
+msgstr "[Yöü çåñ štöp åt åñy tïmé.]"
+
+msgid "You can stop at any time; migrating again continues where it stopped."
+msgstr "[Yöü çåñ štöp åt åñy tïmé; mïgråtïñg ågåïñ çöñtïñüéš whéré ït štöppéd.]"
+
+msgid "Your Windows drive was not changed."
+msgstr "[Yöür Wïñdöwš drïvé wåš ñöt çhåñgéd.]"
+
+msgid "Your library"
+msgstr "[Yöür lïbråry]"
+
+msgid "\"Linux save is newer\" means the save here has a newer date. Those games start unticked."
+msgstr "[\"Lïñüx šåvé ïš ñéwér\" méåñš thé šåvé héré håš å ñéwér dåté. Thöšé gåméš štårt üñtïçkéd.]"
+
+msgid "\"Save.dat\" and \"save.dat\" count as one file, like on Windows."
+msgstr "[\"Šåvé.dåt\" åñd \"šåvé.dåt\" çöüñt åš öñé fïlé, lïké öñ Wïñdöwš.]"
+
+msgid "nisse (n.) · plural nisser · Norwegian and Danish"
+msgstr "[ñïššé (ñ.) · plürål ñïššér · Nörwégïåñ åñd Dåñïšh]"
+
+msgid "{0} free"
+msgstr "[{0} fréé]"
+
+msgid "{0} ready · {1} without a Windows folder"
+msgstr "[{0} réådy · {1} wïthöüt å Wïñdöwš földér]"
+
+msgid "{0} selected · {1}. Moved to the Trash, not deleted. The space is free once you empty it."
+msgstr "[{0} šéléçtéd · {1}. Mövéd tö thé Tråšh, ñöt délétéd. Thé špåçé ïš fréé öñçé yöü émpty ït.]"
+
+msgid "{n} copy"
+msgid_plural "{n} copies"
+msgstr[0] "[{n} çöpy]"
+msgstr[1] "[{n} çöpïéš]"
+
+msgid "{n} copy is of a game that isn't installed."
+msgid_plural "{n} copies are of games that aren't installed."
+msgstr[0] "[{n} çöpy ïš öf å gåmé thåt ïšñ't ïñštålléd.]"
+msgstr[1] "[{n} çöpïéš åré öf gåméš thåt åréñ't ïñštålléd.]"
+
+msgid "{n} copy of a game that isn't installed is hidden."
+msgid_plural "{n} copies of games that aren't installed are hidden."
+msgstr[0] "[{n} çöpy öf å gåmé thåt ïšñ't ïñštålléd ïš hïddéñ.]"
+msgstr[1] "[{n} çöpïéš öf gåméš thåt åréñ't ïñštålléd åré hïddéñ.]"
+
+msgid "{n} file undone. Nothing was deleted."
+msgid_plural "{n} files undone. Nothing was deleted."
+msgstr[0] "[{n} fïlé üñdöñé. Nöthïñg wåš délétéd.]"
+msgstr[1] "[{n} fïléš üñdöñé. Nöthïñg wåš délétéd.]"
+
+msgid "{n} file would be undone. The restored saves are set aside, the older ones go back. Nothing is deleted."
+msgid_plural "{n} files would be undone. The restored saves are set aside, the older ones go back. Nothing is deleted."
+msgstr[0] "[{n} fïlé wöüld bé üñdöñé. Thé réštöréd šåvéš åré šét åšïdé, thé öldér öñéš gö båçk. Nöthïñg ïš délétéd.]"
+msgstr[1] "[{n} fïléš wöüld bé üñdöñé. Thé réštöréd šåvéš åré šét åšïdé, thé öldér öñéš gö båçk. Nöthïñg ïš délétéd.]"
+
+msgid "{n} game in Steam"
+msgid_plural "{n} games in Steam"
+msgstr[0] "[{n} gåmé ïñ Štéåm]"
+msgstr[1] "[{n} gåméš ïñ Štéåm]"
+
+msgid "{n} game is already on Linux and hidden."
+msgid_plural "{n} games are already on Linux and hidden."
+msgstr[0] "[{n} gåmé ïš ålréådy öñ Lïñüx åñd hïddéñ.]"
+msgstr[1] "[{n} gåméš åré ålréådy öñ Lïñüx åñd hïddéñ.]"
+
+msgid "{n} game is listed by Windows Steam, but its folder is missing; it is hidden."
+msgid_plural "{n} games are listed by Windows Steam, but their folders are missing; they are hidden."
+msgstr[0] "[{n} gåmé ïš lïštéd by Wïñdöwš Štéåm, büt ïtš földér ïš mïššïñg; ït ïš hïddéñ.]"
+msgstr[1] "[{n} gåméš åré lïštéd by Wïñdöwš Štéåm, büt théïr földérš åré mïššïñg; théy åré hïddéñ.]"
+
+msgid "{n} game of the backup is not on this PC or can't be used; it is hidden."
+msgid_plural "{n} games of the backup are not on this PC or can't be used; they are hidden."
+msgstr[0] "[{n} gåmé öf thé båçküp ïš ñöt öñ thïš PC ör çåñ't bé üšéd; ït ïš hïddéñ.]"
+msgstr[1] "[{n} gåméš öf thé båçküp åré ñöt öñ thïš PC ör çåñ't bé üšéd; théy åré hïddéñ.]"
+
+msgid "{n} helper is missing - see Settings"
+msgid_plural "{n} helpers are missing - see Settings"
+msgstr[0] "[{n} hélpér ïš mïššïñg - šéé Šéttïñgš]"
+msgstr[1] "[{n} hélpérš åré mïššïñg - šéé Šéttïñgš]"
+
+msgid "{n} helper missing"
+msgid_plural "{n} helpers missing"
+msgstr[0] "[{n} hélpér mïššïñg]"
+msgstr[1] "[{n} hélpérš mïššïñg]"
+
+msgid "{n} of them is needed by Undo. Without it, that change can't be undone."
+msgid_plural "{n} of them are needed by Undo. Without them, those changes can't be undone."
+msgstr[0] "[{n} öf thém ïš ñéédéd by Uñdö. Wïthöüt ït, thåt çhåñgé çåñ't bé üñdöñé.]"
+msgstr[1] "[{n} öf thém åré ñéédéd by Uñdö. Wïthöüt thém, thöšé çhåñgéš çåñ't bé üñdöñé.]"
+
+msgid "← Library"
+msgstr "[← Lïbråry]"
+
+msgid "▸ Technical details"
+msgstr "[▸ Téçhñïçål détåïlš]"
+
+msgid "▾ Technical details"
+msgstr "[▾ Téçhñïçål détåïlš]"
+
+msgid "✓ All helpers are installed"
+msgstr "[✓ Åll hélpérš åré ïñštålléd]"
+
+msgid "✓ On"
+msgstr "[✓ Öñ]"

@@ -84,6 +84,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         draw(name)?;
         x.invoke_close();
     }
+    // what a translation changes (the test language), then back
+    if std::env::var_os("TEST_LANGUAGE").is_some() {
+        slint::select_bundled_translation("en-XA")?;
+        app.set_page(Page::Settings);
+        draw("settings-test-language")?;
+        app.set_page(Page::Home);
+        draw("home-test-language")?;
+        slint::select_bundled_translation("en")?;
+    }
     if let Some(backup) = std::env::var_os("BACKUP") {
         app.set_page(Page::Restore);
         let r = app.global::<Restore>();

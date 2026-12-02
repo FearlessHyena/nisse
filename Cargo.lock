@@ -2931,6 +2931,7 @@ name = "nisse-gui"
 version = "0.1.0"
 dependencies = [
  "nisse-core",
+ "regex",
  "serde_json",
  "slint",
  "slint-build",

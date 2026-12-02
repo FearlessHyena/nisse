@@ -14,6 +14,8 @@ pub const SAVES_ONLY: &str = "saves_only";
 pub const PROTON: &str = "proton";
 /// No loops, changes at once.
 pub const REDUCE_MOTION: &str = "reduce_motion";
+/// Language of the window; empty = the system's.
+pub const LANGUAGE: &str = "language";
 /// Technical names are shown.
 pub const TECHNICAL: &str = "technical_terms";
 /// Safety copies that are never cleaned up.
@@ -59,6 +61,16 @@ pub fn flag(key: &str) -> Option<bool> {
 pub fn set_flag(key: &str, on: bool) -> Result<(), String> {
     let file = file().ok_or("HOME is not set")?;
     set(&file, key, Value::from(on))
+}
+
+pub fn text(key: &str) -> Option<String> {
+    Some(read(&file()?)?.get(key)?.as_str()?.to_string())
+}
+
+/// Err = why it could not be remembered.
+pub fn set_text(key: &str, value: &str) -> Result<(), String> {
+    let file = file().ok_or("HOME is not set")?;
+    set(&file, key, Value::from(value))
 }
 
 pub fn paths(key: &str) -> Vec<PathBuf> {

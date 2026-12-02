@@ -22,6 +22,10 @@ fn put(p: &Path, text: &str) {
     fs::write(p, text).unwrap();
 }
 
+fn read(p: &Path) -> String {
+    fs::read_to_string(p).unwrap()
+}
+
 fn chosen(app: &App) -> Vec<bool> {
     let t = app.global::<Prefs>().get_targets();
     t.iter().map(|t| t.chosen).collect()
@@ -186,6 +190,23 @@ fn whole_flow() {
     put(&root.join("home/.config/ludusavi/manifest.yaml"), "{}");
     p.invoke_opened();
     assert!(p.get_database().contains("Ludusavi's copy"));
+    // languages: the test language is used and remembered; the system's from the next start
+    let langs = || {
+        let l = p.get_languages();
+        l.iter().map(|l| l.chosen).collect::<Vec<_>>()
+    };
+    assert_eq!(langs(), [true, false, false]);
+    p.invoke_select_language(2);
+    assert_eq!(langs(), [false, false, true]);
+    assert!(p.get_error().is_empty(), "{}", p.get_error());
+    assert!(read(&root.join("home/.config/nisse/settings.json")).contains("en-XA"));
+    p.invoke_select_language(9);
+    assert_eq!(langs(), [false, false, true]);
+    p.invoke_select_language(0);
+    assert!(langs()[0] && p.get_error().contains("next start"));
+    p.invoke_select_language(1);
+    assert_eq!(langs(), [false, true, false]);
+
     // a settings file that can't be written: says so
     let config = root.join("home/.config/nisse");
     fs::set_permissions(&config, fs::Permissions::from_mode(0o555)).unwrap();

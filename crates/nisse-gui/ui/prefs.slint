@@ -17,12 +17,14 @@ export global Prefs {
     in property <string> database;
     in property <[TargetChoice]> targets;
     in property <[TargetChoice]> protons;
+    in property <[TargetChoice]> languages;
     in property <bool> technical;
     in property <bool> reduce-motion;
     in property <bool> saves-only: true;
     callback opened();
     callback select-target(int);
     callback select-proton(int);
+    callback select-language(int);
     callback set-technical(bool);
     callback set-reduce-motion(bool);
     callback set-saves-only(bool);
@@ -100,6 +102,18 @@ export component SettingsPage inherits PageFrame {
         }
     }
     Heading { text: @tr("Look & language"); }
+    Group {
+        title: @tr("Language");
+        line: @tr("More languages will come. Some texts are still English in every language.");
+        // the test language is for checking how translations fit
+        for l[i] in Prefs.languages: Choice {
+            visible: i < 2 || Shared.technical;
+            height: self.visible ? self.preferred-height : 0px;
+            text: l.place;
+            chosen: l.chosen;
+            clicked => { Prefs.select-language(i); }
+        }
+    }
     Group {
         title: @tr("Show technical terms");
         line: Prefs.technical ? @tr("On: e.g. run numbers in Activity, technical details opened on a game's page.") : @tr("Off: plain words like \"Windows folder\" and \"Windows-style file names\".");
