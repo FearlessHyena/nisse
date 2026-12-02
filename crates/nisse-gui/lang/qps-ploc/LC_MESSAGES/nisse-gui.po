@@ -826,6 +826,9 @@ msgstr "[Štårt thé gåmé öñçé tö çhéçk ït. Thé öld földér ïš 
 msgid "Started on Linux"
 msgstr "[Štårtéd öñ Lïñüx]"
 
+msgid "Steam App %0"
+msgstr "[Štéåm Åpp %0]"
+
 msgid "Steam is running"
 msgstr "[Štéåm ïš rüññïñg]"
 
@@ -1062,6 +1065,9 @@ msgstr "[çåñ bé çöpïéd]"
 
 msgid "chosen in Settings"
 msgstr "[çhöšéñ ïñ Šéttïñgš]"
+
+msgid "copied"
+msgstr "[çöpïéd]"
 
 msgid "differs from backup"
 msgstr "[dïfférš fröm båçküp]"

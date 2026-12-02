@@ -307,6 +307,7 @@ fn whole_flow() {
     toggle(&app, "Newer Backup");
     r.invoke_options_changed();
     assert_eq!(ticked(&app), ["Newer Backup"]);
+    assert_eq!(games(&app)[0].0, "Newer Backup", "ticked games come first");
 
     // the real thing, for one game only
     r.invoke_preview_now();
@@ -328,7 +329,14 @@ fn whole_flow() {
         (1, 1, 0)
     );
     assert_eq!(logs(&m), 1);
-    assert_eq!(app.global::<nisse_gui::Data>().get_runs().row_count(), 1);
+    let runs = app.global::<nisse_gui::Data>().get_runs();
+    assert_eq!(runs.row_count(), 1);
+    // opening the entry shows each game and what was done to it
+    let games = runs.row_data(0).unwrap().games;
+    assert_eq!(
+        games, "Newer Backup · 1 save restored · 1 older save kept",
+        "{games}"
+    );
 
     // pressing Restore again repeats nothing
     r.invoke_restore_now();

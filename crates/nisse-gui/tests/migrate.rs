@@ -380,6 +380,15 @@ fn whole_flow() {
     m.invoke_select_target(1);
     assert_eq!(ticked(&app), ["Alpha", "Beta"], "ticks stay");
 
+    // ticked games move to the top at Preview, not on the click itself
+    toggle(&app, "Alpha");
+    toggle(&app, "Huge");
+    assert_eq!(names(&app), ["Alpha", "Beta", "Huge"]);
+    m.invoke_preview_now();
+    assert_eq!(names(&app), ["Beta", "Huge", "Alpha"]);
+    toggle(&app, "Huge");
+    toggle(&app, "Alpha");
+
     // only one task at a time
     m.invoke_preview_now();
     app.global::<Shared>().set_busy(true);

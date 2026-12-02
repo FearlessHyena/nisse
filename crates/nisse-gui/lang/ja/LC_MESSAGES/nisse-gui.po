@@ -825,6 +825,9 @@ msgstr "一度ゲームを起動して確認してください。古いフォル
 msgid "Started on Linux"
 msgstr "Linuxで起動済み"
 
+msgid "Steam App %0"
+msgstr "Steam アプリ %0"
+
 msgid "Steam is running"
 msgstr "Steamが起動しています"
 
@@ -1061,6 +1064,9 @@ msgstr "コピー可能"
 
 msgid "chosen in Settings"
 msgstr "設定で選択"
+
+msgid "copied"
+msgstr "コピー済み"
 
 msgid "differs from backup"
 msgstr "バックアップと異なる"

@@ -343,6 +343,7 @@ fn opened(app: &App) {
         if s.drive.is_none() {
             s.drive = settings::path(settings::DRIVE).filter(|d| d.is_dir());
         }
+        reorder(s);
         show(app, s);
     });
     if !m.get_listed() && STATE.with_borrow(|s| s.drive.is_some()) {
@@ -454,6 +455,7 @@ fn read(app: &App) {
                 Ok(list) => STATE.with_borrow_mut(|s| {
                     s.games = list.games;
                     s.games.sort_by_key(|g| g.name.to_lowercase());
+                    reorder(s);
                     m.set_warning(
                         if list.writable {
                             crate::t(text::WRITABLE)
@@ -759,6 +761,12 @@ fn toggle(app: &App, index: i32) {
     });
 }
 
+/// Ticked games first (see `crate::ticked_first`).
+fn reorder(s: &mut State) {
+    let ticked = s.ticked.clone();
+    crate::ticked_first(&mut s.games, |g| ticked.contains(&g.appid));
+}
+
 /// Tick (or untick) every game that can be copied.
 fn tick_all(app: &App, on: bool) {
     if busy(app) {
@@ -944,6 +952,8 @@ fn preview(app: &App) {
     }
     let p = STATE.with_borrow_mut(|s| {
         forget_preview(app, s);
+        reorder(s);
+        show(app, s);
         plan(s)
     });
     let Some(p) = p else { return };

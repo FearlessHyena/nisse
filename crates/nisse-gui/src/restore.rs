@@ -185,8 +185,11 @@ fn select(app: &App) {
 fn opened(app: &App) {
     let r = app.global::<Restore>();
     let chosen = STATE.with_borrow(|s| s.backup.clone());
-    // the list again, in the language chosen now
-    STATE.with_borrow(|s| show_games(app, s));
+    // the list again, in the language chosen now, ticked games first
+    STATE.with_borrow_mut(|s| {
+        reorder(s);
+        show_games(app, s);
+    });
     if busy(app) || r.get_checked() || r.get_done() {
         return;
     }
@@ -519,6 +522,7 @@ fn check(app: &App) {
                 s.games = report.games;
                 s.games.sort_by_key(|g| g.name.to_lowercase());
                 let then = only_wanted(app, s);
+                reorder(s);
                 show_games(app, s);
                 then && !ticked_names(s).is_empty()
             })
@@ -620,6 +624,12 @@ fn toggle(app: &App, index: i32) {
     });
 }
 
+/// Ticked games first (see `crate::ticked_first`).
+fn reorder(s: &mut State) {
+    let ticked: std::collections::HashSet<String> = ticked_names(s).into_iter().collect();
+    crate::ticked_first(&mut s.games, |g| ticked.contains(&g.name));
+}
+
 /// Tick (or untick) every game shown. "Linux save is newer" ones too: the preview says so first, and a
 /// replaced save is kept as a safety copy.
 fn tick_all(app: &App, on: bool) {
@@ -656,6 +666,8 @@ fn preview(app: &App) {
     }
     let chosen = STATE.with_borrow_mut(|s| {
         forget_preview(app, s);
+        reorder(s);
+        show_games(app, s);
         plan(app, s, ticked_names(s))
     });
     let Some(p) = chosen.filter(|p| !p.only.is_empty()) else {

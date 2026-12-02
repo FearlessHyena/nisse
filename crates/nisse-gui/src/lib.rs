@@ -139,7 +139,67 @@ fn run_item(runs: &[runlog::Run], r: &runlog::Run) -> RunItem {
         can_undo: can_undo(runs, r, None),
         kind: kind.into(),
         letter: letter.into(),
+        games: run_games(r).into(),
     }
+}
+
+/// What a run did to each game, one line each ("Hades · 2 saves restored · 1 older save kept").
+fn run_games(r: &runlog::Run) -> String {
+    use runlog::Change as C;
+    let mut games: Vec<(String, runlog::Counts)> = Vec::new();
+    for c in &r.changes {
+        let name = match c {
+            C::SaveCopied { game, .. }
+            | C::PrefixCreated { game, .. }
+            | C::CasefoldFixed { game, .. }
+            | C::GameCopied { game, .. }
+            | C::SaveUndone { game, .. }
+            | C::FolderUndone { game, .. }
+            | C::Trashed { game, .. } => game.clone(),
+            C::PrefixFailed { appid, .. } | C::LeftAside { appid, .. } => {
+                crate::tf("Steam App %0", &[appid])
+            }
+            _ => continue,
+        };
+        let i = games
+            .iter()
+            .position(|(n, _)| *n == name)
+            .unwrap_or_else(|| {
+                games.push((name, runlog::Counts::default()));
+                games.len() - 1
+            });
+        let n = &mut games[i].1;
+        match c {
+            C::SaveCopied { kept, .. } => {
+                n.saves += 1;
+                n.kept += u64::from(kept.is_some());
+            }
+            C::PrefixCreated { .. } => n.prefixes += 1,
+            C::CasefoldFixed { .. } => n.casefold += 1,
+            C::GameCopied { .. } => n.games += 1,
+            C::SaveUndone { .. } => n.undone += 1,
+            C::FolderUndone { .. } => n.folders += 1,
+            C::Trashed { .. } => n.trashed += 1,
+            _ => n.failed += 1,
+        }
+    }
+    let line = |(name, c): &(String, runlog::Counts)| {
+        // one game: "copied" says it better than "1 game copied"
+        let copied = (c.games > 0).then(|| crate::t("copied"));
+        let rest = run_detail(&runlog::Counts { games: 0, ..*c });
+        let parts: Vec<String> = copied
+            .into_iter()
+            .chain([rest])
+            .filter(|p| !p.is_empty())
+            .collect();
+        let name = if name.is_empty() {
+            crate::t("Safety copy")
+        } else {
+            name.clone()
+        };
+        format!("{name} · {}", parts.join(" · "))
+    };
+    games.iter().map(line).collect::<Vec<_>>().join("\n")
 }
 
 /// Windows folders are put back only for a run that was about them (a restore that prepared a game first
@@ -262,6 +322,12 @@ pub(crate) fn proton_choice() -> Option<std::path::PathBuf> {
         }
         steam.likely_default().map(|(_, dir)| dir)
     })
+}
+
+/// Ticked ones first, each part keeping its own order, so that a long list needn't be searched for them.
+/// Done when a list is read, shown again or previewed; never on a click (the row would jump away).
+pub(crate) fn ticked_first<T>(items: &mut [T], ticked: impl Fn(&T) -> bool) {
+    items.sort_by_key(|i| !ticked(i));
 }
 
 /// A count in a whole sentence, singular or plural: plural(2, "%0 game copied", "%0 games copied").
