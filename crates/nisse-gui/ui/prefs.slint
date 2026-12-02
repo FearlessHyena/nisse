@@ -1,5 +1,6 @@
 import { Theme } from "theme.slint";
 import { Shared } from "shared.slint";
+import { Scene, MotionArt } from "art.slint";
 import { Heading, Body, Card, Chip, Tone, Banner, Action, ActionKind, PageFrame, Warning, TickRow, Choice } from "parts.slint";
 import { Restore } from "restore.slint";
 import { TargetChoice } from "migrate.slint";
@@ -62,6 +63,7 @@ export component SettingsPage inherits PageFrame {
     Banner {
         eyebrow: root.missing == 0 ? "" : @tr("{n} helper missing" | "{n} helpers missing" % root.missing);
         title: @tr("Settings");
+        scene: Scene.settings;
         line: @tr("Helpers, defaults, look and about");
     }
     if Prefs.error != "": Warning { text: Prefs.error; }
@@ -97,6 +99,7 @@ export component SettingsPage inherits PageFrame {
             Action { text: Prefs.updating ? @tr("Downloading…") : @tr("Update now"); enabled: !Shared.busy && !Prefs.updating; clicked => { Prefs.update-database(); } }
         }
     }
+    if Prefs.updating: HorizontalLayout { alignment: center; MotionArt { which: "waiting"; width: 110px; height: 110px; } }
     Heading { text: @tr("Defaults"); }
     Group {
         title: @tr("Install migrated games to");

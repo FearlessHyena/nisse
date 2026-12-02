@@ -1,8 +1,9 @@
 import { LineEdit } from "std-widgets.slint";
 import { Theme } from "theme.slint";
 import { Shared } from "shared.slint";
+import { Scene, Lantern, MotionArt } from "art.slint";
 import { Undo } from "undo.slint";
-import { Heading, Body, Card, Tone, Banner, Tile, Action, ActionKind, PageFrame, Warning, TickRow, Progress } from "parts.slint";
+import { Heading, Body, Card, Tone, Banner, Tile, Action, ActionKind, PageFrame, Warning, TickRow, Progress, RideProgress } from "parts.slint";
 
 export struct RestoreGame {
     name: string,
@@ -67,7 +68,11 @@ component Busy inherits Card {
     HorizontalLayout {
         padding: 16px;
         spacing: 14px;
-        VerticalLayout { alignment: center; Progress { width: 140px; progress: Restore.progress; } }
+        VerticalLayout {
+            alignment: center;
+            if Restore.progress < 0: Lantern { width: 40px; height: 48px; }
+            if Restore.progress >= 0: RideProgress { width: 160px; progress: Restore.progress; }
+        }
         Text { text: Restore.busy-text; color: Theme.text; font-size: Theme.body; vertical-alignment: center; horizontal-stretch: 1; }
         Action { text: @tr("Stop safely"); clicked => { Restore.cancel(); } }
     }
@@ -75,13 +80,18 @@ component Busy inherits Card {
 
 component Parchment inherits Rectangle {
     in property <[PreviewItem]> items;
+    in property <bool> preview;
     in property <string> top;
     background: Theme.parchment;
     border-radius: 14px;
     VerticalLayout {
         padding: 20px;
         spacing: 12px;
-        Text { text: root.top; color: Theme.ink-muted; font-size: 13px; font-italic: true; wrap: word-wrap; }
+        HorizontalLayout {
+            spacing: 12px;
+            Text { horizontal-stretch: 1; text: root.top; color: Theme.ink-muted; font-size: 13px; font-italic: true; wrap: word-wrap; }
+            if root.preview: MotionArt { which: "preview"; width: 125px; height: 75px; }
+        }
         for p in root.items: VerticalLayout {
             spacing: 3px;
             Text { text: p.name; color: Theme.ink; font-size: 17px; font-weight: 700; wrap: word-wrap; }
@@ -96,6 +106,7 @@ export component RestorePage inherits PageFrame {
     if !Restore.done: Banner {
         eyebrow: "";
         title: @tr("Restore Saves");
+        scene: Scene.restore;
         line: @tr("Restore saves from a Windows backup to Linux");
     }
     if !Restore.done: Card {
@@ -172,6 +183,7 @@ export component RestorePage inherits PageFrame {
     }
     if !Restore.done && Restore.previewed: Parchment {
         items: Restore.preview;
+        preview: true;
         top: @tr("Preview only. Replaced files are kept as safety copies.");
     }
     if !Restore.done && Restore.checked && Restore.games.length > 0: HorizontalLayout {
@@ -188,7 +200,13 @@ export component RestorePage inherits PageFrame {
     if Restore.done: Banner {
         eyebrow: "";
         title: Restore.result-stopped ? @tr("Restore stopped") : Restore.result-failed > 0 ? @tr("Restored with problems") : @tr("Restore complete");
+        scene: Scene.restore-done;
         line: @tr("Start each game once to check your progress.");
+    }
+    if Restore.done && !Restore.result-stopped: HorizontalLayout {
+        alignment: center;
+        if Restore.result-failed == 0: MotionArt { which: "success"; width: 200px; height: 150px; }
+        if Restore.result-failed > 0: MotionArt { which: "problem"; width: 130px; height: 110px; }
     }
     if Restore.done: HorizontalLayout {
         spacing: 14px;

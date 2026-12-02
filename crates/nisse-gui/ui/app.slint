@@ -6,6 +6,7 @@ import { Restore, RestoreGame, PreviewItem, RestorePage } from "restore.slint";
 import { Migrate, MigrateGame, MigrateResult, DriveChoice, TargetChoice, MigratePage } from "migrate.slint";
 import { Shared } from "shared.slint";
 import { Words } from "words.slint";
+import { Scene, NavIconKind, Logo, Lantern, MotionArt } from "art.slint";
 import { Prefs, SettingsPage, HelperItem } from "prefs.slint";
 import { Copies, CopyItem, CopiesPage, CleanUpDialog } from "copies.slint";
 import { Undo, UndoItem, UndoDialog } from "undo.slint";
@@ -80,6 +81,7 @@ component Home inherits PageFrame {
     Banner {
         eyebrow: @tr("Nisse · the house spirit for your games");
         title: @tr("Welcome home");
+        scene: Scene.home;
         line: @tr("Nisse moves your Windows games and saves to Linux. Every change is previewed first.");
     }
     Notices { }
@@ -171,6 +173,7 @@ component Library inherits PageFrame {
     Banner {
         eyebrow: Data.loading ? @tr("Looking for your games…") : @tr("{n} game in Steam" | "{n} games in Steam" % Data.total);
         title: @tr("Your library");
+        scene: Scene.library;
         line: Data.loading ? "" : @tr("{0} started on Linux · {1} not yet", Data.ready, Data.not-started);
     }
     Notices { }
@@ -215,6 +218,7 @@ component Library inherits PageFrame {
                 && grid.y + self.y < -root.content-y + 2 * root.visible-height;
         }
     }
+    if Data.loading: HorizontalLayout { alignment: center; Lantern { } }
     if !Data.loading && Data.games.length == 0: Body { text: Data.total == 0 ? @tr("No games found.") : @tr("No game matches."); }
 }
 
@@ -222,6 +226,7 @@ component Activity inherits PageFrame {
     Banner {
         eyebrow: Data.last-run == "" ? "" : @tr("Last run {0}", Data.last-run);
         title: @tr("Activity");
+        scene: Scene.activity;
         line: @tr("Everything Nisse has changed, newest first");
     }
     HorizontalLayout {
@@ -293,14 +298,20 @@ export component App inherits Window {
                 alignment: start;
                 Rectangle {
                     height: 64px;
-                    Text { x: 12px; text: "Nisse"; color: Theme.text; font-size: 26px; font-weight: 700; }
+                    HorizontalLayout {
+                        padding-left: 8px;
+                        spacing: 10px;
+                        alignment: start;
+                        VerticalLayout { alignment: center; Logo { } }
+                        Text { text: "Nisse"; color: Theme.text; font-size: 26px; font-weight: 700; vertical-alignment: center; }
+                    }
                 }
-                NavItem { text: @tr("Home"); current: root.page == Page.home; clicked => { root.page = Page.home; } }
-                NavItem { text: @tr("Library"); current: root.page == Page.library || root.page == Page.game || root.page == Page.copies; clicked => { root.page = Page.library; } }
-                NavItem { text: @tr("Migrate Games"); current: root.page == Page.migrate; clicked => { root.page = Page.migrate; } }
-                NavItem { text: @tr("Restore Saves"); current: root.page == Page.restore; clicked => { root.page = Page.restore; } }
-                NavItem { text: @tr("Activity"); current: root.page == Page.activity; clicked => { root.page = Page.activity; } }
-                NavItem { text: @tr("Settings"); badge: Data.helpers-missing; current: root.page == Page.settings; clicked => { root.page = Page.settings; } }
+                NavItem { text: @tr("Home"); icon: NavIconKind.home; current: root.page == Page.home; clicked => { root.page = Page.home; } }
+                NavItem { text: @tr("Library"); icon: NavIconKind.library; current: root.page == Page.library || root.page == Page.game || root.page == Page.copies; clicked => { root.page = Page.library; } }
+                NavItem { text: @tr("Migrate Games"); icon: NavIconKind.migrate; current: root.page == Page.migrate; clicked => { root.page = Page.migrate; } }
+                NavItem { text: @tr("Restore Saves"); icon: NavIconKind.restore; current: root.page == Page.restore; clicked => { root.page = Page.restore; } }
+                NavItem { text: @tr("Activity"); icon: NavIconKind.activity; current: root.page == Page.activity; clicked => { root.page = Page.activity; } }
+                NavItem { text: @tr("Settings"); icon: NavIconKind.settings; badge: Data.helpers-missing; current: root.page == Page.settings; clicked => { root.page = Page.settings; } }
             }
         }
         Rectangle {

@@ -1,6 +1,7 @@
 import { Theme } from "theme.slint";
 import { Shared } from "shared.slint";
-import { Heading, Body, Card, Tone, Banner, Tile, Action, ActionKind, PageFrame, Warning, TickRow, Choice, Progress } from "parts.slint";
+import { Scene, Lantern, MotionArt } from "art.slint";
+import { Heading, Body, Card, Tone, Banner, Tile, Action, ActionKind, PageFrame, Warning, TickRow, Choice, Progress, RideProgress } from "parts.slint";
 
 export struct DriveChoice { place: string, path: string, chosen: bool }
 export struct TargetChoice { place: string, free: string, chosen: bool }
@@ -69,7 +70,8 @@ component Busy inherits Card {
             Text { text: Migrate.busy-text; color: Theme.text; font-size: Theme.body; vertical-alignment: center; horizontal-stretch: 1; min-width: 0px; wrap: word-wrap; }
             if Migrate.changing: Action { text: @tr("Stop safely"); clicked => { Migrate.cancel(); } }
         }
-        Progress { progress: Migrate.progress; }
+        if Migrate.progress < 0: HorizontalLayout { alignment: center; Lantern { } }
+        if Migrate.progress >= 0: RideProgress { progress: Migrate.progress; }
         if Migrate.changing: Body { font-size: Theme.small; text: @tr("Stop any time; migrating again picks up where it stopped."); }
     }
 }
@@ -83,7 +85,12 @@ component Results inherits Rectangle {
     VerticalLayout {
         padding: 20px;
         spacing: 12px;
-        Text { text: root.top; color: Theme.ink-muted; font-size: 13px; font-italic: true; wrap: word-wrap; }
+        HorizontalLayout {
+            spacing: 12px;
+            Text { horizontal-stretch: 1; text: root.top; color: Theme.ink-muted; font-size: 13px; font-italic: true; wrap: word-wrap; }
+            // the nisse checking the list (MOTION.md 6), on the preview only
+            if !root.finished: MotionArt { which: "preview"; width: 125px; height: 75px; }
+        }
         for r[i] in root.items: HorizontalLayout {
             spacing: 12px;
             VerticalLayout {
@@ -106,6 +113,7 @@ export component MigratePage inherits PageFrame {
     if !Migrate.done: Banner {
         eyebrow: "";
         title: @tr("Migrate Games");
+        scene: Scene.migrate;
         line: @tr("Copy installed games from Windows to Linux - no re-download");
     }
     if !Migrate.done: Card {
@@ -162,7 +170,11 @@ export component MigratePage inherits PageFrame {
         if Migrate.missing > 0: Body { font-size: Theme.small; text: @tr("{n} game without its folder is hidden." | "{n} games without their folders are hidden." % Migrate.missing); }
     }
     if !Migrate.done && Migrate.no-space != "": Heading { text: @tr("Not enough space"); }
-    if !Migrate.done && Migrate.no-space != "": Warning { text: Migrate.no-space; }
+    if !Migrate.done && Migrate.no-space != "": HorizontalLayout {
+        spacing: 14px;
+        MotionArt { which: "problem"; width: 130px; height: 110px; }
+        Warning { horizontal-stretch: 1; text: Migrate.no-space; }
+    }
     if !Migrate.done && Migrate.previewed: Heading { text: @tr("Preview · {0} to copy, {1} free after", Migrate.preview-need, Migrate.preview-left); }
     if !Migrate.done && Migrate.previewed: Results { items: Migrate.preview; top: @tr("Preview only. Every file is checked after copying."); }
     if !Migrate.done && Migrate.listed && Migrate.games.length > 0: HorizontalLayout {
@@ -179,7 +191,13 @@ export component MigratePage inherits PageFrame {
     if Migrate.done: Banner {
         eyebrow: "";
         title: Migrate.result-stopped ? @tr("Stopped safely") : Migrate.result-failed > 0 ? @tr("Migrated with problems") : @tr("Migration complete");
+        scene: Scene.migrate-done;
         line: Migrate.result-stopped ? @tr("Finished games are ready. Migrate again for the rest.") : @tr("Your Windows drive was not changed.");
+    }
+    if Migrate.done && !Migrate.result-stopped: HorizontalLayout {
+        alignment: center;
+        if Migrate.result-failed == 0: MotionArt { which: "success"; width: 200px; height: 150px; }
+        if Migrate.result-failed > 0: MotionArt { which: "problem"; width: 130px; height: 110px; }
     }
     if Migrate.done: HorizontalLayout {
         spacing: 14px;

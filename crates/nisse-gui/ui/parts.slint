@@ -1,6 +1,7 @@
 import { ScrollView } from "std-widgets.slint";
 import { Theme } from "theme.slint";
 import { Shared } from "shared.slint";
+import { SceneArt, Scene, NavIcon, NavIconKind, MotionArt, Lantern } from "art.slint";
 
 export component Heading inherits Text {
     color: Theme.text;
@@ -61,11 +62,15 @@ export component Banner inherits Rectangle {
     in property <string> eyebrow;
     in property <string> title;
     in property <string> line;
+    // the design's scene for this page; without one, simple hills and a moon
+    in property <Scene> scene;
+    in property <bool> has-scene: true;
     height: 180px;
     border-radius: 18px;
     clip: true;
     background: @linear-gradient(180deg, Theme.sky 0%, Theme.hills 100%);
-    Rectangle {
+    if root.has-scene: SceneArt { width: 100%; height: 100%; scene: root.scene; }
+    if !root.has-scene: Rectangle {
         x: -60px;
         y: parent.height - 62px;
         width: parent.width * 0.7;
@@ -73,7 +78,7 @@ export component Banner inherits Rectangle {
         border-radius: 80px;
         background: Theme.hill-near;
     }
-    Rectangle {
+    if !root.has-scene: Rectangle {
         x: parent.width * 0.35;
         y: parent.height - 38px;
         width: parent.width;
@@ -81,6 +86,7 @@ export component Banner inherits Rectangle {
         border-radius: 80px;
         background: Theme.snow.darker(0.15);
     }
+    if !root.has-scene: Rectangle {
     for star in [{ x: 0.12, y: 14px }, { x: 0.31, y: 30px }, { x: 0.52, y: 18px }, { x: 0.68, y: 40px }, { x: 0.83, y: 22px }, { x: 0.93, y: 60px }]: Rectangle {
         x: root.width * star.x;
         y: star.y;
@@ -89,7 +95,8 @@ export component Banner inherits Rectangle {
         border-radius: 1.5px;
         background: Theme.snow;
     }
-    Rectangle {
+    }
+    if !root.has-scene: Rectangle {
         x: parent.width - 110px;
         y: 26px;
         width: 40px;
@@ -106,6 +113,9 @@ export component Banner inherits Rectangle {
         }
     }
     VerticalLayout {
+        // the scene's drawing sits on the right: the text keeps to the left part (the design: 520px)
+        width: root.has-scene ? max(min(480px, root.width * 0.5), min(root.width, 380px)) : root.width;
+        x: 0px;
         padding: 24px;
         spacing: 4px;
         alignment: start;
@@ -169,6 +179,7 @@ export component Pill inherits Rectangle {
 
 export component NavItem inherits Rectangle {
     in property <string> text;
+    in property <NavIconKind> icon;
     in property <bool> current;
     in property <int> badge;
     callback clicked;
@@ -190,8 +201,10 @@ export component NavItem inherits Rectangle {
     }
     area := TouchArea { clicked => { root.clicked(); } }
     HorizontalLayout {
-        padding-left: 16px;
+        padding-left: 14px;
         padding-right: 12px;
+        spacing: 10px;
+        VerticalLayout { alignment: center; NavIcon { kind: root.icon; tint: root.current ? Theme.on-accent : Theme.text; } }
         Text {
             text: root.text;
             color: root.current ? Theme.on-accent : Theme.text;
@@ -302,6 +315,7 @@ export component SteamDialog inherits Rectangle {
             padding: 24px;
             spacing: 14px;
             Heading { text: Shared.steam-closing ? @tr("Closing Steam…") : @tr("Steam is running"); }
+            if Shared.steam-closing: HorizontalLayout { alignment: center; MotionArt { which: "waiting"; width: 110px; height: 110px; } }
             Body { text: root.text; }
             if Shared.steam-note != "": Warning { text: Shared.steam-note; }
             if Shared.steam-closing: Body { text: @tr("This can take half a minute. Nisse goes on by itself."); }
@@ -440,6 +454,8 @@ export component Choice inherits Rectangle {
 // progress < 0: not known. Moves only while it is shown, and not with Reduce motion (MOTION.md).
 export component Progress inherits Rectangle {
     in property <float> progress;
+    // the nisse riding the Yule goat at the end of the bar (MOTION.md 1)
+    in property <bool> rider;
     property <bool> moving: !Shared.reduce-motion;
     // 0..1, once every 1.6 s
     property <float> phase: root.moving ? mod(animation-tick() / 1ms, 1600) / 1600 : 0;
@@ -477,4 +493,21 @@ export component Progress inherits Rectangle {
         border-radius: 7px;
         background: Theme.on-disabled;
     }
+}
+
+// A progress bar with the goat ride on it, when the amount is known (MOTION.md 1).
+export component RideProgress inherits VerticalLayout {
+    in property <float> progress;
+    spacing: 0px;
+    if root.progress >= 0: Rectangle {
+        height: 32px;
+        MotionArt {
+            which: "progress";
+            width: 46px;
+            height: 32px;
+            x: max(0px, min(parent.width - self.width, parent.width * root.progress - 40px));
+            animate x { duration: Shared.reduce-motion ? 0ms : 400ms; easing: ease-out; }
+        }
+    }
+    Progress { progress: root.progress; }
 }
