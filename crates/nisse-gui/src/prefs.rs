@@ -277,7 +277,8 @@ fn protons() -> Vec<(String, Option<PathBuf>)> {
             let name = dir.file_name().unwrap_or_default().to_string_lossy();
             format!("Same as Steam ({name})")
         }
-        Err(_) => "Same as Steam (none chosen there yet)".into(),
+        // Steam keeps its default where Nisse can't read it, unless it was changed in Steam's settings
+        Err(_) => crate::t("Steam's default (Nisse can't see which)"),
     };
     let all = steam
         .protons()

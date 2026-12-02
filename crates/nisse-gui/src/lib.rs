@@ -37,8 +37,6 @@ struct Loaded {
 /// Texts that come from Rust. (The ones in the .slint files are marked with @tr; these follow when
 /// the translation format for Rust texts is chosen.)
 mod text {
-    pub const READY: &str = "Ready";
-    pub const NOT_STARTED: &str = "No Windows folder yet";
     pub const ATTENTION: &str = "Needs attention";
     pub const FOUND: &str = "Found";
     pub const MISSING: &str = "Not installed";
@@ -183,12 +181,14 @@ fn initials(name: &str) -> SharedString {
 }
 
 fn game_item(g: &overview::GameInfo) -> GameItem {
+    // Only trouble gets a chip: whether a game has its Windows folder yet says little on its own (a
+    // native Linux game never gets one), and the chip would crowd out the compatibility badge.
     let (status, tone, detail) = match &g.state {
-        GameState::Ready => (crate::t(text::READY), Tone::Good, String::new()),
+        GameState::Ready => (String::new(), Tone::Good, String::new()),
         GameState::NeedsAttention(why) => {
             (crate::t(text::ATTENTION), Tone::Warning, why.to_string())
         }
-        _ => (crate::t(text::NOT_STARTED), Tone::Neutral, String::new()),
+        _ => (String::new(), Tone::Neutral, String::new()),
     };
     GameItem {
         name: g.name.as_str().into(),

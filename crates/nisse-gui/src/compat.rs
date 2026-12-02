@@ -89,21 +89,22 @@ pub(crate) fn look_up_all(
     out
 }
 
-/// The badge: a few plain words and a tone; empty when nothing is known.
+/// The badge: a sign and one word, and a tone; empty when nothing is known. The game's page says
+/// in words what it means (`details`).
 pub(crate) fn badge(k: &Known) -> (String, Tone) {
     match &k.anticheat {
         Some(a) if a.state == AntiCheatState::Blocked => {
-            return (crate::t("Anti-cheat blocks Linux"), Tone::Warning);
+            return (crate::t("✗ Anti-cheat"), Tone::Warning);
         }
         Some(a) if a.state == AntiCheatState::Planned => {
-            return (crate::t("Anti-cheat: not on Linux yet"), Tone::Warning);
+            return (crate::t("~ Anti-cheat"), Tone::Warning);
         }
         _ => {}
     }
     match k.protondb.as_ref().map(|p| p.tier) {
-        Some(Tier::Platinum | Tier::Gold) => (crate::t("Runs well"), Tone::Good),
-        Some(Tier::Silver | Tier::Bronze) => (crate::t("May need tweaks"), Tone::Neutral),
-        Some(Tier::Borked) => (crate::t("Doesn't run"), Tone::Warning),
+        Some(Tier::Platinum | Tier::Gold) => (crate::t("✓ Linux"), Tone::Good),
+        Some(Tier::Silver | Tier::Bronze) => (crate::t("~ Linux"), Tone::Neutral),
+        Some(Tier::Borked) => (crate::t("✗ Linux"), Tone::Warning),
         None => (String::new(), Tone::Neutral),
     }
 }
@@ -119,16 +120,22 @@ pub(crate) fn details(k: &Known) -> String {
             Tier::Bronze => "bronze",
             Tier::Borked => "borked",
         };
-        parts.push(crate::tf(
-            "ProtonDB: %0 from %1 reports",
-            &[&tier, &p.reports],
-        ));
+        let meaning = match p.tier {
+            Tier::Platinum | Tier::Gold => crate::t("Runs well"),
+            Tier::Silver | Tier::Bronze => crate::t("May need tweaks"),
+            Tier::Borked => crate::t("Doesn't run"),
+        };
+        let line = crate::tf(
+            "%0 (ProtonDB: %1, %2 reports)",
+            &[&meaning, &tier, &p.reports],
+        );
+        parts.push(line);
     }
     if let Some(a) = &k.anticheat {
         let state = match a.state {
-            AntiCheatState::Works => crate::t("works on Linux"),
+            AntiCheatState::Works => crate::t("works"),
             AntiCheatState::Planned => crate::t("not on Linux yet"),
-            AntiCheatState::Blocked => crate::t("blocks Linux"),
+            AntiCheatState::Blocked => crate::t("blocks online play"),
         };
         let names = a.names.join(", ");
         parts.push(crate::tf("Anti-cheat (%0): %1", &[&names, &state]));
@@ -155,12 +162,12 @@ mod tests {
                 anticheat,
             })
         };
-        assert_eq!(b(pdb(Tier::Gold), None), ("Runs well".into(), Tone::Good));
-        assert_eq!(b(pdb(Tier::Bronze), None).0, "May need tweaks");
+        assert_eq!(b(pdb(Tier::Gold), None), ("✓ Linux".into(), Tone::Good));
+        assert_eq!(b(pdb(Tier::Bronze), None).0, "~ Linux");
         assert_eq!(b(pdb(Tier::Borked), None).1, Tone::Warning);
         // the anti-cheat counts first: a game that runs well can still be blocked online
         let blocked = b(pdb(Tier::Platinum), ac(AntiCheatState::Blocked));
-        assert_eq!(blocked, ("Anti-cheat blocks Linux".into(), Tone::Warning));
+        assert_eq!(blocked, ("✗ Anti-cheat".into(), Tone::Warning));
         assert_eq!(b(None, ac(AntiCheatState::Works)).0, "");
         assert_eq!(b(None, None).0, "");
         let d = details(&Known {
@@ -169,7 +176,7 @@ mod tests {
         });
         assert_eq!(
             d,
-            "ProtonDB: gold from 3 reports · Anti-cheat (EAC): works on Linux"
+            "Runs well (ProtonDB: gold, 3 reports) · Anti-cheat (EAC): works"
         );
     }
 }

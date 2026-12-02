@@ -75,7 +75,8 @@ fn words_are_up_to_date() {
 fn rust_texts_are_found() {
     let all = rust_texts();
     for t in [
-        "Ready",
+        "Needs attention",
+        "✓ Linux",
         "Restored saves",
         "file",
         "files",

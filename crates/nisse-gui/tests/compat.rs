@@ -96,7 +96,7 @@ fn whole_flow() {
     assert!(asked()[0].ends_with("games.json"));
     // sorted by name: One, Three, Two
     let b = badges(&data);
-    assert_eq!(b[1], ("Three".into(), "Anti-cheat blocks Linux".into()));
+    assert_eq!(b[1], ("Three".into(), "✗ Anti-cheat".into()));
     assert!(b[0].1.is_empty() && b[2].1.is_empty());
     assert!(p.get_compat_age().contains("today"));
 
@@ -104,23 +104,23 @@ fn whole_flow() {
     game.invoke_open("1".into());
     assert_eq!(asked().len(), 2);
     assert!(asked()[1].ends_with("/summaries/1.json"));
-    assert_eq!(game.get_badge(), "Runs well");
+    assert_eq!(game.get_badge(), "✓ Linux");
     assert!(game.get_badge_tone() == Tone::Good);
-    assert!(game.get_compat().contains("gold from 1536 reports"));
+    assert!(game.get_compat().contains("gold, 1536 reports"));
     assert!(game.get_compat().contains("Easy Anti-Cheat"));
     // the library shows it right away, without loading again
-    assert_eq!(badges(&data)[0].1, "Runs well");
+    assert_eq!(badges(&data)[0].1, "✓ Linux");
     // cached: no second question
     game.invoke_open("1".into());
     assert_eq!(asked().len(), 2);
     data.invoke_reload();
-    assert_eq!(badges(&data)[0].1, "Runs well");
+    assert_eq!(badges(&data)[0].1, "✓ Linux");
     // no ProtonDB page: no badge, asked once per open (nothing to keep)
     game.invoke_open("2".into());
     assert!(game.get_badge().is_empty() && game.get_compat().is_empty());
     // the anti-cheat counts first
     game.invoke_open("3".into());
-    assert_eq!(game.get_badge(), "Anti-cheat blocks Linux");
+    assert_eq!(game.get_badge(), "✗ Anti-cheat");
     assert!(game.get_compat().contains("platinum"));
 
     // all games at once: only those without a fresh answer are asked for

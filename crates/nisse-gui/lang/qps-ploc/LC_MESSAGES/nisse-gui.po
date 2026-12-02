@@ -4,6 +4,9 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "%0 (ProtonDB: %1, %2 reports)"
+msgstr "[%0 (PrötöñDB: %1, %2 répörtš)]"
+
 msgid "%0 copies are in the Trash now."
 msgstr "[%0 çöpïéš åré ïñ thé Tråšh ñöw.]"
 
@@ -58,9 +61,6 @@ msgstr "[Åll {0}]"
 msgid "Anti-cheat (%0): %1"
 msgstr "[Åñtï-çhéåt (%0): %1]"
 
-msgid "Anti-cheat blocks Linux"
-msgstr "[Åñtï-çhéåt blöçkš Lïñüx]"
-
 msgid "Anti-cheat list: %0 days old."
 msgstr "[Åñtï-çhéåt lïšt: %0 dåyš öld.]"
 
@@ -70,14 +70,11 @@ msgstr "[Åñtï-çhéåt lïšt: ñöt döwñlöådéd yét.]"
 msgid "Anti-cheat list: updated today."
 msgstr "[Åñtï-çhéåt lïšt: üpdåtéd tödåy.]"
 
-msgid "Anti-cheat: not on Linux yet"
-msgstr "[Åñtï-çhéåt: ñöt öñ Lïñüx yét]"
-
 msgid "Back to library"
 msgstr "[Båçk tö lïbråry]"
 
-msgid "Badges like \"Runs well\" or \"Anti-cheat blocks Linux\". From ProtonDB (players' reports) and AreWeAntiCheatYet (MIT license). When a game's page or the Migrate list is shown, its Steam number is sent to ProtonDB; the anti-cheat list is one download for all games."
-msgstr "[Bådgéš lïké \"Rüñš wéll\" ör \"Åñtï-çhéåt blöçkš Lïñüx\". Fröm PrötöñDB (plåyérš' répörtš) åñd ÅréWéÅñtïChéåtYét (MIT lïçéñšé). Whéñ å gåmé'š pågé ör thé Mïgråté lïšt ïš šhöwñ, ïtš Štéåm ñümbér ïš šéñt tö PrötöñDB; thé åñtï-çhéåt lïšt ïš öñé döwñlöåd för åll gåméš.]"
+msgid "Badges like \"✓ Linux\" or \"✗ Anti-cheat\"; a game's page says what they mean. From ProtonDB (players' reports) and AreWeAntiCheatYet (MIT license). When a game's page or the Migrate list is shown, its Steam number is sent to ProtonDB; the anti-cheat list is one download for all games."
+msgstr "[Bådgéš lïké \"✓ Lïñüx\" ör \"✗ Åñtï-çhéåt\"; å gåmé'š pågé šåyš whåt théy méåñ. Fröm PrötöñDB (plåyérš' répörtš) åñd ÅréWéÅñtïChéåtYét (MIT lïçéñšé). Whéñ å gåmé'š pågé ör thé Mïgråté lïšt ïš šhöwñ, ïtš Štéåm ñümbér ïš šéñt tö PrötöñDB; thé åñtï-çhéåt lïšt ïš öñé döwñlöåd för åll gåméš.]"
 
 msgid "Cancel"
 msgstr "[Cåñçél]"
@@ -399,12 +396,6 @@ msgstr "[Nïššé'š çöpy; döwñlöådéd ågåïñ whéñ ït ïš öldér 
 msgid "No Steam library found."
 msgstr "[Nö Štéåm lïbråry föüñd.]"
 
-msgid "No Windows folder yet"
-msgstr "[Nö Wïñdöwš földér yét]"
-
-msgid "No Windows folder yet {0}"
-msgstr "[Nö Wïñdöwš földér yét {0}]"
-
 msgid "No backup selected yet"
 msgstr "[Nö båçküp šéléçtéd yét]"
 
@@ -437,6 +428,12 @@ msgstr "[Nöt kñöwñ whéthér thé gåmé wåš štårtéd šïñçé]"
 
 msgid "Not on this PC yet. Nisse downloads it the first time it needs it."
 msgstr "[Nöt öñ thïš PC yét. Nïššé döwñlöådš ït thé fïršt tïmé ït ñéédš ït.]"
+
+msgid "Not started on Linux"
+msgstr "[Nöt štårtéd öñ Lïñüx]"
+
+msgid "Not started on Linux {0}"
+msgstr "[Nöt štårtéd öñ Lïñüx {0}]"
 
 msgid "Not undone"
 msgstr "[Nöt üñdöñé]"
@@ -530,9 +527,6 @@ msgstr "[Pröblémš]"
 msgid "Proton for games without their own setting"
 msgstr "[Prötöñ för gåméš wïthöüt théïr öwñ šéttïñg]"
 
-msgid "ProtonDB: %0 from %1 reports"
-msgstr "[PrötöñDB: %0 fröm %1 répörtš]"
-
 msgid "Put it back"
 msgstr "[Püt ït båçk]"
 
@@ -547,9 +541,6 @@ msgstr "[Réådïñg thé Wïñdöwš drïvé…]"
 
 msgid "Reading…"
 msgstr "[Réådïñg…]"
-
-msgid "Ready"
-msgstr "[Réådy]"
 
 msgid "Reduce motion"
 msgstr "[Rédüçé mötïöñ]"
@@ -695,6 +686,9 @@ msgstr "[Štårt thé Wïñdöwš földér fréšh?]"
 msgid "Start the game once to check it. The old folder is kept."
 msgstr "[Štårt thé gåmé öñçé tö çhéçk ït. Thé öld földér ïš képt.]"
 
+msgid "Started on Linux"
+msgstr "[Štårtéd öñ Lïñüx]"
+
 msgid "Steam could not be opened (%0). In Steam: game > Properties > Installed Files > Verify integrity."
 msgstr "[Štéåm çöüld ñöt bé öpéñéd (%0). Iñ Štéåm: gåmé > Pröpértïéš > Iñštålléd Fïléš > Vérïfy ïñtégrïty.]"
 
@@ -718,6 +712,9 @@ msgstr "[Štéåm ñéédš tö bé çlöšéd whïlé šåvéš åré réštör
 
 msgid "Steam needs to be closed while something is undone, or it may overwrite the saves. Nisse can close it, or you quit it yourself (Steam menu > Exit) and press Try again."
 msgstr "[Štéåm ñéédš tö bé çlöšéd whïlé šöméthïñg ïš üñdöñé, ör ït måy övérwrïté thé šåvéš. Nïššé çåñ çlöšé ït, ör yöü qüït ït yöüršélf (Štéåm méñü > Éxït) åñd préšš Try ågåïñ.]"
+
+msgid "Steam's default (Nisse can't see which)"
+msgstr "[Štéåm'š défåült (Nïššé çåñ't šéé whïçh)]"
 
 msgid "Stop"
 msgstr "[Štöp]"
@@ -947,8 +944,8 @@ msgstr "[\"Šåvé.dåt\" åñd \"šåvé.dåt\" çöüñt åš öñé fïlé, l
 msgid "already here, not in Steam yet"
 msgstr "[ålréådy héré, ñöt ïñ Štéåm yét]"
 
-msgid "blocks Linux"
-msgstr "[blöçkš Lïñüx]"
+msgid "blocks online play"
+msgstr "[blöçkš öñlïñé plåy]"
 
 msgid "can be copied"
 msgstr "[çåñ bé çöpïéd]"
@@ -1010,17 +1007,17 @@ msgstr "[šåmé åš Štéåm]"
 msgid "updated today"
 msgstr "[üpdåtéd tödåy]"
 
-msgid "works on Linux"
-msgstr "[wörkš öñ Lïñüx]"
+msgid "works"
+msgstr "[wörkš]"
 
 msgid "{0} free"
 msgstr "[{0} fréé]"
 
-msgid "{0} ready · {1} without a Windows folder"
-msgstr "[{0} réådy · {1} wïthöüt å Wïñdöwš földér]"
-
 msgid "{0} selected · {1}. Moved to the Trash, not deleted. The space is free once you empty it."
 msgstr "[{0} šéléçtéd · {1}. Mövéd tö thé Tråšh, ñöt délétéd. Thé špåçé ïš fréé öñçé yöü émpty ït.]"
+
+msgid "{0} started on Linux · {1} not yet"
+msgstr "[{0} štårtéd öñ Lïñüx · {1} ñöt yét]"
 
 msgid "{n} copy"
 msgid_plural "{n} copies"
@@ -1082,6 +1079,12 @@ msgid_plural "{n} of them are needed by Undo. Without them, those changes can't 
 msgstr[0] "[{n} öf thém ïš ñéédéd by Uñdö. Wïthöüt ït, thåt çhåñgé çåñ't bé üñdöñé.]"
 msgstr[1] "[{n} öf thém åré ñéédéd by Uñdö. Wïthöüt thém, thöšé çhåñgéš çåñ't bé üñdöñé.]"
 
+msgid "~ Anti-cheat"
+msgstr "[~ Åñtï-çhéåt]"
+
+msgid "~ Linux"
+msgstr "[~ Lïñüx]"
+
 msgid "← Library"
 msgstr "[← Lïbråry]"
 
@@ -1100,5 +1103,14 @@ msgstr "[▾ Téçhñïçål détåïlš]"
 msgid "✓ All helpers are installed"
 msgstr "[✓ Åll hélpérš åré ïñštålléd]"
 
+msgid "✓ Linux"
+msgstr "[✓ Lïñüx]"
+
 msgid "✓ On"
 msgstr "[✓ Öñ]"
+
+msgid "✗ Anti-cheat"
+msgstr "[✗ Åñtï-çhéåt]"
+
+msgid "✗ Linux"
+msgstr "[✗ Lïñüx]"

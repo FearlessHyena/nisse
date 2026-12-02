@@ -146,7 +146,7 @@ component GameCard inherits Card {
             HorizontalLayout {
                 alignment: start;
                 spacing: 6px;
-                Chip { text: root.game.status; tone: root.game.tone; }
+                if root.game.status != "": Chip { text: root.game.status; tone: root.game.tone; }
                 if root.game.badge != "": Chip { text: root.game.badge; tone: root.game.badge-tone; }
             }
         }
@@ -163,13 +163,13 @@ component Library inherits PageFrame {
     Banner {
         eyebrow: Data.loading ? @tr("Looking for your games…") : @tr("{n} game in Steam" | "{n} games in Steam" % Data.total);
         title: @tr("Your library");
-        line: Data.loading ? "" : @tr("{0} ready · {1} without a Windows folder", Data.ready, Data.not-started);
+        line: Data.loading ? "" : @tr("{0} started on Linux · {1} not yet", Data.ready, Data.not-started);
     }
     Notices { }
     HorizontalLayout {
         spacing: 14px;
-        Tile { horizontal-stretch: 1; preferred-width: 0px; min-width: 0px; label: @tr("Ready"); value: Data.ready; value-color: Theme.good-text; }
-        Tile { horizontal-stretch: 1; preferred-width: 0px; min-width: 0px; label: @tr("No Windows folder yet"); value: Data.not-started; }
+        Tile { horizontal-stretch: 1; preferred-width: 0px; min-width: 0px; label: @tr("Started on Linux"); value: Data.ready; value-color: Theme.good-text; }
+        Tile { horizontal-stretch: 1; preferred-width: 0px; min-width: 0px; label: @tr("Not started on Linux"); value: Data.not-started; }
         Tile { horizontal-stretch: 1; preferred-width: 0px; min-width: 0px; label: @tr("Needs attention"); value: Data.attention; value-color: Data.attention > 0 ? Theme.accent : Theme.text; }
         Tile { horizontal-stretch: 1; preferred-width: 0px; min-width: 0px; label: @tr("Safety copies"); value: Data.safety-copies; }
     }
@@ -192,7 +192,7 @@ component Library inherits PageFrame {
         spacing: 10px;
         Pill { text: @tr("All {0}", Data.total); selected: Data.filter == Filter.all; clicked => { Data.filter = Filter.all; Data.refilter(); } }
         Pill { text: @tr("Needs attention {0}", Data.attention); selected: Data.filter == Filter.attention; clicked => { Data.filter = Filter.attention; Data.refilter(); } }
-        Pill { text: @tr("No Windows folder yet {0}", Data.not-started); selected: Data.filter == Filter.not-started; clicked => { Data.filter = Filter.not-started; Data.refilter(); } }
+        Pill { text: @tr("Not started on Linux {0}", Data.not-started); selected: Data.filter == Filter.not-started; clicked => { Data.filter = Filter.not-started; Data.refilter(); } }
         Rectangle { horizontal-stretch: 1; min-width: 0px; }
     }
     Rectangle {

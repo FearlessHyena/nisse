@@ -120,16 +120,16 @@ export component GamePage inherits PageFrame {
                 alignment: center;
                 spacing: 6px;
                 Text { text: Game.name; color: Theme.text; font-size: 24px; font-weight: 700; wrap: word-wrap; accessible-role: text; }
-                if Game.status != "": HorizontalLayout {
+                if Game.status != "" || Game.badge != "": HorizontalLayout {
                     alignment: start;
                     spacing: 6px;
-                    Chip { text: Game.status; tone: Game.tone; }
+                    if Game.status != "": Chip { text: Game.status; tone: Game.tone; }
                     if Game.badge != "": Chip { text: Game.badge; tone: Game.badge-tone; }
                 }
                 if Game.summary != "": Body { text: Game.summary; }
                 if Game.compat != "": Body { font-size: Theme.small; text: Game.compat; }
                 if Game.note != "": Body { color: Theme.warn-text; text: Game.note; }
-                if Game.status != "": HorizontalLayout {
+                if Game.name != "": HorizontalLayout {
                     spacing: 12px;
                     alignment: start;
                     padding-top: 6px;

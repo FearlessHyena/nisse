@@ -103,7 +103,7 @@ fn whole_flow() {
     };
     assert_eq!(
         protons()[0],
-        ("Same as Steam (none chosen there yet)".into(), true)
+        ("Steam's default (Nisse can't see which)".into(), true)
     );
     // (Protons installed system-wide on this PC are listed, too.)
     let ge = || protons().iter().position(|p| p.0 == "GE-Proton10-1");
@@ -113,7 +113,7 @@ fn whole_flow() {
     assert!(
         g.get_technical()
             .iter()
-            .any(|r| r.value == "not chosen in Steam")
+            .any(|r| r.value == "Steam's default (Nisse can't see which)")
     );
     p.invoke_select_proton(ge().unwrap() as i32);
     assert!(protons()[ge().unwrap()].1 && !protons()[0].1);

@@ -126,7 +126,8 @@ fn technical(d: &Details) -> Vec<DetailRow> {
         "Proton",
         match &d.proton {
             Ok((dir, from)) => format!("{} {from}", util::tilde(dir)),
-            Err(Msg::ProtonUnknown) => "not chosen in Steam".into(),
+            // Steam doesn't note its default anywhere Nisse can read (only games with their own choice)
+            Err(Msg::ProtonUnknown) => "Steam's default (Nisse can't see which)".into(),
             Err(why) => why.to_string(),
         },
     ));
