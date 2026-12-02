@@ -16,6 +16,12 @@
   <img src="docs/screenshots/library.png" alt="The library: every Steam game, which ones were started on Linux, and their compatibility" width="800">
 </p>
 
+## What is Nisse?
+
+In Nordic folklore, a nisse is a small house spirit in a red cap. He quietly looks after the farm and keeps
+its people and animals safe. This Nisse looks after your games: it moves them and their saves from Windows to
+Linux, and keeps a copy of anything it replaces.
+
 ## What it does
 
 - **Migrate games** from a Windows drive into a Steam library on Linux. Nisse copies them, compares every
@@ -192,11 +198,6 @@ The command line is in English only.
 ## Tests
 
 See [docs/TESTING.md](docs/TESTING.md).
-
-## Why "Nisse"?
-
-In Nordic folklore, a nisse is a small house spirit in a red cap. He quietly looks after the farm and keeps
-its people and animals safe. Treat him well, and the home does well.
 
 ## License
 
