@@ -154,9 +154,22 @@ fn can_undo(runs: &[runlog::Run], r: &runlog::Run, only: Option<u64>) -> bool {
 }
 
 /// A picture that can't be read is no picture.
+/// The format comes from the contents, not the name: Steam keeps some PNG pictures as ".jpg". Kept in
+/// memory by file and time, so that filtering the library doesn't decode them again.
 fn cover(p: Option<&Path>) -> slint::Image {
-    p.and_then(|p| slint::Image::load_from_path(p).ok())
-        .unwrap_or_default()
+    let Some(p) = p else {
+        return slint::Image::default();
+    };
+    let changed = std::fs::metadata(p).and_then(|m| m.modified()).ok();
+    let known =
+        COVERS.with_borrow(|c| c.get(p).filter(|(t, _)| *t == changed).map(|c| c.1.clone()));
+    if let Some(image) = known {
+        return image;
+    }
+    let bytes = std::fs::read(p).unwrap_or_default();
+    let image = slint::Image::load_from_data(&bytes, None).unwrap_or_default();
+    COVERS.with_borrow_mut(|c| c.insert(p.to_path_buf(), (changed, image.clone())));
+    image
 }
 
 /// Up to two letters for a game without a picture.
@@ -237,6 +250,9 @@ fn show_games(app: &App, o: &Overview) {
 }
 
 thread_local! {
+    /// Pictures of the games, decoded once.
+    static COVERS: RefCell<std::collections::HashMap<PathBuf, (Option<std::time::SystemTime>, slint::Image)>> =
+        RefCell::default();
     /// Badges of the library's games, as last loaded.
     static COMPAT: RefCell<std::collections::HashMap<u64, compat::Known>> = RefCell::default();
     /// The windows, for texts in their language. Only on their own thread; elsewhere texts stay English.

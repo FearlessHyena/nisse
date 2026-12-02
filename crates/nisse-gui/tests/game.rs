@@ -86,6 +86,14 @@ const PICTURE: &[u8] = &[
     17, 0, 63, 0, 146, 138, 40, 175, 24, 245, 143, 255, 217,
 ];
 
+/// A picture of 4 x 6 pixels as PNG, which Steam sometimes keeps under a ".jpg" name.
+const PNG_AS_JPG: &[u8] = &[
+    137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82, 0, 0, 0, 4, 0, 0, 0, 6, 8, 2, 0,
+    0, 0, 107, 91, 168, 34, 0, 0, 0, 19, 73, 68, 65, 84, 120, 156, 99, 212, 168, 56, 193, 0, 3, 76,
+    112, 22, 153, 28, 0, 108, 98, 1, 116, 123, 161, 125, 40, 0, 0, 0, 0, 73, 69, 78, 68, 174, 66,
+    96, 130,
+];
+
 struct Mock {
     _dir: tempfile::TempDir,
     root: PathBuf,
@@ -260,6 +268,8 @@ fn whole_flow() {
     fs::write(cache.join("1/library_600x900.jpg"), PICTURE).unwrap();
     fs::create_dir_all(cache.join("2")).unwrap();
     fs::write(cache.join("2/library_600x900.jpg"), "not a picture").unwrap();
+    fs::create_dir_all(cache.join("3")).unwrap();
+    fs::write(cache.join("3/library_600x900.jpg"), PNG_AS_JPG).unwrap();
     let before = state();
     let same = |what: &str| assert!(state() == before, "{what}: something changed");
 
@@ -291,7 +301,7 @@ fn whole_flow() {
         .iter()
         .map(|g| (g.cover.size().width, g.cover.size().height))
         .collect();
-    assert_eq!(sizes, [(2, 3), (0, 0), (0, 0)]);
+    assert_eq!(sizes, [(2, 3), (0, 0), (4, 6)]);
     g.invoke_open("2".into());
     assert_eq!(g.get_cover().size().width, 0);
     g.invoke_open("1".into());
