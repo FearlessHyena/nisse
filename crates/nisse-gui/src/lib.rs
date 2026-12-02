@@ -355,14 +355,16 @@ pub fn set_steam(steam: Steam) {
 }
 
 /// Another way to find and mount Windows drives (tests: never the real system).
-pub fn set_disks(list: DiskLister, mount: DiskMounter) {
-    migrate::DISKS.set((list, mount));
+pub fn set_disks(list: DiskLister, mount: DiskMounter, unmount: DiskUnmounter) {
+    migrate::DISKS.set((list, mount, unmount));
 }
 
 /// Unmounted Windows drives: what UDisks calls it, a name to show, the size.
 pub type DiskLister = fn() -> Result<Vec<(String, String, u64)>, String>;
 /// Mount this one read-only; where it is now.
 pub type DiskMounter = fn(&str) -> Result<PathBuf, String>;
+/// Unmount this one again.
+pub type DiskUnmounter = fn(&str) -> Result<(), String>;
 
 /// Use another way to open links and folders (tests: no Steam, no file manager).
 pub fn set_link_opener(open: migrate::LinkOpener) {

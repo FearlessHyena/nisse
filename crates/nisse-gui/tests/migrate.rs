@@ -215,6 +215,7 @@ fn whole_flow() {
             MOUNTED.lock().unwrap().push(object.into());
             Err("not authorized".into())
         },
+        |_| panic!("nothing was mounted"),
     );
     assert!(m.get_unmounted().row_count() == 0 && !m.get_looked());
     m.invoke_mount_disk(0);
@@ -234,12 +235,21 @@ fn whole_flow() {
     assert_eq!(*MOUNTED.lock().unwrap(), ["/disk/a"]);
     assert!(m.get_error().contains("not authorized") && m.get_drive().is_empty());
     untouched();
-    nisse_gui::set_disks(|| Err("no system bus".into()), |_| Err("x".into()));
+    m.invoke_unmount_disk();
+    nisse_gui::set_disks(
+        || Err("no system bus".into()),
+        |_| Err("x".into()),
+        |_| panic!("nothing was mounted"),
+    );
     m.invoke_find_disks();
     assert!(m.get_error().contains("no system bus") && m.get_unmounted().row_count() == 0);
     nisse_gui::set_disks(
         || Ok(vec![("/disk/a".into(), "Games".into(), 1)]),
         |_| Ok(CHOICE.get().unwrap().clone()),
+        |object| {
+            MOUNTED.lock().unwrap().push(format!("off {object}"));
+            Err("target is busy".into())
+        },
     );
     m.invoke_find_disks();
     m.invoke_mount_disk(0);
@@ -249,7 +259,24 @@ fn whole_flow() {
         m.get_error()
     );
     assert!(!m.get_looked() && m.get_unmounted().row_count() == 0);
+    assert!(m.get_can_unmount());
     untouched();
+    // unmounting: busy, then it works and the drive is no longer chosen
+    m.invoke_unmount_disk();
+    assert!(m.get_error().contains("target is busy") && m.get_drive().ends_with("win"));
+    nisse_gui::set_disks(
+        || Ok(Vec::new()),
+        |_| Err("x".into()),
+        |object| {
+            MOUNTED.lock().unwrap().push(format!("off {object}"));
+            Ok(())
+        },
+    );
+    m.invoke_unmount_disk();
+    assert!(m.get_drive().is_empty() && !m.get_listed() && !m.get_can_unmount());
+    assert_eq!(MOUNTED.lock().unwrap().len(), 3);
+    m.invoke_unmount_disk();
+    assert_eq!(MOUNTED.lock().unwrap().len(), 3, "only once");
 
     // the drive: what can be copied, what is hidden
     nisse_gui::set_folder_chooser(|_, _| Ok(CHOICE.get().cloned()));

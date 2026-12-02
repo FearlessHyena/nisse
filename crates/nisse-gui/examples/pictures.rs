@@ -34,6 +34,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     nisse_gui::set_disks(
         || Ok(vec![("/x".into(), "Windows".into(), 500_000_000_000)]),
         |_| Err("only a picture".into()),
+        |_| Err("only a picture".into()),
     );
     nisse_gui::load_now(&app);
     app.show()?;

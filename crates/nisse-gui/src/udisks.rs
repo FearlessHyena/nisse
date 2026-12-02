@@ -107,6 +107,15 @@ pub fn mount(object: &str) -> Result<PathBuf, String> {
     Ok(PathBuf::from(place))
 }
 
+/// Unmount what `mount` mounted. UDisks lets the user who mounted it do that without asking.
+pub fn unmount(object: &str) -> Result<(), String> {
+    let text = |e: zbus::Error| e.to_string();
+    let bus = Connection::system().map_err(text)?;
+    let fs = Proxy::new(&bus, SERVICE, object, FILESYSTEM).map_err(text)?;
+    let options: HashMap<&str, Value> = HashMap::new();
+    fs.call::<_, _, ()>("Unmount", &(options,)).map_err(text)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

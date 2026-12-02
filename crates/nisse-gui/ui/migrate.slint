@@ -51,7 +51,9 @@ export global Migrate {
     in property <bool> looking;
     in property <bool> looked;
     in property <[DriveChoice]> unmounted;
+    in property <bool> can-unmount;
     callback find-disks();
+    callback unmount-disk();
     callback mount-disk(int);
     callback again();
     callback restore-saves();
@@ -130,6 +132,8 @@ export component MigratePage inherits PageFrame {
             Body { font-size: Theme.small; text: @tr("The Windows drive is only read. Nothing on it changes."); }
             if !Migrate.looked: HorizontalLayout {
                 alignment: start;
+                spacing: 12px;
+                if Migrate.can-unmount: Action { text: @tr("Unmount the drive Nisse mounted"); enabled: !Shared.busy && !Migrate.looking; clicked => { Migrate.unmount-disk(); } }
                 Action { text: Migrate.looking ? @tr("Looking…") : @tr("Find Windows drives that aren't mounted"); enabled: !Shared.busy && !Migrate.looking; clicked => { Migrate.find-disks(); } }
             }
             if Migrate.looked && Migrate.unmounted.length == 0: Body { font-size: Theme.small; text: @tr("No other Windows drive found."); }
@@ -196,6 +200,10 @@ export component MigratePage inherits PageFrame {
             }
             VerticalLayout { alignment: center; Action { text: @tr("Restore their saves…"); kind: ActionKind.primary; enabled: !Shared.busy; clicked => { Migrate.restore-saves(); } } }
         }
+    }
+    if Migrate.done && Migrate.can-unmount: HorizontalLayout {
+        alignment: start;
+        Action { text: @tr("Unmount the drive Nisse mounted"); enabled: !Shared.busy && !Migrate.looking; clicked => { Migrate.unmount-disk(); } }
     }
     if Migrate.done: Body { text: @tr("Keep the Windows copy until each game has started once here."); }
     if Migrate.done: HorizontalLayout {
