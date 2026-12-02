@@ -31,8 +31,8 @@ fn items(files: &[FileReport]) -> Vec<UndoItem> {
         name: f.game.as_str().into(),
         line: match n {
             _ if f.folder => what,
-            1 => format!("1 file: {what}"),
-            n => format!("{n} files: {what}"),
+            1 => crate::tf("1 file: %0", &[&what]),
+            n => crate::tf("%0 files: %1", &[&n, &what]),
         }
         .into(),
         tone: match f.outcome {

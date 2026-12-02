@@ -60,11 +60,13 @@ fn database_line() -> String {
 }
 
 /// The languages there are: what Slint calls them, and their names. ("en" is the texts as written.)
-/// The others are folders in lang/.
+/// The others are folders in lang/. The test language has a code that is no real language: Slint picks
+/// a bundled language for the system's by its first part, so "en-…" would be chosen for every English
+/// system.
 pub(crate) const LANGUAGES: &[(&str, &str)] = &[
     ("", "System language"),
     ("en", "English"),
-    ("en-XA", "Test language (accented English)"),
+    ("qps-ploc", "Test language (accented English)"),
 ];
 
 /// The themes: setting, name.
@@ -115,10 +117,10 @@ fn set_language(app: &App, index: i32) {
     if code.is_empty() {
         // back to the system's: takes effect the next time Nisse starts
         let p = app.global::<Prefs>();
-        p.set_error("The system language is used from the next start.".into());
+        p.set_error(crate::t("The system language is used from the next start.").into());
     } else if let Err(e) = slint::select_bundled_translation(code) {
         let p = app.global::<Prefs>();
-        p.set_error(format!("This language can't be shown ({e:?}).").into());
+        p.set_error(crate::tf("This language can't be shown (%0).", &[&format!("{e:?}")]).into());
     }
     show_languages(app);
     // texts that come from Rust are translated when they are shown
@@ -204,7 +206,7 @@ fn migrate_targets() -> (Vec<(PathBuf, u64)>, Option<PathBuf>) {
 fn said(app: &App, result: Result<(), String>) {
     let line = match result {
         Ok(()) => SharedString::new(),
-        Err(e) => format!("The setting could not be saved: {e}").into(),
+        Err(e) => crate::tf("The setting could not be saved: %0", &[&e]).into(),
     };
     app.global::<Prefs>().set_error(line);
 }

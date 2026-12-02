@@ -100,12 +100,12 @@ fn selectable(g: &DriveGame) -> bool {
     )
 }
 
-fn status(g: &DriveGame) -> (&'static str, Tone) {
+fn status(g: &DriveGame) -> (String, Tone) {
     match g.state {
-        DriveState::Unfinished => (text::UNFINISHED, Tone::Warning),
-        DriveState::FolderHere => (text::FOLDER_HERE, Tone::Warning),
-        _ if g.update_pending => (text::UPDATE, Tone::Warning),
-        _ => (text::CAN_COPY, Tone::Good),
+        DriveState::Unfinished => (crate::t(text::UNFINISHED), Tone::Warning),
+        DriveState::FolderHere => (crate::t(text::FOLDER_HERE), Tone::Warning),
+        _ if g.update_pending => (crate::t(text::UPDATE), Tone::Warning),
+        _ => (crate::t(text::CAN_COPY), Tone::Good),
     }
 }
 
@@ -208,7 +208,8 @@ fn changed(app: &App, s: &mut State) {
     let had = s.previewed.is_some();
     forget_preview(app, s);
     if had {
-        app.global::<Migrate>().set_hint(text::CHANGED.into());
+        app.global::<Migrate>()
+            .set_hint(crate::t(text::CHANGED).into());
     }
     show(app, s);
 }
@@ -266,7 +267,7 @@ fn read(app: &App) {
     m.set_listed(false);
     m.set_error(SharedString::new());
     let Some((drive, to)) = chosen else { return };
-    set_busy(app, text::READING, false);
+    set_busy(app, &crate::t(text::READING), false);
     job(
         app,
         move || migrate::list(&drive, &to).map_err(|e| format!("{e:#}")),
@@ -277,7 +278,14 @@ fn read(app: &App) {
                 Ok(list) => STATE.with_borrow_mut(|s| {
                     s.games = list.games;
                     s.games.sort_by_key(|g| g.name.to_lowercase());
-                    m.set_warning(if list.writable { text::WRITABLE } else { "" }.into());
+                    m.set_warning(
+                        if list.writable {
+                            crate::t(text::WRITABLE)
+                        } else {
+                            "".to_string()
+                        }
+                        .into(),
+                    );
                     m.set_listed(true);
                     show(app, s);
                 }),
@@ -299,7 +307,7 @@ fn use_drive(app: &App, folder: &Path) {
             .or_else(|| s.targets.first().map(|t| t.0.clone()))
     });
     let Some(to) = to else { return };
-    set_busy(app, text::READING, false);
+    set_busy(app, &crate::t(text::READING), false);
     let place = folder.clone();
     job(
         app,
@@ -327,7 +335,7 @@ fn use_drive(app: &App, folder: &Path) {
 
 fn remember(app: &App, key: &str, value: &Path) {
     if let Err(e) = settings::set_path(key, value) {
-        let hint = format!("The choice could not be saved for next time: {e}");
+        let hint = crate::tf("The choice could not be saved for next time: %0", &[&e]);
         app.global::<Migrate>().set_hint(hint.into());
     }
 }
@@ -344,14 +352,14 @@ fn select_drive(app: &App) {
     let choose = CHOOSER.get();
     job(
         app,
-        move || choose(text::DIALOG, start.as_deref()),
+        move || choose(&crate::t(text::DIALOG), start.as_deref()),
         |app, result| {
             let m = app.global::<Migrate>();
             m.set_choosing(false);
             match result {
                 Ok(Some(folder)) => use_drive(app, &folder),
                 Ok(None) => {}
-                Err(e) => m.set_error(format!("The desktop's folder dialog isn't available ({e}). Mounted Windows drives are listed above.").into()),
+                Err(e) => m.set_error(crate::tf("The desktop's folder dialog isn't available (%0). Mounted Windows drives are listed above.", &[&e]).into()),
             }
         },
     );
@@ -399,8 +407,9 @@ fn find_disks(app: &App) {
                 FOUND.set(disks.into_iter().map(|d| d.0).collect());
             }
             Err(e) => {
-                let line = format!(
-                    "Nisse could not ask the system for drives ({e}). Mount the drive in your file manager instead."
+                let line = crate::tf(
+                    "Nisse could not ask the system for drives (%0). Mount the drive in your file manager instead.",
+                    &[&e],
                 );
                 m.set_error(line.into());
             }
@@ -436,8 +445,10 @@ fn mount_disk(app: &App, index: i32) {
                     use_drive(app, &place);
                 }
                 Err(e) => {
-                    let line =
-                        format!("The drive could not be mounted ({e}). Nothing was changed.");
+                    let line = crate::tf(
+                        "The drive could not be mounted (%0). Nothing was changed.",
+                        &[&e],
+                    );
                     m.set_error(line.into());
                 }
             }
@@ -482,8 +493,9 @@ fn unmount_disk(app: &App) {
                     refresh_drives(app);
                 }
                 Err(e) => {
-                    let line = format!(
-                        "The drive could not be unmounted ({e}). Close what uses it (e.g. a file manager window) and try again."
+                    let line = crate::tf(
+                        "The drive could not be unmounted (%0). Close what uses it (e.g. a file manager window) and try again.",
+                        &[&e],
                     );
                     m.set_error(line.into());
                 }
@@ -563,7 +575,7 @@ fn start(
     apply: bool,
     done: impl FnOnce(&App, Result<Report, Trouble>) + Send + 'static,
 ) {
-    set_busy(app, text::PREVIEWING, apply);
+    set_busy(app, &crate::t(text::PREVIEWING), apply);
     let weak = app.as_weak();
     job(
         app,
@@ -583,9 +595,9 @@ fn start(
                     last.set(Some(Instant::now()));
                     let checking = what == Msg::BusyChecking.into();
                     let what = if checking {
-                        text::CHECKING
+                        crate::t(text::CHECKING)
                     } else {
-                        text::COPYING
+                        crate::t(text::COPYING)
                     };
                     let line = format!(
                         "{what}: {} · {} of {}",
@@ -616,7 +628,7 @@ fn start(
                     },
                     _ => Trouble::Other(format!("{e:#}")),
                 }),
-                Err(_) => Err(Trouble::Other(text::CRASHED.into())),
+                Err(_) => Err(Trouble::Other(crate::t(text::CRASHED))),
             }
         },
         move |app, result| {
@@ -625,10 +637,9 @@ fn start(
                 let m = app.global::<Migrate>();
                 match t {
                     Trouble::NoSpace { needed, free } => {
-                        let line = format!(
-                            "Needs {} plus 1G to spare, but {} is free. Untick a game or choose another library.",
-                            util::human(*needed),
-                            util::human(*free)
+                        let line = crate::tf(
+                            "Needs %0 plus 1G to spare, but %1 is free. Untick a game or choose another library.",
+                            &[&util::human(*needed), &util::human(*free)],
                         );
                         m.set_no_space(line.into());
                     }
@@ -732,7 +743,7 @@ fn apply(app: &App) {
     }
     let Some(p) = allowed() else {
         STATE.with_borrow_mut(|s| forget_preview(app, s));
-        m.set_hint(text::CHANGED.into());
+        m.set_hint(crate::t(text::CHANGED).into());
         return;
     };
     m.set_steam_ask((steam::STEAM.get().running)());
@@ -810,8 +821,9 @@ fn verify(app: &App, index: i32) {
     });
     let Some(id) = id else { return };
     if let Err(e) = OPENER.get()(&format!("steam://validate/{id}")) {
-        let line = format!(
-            "Steam could not be opened ({e}). In Steam: game > Properties > Installed Files > Verify integrity."
+        let line = crate::tf(
+            "Steam could not be opened (%0). In Steam: game > Properties > Installed Files > Verify integrity.",
+            &[&e],
         );
         app.global::<Migrate>().set_error(line.into());
     }

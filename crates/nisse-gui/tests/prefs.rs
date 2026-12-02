@@ -231,7 +231,7 @@ fn whole_flow() {
     p.invoke_select_language(2);
     assert_eq!(langs(), [false, false, true]);
     assert!(p.get_error().is_empty(), "{}", p.get_error());
-    assert!(read(&root.join("home/.config/nisse/settings.json")).contains("en-XA"));
+    assert!(read(&root.join("home/.config/nisse/settings.json")).contains("qps-ploc"));
     p.invoke_select_language(9);
     assert_eq!(langs(), [false, false, true]);
     p.invoke_select_language(0);

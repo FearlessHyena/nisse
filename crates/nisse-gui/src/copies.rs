@@ -71,21 +71,24 @@ fn chosen<'a>(app: &'a App, s: &'a State) -> impl Iterator<Item = &'a Copy> {
 
 fn note(s: &State, c: &Copy) -> (String, Tone) {
     if c.only_copy {
-        return (text::ONLY.into(), Tone::Warning);
+        return (crate::t(text::ONLY), Tone::Warning);
     }
     if s.kept.contains(&c.path) {
-        return (text::KEPT.into(), Tone::Warning);
+        return (crate::t(text::KEPT), Tone::Warning);
     }
     let (played, tone) = match c.played_since {
-        _ if c.reason == Reason::Unneeded => (text::UNNEEDED, Tone::Neutral),
-        Some(true) => (text::PLAYED, Tone::Good),
-        Some(false) => (text::NOT_PLAYED, Tone::Neutral),
-        None => (text::UNKNOWN, Tone::Neutral),
+        _ if c.reason == Reason::Unneeded => (crate::t(text::UNNEEDED), Tone::Neutral),
+        Some(true) => (crate::t(text::PLAYED), Tone::Good),
+        Some(false) => (crate::t(text::NOT_PLAYED), Tone::Neutral),
+        None => (crate::t(text::UNKNOWN), Tone::Neutral),
     };
     if c.for_undo {
-        return (format!("{played} · {}", text::UNDO), Tone::Neutral);
+        return (
+            format!("{played} · {}", crate::t(text::UNDO)),
+            Tone::Neutral,
+        );
     }
-    (played.into(), tone)
+    (played, tone)
 }
 
 fn date(c: &Copy) -> String {
@@ -212,7 +215,7 @@ fn keep(app: &App, index: i32) {
                 s.ticked.remove(&c.path);
             }
             Err(e) => {
-                let line = format!("{}: {e}", text::CANT_REMEMBER);
+                let line = format!("{}: {e}", crate::t(text::CANT_REMEMBER));
                 app.global::<Copies>().set_error(line.into());
             }
         }
@@ -229,7 +232,7 @@ fn open_folder(app: &App, index: i32) {
         None => Some("its path isn't plain text".into()),
     };
     if let Some(e) = problem {
-        let line = format!("{} could not be opened: {e}", util::tilde(folder));
+        let line = crate::tf("%0 could not be opened: %1", &[&util::tilde(folder), &e]);
         app.global::<Copies>().set_error(line.into());
     }
 }
@@ -270,7 +273,7 @@ fn clean_up(app: &App) {
         (asked, now)
     });
     let Some(asked) = asked.filter(|a| *a == now && !a.is_empty()) else {
-        g.set_error(text::CHANGED.into());
+        g.set_error(crate::t(text::CHANGED).into());
         return;
     };
     let shared = app.global::<Shared>();
@@ -284,7 +287,7 @@ fn clean_up(app: &App) {
             let run = || report::with_reporter(|_| {}, || copies::clean_up(&asked));
             match std::panic::catch_unwind(std::panic::AssertUnwindSafe(run)) {
                 Ok(result) => result.map_err(|e| format!("{e:#}")),
-                Err(_) => Err(text::CRASHED.to_string()),
+                Err(_) => Err(crate::t(text::CRASHED).to_string()),
             }
         },
         |app, result| {
@@ -313,12 +316,12 @@ fn clean_up(app: &App) {
 
 fn done(r: &Report) -> String {
     let mut line = match r.moved.len() {
-        0 => "Nothing was moved.".to_string(),
-        1 => "1 copy is in the Trash now.".to_string(),
-        n => format!("{n} copies are in the Trash now."),
+        0 => crate::t("Nothing was moved."),
+        1 => crate::t("1 copy is in the Trash now."),
+        n => crate::tf("%0 copies are in the Trash now.", &[&n]),
     };
     if r.interrupted {
-        line.push_str(" Stopped before the rest.");
+        line.push_str(&format!(" {}", crate::t("Stopped before the rest.")));
     }
     line
 }

@@ -108,10 +108,10 @@ fn history(runs: &[Run], appid: u64) -> Vec<GameRun> {
 }
 
 /// "Restored saves · 2 save(s)": the first part is a text of `text::command`.
-fn translated_what(app: &App, what: &str) -> SharedString {
+fn translated_what(what: &str) -> SharedString {
     match what.split_once(" · ") {
-        Some((command, rest)) => format!("{} · {rest}", crate::tr(app, command)).into(),
-        None => crate::tr(app, what),
+        Some((command, rest)) => format!("{} · {rest}", crate::t(command)).into(),
+        None => crate::t(what).into(),
     }
 }
 
@@ -151,19 +151,19 @@ fn summary(d: &Details, safety_copies: usize, history: &[GameRun]) -> String {
         && let Some(name) = dir.file_name()
     {
         let how = if settings::proton().as_deref() == Some(dir.as_path()) {
-            "chosen in Settings"
+            crate::t("chosen in Settings")
         } else {
-            "same as Steam"
+            crate::t("same as Steam")
         };
         parts.push(format!("{} ({how})", name.to_string_lossy()));
     }
     match safety_copies {
         0 => {}
-        1 => parts.push("1 safety copy".into()),
-        n => parts.push(format!("{n} safety copies")),
+        1 => parts.push(crate::t("1 safety copy")),
+        n => parts.push(crate::tf("%0 safety copies", &[&n])),
     }
     if let Some(r) = history.first() {
-        parts.push(format!("last changed {}", r.when));
+        parts.push(crate::tf("last changed %0", &[&r.when]));
     }
     parts.join(" · ")
 }
@@ -209,7 +209,7 @@ fn show(app: &App, appid: u64, loaded: Loaded) {
             g.set_name(item.name);
             g.set_initials(initials(&d.info.name));
             g.set_cover(item.cover);
-            g.set_status(crate::tr(app, &item.status));
+            g.set_status(crate::t(&item.status).into());
             g.set_tone(item.tone);
             g.set_note(item.detail);
             g.set_summary(summary(&d, loaded.safety_copies, &past).into());
@@ -237,7 +237,7 @@ fn show(app: &App, appid: u64, loaded: Loaded) {
         }
     }
     let past = past.into_iter().map(|r| GameRun {
-        what: translated_what(app, &r.what),
+        what: translated_what(&r.what),
         ..r
     });
     g.set_history(model(past.collect()));
@@ -275,7 +275,7 @@ fn open_folder(app: &App) {
         None => Some("its path isn't plain text".into()),
     };
     if let Some(e) = problem {
-        let line = format!("{} could not be opened: {e}", util::tilde(&folder));
+        let line = crate::tf("%0 could not be opened: %1", &[&util::tilde(&folder), &e]);
         app.global::<Game>().set_error(line.into());
     }
 }
@@ -290,8 +290,8 @@ fn restore_saves(app: &App) {
 fn no_proton(why: &Msg) -> String {
     match why {
         // talks about an option of the command line
-        Msg::ProtonUnknown => text::NO_PROTON.into(),
-        why => format!("{} ({why})", text::NO_PROTON),
+        Msg::ProtonUnknown => crate::t(text::NO_PROTON),
+        why => format!("{} ({why})", crate::t(text::NO_PROTON)),
     }
 }
 
@@ -300,16 +300,16 @@ fn plan(appid: u64, kind: FixKind) -> Result<Plan, String> {
     let d =
         overview::details(appid, settings::proton().as_deref()).map_err(|e| format!("{e:#}"))?;
     if util::which("chattr").is_none() || util::which("lsattr").is_none() {
-        return Err(text::TOOLS.into());
+        return Err(crate::t(text::TOOLS));
     }
     if !d.has_windows_folder {
-        return Err(text::CHANGED.into());
+        return Err(crate::t(text::CHANGED));
     }
     let proton = match kind {
         FixKind::FileNames => None,
         FixKind::Fresh => {
             if util::which("umu-run").is_none() {
-                return Err(text::UMU.into());
+                return Err(crate::t(text::UMU));
             }
             let found = d.proton.map_err(|e| no_proton(&e))?;
             Some(found.0)
@@ -359,7 +359,7 @@ fn carry_out(p: &Plan, apply: bool) -> Result<Done, String> {
             move_existing: true,
             nested: false,
         })),
-        (FixKind::Fresh, None) => Err(text::NO_PROTON.to_string()),
+        (FixKind::Fresh, None) => Err(crate::t(text::NO_PROTON).to_string()),
         (FixKind::FileNames, _) => prefix::casefold(&prefix::CasefoldOptions {
             appids: vec![p.appid],
             all: false,
@@ -392,7 +392,7 @@ fn start<T: Send + 'static>(
         app,
         move || match std::panic::catch_unwind(std::panic::AssertUnwindSafe(work)) {
             Ok(result) => result,
-            Err(_) => Err(text::CRASHED.to_string()),
+            Err(_) => Err(crate::t(text::CRASHED).to_string()),
         },
         move |app, result| {
             util::reset_interrupted();
@@ -464,7 +464,7 @@ fn run(app: &App) {
     }
     steam::forget(app);
     if (outside.game_running)() {
-        x.set_error(text::GAME_RUNNING.into());
+        x.set_error(crate::t(text::GAME_RUNNING).into());
         return;
     }
     STATE.with_borrow_mut(|s| s.previewed = None);
@@ -474,7 +474,7 @@ fn run(app: &App) {
         true,
         move || match plan(p.appid, p.kind)? {
             now if now == p => carry_out(&p, true),
-            _ => Err(text::CHANGED.into()),
+            _ => Err(crate::t(text::CHANGED)),
         },
         |app, result| {
             let x = app.global::<Fix>();

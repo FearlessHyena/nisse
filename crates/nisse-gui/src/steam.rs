@@ -54,15 +54,15 @@ fn close_and_wait(steam: Steam) -> Option<String> {
     }
     // Closing Steam would take the game down with it.
     if (steam.game_running)() {
-        return Some(text::GAME.into());
+        return Some(crate::t(text::GAME));
     }
     if let Err(e) = (steam.quit)() {
-        return Some(format!("{} ({e})", text::CANT));
+        return Some(format!("{} ({e})", crate::t(text::CANT)));
     }
     let start = Instant::now();
     while (steam.running)() {
         if start.elapsed() >= steam.patience {
-            return Some(text::STILL.into());
+            return Some(crate::t(text::STILL));
         }
         std::thread::sleep(Duration::from_millis(300).min(steam.patience));
     }

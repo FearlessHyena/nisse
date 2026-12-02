@@ -69,13 +69,13 @@ fn load() -> Loaded {
             helper(
                 "umu-launcher",
                 "umu-launcher",
-                text::UMU,
+                &crate::t(text::UMU),
                 util::which("umu-run").is_some(),
             ),
             helper(
-                text::FILE_TOOLS_NAME,
+                &crate::t(text::FILE_TOOLS_NAME),
                 "e2fsprogs",
-                text::FILE_TOOLS,
+                &crate::t(text::FILE_TOOLS),
                 util::which("chattr").is_some() && util::which("lsattr").is_some(),
             ),
         ],
@@ -85,13 +85,21 @@ fn load() -> Loaded {
 fn helper(name: &str, package: &str, why: &str, found: bool) -> HelperItem {
     let install = match prefs::install_command(package) {
         Some(c) => c,
-        None => format!("Install the package \"{package}\" with your system's package manager."),
+        None => crate::tf(
+            "Install the package \"%0\" with your system's package manager.",
+            &[&package],
+        ),
     };
     HelperItem {
         install: if found { String::new() } else { install }.into(),
         name: name.into(),
         why: why.into(),
-        status: if found { text::FOUND } else { text::MISSING }.into(),
+        status: if found {
+            crate::t(text::FOUND)
+        } else {
+            crate::t(text::MISSING)
+        }
+        .into(),
         tone: if found { Tone::Good } else { Tone::Warning },
     }
 }
@@ -161,9 +169,11 @@ fn initials(name: &str) -> SharedString {
 
 fn game_item(g: &overview::GameInfo) -> GameItem {
     let (status, tone, detail) = match &g.state {
-        GameState::Ready => (text::READY, Tone::Good, String::new()),
-        GameState::NeedsAttention(why) => (text::ATTENTION, Tone::Warning, why.to_string()),
-        _ => (text::NOT_STARTED, Tone::Neutral, String::new()),
+        GameState::Ready => (crate::t(text::READY), Tone::Good, String::new()),
+        GameState::NeedsAttention(why) => {
+            (crate::t(text::ATTENTION), Tone::Warning, why.to_string())
+        }
+        _ => (crate::t(text::NOT_STARTED), Tone::Neutral, String::new()),
     };
     GameItem {
         name: g.name.as_str().into(),
@@ -199,16 +209,35 @@ fn show_games(app: &App, o: &Overview) {
     let item = |g| {
         let item = game_item(g);
         GameItem {
-            status: tr(app, &item.status),
+            status: crate::t(&item.status).into(),
             ..item
         }
     };
     data.set_games(model(shown.map(item).collect()));
 }
 
-/// A text of the `text` modules in the chosen language (see ui/words.slint).
-pub(crate) fn tr(app: &App, english: &str) -> SharedString {
-    app.global::<Words>().invoke_text(english.into())
+thread_local! {
+    /// The window, for texts in its language. Only on its own thread; elsewhere texts stay English.
+    static WINDOW: RefCell<Option<slint::Weak<App>>> = const { RefCell::new(None) };
+}
+
+/// A text of the window in the chosen language (ui/words.slint, made from the Rust sources by
+/// tests/translations.rs). English where it isn't translated, and on other threads.
+pub(crate) fn t(english: &str) -> String {
+    let app = WINDOW.with_borrow(|w| w.as_ref().and_then(slint::Weak::upgrade));
+    match app {
+        Some(app) => app.global::<Words>().invoke_text(english.into()).into(),
+        None => english.to_string(),
+    }
+}
+
+/// `t` for a text with values: "%0", "%1"… are replaced after it was translated.
+pub(crate) fn tf(template: &str, values: &[&dyn std::fmt::Display]) -> String {
+    let mut text = t(template);
+    for (i, v) in values.iter().enumerate().rev() {
+        text = text.replace(&format!("%{i}"), &v.to_string());
+    }
+    text
 }
 
 fn show(app: &App, loaded: Loaded) -> Overview {
@@ -226,11 +255,14 @@ fn show(app: &App, loaded: Loaded) -> Overview {
     data.set_safety_copies(loaded.safety_copies as i32);
     let gone = o.missing_libraries.iter().map(|l| {
         let place = util::tilde(l);
-        format!("Steam lists the library {place}, but it isn't there (drive not mounted?)")
+        crate::tf(
+            "Steam lists the library %0, but it isn't there (drive not mounted?)",
+            &[&place],
+        )
     });
     let unreadable = o.unreadable_libraries.iter().map(|l| {
         let place = util::tilde(l);
-        format!("The library {place} could not be read")
+        crate::tf("The library %0 could not be read", &[&place])
     });
     let notices = gone.chain(unreadable).map(SharedString::from).collect();
     data.set_notices(model(notices));
@@ -245,9 +277,9 @@ fn show(app: &App, loaded: Loaded) -> Overview {
     let missing = loaded.helpers.iter().filter(|h| h.tone != Tone::Good);
     data.set_helpers_missing(missing.count() as i32);
     let helpers = loaded.helpers.into_iter().map(|h| HelperItem {
-        name: tr(app, &h.name),
-        why: tr(app, &h.why),
-        status: tr(app, &h.status),
+        name: crate::t(&h.name).into(),
+        why: crate::t(&h.why).into(),
+        status: crate::t(&h.status).into(),
         ..h
     });
     data.set_helpers(model(helpers.collect()));
@@ -263,7 +295,7 @@ fn show_runs(app: &App) {
         let wanted = |r: &&RunItem| filter == "all" || r.kind == filter;
         let shown = runs.iter().filter(wanted).cloned();
         let item = |r: RunItem| RunItem {
-            title: tr(app, &r.title),
+            title: crate::t(&r.title).into(),
             ..r
         };
         shown.map(item).collect()
@@ -274,6 +306,7 @@ fn show_runs(app: &App) {
 /// The window, not loaded yet.
 pub fn create() -> Result<App, slint::PlatformError> {
     let app = App::new()?;
+    WINDOW.set(Some(app.as_weak()));
     prefs::use_language();
     app.global::<Data>()
         .set_version(env!("CARGO_PKG_VERSION").into());
@@ -488,36 +521,6 @@ mod tests {
             "new",
         ] {
             assert_eq!(kind(c).0, "fix", "{c}");
-        }
-    }
-
-    #[test]
-    fn rust_texts_are_translatable() {
-        let words = include_str!("../ui/words.slint");
-        let mut texts = vec![
-            text::READY,
-            text::NOT_STARTED,
-            text::ATTENTION,
-            text::FOUND,
-            text::MISSING,
-            text::UMU,
-            text::FILE_TOOLS_NAME,
-            text::FILE_TOOLS,
-        ];
-        for c in [
-            "restore",
-            "restore-drive",
-            "migrate",
-            "clean up",
-            "undo",
-            "prefix create",
-            "prefix casefold",
-        ] {
-            texts.push(text::command(c));
-        }
-        for t in texts {
-            let listed = format!("@tr(\"{}\")", t.replace('"', "\\\""));
-            assert!(words.contains(&listed), "not in ui/words.slint: {t}");
         }
     }
 

@@ -74,8 +74,8 @@ mod text {
 
     pub fn count(n: usize, one: &str, many: &str) -> String {
         match n {
-            1 => format!("1 {one}"),
-            n => format!("{n} {many}"),
+            1 => format!("1 {}", crate::t(one)),
+            n => format!("{n} {}", crate::t(many)),
         }
     }
 }
@@ -114,11 +114,11 @@ fn problem(folder: &Path) -> Option<String> {
     if is_backup(folder) {
         None
     } else if !folder.is_dir() {
-        Some(format!("{place} {}", text::GONE))
+        Some(format!("{place} {}", crate::t(text::GONE)))
     } else if folder.join("mapping.yaml").is_file() {
-        Some(format!("{place} {}", text::ONE_GAME))
+        Some(format!("{place} {}", crate::t(text::ONE_GAME)))
     } else {
-        Some(format!("{place} {}", text::NOT_A_BACKUP))
+        Some(format!("{place} {}", crate::t(text::NOT_A_BACKUP)))
     }
 }
 
@@ -148,7 +148,7 @@ fn use_backup(app: &App, folder: &Path) {
     let remembered = settings::set_path(settings::BACKUP, &folder);
     check(app);
     if let Err(e) = remembered {
-        r.set_hint(format!("The choice could not be saved for next time: {e}").into());
+        r.set_hint(crate::tf("The choice could not be saved for next time: %0", &[&e]).into());
     }
 }
 
@@ -163,7 +163,7 @@ fn select(app: &App) {
     let choose = CHOOSER.get();
     job(
         app,
-        move || choose(text::DIALOG, start.as_deref()),
+        move || choose(&crate::t(text::DIALOG), start.as_deref()),
         |app, result| {
             let r = app.global::<Restore>();
             r.set_choosing(false);
@@ -172,7 +172,7 @@ fn select(app: &App) {
                 Ok(None) => {}
                 Err(e) => {
                     r.set_no_dialog(true);
-                    r.set_error(format!("The desktop's folder dialog isn't available ({e}). You can type the folder instead.").into());
+                    r.set_error(crate::tf("The desktop's folder dialog isn't available (%0). You can type the folder instead.", &[&e]).into());
                 }
             }
         },
@@ -233,19 +233,19 @@ fn ticked_names(s: &State) -> Vec<String> {
     ticked.map(|g| g.name.clone()).collect()
 }
 
-fn status(g: &GameReport) -> (&'static str, Tone) {
+fn status(g: &GameReport) -> (String, Tone) {
     if g.failed > 0 {
-        return (text::PROBLEM, Tone::Warning);
+        return (crate::t(text::PROBLEM), Tone::Warning);
     }
     match g.state {
-        GameState::NoPrefix if g.copied == 0 => (text::NO_FOLDER, Tone::Warning),
-        GameState::Prepare => (text::PREPARE, Tone::Warning),
-        _ if g.newer_here > 0 => (text::NEWER_HERE, Tone::Warning),
-        _ if g.newer_in_backup > 0 => (text::NEWER_BACKUP, Tone::Good),
-        _ if g.replaced > 0 => (text::DIFFERENT, Tone::Neutral),
-        _ if g.copied > 0 => (text::NEW, Tone::Good),
-        _ if g.same > 0 => (text::SAME, Tone::Neutral),
-        _ => (text::NOTHING, Tone::Neutral),
+        GameState::NoPrefix if g.copied == 0 => (crate::t(text::NO_FOLDER), Tone::Warning),
+        GameState::Prepare => (crate::t(text::PREPARE), Tone::Warning),
+        _ if g.newer_here > 0 => (crate::t(text::NEWER_HERE), Tone::Warning),
+        _ if g.newer_in_backup > 0 => (crate::t(text::NEWER_BACKUP), Tone::Good),
+        _ if g.replaced > 0 => (crate::t(text::DIFFERENT), Tone::Neutral),
+        _ if g.copied > 0 => (crate::t(text::NEW), Tone::Good),
+        _ if g.same > 0 => (crate::t(text::SAME), Tone::Neutral),
+        _ => (crate::t(text::NOTHING), Tone::Neutral),
     }
 }
 
@@ -315,7 +315,7 @@ fn item(g: &GameReport, done: bool) -> PreviewItem {
     }
     let mut notes: Vec<String> = g.todo.iter().map(|t| t.to_string()).collect();
     if g.newer_here > 0 && !done {
-        notes.insert(0, text::NEWER_WARNING.into());
+        notes.insert(0, crate::t(text::NEWER_WARNING));
     }
     PreviewItem {
         name: g.name.as_str().into(),
@@ -433,7 +433,7 @@ fn start(
                 || report::with_reporter(reporter, || restore::run_report(options(&p, apply)));
             match std::panic::catch_unwind(std::panic::AssertUnwindSafe(run)) {
                 Ok(result) => result.map_err(|e| format!("{e:#}")),
-                Err(_) => Err(text::CRASHED.to_string()),
+                Err(_) => Err(crate::t(text::CRASHED).to_string()),
             }
         },
         move |app, result| {
@@ -469,7 +469,7 @@ fn check(app: &App) {
     });
     r.set_checked(false);
     let Some(p) = STATE.with_borrow(|s| plan(app, s, Vec::new())) else {
-        r.set_error(text::CHOOSE.into());
+        r.set_error(crate::t(text::CHOOSE).into());
         return;
     };
     if let Some(why) = problem(&p.backup) {
@@ -477,7 +477,7 @@ fn check(app: &App) {
         return;
     }
     // Looking at everything is a dry run over all games.
-    start(app, text::CHECKING, p, false, |app, result| {
+    start(app, &crate::t(text::CHECKING), p, false, |app, result| {
         let Ok(report) = result else { return };
         if report.interrupted {
             return;
@@ -511,7 +511,7 @@ fn only_wanted(app: &App, s: &mut State) -> bool {
         .map(|(_, name)| name.as_str())
         .collect();
     if !missing.is_empty() {
-        let line = format!("This backup has no saves for {}.", missing.join(", "));
+        let line = crate::tf("This backup has no saves for %0.", &[&missing.join(", ")]);
         r.set_notice(line.into());
     }
     let mine = |g: &&GameReport| wanted.games.iter().any(|(id, _)| is(g, *id));
@@ -581,7 +581,8 @@ fn toggle(app: &App, index: i32) {
         let had = s.previewed.is_some();
         forget_preview(app, s);
         if had {
-            app.global::<Restore>().set_hint(text::CHANGED.into());
+            app.global::<Restore>()
+                .set_hint(crate::t(text::CHANGED).into());
         }
         show_games(app, s);
     });
@@ -600,7 +601,7 @@ fn preview(app: &App) {
     };
     start(
         app,
-        text::PREVIEWING,
+        &crate::t(text::PREVIEWING),
         p.clone(),
         false,
         move |app, result| {
@@ -634,7 +635,7 @@ fn apply(app: &App) {
     }
     let Some(p) = allowed(app) else {
         STATE.with_borrow_mut(|s| forget_preview(app, s));
-        r.set_hint(text::CHANGED.into());
+        r.set_hint(crate::t(text::CHANGED).into());
         return;
     };
     r.set_steam_ask((steam::STEAM.get().running)());
@@ -642,7 +643,7 @@ fn apply(app: &App) {
         return;
     }
     steam::forget(app);
-    start(app, text::RESTORING, p, true, |app, result| {
+    start(app, &crate::t(text::RESTORING), p, true, |app, result| {
         STATE.with_borrow_mut(|s| forget_preview(app, s));
         let r = app.global::<Restore>();
         if let Ok(report) = result {
@@ -796,7 +797,7 @@ mod tests {
             ..g(GameState::Ready)
         };
         assert!(!ticked_at_first(&newer));
-        assert_eq!(status(&newer).0, text::NEWER_HERE);
+        assert_eq!(status(&newer).0, crate::t(text::NEWER_HERE));
         let same = GameReport {
             copied: 0,
             same: 2,
