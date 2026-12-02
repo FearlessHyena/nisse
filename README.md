@@ -25,10 +25,11 @@
   Windows drive, into each game's Proton folder.
 - **Prepare games** you haven't started yet, so their saves can be restored before the first launch. This
   uses [umu-launcher](https://github.com/Open-Wine-Components/umu-launcher).
-- **Fix a game** that won't start: start its Windows folder fresh, or switch it to Windows-style file
-  names, where "Save.dat" and "save.dat" are the same file, the way Steam sets it up.
-- **See where things stand**: which games have been started on Linux, which need attention, and
-  everything Nisse has changed.
+- **Fix games that won't start.** Give a game a fresh, empty Windows folder (the old one is kept), or turn
+  on Windows-style file names. Windows treats "Save.dat" and "save.dat" as the same file, but Linux doesn't,
+  and some games get confused by that.
+- **Activity log.** Every change Nisse makes is listed, newest first, and restores and folder changes can
+  be undone from there.
 
 ## Why not just Steam Cloud?
 
@@ -180,8 +181,13 @@ Exit codes: 0 all done, 1 something failed, 2 prefix created but not case-insens
 
 ## Languages
 
-The app is in English and Japanese. The Japanese is machine-translated for now, so it might have a few
-errors. The command line is in English.
+| Language | Status |
+|---|---|
+| English | Complete |
+| Japanese | Machine-translated for now, so it might have a few errors |
+| Spanish, Chinese | Planned |
+
+The command line is in English only.
 
 ## Tests
 
