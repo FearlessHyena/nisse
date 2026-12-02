@@ -2,7 +2,8 @@
 //! `cargo run -p nisse-gui --example pictures -- FOLDER [WIDTH HEIGHT]`
 //! It shows the Steam that STEAM_ROOT points to; use a mock one. With BACKUP set, the Restore Saves
 //! screen is drawn at every step, up to a real restore into that (mock!) Steam; with DRIVE set, the same
-//! for Migrate Games.
+//! for Migrate Games. LANGUAGE=ja draws every picture in that language; SCALE=2 draws them twice as sharp
+//! (WIDTH and HEIGHT stay the window's size in logical pixels).
 
 use nisse_gui::{App, Copies, Data, Fix, FixKind, Game, Migrate, Page, Restore, Undo};
 use slint::platform::software_renderer::{MinimalSoftwareWindow, RepaintBufferType};
@@ -30,6 +31,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let window = MinimalSoftwareWindow::new(RepaintBufferType::NewBuffer);
     slint::platform::set_platform(Box::new(Headless(window.clone())))?;
     let app: App = nisse_gui::create()?;
+    if let Some(lang) = std::env::var_os("LANGUAGE") {
+        slint::select_bundled_translation(&lang.to_string_lossy())?;
+    }
+    let scale: f32 = std::env::var("SCALE")
+        .ok()
+        .and_then(|s| s.parse().ok())
+        .unwrap_or(1.0);
     // never the real system's drives
     nisse_gui::set_disks(
         || Ok(vec![("/x".into(), "Windows".into(), 500_000_000_000)]),
@@ -38,19 +46,24 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     );
     nisse_gui::load_now(&app);
     app.show()?;
-    window.set_size(PhysicalSize::new(w, h));
+    window.dispatch_event(slint::platform::WindowEvent::ScaleFactorChanged {
+        scale_factor: scale,
+    });
+    // the picture's pixels; w and h stay the window's size in logical pixels
+    let (pw, ph) = ((w as f32 * scale) as u32, (h as f32 * scale) as u32);
+    window.set_size(PhysicalSize::new(pw, ph));
     let draw = |name: &str| -> std::io::Result<()> {
         for _ in 0..3 {
             slint::platform::update_timers_and_animations();
             std::thread::sleep(std::time::Duration::from_millis(120));
         }
-        let mut pixels = vec![Rgb8Pixel::default(); (w * h) as usize];
+        let mut pixels = vec![Rgb8Pixel::default(); (pw * ph) as usize];
         window.request_redraw();
         window.draw_if_needed(|r| {
-            r.render(&mut pixels, w as usize);
+            r.render(&mut pixels, pw as usize);
         });
         let mut f = std::fs::File::create(format!("{folder}/{name}.ppm"))?;
-        write!(f, "P6\n{w} {h}\n255\n")?;
+        write!(f, "P6\n{pw} {ph}\n255\n")?;
         let bytes: Vec<u8> = pixels.iter().flat_map(|p| [p.r, p.g, p.b]).collect();
         f.write_all(&bytes)
     };
@@ -227,7 +240,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         m.set_busy(true);
         m.set_changing(true);
         m.set_progress(0.42);
-        m.set_busy_text("Copying: ELDEN RING · 20G of 49G".into());
+        // (a made-up line: written here, not by Nisse, so in the picture's language by hand)
+        let copying = match std::env::var("LANGUAGE").as_deref() {
+            Ok("ja") => "コピー中: ELDEN RING · 49Gのうち20G",
+            _ => "Copying: ELDEN RING · 20G of 49G",
+        };
+        m.set_busy_text(copying.into());
         draw("migrate-4-copying")?;
         m.set_busy(false);
         m.set_changing(false);
