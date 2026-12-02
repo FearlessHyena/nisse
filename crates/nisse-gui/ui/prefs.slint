@@ -1,7 +1,7 @@
 import { Theme } from "theme.slint";
 import { Shared } from "shared.slint";
 import { Scene, MotionArt } from "art.slint";
-import { Heading, Body, Card, Chip, Tone, Banner, Action, ActionKind, PageFrame, Warning, TickRow, Choice } from "parts.slint";
+import { Heading, Body, Card, Chip, Tone, Banner, Action, ActionKind, PageFrame, Warning, TickRow, Choice, PinnedHead } from "parts.slint";
 import { Restore } from "restore.slint";
 import { TargetChoice } from "migrate.slint";
 
@@ -55,17 +55,23 @@ component Group inherits Card {
     }
 }
 
-export component SettingsPage inherits PageFrame {
+export component SettingsPage inherits VerticalLayout {
     in property <[HelperItem]> helpers;
     in property <int> missing;
     in property <string> version;
     callback check-again;
-    Banner {
-        eyebrow: root.missing == 0 ? "" : @tr("{n} helper missing" | "{n} helpers missing" % root.missing);
-        title: @tr("Settings");
-        scene: Scene.settings;
-        line: @tr("Helpers, defaults, look and about");
+    // the banner stays on top (a thin strip once scrolled)
+    PinnedHead {
+        Banner {
+            scrolled: frame.content-y;
+            eyebrow: root.missing == 0 ? "" : @tr("{n} helper missing" | "{n} helpers missing" % root.missing);
+            title: @tr("Settings");
+            scene: Scene.settings;
+            line: @tr("Helpers, defaults, look and about");
+        }
     }
+    frame := PageFrame {
+    vertical-stretch: 1;
     if Prefs.error != "": Warning { text: Prefs.error; }
     HorizontalLayout {
         alignment: space-between;
@@ -190,5 +196,6 @@ export component SettingsPage inherits PageFrame {
             Body { text: @tr("Compatibility data: ProtonDB, AreWeAntiCheatYet"); }
             Body { text: @tr("Created with woofs by {0}", "Cosmic Husky"); }
         }
+    }
     }
 }

@@ -65,8 +65,14 @@ export component Banner inherits Rectangle {
     // the design's scene for this page; without one, simple hills and a moon
     in property <Scene> scene;
     in property <bool> has-scene: true;
-    // a thin strip with the title only (a page scrolled down under it)
-    in property <bool> compact;
+    // A thin strip with the title only, once the page under it is scrolled down (give it the scroll
+    // view's content-y). It grows again only at the very top: no back and forth when the strip makes
+    // everything fit.
+    in property <length> scrolled;
+    in-out property <bool> compact;
+    changed scrolled => {
+        if (self.scrolled < -8px) { self.compact = true; } else if (self.scrolled >= 0px) { self.compact = false; }
+    }
     height: compact ? 64px : 180px;
     animate height { duration: Shared.reduce-motion ? 0ms : 200ms; easing: ease-out; }
     border-radius: compact ? 14px : 18px;
@@ -231,6 +237,25 @@ export component NavItem inherits Rectangle {
 }
 
 export component PageFrame inherits ScrollView {
+    // Set to true to scroll to the end (where a preview appears). What is new is laid out only when the
+    // window draws again, so this tries a few times.
+    in property <bool> to-end;
+    property <int> tries;
+    changed to-end => {
+        if (self.to-end) {
+            self.tries = 0;
+            end-timer.running = true;
+        }
+    }
+    end-timer := Timer {
+        interval: 60ms;
+        running: false;
+        triggered => {
+            root.content-y = min(0px, root.visible-height - root.content-height);
+            root.tries += 1;
+            if (root.tries >= 5) { self.running = false; }
+        }
+    }
     VerticalLayout {
         width: root.visible-width;
         padding: 24px;
@@ -239,6 +264,16 @@ export component PageFrame inherits ScrollView {
         @children
     }
 }
+
+// What stays on top of a page while the rest scrolls under it (banner, choices, list heading).
+export component PinnedHead inherits VerticalLayout {
+    // only as tall as needed: the scrolling part gets the rest
+    vertical-stretch: 0;
+    padding: 24px;
+    padding-bottom: 0px;
+    spacing: 16px;
+}
+
 
 // Pinned under a page that scrolls: what is chosen and the buttons that act on it, always in view.
 export component ActionBar inherits Rectangle {
@@ -582,4 +617,25 @@ export component ExitDialog inherits Rectangle {
             }
         }
     }
+}
+
+// A list's heading: how many are selected, and what acts on the whole list.
+export component ListHeader inherits HorizontalLayout {
+    in property <string> title;
+    in property <int> selected;
+    in property <int> total;
+    in property <bool> enabled: true;
+    in property <bool> can-read-again;
+    callback select-all;
+    callback select-none;
+    callback read-again;
+    spacing: 12px;
+    Heading {
+        horizontal-stretch: 1;
+        vertical-alignment: center;
+        text: root.selected == 0 ? root.title : @tr("{0} · {1} of {2} selected", root.title, root.selected, root.total);
+    }
+    if root.total > 1: VerticalLayout { alignment: center; Action { text: @tr("Select all"); enabled: root.enabled && root.selected < root.total; clicked => { root.select-all(); } } }
+    if root.total > 1: VerticalLayout { alignment: center; Action { text: @tr("Select none"); enabled: root.enabled && root.selected > 0; clicked => { root.select-none(); } } }
+    if root.can-read-again: VerticalLayout { alignment: center; Action { text: @tr("Read again"); icon: @image-url("images/icons/ui-refresh.svg"); enabled: root.enabled; clicked => { root.read-again(); } } }
 }

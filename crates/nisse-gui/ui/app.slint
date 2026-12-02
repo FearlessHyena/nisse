@@ -1,6 +1,6 @@
 import { LineEdit, Palette } from "std-widgets.slint";
 import { Theme } from "theme.slint";
-import { Heading, Body, Card, Chip, Tone, Banner, Tile, Pill, Action, NavItem, PageFrame, Warning, SteamDialog, ExitDialog } from "parts.slint";
+import { Heading, Body, Card, Chip, Tone, Banner, Tile, Pill, Action, NavItem, PageFrame, Warning, SteamDialog, ExitDialog, PinnedHead } from "parts.slint";
 
 import { Restore, RestoreGame, PreviewItem, RestorePage } from "restore.slint";
 import { Migrate, MigrateGame, MigrateResult, DriveChoice, TargetChoice, MigratePage } from "migrate.slint";
@@ -167,16 +167,40 @@ component GameCard inherits Card {
     accessible-action-default => { Game.open(root.game.appid); }
 }
 
-component Library inherits PageFrame {
+component Library inherits VerticalLayout {
     callback review;
-    property <int> columns: max(1, floor((self.visible-width - 48px) / 300px));
-    property <length> card-width: (self.visible-width - 48px - (columns - 1) * 14px) / columns;
-    Banner {
-        eyebrow: Data.loading ? @tr("Looking for your games…") : @tr("{n} game in Steam" | "{n} games in Steam" % Data.total);
-        title: @tr("Your library");
-        scene: Scene.library;
-        line: Data.loading ? "" : @tr("{0} started on Linux · {1} not yet", Data.ready, Data.not-started);
+    property <int> columns: max(1, floor((frame.visible-width - 48px) / 300px));
+    property <length> card-width: (frame.visible-width - 48px - (columns - 1) * 14px) / columns;
+    // banner, search and filters stay on top; the games scroll under them
+    PinnedHead {
+        Banner {
+            scrolled: frame.content-y;
+            eyebrow: Data.loading ? @tr("Looking for your games…") : @tr("{n} game in Steam" | "{n} games in Steam" % Data.total);
+            title: @tr("Your library");
+            scene: Scene.library;
+            line: Data.loading ? "" : @tr("{0} started on Linux · {1} not yet", Data.ready, Data.not-started);
+        }
+        HorizontalLayout {
+            spacing: 14px;
+            Heading { text: @tr("Games"); vertical-alignment: center; }
+            Rectangle { horizontal-stretch: 1; min-width: 0px; }
+            LineEdit {
+                width: 240px;
+                placeholder-text: @tr("Search games");
+                text <=> Data.search;
+                edited => { Data.refilter(); }
+            }
+        }
+        HorizontalLayout {
+            spacing: 10px;
+            Pill { text: @tr("All {0}", Data.total); selected: Data.filter == Filter.all; clicked => { Data.filter = Filter.all; Data.refilter(); } }
+            Pill { text: @tr("Needs attention {0}", Data.attention); selected: Data.filter == Filter.attention; clicked => { Data.filter = Filter.attention; Data.refilter(); } }
+            Pill { text: @tr("Not started on Linux {0}", Data.not-started); selected: Data.filter == Filter.not-started; clicked => { Data.filter = Filter.not-started; Data.refilter(); } }
+            Rectangle { horizontal-stretch: 1; min-width: 0px; }
+        }
     }
+    frame := PageFrame {
+    vertical-stretch: 1;
     Notices { }
     HorizontalLayout {
         spacing: 14px;
@@ -189,24 +213,6 @@ component Library inherits PageFrame {
         alignment: end;
         Action { text: @tr("Review safety copies"); clicked => { root.review(); } }
     }
-    HorizontalLayout {
-        spacing: 14px;
-        Heading { text: @tr("Games"); vertical-alignment: center; }
-        Rectangle { horizontal-stretch: 1; min-width: 0px; }
-        LineEdit {
-            width: 240px;
-            placeholder-text: @tr("Search games");
-            text <=> Data.search;
-            edited => { Data.refilter(); }
-        }
-    }
-    HorizontalLayout {
-        spacing: 10px;
-        Pill { text: @tr("All {0}", Data.total); selected: Data.filter == Filter.all; clicked => { Data.filter = Filter.all; Data.refilter(); } }
-        Pill { text: @tr("Needs attention {0}", Data.attention); selected: Data.filter == Filter.attention; clicked => { Data.filter = Filter.attention; Data.refilter(); } }
-        Pill { text: @tr("Not started on Linux {0}", Data.not-started); selected: Data.filter == Filter.not-started; clicked => { Data.filter = Filter.not-started; Data.refilter(); } }
-        Rectangle { horizontal-stretch: 1; min-width: 0px; }
-    }
     grid := Rectangle {
         height: Math.ceil(Data.games.length / columns) * 118px;
         for g[i] in Data.games: GameCard {
@@ -215,29 +221,36 @@ component Library inherits PageFrame {
             width: card-width;
             game: g;
             // a screen's height before and after counts as on screen, for smooth scrolling
-            shown: grid.y + self.y + self.height > -root.content-y - root.visible-height
-                && grid.y + self.y < -root.content-y + 2 * root.visible-height;
+            shown: grid.y + self.y + self.height > -frame.content-y - frame.visible-height
+                && grid.y + self.y < -frame.content-y + 2 * frame.visible-height;
         }
     }
     if Data.loading: HorizontalLayout { alignment: center; Lantern { } }
     if !Data.loading && Data.games.length == 0: Body { text: Data.total == 0 ? @tr("No games found.") : @tr("No game matches."); }
+    }
 }
 
-component Activity inherits PageFrame {
-    Banner {
-        eyebrow: Data.last-run == "" ? "" : @tr("Last run {0}", Data.last-run);
-        title: @tr("Activity");
-        scene: Scene.activity;
-        line: @tr("Everything Nisse has changed, newest first");
+component Activity inherits VerticalLayout {
+    // banner and filters stay on top; the runs scroll under them
+    PinnedHead {
+        Banner {
+            scrolled: frame.content-y;
+            eyebrow: Data.last-run == "" ? "" : @tr("Last run {0}", Data.last-run);
+            title: @tr("Activity");
+            scene: Scene.activity;
+            line: @tr("Everything Nisse has changed, newest first");
+        }
+        HorizontalLayout {
+            spacing: 10px;
+            alignment: start;
+            Pill { text: @tr("All"); selected: Data.run-filter == "all"; clicked => { Data.run-filter = "all"; Data.refilter-runs(); } }
+            Pill { text: @tr("Migrations"); selected: Data.run-filter == "migrate"; clicked => { Data.run-filter = "migrate"; Data.refilter-runs(); } }
+            Pill { text: @tr("Restores"); selected: Data.run-filter == "restore"; clicked => { Data.run-filter = "restore"; Data.refilter-runs(); } }
+            Pill { text: @tr("Fixes"); selected: Data.run-filter == "fix"; clicked => { Data.run-filter = "fix"; Data.refilter-runs(); } }
+        }
     }
-    HorizontalLayout {
-        spacing: 10px;
-        alignment: start;
-        Pill { text: @tr("All"); selected: Data.run-filter == "all"; clicked => { Data.run-filter = "all"; Data.refilter-runs(); } }
-        Pill { text: @tr("Migrations"); selected: Data.run-filter == "migrate"; clicked => { Data.run-filter = "migrate"; Data.refilter-runs(); } }
-        Pill { text: @tr("Restores"); selected: Data.run-filter == "restore"; clicked => { Data.run-filter = "restore"; Data.refilter-runs(); } }
-        Pill { text: @tr("Fixes"); selected: Data.run-filter == "fix"; clicked => { Data.run-filter = "fix"; Data.refilter-runs(); } }
-    }
+    frame := PageFrame {
+    vertical-stretch: 1;
     if Data.runs-error != "": Body { color: Theme.warn-text; text: Data.runs-error; }
     if Data.runs-error == "" && Data.runs.length == 0: Body { text: Data.run-filter == "all" ? @tr("Nothing yet.") : @tr("None of these yet."); }
     for r in Data.runs: Card {
@@ -266,6 +279,7 @@ component Activity inherits PageFrame {
             Text { text: r.when; color: Theme.text-hint; font-size: 13px; vertical-alignment: center; }
             if r.can-undo: VerticalLayout { alignment: center; Action { text: @tr("Undo…"); enabled: !Shared.busy; clicked => { Undo.ask(r.id); } } }
         }
+    }
     }
 }
 

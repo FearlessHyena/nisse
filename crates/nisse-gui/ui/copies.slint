@@ -1,7 +1,7 @@
 import { Theme } from "theme.slint";
 import { Shared } from "shared.slint";
 import { Scene, Lantern } from "art.slint";
-import { Heading, Body, Tone, Banner, Action, ActionKind, PageFrame, Warning } from "parts.slint";
+import { Heading, Body, Tone, Banner, Action, ActionKind, PageFrame, Warning, PinnedHead, ActionBar } from "parts.slint";
 
 export struct CopyItem {
     game: string,
@@ -100,18 +100,24 @@ component CopyRow inherits Rectangle {
     }
 }
 
-export component CopiesPage inherits PageFrame {
+export component CopiesPage inherits VerticalLayout {
     callback back;
-    HorizontalLayout {
-        alignment: start;
-        Action { text: @tr("← Library"); clicked => { root.back(); } }
+    // the way back and the banner stay on top; the copies scroll under them
+    PinnedHead {
+        HorizontalLayout {
+            alignment: start;
+            Action { text: @tr("← Library"); clicked => { root.back(); } }
+        }
+        Banner {
+            scrolled: frame.content-y;
+            eyebrow: Copies.loading ? @tr("Looking…") : @tr("{n} copy" | "{n} copies" % Copies.total) + " · " + Copies.total-size;
+            title: @tr("Safety copies");
+            scene: Scene.safety-copies;
+            line: @tr("Old saves and Windows folders Nisse kept for you");
+        }
     }
-    Banner {
-        eyebrow: Copies.loading ? @tr("Looking…") : @tr("{n} copy" | "{n} copies" % Copies.total) + " · " + Copies.total-size;
-        title: @tr("Safety copies");
-        scene: Scene.safety-copies;
-        line: @tr("Old saves and Windows folders Nisse kept for you");
-    }
+    frame := PageFrame {
+    vertical-stretch: 1;
     Body { text: @tr("Tick what you no longer need. Keep protects a copy for good. \"Started since\" doesn't mean the saves are fine."); }
     if Copies.loading: HorizontalLayout { alignment: center; Lantern { } }
     if Copies.error != "": Warning { text: Copies.error; }
@@ -136,13 +142,9 @@ export component CopiesPage inherits PageFrame {
         }
         Action { text: Copies.show-all ? @tr("Hide them") : @tr("Show all"); enabled: !Shared.busy; clicked => { Copies.show-all = !Copies.show-all; Copies.show-all-changed(); } }
     }
-    if Copies.total > 0: HorizontalLayout {
-        spacing: 12px;
-        Body {
-            horizontal-stretch: 1;
-            vertical-alignment: center;
-            text: Copies.selected == 0 ? @tr("Nothing selected.") : @tr("{0} selected · {1}. They go to the Trash.", Copies.selected, Copies.selected-size);
-        }
+    }
+    if Copies.total > 0: ActionBar {
+        text: Copies.selected == 0 ? @tr("Nothing selected.") : @tr("{0} selected · {1}. They go to the Trash.", Copies.selected, Copies.selected-size);
         Action { text: @tr("Clean up…"); kind: ActionKind.primary; enabled: !Shared.busy && !Copies.loading && Copies.selected > 0; clicked => { Copies.ask(); } }
     }
 }

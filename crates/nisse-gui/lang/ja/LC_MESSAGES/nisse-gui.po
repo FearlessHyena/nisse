@@ -255,9 +255,6 @@ msgstr "移行したゲーム"
 msgid "Games with \"Linux save is newer\" start unticked."
 msgstr "「Linuxのセーブが新しい」ゲームはチェックなしで始まります。"
 
-msgid "Games · {0} of {1} selected"
-msgstr "ゲーム · {1}本中{0}本を選択"
-
 msgid "Getting started"
 msgstr "はじめに"
 
@@ -1058,6 +1055,9 @@ msgstr "Linuxで起動済み{0}本 · 未起動{1}本"
 
 msgid "{0} · mounted by Nisse"
 msgstr "{0} · Nisseがマウント"
+
+msgid "{0} · {1} of {2} selected"
+msgstr "{0} · {2}件中{1}件を選択"
 
 msgid "{n} copy"
 msgid_plural "{n} copies"

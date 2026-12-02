@@ -3,7 +3,7 @@ import { Theme } from "theme.slint";
 import { Shared } from "shared.slint";
 import { Scene, Lantern, MotionArt } from "art.slint";
 import { Undo } from "undo.slint";
-import { Heading, Body, Card, Tone, Banner, Tile, Action, ActionKind, PageFrame, Warning, TickRow, Progress, RideProgress, ActionBar } from "parts.slint";
+import { Heading, Body, Card, Tone, Banner, Tile, Action, ActionKind, PageFrame, Warning, TickRow, Progress, RideProgress, ActionBar, PinnedHead, ListHeader } from "parts.slint";
 
 export struct RestoreGame {
     name: string,
@@ -146,51 +146,24 @@ component Summary inherits Card {
 }
 
 // The games heading with what acts on the whole list.
-component GamesHeader inherits HorizontalLayout {
-    spacing: 12px;
-    Heading { horizontal-stretch: 1; vertical-alignment: center; text: Restore.selected == 0 ? @tr("Games") : @tr("Games · {0} of {1} selected", Restore.selected, Restore.games.length); }
-    if Restore.games.length > 1: VerticalLayout { alignment: center; Action { text: @tr("Select all"); enabled: !Shared.busy && Restore.selected < Restore.games.length; clicked => { Restore.select-all(); } } }
-    if Restore.games.length > 1: VerticalLayout { alignment: center; Action { text: @tr("Select none"); enabled: !Shared.busy && Restore.selected > 0; clicked => { Restore.select-none(); } } }
+component GamesHeader inherits ListHeader {
+    title: @tr("Games");
+    selected: Restore.selected;
+    total: Restore.games.length;
+    enabled: !Shared.busy;
+    select-all => { Restore.select-all(); }
+    select-none => { Restore.select-none(); }
 }
 
 export component RestorePage inherits VerticalLayout {
     callback go-activity();
-    // after a preview: scroll to it (it is at the end). It is laid out only when the window draws again,
-    // so this tries a few times.
-    property <bool> previewed: Restore.previewed;
-    property <int> tries;
-    changed previewed => {
-        if (self.previewed) {
-            self.tries = 0;
-            to-preview.running = true;
-        }
-    }
-    to-preview := Timer {
-        interval: 60ms;
-        running: false;
-        triggered => {
-            frame.content-y = min(0px, frame.visible-height - frame.content-height);
-            root.tries += 1;
-            if (root.tries >= 5) { self.running = false; }
-        }
-    }
     property <bool> folded: Restore.checked && Restore.backup != "" && !Restore.editing;
     // While the games are listed, banner and games heading stay on top; scrolled down, the banner is a thin
     // strip. It grows again only at the very top.
     property <bool> pinned: !Restore.done && root.folded && Restore.games.length > 0;
-    property <length> scrolled: frame.content-y;
-    property <bool> compact;
-    changed scrolled => {
-        if (self.scrolled < -8px) { self.compact = true; } else if (self.scrolled >= 0px) { self.compact = false; }
-    }
-    if root.pinned: VerticalLayout {
-        // only as tall as needed: the list below gets the rest
-        vertical-stretch: 0;
-        padding: 24px;
-        padding-bottom: 0px;
-        spacing: 16px;
+    if root.pinned: PinnedHead {
         Banner {
-            compact: root.compact;
+            scrolled: frame.content-y;
             eyebrow: "";
             title: @tr("Restore Saves");
             scene: Scene.restore;
@@ -201,6 +174,8 @@ export component RestorePage inherits VerticalLayout {
     }
     frame := PageFrame {
     vertical-stretch: 1;
+    // after a preview: scroll to it (it is at the end)
+    to-end: Restore.previewed;
     if !Restore.done && !root.pinned: Banner {
         eyebrow: "";
         title: @tr("Restore Saves");

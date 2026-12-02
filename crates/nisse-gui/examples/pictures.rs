@@ -54,6 +54,18 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let bytes: Vec<u8> = pixels.iter().flat_map(|p| [p.r, p.g, p.b]).collect();
         f.write_all(&bytes)
     };
+    // the mouse wheel over the lower part of the window (negative: down)
+    let scroll = |dy: f32| {
+        let at = slint::LogicalPosition::new(w as f32 * 0.6, h as f32 * 0.75);
+        let _ = window.dispatch_event_with_result(slint::platform::WindowEvent::PointerMoved {
+            position: at,
+        });
+        let _ = window.dispatch_event_with_result(slint::platform::WindowEvent::PointerScrolled {
+            position: at,
+            delta_x: 0.0,
+            delta_y: dy,
+        });
+    };
     for (page, name) in [
         (Page::Home, "home"),
         (Page::Library, "library"),
@@ -64,6 +76,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     ] {
         app.set_page(page);
         draw(name)?;
+        // scrolled down: what stays on top, and the thin banner
+        scroll(-400.0);
+        draw(&format!("{name}-scrolled"))?;
+        scroll(800.0);
     }
     // the first game that has a Windows folder; only previews here
     let g = app.global::<Game>();
@@ -197,18 +213,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         m.invoke_select_target(0);
         draw("migrate-1-games")?;
         // scrolled down the list: the banner is a thin strip, From/To and the heading stay
-        let scroll = |dy: f32| {
-            let at = slint::LogicalPosition::new(w as f32 * 0.6, h as f32 * 0.75);
-            let _ = window.dispatch_event_with_result(slint::platform::WindowEvent::PointerMoved {
-                position: at,
-            });
-            let _ =
-                window.dispatch_event_with_result(slint::platform::WindowEvent::PointerScrolled {
-                    position: at,
-                    delta_x: 0.0,
-                    delta_y: dy,
-                });
-        };
         scroll(-400.0);
         draw("migrate-1-scrolled")?;
         scroll(800.0);

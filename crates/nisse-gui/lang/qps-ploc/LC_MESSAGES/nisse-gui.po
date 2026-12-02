@@ -253,9 +253,6 @@ msgstr "[Gåméš mïgråtéd]"
 msgid "Games with \"Linux save is newer\" start unticked."
 msgstr "[Gåméš wïth \"Lïñüx šåvé ïš ñéwér\" štårt üñtïçkéd.]"
 
-msgid "Games · {0} of {1} selected"
-msgstr "[Gåméš · {0} öf {1} šéléçtéd]"
-
 msgid "Getting started"
 msgstr "[Géttïñg štårtéd]"
 
@@ -1059,6 +1056,9 @@ msgstr "[{0} štårtéd öñ Lïñüx · {1} ñöt yét]"
 
 msgid "{0} · mounted by Nisse"
 msgstr "[{0} · möüñtéd by Nïššé]"
+
+msgid "{0} · {1} of {2} selected"
+msgstr "[{0} · {1} öf {2} šéléçtéd]"
 
 msgid "{n} copy"
 msgid_plural "{n} copies"

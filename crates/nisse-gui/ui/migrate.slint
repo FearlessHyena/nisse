@@ -1,7 +1,7 @@
 import { Theme } from "theme.slint";
 import { Shared } from "shared.slint";
 import { Scene, Lantern, MotionArt } from "art.slint";
-import { Heading, Body, Card, Tone, Banner, Tile, Action, ActionKind, PageFrame, Warning, TickRow, Choice, Progress, RideProgress, ActionBar } from "parts.slint";
+import { Heading, Body, Card, Tone, Banner, Tile, Action, ActionKind, PageFrame, Warning, TickRow, Choice, Progress, RideProgress, ActionBar, PinnedHead, ListHeader } from "parts.slint";
 
 // A drive to copy from: mounted (Nisse's own can be unmounted), or not yet (index: to mount it)
 export struct DriveChoice { place: string, path: string, chosen: bool, mounted: bool, ours: bool, index: int }
@@ -158,52 +158,26 @@ component Summary inherits Card {
 }
 
 // The games heading with what acts on the whole list.
-component GamesHeader inherits HorizontalLayout {
-    spacing: 12px;
-    Heading { horizontal-stretch: 1; vertical-alignment: center; text: Migrate.selected == 0 ? @tr("Games") : @tr("Games · {0} of {1} selected", Migrate.selected, Migrate.games.length); }
-    if Migrate.games.length > 1: VerticalLayout { alignment: center; Action { text: @tr("Select all"); enabled: !Shared.busy && Migrate.selected < Migrate.games.length; clicked => { Migrate.select-all(); } } }
-    if Migrate.games.length > 1: VerticalLayout { alignment: center; Action { text: @tr("Select none"); enabled: !Shared.busy && Migrate.selected > 0; clicked => { Migrate.select-none(); } } }
-    VerticalLayout { alignment: center; Action { text: @tr("Read again"); icon: @image-url("images/icons/ui-refresh.svg"); enabled: !Shared.busy && !Migrate.choosing; clicked => { Migrate.read-again(); } } }
+component GamesHeader inherits ListHeader {
+    title: @tr("Games");
+    selected: Migrate.selected;
+    total: Migrate.games.length;
+    enabled: !Shared.busy && !Migrate.choosing;
+    can-read-again: true;
+    select-all => { Migrate.select-all(); }
+    select-none => { Migrate.select-none(); }
+    read-again => { Migrate.read-again(); }
 }
 
 export component MigratePage inherits VerticalLayout {
-    // after a preview: scroll to it (it is at the end). It is laid out only when the window draws again,
-    // so this tries a few times.
-    property <bool> previewed: Migrate.previewed;
-    property <int> tries;
-    changed previewed => {
-        if (self.previewed) {
-            self.tries = 0;
-            to-preview.running = true;
-        }
-    }
-    to-preview := Timer {
-        interval: 60ms;
-        running: false;
-        triggered => {
-            frame.content-y = min(0px, frame.visible-height - frame.content-height);
-            root.tries += 1;
-            if (root.tries >= 5) { self.running = false; }
-        }
-    }
     property <bool> folded: Migrate.listed && Migrate.drive != "" && !Migrate.editing;
     // While the games are listed, banner, From/To and the games heading stay on top; scrolled down, the
     // banner is a thin strip. It grows again only at the very top (no back and forth when the strip makes
     // everything fit).
     property <bool> pinned: !Migrate.done && root.folded;
-    property <length> scrolled: frame.content-y;
-    property <bool> compact;
-    changed scrolled => {
-        if (self.scrolled < -8px) { self.compact = true; } else if (self.scrolled >= 0px) { self.compact = false; }
-    }
-    if root.pinned: VerticalLayout {
-        // only as tall as needed: the list below gets the rest
-        vertical-stretch: 0;
-        padding: 24px;
-        padding-bottom: 0px;
-        spacing: 16px;
+    if root.pinned: PinnedHead {
         Banner {
-            compact: root.compact;
+            scrolled: frame.content-y;
             eyebrow: "";
             title: @tr("Migrate Games");
             scene: Scene.migrate;
@@ -214,6 +188,8 @@ export component MigratePage inherits VerticalLayout {
     }
     frame := PageFrame {
     vertical-stretch: 1;
+    // after a preview: scroll to it (it is at the end)
+    to-end: Migrate.previewed;
     if !Migrate.done && !root.pinned: Banner {
         eyebrow: "";
         title: @tr("Migrate Games");
