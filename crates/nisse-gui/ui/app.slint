@@ -1,4 +1,4 @@
-import { LineEdit } from "std-widgets.slint";
+import { LineEdit, Palette } from "std-widgets.slint";
 import { Theme } from "theme.slint";
 import { Heading, Body, Card, Chip, Tone, Banner, Tile, Pill, Action, NavItem, PageFrame, Warning, SteamDialog } from "parts.slint";
 
@@ -10,7 +10,7 @@ import { Copies, CopyItem, CopiesPage, CleanUpDialog } from "copies.slint";
 import { Undo, UndoItem, UndoDialog } from "undo.slint";
 import { Game, DetailRow, GameRun, FixLine, FileNamesState, FixKind, FixOutcome, Fix, GamePage, FixDialog } from "game.slint";
 
-export { Tone, Shared, Prefs, HelperItem, Copies, CopyItem, Undo, UndoItem, Game, DetailRow, GameRun, FixLine, FileNamesState, FixKind, FixOutcome, Fix, Restore, RestoreGame, PreviewItem, Migrate, MigrateGame, MigrateResult, DriveChoice, TargetChoice }
+export { Theme, Tone, Shared, Prefs, HelperItem, Copies, CopyItem, Undo, UndoItem, Game, DetailRow, GameRun, FixLine, FileNamesState, FixKind, FixOutcome, Fix, Restore, RestoreGame, PreviewItem, Migrate, MigrateGame, MigrateResult, DriveChoice, TargetChoice }
 
 export struct GameItem {
     name: string,
@@ -252,6 +252,10 @@ export component App inherits Window {
         if (root.page == Page.settings) { Prefs.opened(); }
     }
     title: "Nisse";
+    // Slint's own widgets (search box) in the same light or dark
+    init => { Palette.color-scheme = Theme.light ? ColorScheme.light : ColorScheme.dark; }
+    changed light-theme => { Palette.color-scheme = Theme.light ? ColorScheme.light : ColorScheme.dark; }
+    property <bool> light-theme: Theme.light;
     background: Theme.bg;
     default-font-size: Theme.body;
     preferred-width: 1280px;

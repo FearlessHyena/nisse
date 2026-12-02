@@ -20,6 +20,7 @@ export global Prefs {
     in property <[TargetChoice]> targets;
     in property <[TargetChoice]> protons;
     in property <[TargetChoice]> languages;
+    in property <[TargetChoice]> themes;
     in property <bool> technical;
     in property <bool> reduce-motion;
     in property <bool> saves-only: true;
@@ -28,6 +29,7 @@ export global Prefs {
     callback select-target(int);
     callback select-proton(int);
     callback select-language(int);
+    callback select-theme(int);
     callback set-technical(bool);
     callback set-reduce-motion(bool);
     callback set-saves-only(bool);
@@ -109,6 +111,10 @@ export component SettingsPage inherits PageFrame {
         }
     }
     Heading { text: @tr("Look & language"); }
+    Group {
+        title: @tr("Theme");
+        for t[i] in Prefs.themes: Choice { text: t.place; chosen: t.chosen; clicked => { Prefs.select-theme(i); } }
+    }
     Group {
         title: @tr("Language");
         line: @tr("More languages will come. Some texts are still English in every language.");

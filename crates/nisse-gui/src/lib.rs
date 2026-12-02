@@ -366,6 +366,11 @@ pub type DiskMounter = fn(&str) -> Result<PathBuf, String>;
 /// Unmount this one again.
 pub type DiskUnmounter = fn(&str) -> Result<(), String>;
 
+/// Another way to ask the desktop for light or dark (tests: not the real desktop).
+pub fn set_desktop_light(ask: fn() -> Option<bool>) {
+    prefs::DESKTOP_LIGHT.set(ask);
+}
+
 /// Another way to download the game save database (tests: no network).
 pub fn set_database_updater(update: fn() -> Result<(), String>) {
     prefs::UPDATER.set(update);

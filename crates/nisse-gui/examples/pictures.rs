@@ -85,6 +85,18 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         draw(name)?;
         x.invoke_close();
     }
+    // the light theme
+    if std::env::var_os("LIGHT").is_some() {
+        app.global::<nisse_gui::Theme>().set_light(true);
+        for (page, name) in [
+            (Page::Home, "light-home"),
+            (Page::Library, "light-library"),
+            (Page::Settings, "light-settings"),
+        ] {
+            app.set_page(page);
+            draw(name)?;
+        }
+    }
     // what a translation changes (the test language), then back
     if std::env::var_os("TEST_LANGUAGE").is_some() {
         slint::select_bundled_translation("en-XA")?;

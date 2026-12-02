@@ -70,6 +70,22 @@ fn choose_on(
     Ok(uris.first().and_then(|u| from_uri(u)))
 }
 
+/// Whether the desktop asks for light colors (org.freedesktop.appearance color-scheme: 1 = dark, 2 = light,
+/// 0 = no preference). None: not known. Only reads a setting; shows nothing.
+pub fn prefers_light() -> Option<bool> {
+    let bus = Connection::session().ok()?;
+    let settings = Proxy::new(&bus, SERVICE, PLACE, "org.freedesktop.portal.Settings").ok()?;
+    let value: OwnedValue = settings
+        .call("ReadOne", &("org.freedesktop.appearance", "color-scheme"))
+        .ok()?;
+    let scheme = u32::try_from(&value).ok()?;
+    match scheme {
+        1 => Some(false),
+        2 => Some(true),
+        _ => None,
+    }
+}
+
 /// "file:///a%20b" -> "/a b"
 fn from_uri(uri: &str) -> Option<PathBuf> {
     let path = uri.strip_prefix("file://")?;

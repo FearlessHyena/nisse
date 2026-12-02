@@ -1,6 +1,8 @@
 //! The Settings screen: helpers with how to install them, defaults, and how things look.
 
-use crate::{App, Data, Prefs, Restore, Shared, TargetChoice, job, migrate, model, settings};
+use crate::{
+    App, Data, Prefs, Restore, Shared, TargetChoice, Theme, job, migrate, model, settings,
+};
 use nisse_core::{manifest, util};
 use slint::{ComponentHandle, SharedString};
 use std::cell::RefCell;
@@ -13,6 +15,9 @@ fn update_database() -> Result<(), String> {
 }
 
 thread_local! {
+    /// Asks the desktop for light or dark (tests: not the real desktop).
+    pub(crate) static DESKTOP_LIGHT: std::cell::Cell<fn() -> Option<bool>> =
+        const { std::cell::Cell::new(crate::folder_dialog::prefers_light) };
     /// Downloads the game save database (tests: no network).
     pub(crate) static UPDATER: std::cell::Cell<fn() -> Result<(), String>> =
         const { std::cell::Cell::new(update_database) };
@@ -62,6 +67,38 @@ pub(crate) const LANGUAGES: &[(&str, &str)] = &[
     ("en-XA", "Test language (accented English)"),
 ];
 
+/// The themes: setting, name.
+pub(crate) const THEMES: &[(&str, &str)] = &[
+    ("night", "Hearth at night - dark"),
+    ("cottage", "Cozy cottage - light"),
+    ("system", "Follow system"),
+];
+
+/// Use the remembered theme.
+pub(crate) fn use_theme(app: &App) {
+    let theme = settings::text(settings::THEME).unwrap_or_else(|| "night".into());
+    let light = match theme.as_str() {
+        "cottage" => true,
+        "system" => DESKTOP_LIGHT.get()().unwrap_or(false),
+        _ => false,
+    };
+    app.global::<Theme>().set_light(light);
+    let rows = THEMES.iter().map(|(code, name)| TargetChoice {
+        place: (*name).into(),
+        free: SharedString::new(),
+        chosen: *code == theme,
+    });
+    app.global::<Prefs>().set_themes(model(rows.collect()));
+}
+
+fn set_theme(app: &App, index: i32) {
+    let Some(&(code, _)) = usize::try_from(index).ok().and_then(|i| THEMES.get(i)) else {
+        return;
+    };
+    said(app, settings::set_text(settings::THEME, code));
+    use_theme(app);
+}
+
 /// Use the remembered language (after the window was made).
 pub(crate) fn use_language() {
     let wanted = settings::text(settings::LANGUAGE).unwrap_or_default();
@@ -106,6 +143,7 @@ pub(crate) fn load(app: &App) {
         .set_reduce_motion(p.get_reduce_motion());
     p.set_saves_only(settings::flag(settings::SAVES_ONLY).unwrap_or(true));
     show_languages(app);
+    use_theme(app);
     job(
         app,
         || {
@@ -240,6 +278,12 @@ pub(crate) fn connect(app: &App) {
     p.on_select_proton(move |i| {
         if let Some(app) = weak.upgrade() {
             set_proton(&app, i);
+        }
+    });
+    let weak = app.as_weak();
+    p.on_select_theme(move |i| {
+        if let Some(app) = weak.upgrade() {
+            set_theme(&app, i);
         }
     });
     let weak = app.as_weak();

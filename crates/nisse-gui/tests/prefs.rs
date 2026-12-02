@@ -204,6 +204,24 @@ fn whole_flow() {
     put(&root.join("home/.config/ludusavi/manifest.yaml"), "{}");
     p.invoke_opened();
     assert!(p.get_database().contains("Ludusavi's copy") && !p.get_can_update());
+    // themes: dark at first, light, the desktop's (asked only then)
+    let theme = app.global::<nisse_gui::Theme>();
+    assert!(!theme.get_light());
+    p.invoke_select_theme(1);
+    assert!(theme.get_light());
+    nisse_gui::set_desktop_light(|| Some(false));
+    p.invoke_select_theme(2);
+    assert!(!theme.get_light());
+    nisse_gui::set_desktop_light(|| Some(true));
+    p.invoke_opened();
+    assert!(theme.get_light(), "asked again when Settings opens");
+    nisse_gui::set_desktop_light(|| None);
+    p.invoke_opened();
+    assert!(!theme.get_light(), "not known: dark");
+    p.invoke_select_theme(7);
+    assert!(read(&root.join("home/.config/nisse/settings.json")).contains("\"system\""));
+    p.invoke_select_theme(0);
+
     // languages: the test language is used and remembered; the system's from the next start
     let langs = || {
         let l = p.get_languages();

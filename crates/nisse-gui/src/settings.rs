@@ -16,6 +16,8 @@ pub const PROTON: &str = "proton";
 pub const REDUCE_MOTION: &str = "reduce_motion";
 /// Language of the window; empty = the system's.
 pub const LANGUAGE: &str = "language";
+/// "night", "cottage" (light) or "system".
+pub const THEME: &str = "theme";
 /// Technical names are shown.
 pub const TECHNICAL: &str = "technical_terms";
 /// Safety copies that are never cleaned up.

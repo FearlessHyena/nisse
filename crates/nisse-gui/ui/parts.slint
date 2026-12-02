@@ -71,7 +71,7 @@ export component Banner inherits Rectangle {
         width: parent.width * 0.7;
         height: 160px;
         border-radius: 80px;
-        background: Theme.hills.brighter(0.35);
+        background: Theme.hill-near;
     }
     Rectangle {
         x: parent.width * 0.35;
@@ -102,22 +102,22 @@ export component Banner inherits Rectangle {
             width: 38px;
             height: 38px;
             border-radius: 19px;
-            background: #15263c;
+            background: Theme.moon-shadow;
         }
     }
     VerticalLayout {
         padding: 24px;
         spacing: 4px;
         alignment: start;
-        Text { text: root.eyebrow; color: Theme.snow.darker(0.1); font-size: 13px; }
+        Text { text: root.eyebrow; color: Theme.banner-muted; font-size: 13px; }
         Text {
             text: root.title;
-            color: Theme.text;
+            color: Theme.banner-text;
             font-size: Theme.title;
             font-weight: 700;
             accessible-role: text;
         }
-        Text { text: root.line; color: Theme.snow; font-size: Theme.body; wrap: word-wrap; }
+        Text { text: root.line; color: Theme.banner-muted; font-size: Theme.body; wrap: word-wrap; }
     }
 }
 
@@ -159,7 +159,7 @@ export component Pill inherits Rectangle {
         padding-right: 16px;
         Text {
             text: root.text;
-            color: root.selected ? Theme.ink : Theme.text-muted;
+            color: root.selected ? Theme.bg : Theme.text-muted;
             font-size: 13px;
             font-weight: 600;
             vertical-alignment: center;

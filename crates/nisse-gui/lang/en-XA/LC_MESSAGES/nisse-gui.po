@@ -521,6 +521,9 @@ msgstr "[Thé gåmé håš å ñéw Wïñdöwš földér. Itš šåvéš åré �
 msgid "The old Windows folder is back"
 msgstr "[Thé öld Wïñdöwš földér ïš båçk]"
 
+msgid "Theme"
+msgstr "[Thémé]"
+
 msgid "There are none."
 msgstr "[Théré åré ñöñé.]"
 
