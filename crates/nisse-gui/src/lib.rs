@@ -366,6 +366,11 @@ pub type DiskMounter = fn(&str) -> Result<PathBuf, String>;
 /// Unmount this one again.
 pub type DiskUnmounter = fn(&str) -> Result<(), String>;
 
+/// Another way to download the game save database (tests: no network).
+pub fn set_database_updater(update: fn() -> Result<(), String>) {
+    prefs::UPDATER.set(update);
+}
+
 /// Use another way to open links and folders (tests: no Steam, no file manager).
 pub fn set_link_opener(open: migrate::LinkOpener) {
     migrate::OPENER.set(open);

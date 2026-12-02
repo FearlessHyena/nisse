@@ -453,6 +453,8 @@ messages! {
     UndoWould { done: u64, left: u64 } => "Dry run only. Would undo: {done}   Left alone: {left}";
     UndoAddApply { option: String } => "add {option} to undo";
 
+    ManifestNotUpdated => "the game save database could not be downloaded (offline?); the one there is stays";
+
     // safety copies
     CopyTrashed { place: FullPath } => "moved to the Trash: {place}";
     CopyNotOne => "isn't a safety copy (any more) - left alone";

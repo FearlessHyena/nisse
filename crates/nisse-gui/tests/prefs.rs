@@ -181,6 +181,20 @@ fn whole_flow() {
     assert_eq!(data.get_runs().row_count(), 2, "the filter stays");
     assert!(data.get_last_run().starts_with("2026-01-04"));
     shown("all");
+    // updating it: never without the button; a failure keeps the old one
+    assert!(p.get_can_update());
+    nisse_gui::set_database_updater(|| Err("offline".into()));
+    p.invoke_update_database();
+    assert!(p.get_error().contains("offline") && !p.get_updating());
+    nisse_gui::set_database_updater(|| {
+        let f = std::path::PathBuf::from(std::env::var("HOME").unwrap())
+            .join(".cache/nisse/ludusavi-manifest.yaml");
+        std::fs::create_dir_all(f.parent().unwrap()).unwrap();
+        std::fs::write(f, "{}").unwrap();
+        Ok(())
+    });
+    p.invoke_update_database();
+    assert!(p.get_error().is_empty() && p.get_database().contains("updated today"));
     // a database Nisse downloaded
     put(&root.join("home/.cache/nisse/ludusavi-manifest.yaml"), "{}");
     p.invoke_opened();
@@ -189,7 +203,7 @@ fn whole_flow() {
     );
     put(&root.join("home/.config/ludusavi/manifest.yaml"), "{}");
     p.invoke_opened();
-    assert!(p.get_database().contains("Ludusavi's copy"));
+    assert!(p.get_database().contains("Ludusavi's copy") && !p.get_can_update());
     // languages: the test language is used and remembered; the system's from the next start
     let langs = || {
         let l = p.get_languages();

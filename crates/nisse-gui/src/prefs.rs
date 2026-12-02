@@ -6,7 +6,16 @@ use slint::{ComponentHandle, SharedString};
 use std::cell::RefCell;
 use std::path::PathBuf;
 
+fn update_database() -> Result<(), String> {
+    nisse_core::manifest::update()
+        .map(|_| ())
+        .map_err(|e| format!("{e:#}"))
+}
+
 thread_local! {
+    /// Downloads the game save database (tests: no network).
+    pub(crate) static UPDATER: std::cell::Cell<fn() -> Result<(), String>> =
+        const { std::cell::Cell::new(update_database) };
     static TARGETS: RefCell<Vec<PathBuf>> = const { RefCell::new(Vec::new()) };
     /// None first: as Steam's default.
     static PROTONS: RefCell<Vec<Option<PathBuf>>> = const { RefCell::new(Vec::new()) };
@@ -99,9 +108,14 @@ pub(crate) fn load(app: &App) {
     show_languages(app);
     job(
         app,
-        || (migrate_targets(), database_line(), protons()),
-        |app, ((targets, chosen), database, protons)| {
+        || {
+            // Ludusavi keeps its own copy up to date; Nisse updates only its own
+            let own = manifest::which().is_none_or(|(_, _, own)| own);
+            (migrate_targets(), database_line(), protons(), own)
+        },
+        |app, ((targets, chosen), database, protons, own)| {
             let p = app.global::<Prefs>();
+            p.set_can_update(own);
             let now = settings::proton();
             let rows = protons.iter().map(|(name, dir)| TargetChoice {
                 place: name.into(),
@@ -182,6 +196,25 @@ fn set_proton(app: &App, index: i32) {
     load(app);
 }
 
+fn update(app: &App) {
+    let shared = app.global::<Shared>();
+    let p = app.global::<Prefs>();
+    if shared.get_busy() || p.get_updating() {
+        return;
+    }
+    p.set_updating(true);
+    p.set_error(SharedString::new());
+    let download = UPDATER.get();
+    job(app, download, |app, result| {
+        let p = app.global::<Prefs>();
+        p.set_updating(false);
+        if let Err(e) = result {
+            p.set_error(e.into());
+        }
+        load(app);
+    });
+}
+
 pub(crate) fn connect(app: &App) {
     let p = app.global::<Prefs>();
     let weak = app.as_weak();
@@ -195,6 +228,12 @@ pub(crate) fn connect(app: &App) {
     p.on_select_target(move |i| {
         if let Some(app) = weak.upgrade() {
             set_target(&app, i);
+        }
+    });
+    let weak = app.as_weak();
+    p.on_update_database(move || {
+        if let Some(app) = weak.upgrade() {
+            update(&app);
         }
     });
     let weak = app.as_weak();

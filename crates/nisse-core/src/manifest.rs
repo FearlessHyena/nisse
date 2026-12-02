@@ -128,17 +128,33 @@ fn refresh(file: &Path, download: impl Fn(&Path) -> bool) -> bool {
     if age.is_some_and(|a| a < MAX_AGE) {
         return true;
     }
+    fetch(file, download, |_| true) || age.is_some()
+}
+
+/// Download `file` anew; it replaces the old one only if it is complete and `good`.
+fn fetch(file: &Path, download: impl Fn(&Path) -> bool, good: impl Fn(&Path) -> bool) -> bool {
     let part = crate::util::with_suffix(file, &format!(".part-{}", std::process::id()));
     let done = file
         .parent()
         .is_some_and(|d| std::fs::create_dir_all(d).is_ok())
         && download(&part)
         && std::fs::metadata(&part).is_ok_and(|m| m.len() > 0)
+        && good(&part)
         && std::fs::rename(&part, file).is_ok();
     if !done {
         let _ = std::fs::remove_file(&part);
     }
-    done || age.is_some()
+    done
+}
+
+/// Download Nisse's own copy of the game save database now, whatever its age. Only a copy that can be
+/// read replaces the one there is.
+pub fn update() -> Result<PathBuf> {
+    let file = cache_file()?;
+    if !fetch(&file, curl, |p| Manifest::load(p).is_ok()) {
+        bail!(Msg::ManifestNotUpdated);
+    }
+    Ok(file)
 }
 
 /// Which game save database would be used, without downloading one: where it is, how old, and whether
@@ -681,6 +697,21 @@ mod tests {
         assert!(!m.has_save_tags("Mac") && m.has_files("Mac"));
         assert!(!m.has_save_tags("OnlyMac") && !m.has_files("OnlyMac"));
         assert!(m.has_save_tags("Any"));
+    }
+
+    #[test]
+    fn only_a_readable_download_replaces_the_old_one() {
+        let d = tempfile::tempdir().unwrap();
+        let f = d.path().join("m.yaml");
+        std::fs::write(&f, "old").unwrap();
+        let put = |text: &'static str| move |p: &Path| std::fs::write(p, text).is_ok();
+        assert!(!fetch(&f, put("broken"), |p| std::fs::read_to_string(p)
+            .unwrap()
+            != "broken"));
+        assert_eq!(std::fs::read_to_string(&f).unwrap(), "old");
+        assert!(fetch(&f, put("new"), |_| true));
+        assert_eq!(std::fs::read_to_string(&f).unwrap(), "new");
+        assert_eq!(std::fs::read_dir(d.path()).unwrap().count(), 1);
     }
 
     #[test]

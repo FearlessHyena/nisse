@@ -82,6 +82,9 @@ msgstr "[Döñé]"
 msgid "Done, but something is missing"
 msgstr "[Döñé, büt šöméthïñg ïš mïššïñg]"
 
+msgid "Downloading…"
+msgstr "[Döwñlöådïñg…]"
+
 msgid "Each game has its own Windows folder, a private set of Windows files. Your saves live inside it."
 msgstr "[Éåçh gåmé håš ïtš öwñ Wïñdöwš földér, å prïvåté šét öf Wïñdöwš fïléš. Yöür šåvéš lïvé ïñšïdé ït.]"
 
@@ -580,6 +583,9 @@ msgstr "[Uñdö…]"
 
 msgid "Unmount the drive Nisse mounted"
 msgstr "[Uñmöüñt thé drïvé Nïššé möüñtéd]"
+
+msgid "Update now"
+msgstr "[Updåté ñöw]"
 
 msgid "Use"
 msgstr "[Ušé]"

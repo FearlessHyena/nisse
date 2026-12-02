@@ -15,6 +15,8 @@ export struct HelperItem {
 export global Prefs {
     in property <string> error;
     in property <string> database;
+    in property <bool> can-update;
+    in property <bool> updating;
     in property <[TargetChoice]> targets;
     in property <[TargetChoice]> protons;
     in property <[TargetChoice]> languages;
@@ -22,6 +24,7 @@ export global Prefs {
     in property <bool> reduce-motion;
     in property <bool> saves-only: true;
     callback opened();
+    callback update-database();
     callback select-target(int);
     callback select-proton(int);
     callback select-language(int);
@@ -80,6 +83,10 @@ export component SettingsPage inherits PageFrame {
     Group {
         title: @tr("Game save database");
         line: Prefs.database;
+        if Prefs.can-update: HorizontalLayout {
+            alignment: start;
+            Action { text: Prefs.updating ? @tr("Downloading…") : @tr("Update now"); enabled: !Shared.busy && !Prefs.updating; clicked => { Prefs.update-database(); } }
+        }
     }
     Heading { text: @tr("Defaults"); }
     Group {
