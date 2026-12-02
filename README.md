@@ -166,8 +166,8 @@ Exit codes: 0 all done, 1 something failed, 2 prefix created but not case-insens
 
 ## Languages
 
-The app is in English and Japanese. The Japanese is machine-made for now and will be checked by a native
-speaker. The command line is in English.
+The app is in English and Japanese. The Japanese is machine-translated for now, so it might have a few
+errors. The command line is in English.
 
 ## Tests
 
@@ -180,6 +180,9 @@ its people and animals safe. Treat him well, and the home does well.
 
 ## License
 
-GPL-3.0-or-later. The app uses [Slint](https://slint.dev) under its GPL-3.0-only option, so the finished
-`nisse-gui` program as a whole is under GPL version 3. Compatibility data comes from
-[ProtonDB](https://www.protondb.com) and [AreWeAntiCheatYet](https://areweanticheatyet.com) (MIT).
+- Nisse's own source code (the library, the command line and the app) is under
+  [GPL-3.0-or-later](LICENSE).
+- The app is built with [Slint](https://slint.dev), which it uses under Slint's GPL-3.0-only option. So
+  the finished `nisse-gui` program, Slint included, is under GPL-3.0 only.
+- Compatibility data comes from [ProtonDB](https://www.protondb.com) and
+  [AreWeAntiCheatYet](https://areweanticheatyet.com) (MIT).
