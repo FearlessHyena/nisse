@@ -9,7 +9,7 @@
 </p>
 
 > [!NOTE]
-> Nisse is a work in progress. It is tested thoroughly with test data, but not yet on many real drives and
+> Nisse is a work in progress. He is tested thoroughly with test data, but not yet on many real drives and
 > Steam libraries. Keep your backups until each game has been started once on Linux.
 
 <p align="center">
@@ -18,11 +18,11 @@
 
 ## What is Nisse?
 
-In Nordic folklore, a nisse is a small house spirit in a red cap. He quietly looks after the farm and keeps
-its people and animals safe. This Nisse looks after your games: it moves them and their saves from Windows to
-Linux, and keeps a copy of anything it replaces.
+In Nordic folklore, a Nisse is a small house spirit in a red cap. He quietly looks after the farm and keeps
+its people and animals safe. This Nisse looks after your games: he moves them and their saves from Windows to
+Linux, and keeps a copy of anything he replaces.
 
-## What it does
+## Features
 
 - **Migrate games** from a Windows drive into a Steam library on Linux. Nisse copies them, compares every
   byte, and adds a game to Steam only when everything matches. Nothing is downloaded again, and an
@@ -54,13 +54,13 @@ with what Steam Cloud has, so you know which games really need a restore.
 
 ## Safe by design
 
-- **Preview first.** Nothing changes until you have seen the preview and pressed the button.
+- **Preview first.** Nothing changes until you have seen the preview and confirmed it.
 - **Nothing is deleted.** Replaced saves and folders are kept as safety copies. You decide when they go
   to the Trash.
 - **Undo.** Restores and folder changes can be undone from Activity.
-- **Windows drives are only read.** Nisse can mount one read-only for you and unmounts it again when it
-  closes.
-- **Steam is closed first.** Nisse asks to close Steam before it changes anything Steam uses.
+- **Windows drives are only read.** Nisse can mount one read-only for you, and unmounts it again when you
+  close the app.
+- **Steam is closed first.** Nisse asks to close Steam before he changes anything Steam uses.
 
 ## Screenshots
 
@@ -90,7 +90,7 @@ with what Steam Cloud has, so you know which games really need a restore.
 
 ## Install
 
-There are no packages yet. Build it from this repository with Rust 1.100 or newer:
+There are no packages yet. Build Nisse from this repository with Rust 1.100 or newer:
 
 ```sh
 cargo build --release --locked -p nisse-gui   # the app
@@ -112,14 +112,15 @@ The Settings screen shows which ones are missing and how to install them.
 ## Using the app
 
 1. **Migrate Games**: pick your Windows drive (Nisse can mount it read-only), tick the games, run the
-   preview, then start. Afterwards, let Steam verify each game once.
+   preview, then start. Afterwards, let Steam verify each game once (Properties › Installed Files › Verify
+   integrity).
 2. **Restore Saves**: pick your Ludusavi backup, tick the games, run the preview, then restore.
 3. Start each game once and check your progress. Once everything works, you no longer need the backup or
    the safety copies.
 
 ## Privacy
 
-Nisse works offline. It only connects to the internet for:
+Nisse works offline. He only connects to the internet for:
 
 - **Ludusavi's list of save locations**, downloaded from GitHub if it isn't on your PC yet, or when you
   update it in Settings.
@@ -156,8 +157,8 @@ read-only is still the safest choice. It doesn't read the Windows registry or St
 
 `migrate` copies installed games from a mounted Windows drive into a Steam library, without downloading
 them again. It compares every byte, adds a game to Steam only when everything matches, never overwrites
-anything, and continues where it left off if interrupted. Without App IDs it lists the games it finds. Afterwards let Steam
-verify each game once. Workshop content isn't copied.
+anything, and continues where it left off if interrupted. Without App IDs it lists the games it finds.
+Afterwards, let Steam verify each game once. Workshop content isn't copied.
 
 `cloud-check` changes nothing. It compares a backup with the list of cloud files Steam kept from its last
 sync on this PC. If they match, the game probably doesn't need a restore. Valve doesn't document that list.
@@ -203,7 +204,7 @@ See [docs/TESTING.md](docs/TESTING.md).
 
 - Nisse's own source code (the library, the command line and the app) is under
   [GPL-3.0-or-later](LICENSE).
-- The app is built with [Slint](https://slint.dev), which it uses under Slint's GPL-3.0-only option. So
+- The app is built with [Slint](https://slint.dev), which the app uses under Slint's GPL-3.0-only option. So
   the finished `nisse-gui` program, Slint included, is under GPL-3.0 only.
 - Compatibility data comes from [ProtonDB](https://www.protondb.com) and
   [AreWeAntiCheatYet](https://areweanticheatyet.com) (MIT).
