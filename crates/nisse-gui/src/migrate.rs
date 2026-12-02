@@ -293,6 +293,12 @@ fn show(app: &App, s: &State) {
         chosen: s.to.as_ref() == Some(lib),
     });
     m.set_targets(model(targets.collect()));
+    let to = s.targets.iter().find(|(lib, _)| s.to.as_ref() == Some(lib));
+    m.set_target_line(
+        to.map(|(lib, free)| crate::tf("%0 · %1 free", &[&util::tilde(lib), &util::human(*free)]))
+            .unwrap_or_default()
+            .into(),
+    );
 }
 
 fn forget_preview(app: &App, s: &mut State) {
@@ -381,7 +387,14 @@ fn refresh_drives(app: &App) {
         ours: ours.iter().any(|(_, p)| *p == d),
         index: -1,
     });
+    let m = app.global::<Migrate>();
+    let mounted: Vec<DriveChoice> = mounted.collect();
     let found = FOUND.with_borrow(Clone::clone);
+    let count = found.len();
+    // tucked away behind a button while there are mounted ones to choose from
+    let show = m.get_show_unmounted() || mounted.is_empty();
+    let found = if show { found } else { Vec::new() };
+    // index: the place in FOUND, to mount it
     let unmounted = found
         .into_iter()
         .enumerate()
@@ -393,8 +406,11 @@ fn refresh_drives(app: &App) {
             ours: false,
             index: i as i32,
         });
-    let rows: Vec<DriveChoice> = mounted.chain(unmounted).collect();
-    app.global::<Migrate>().set_drives(model(rows));
+    m.set_unmounted_count(count as i32);
+    m.set_has_mounted(!mounted.is_empty());
+    m.set_drive_ours(mounted.iter().any(|d| d.chosen && d.ours));
+    let rows: Vec<DriveChoice> = mounted.into_iter().chain(unmounted).collect();
+    m.set_drives(model(rows));
 }
 
 /// Read the games on the chosen drive.
@@ -446,6 +462,8 @@ fn read(app: &App) {
                         .into(),
                     );
                     m.set_listed(true);
+                    // listed: drive and library fold into one line each
+                    m.set_editing(false);
                     show(app, s);
                     look_up(app, s.games.iter().map(|g| g.appid).collect());
                 }),
@@ -737,6 +755,26 @@ fn toggle(app: &App, index: i32) {
             s.ticked.insert(id);
         }
         changed(app, s);
+    });
+}
+
+/// Tick (or untick) every game that can be copied.
+fn tick_all(app: &App, on: bool) {
+    if busy(app) {
+        return;
+    }
+    STATE.with_borrow_mut(|s| {
+        let ids: BTreeSet<u64> = s
+            .games
+            .iter()
+            .filter(|g| selectable(g))
+            .map(|g| g.appid)
+            .collect();
+        let now = if on { ids } else { BTreeSet::new() };
+        if now != s.ticked {
+            s.ticked = now;
+            changed(app, s);
+        }
     });
 }
 
@@ -1070,6 +1108,13 @@ pub(crate) fn connect(app: &App) {
     on!(on_again, again);
     on!(on_go_library, |app: &App| app.set_page(Page::Library));
     on!(on_toggle, toggle, index);
+    on!(on_select_all, |app: &App| tick_all(app, true));
+    on!(on_toggle_unmounted, |app: &App| {
+        let m = app.global::<Migrate>();
+        m.set_show_unmounted(!m.get_show_unmounted());
+        refresh_drives(app);
+    });
+    on!(on_select_none, |app: &App| tick_all(app, false));
     on!(on_select_target, select_target, index);
     on!(on_verify, verify, index);
     on!(

@@ -25,6 +25,9 @@ msgstr "[%0 gåméš löökéd üp.]"
 msgid "%0 safety copies"
 msgstr "[%0 šåféty çöpïéš]"
 
+msgid "%0 · %1 free"
+msgstr "[%0 · %1 fréé]"
+
 msgid "1 copy is in the Trash now."
 msgstr "[1 çöpy ïš ïñ thé Tråšh ñöw.]"
 
@@ -81,6 +84,9 @@ msgstr "[Båçk tö lïbråry]"
 
 msgid "Cancel"
 msgstr "[Cåñçél]"
+
+msgid "Change"
+msgstr "[Chåñgé]"
 
 msgid "Check again"
 msgstr "[Chéçk ågåïñ]"
@@ -217,6 +223,9 @@ msgstr "[För prépårïñg gåméš. Å gåmé'š öwñ çhöïçé ïñ Šté�
 msgid "Found"
 msgstr "[Föüñd]"
 
+msgid "From"
+msgstr "[Fröm]"
+
 msgid "From ProtonDB and AreWeAntiCheatYet. Each game you look up sends its Steam number to ProtonDB."
 msgstr "[Fröm PrötöñDB åñd ÅréWéÅñtïChéåtYét. Éåçh gåmé yöü löök üp šéñdš ïtš Štéåm ñümbér tö PrötöñDB.]"
 
@@ -241,8 +250,8 @@ msgstr "[Gåméš mïgråtéd]"
 msgid "Games with \"Linux save is newer\" start unticked."
 msgstr "[Gåméš wïth \"Lïñüx šåvé ïš ñéwér\" štårt üñtïçkéd.]"
 
-msgid "Games · {0} selected, {1}"
-msgstr "[Gåméš · {0} šéléçtéd, {1}]"
+msgid "Games · {0} of {1} selected"
+msgstr "[Gåméš · {0} öf {1} šéléçtéd]"
 
 msgid "Getting started"
 msgstr "[Géttïñg štårtéd]"
@@ -252,6 +261,9 @@ msgstr "[Hélpérš]"
 
 msgid "Helpers, defaults, look and about"
 msgstr "[Hélpérš, défåültš, löök åñd åböüt]"
+
+msgid "Hide the drives that aren't mounted"
+msgstr "[Hïdé thé drïvéš thåt åréñ't möüñtéd]"
 
 msgid "Hide them"
 msgstr "[Hïdé thém]"
@@ -498,9 +510,6 @@ msgstr "[Nöt štårtéd öñ Lïñüx {0}]"
 msgid "Not undone"
 msgstr "[Nöt üñdöñé]"
 
-msgid "Nothing changes until you press Restore."
-msgstr "[Nöthïñg çhåñgéš üñtïl yöü préšš Réštöré.]"
-
 msgid "Nothing is deleted: the current folder is set aside."
 msgstr "[Nöthïñg ïš délétéd: thé çürréñt földér ïš šét åšïdé.]"
 
@@ -656,12 +665,6 @@ msgstr "[Réštörïñg…]"
 msgid "Review safety copies"
 msgstr "[Révïéw šåféty çöpïéš]"
 
-msgid "Run a preview to enable Restore."
-msgstr "[Rüñ å prévïéw tö éñåblé Réštöré.]"
-
-msgid "Run a preview to enable Start migration."
-msgstr "[Rüñ å prévïéw tö éñåblé Štårt mïgråtïöñ.]"
-
 msgid "Runs well"
 msgstr "[Rüñš wéll]"
 
@@ -686,8 +689,14 @@ msgstr "[Šéårçh gåméš]"
 msgid "Select Backup"
 msgstr "[Šéléçt Båçküp]"
 
+msgid "Select all"
+msgstr "[Šéléçt åll]"
+
 msgid "Select another backup"
 msgstr "[Šéléçt åñöthér båçküp]"
+
+msgid "Select none"
+msgstr "[Šéléçt ñöñé]"
 
 msgid "Select your Ludusavi backup"
 msgstr "[Šéléçt yöür Lüdüšåvï båçküp]"
@@ -706,6 +715,11 @@ msgstr "[Šhöw åll]"
 
 msgid "Show technical terms"
 msgstr "[Šhöw téçhñïçål térmš]"
+
+msgid "Show {n} drive that isn't mounted"
+msgid_plural "Show {n} drives that aren't mounted"
+msgstr[0] "[Šhöw {n} drïvé thåt ïšñ't möüñtéd]"
+msgstr[1] "[Šhöw {n} drïvéš thåt åréñ't möüñtéd]"
 
 msgid "Shows App IDs, run numbers and folder paths."
 msgstr "[Šhöwš Åpp IDš, rüñ ñümbérš åñd földér påthš.]"
@@ -854,6 +868,9 @@ msgstr "[Tïçk thé gåméš tö réštöré.]"
 msgid "Tick what you no longer need. Keep protects a copy for good. \"Started since\" doesn't mean the saves are fine."
 msgstr "[Tïçk whåt yöü ñö löñgér ñééd. Kéép prötéçtš å çöpy för gööd. \"Štårtéd šïñçé\" döéšñ't méåñ thé šåvéš åré fïñé.]"
 
+msgid "To"
+msgstr "[Tö]"
+
 msgid "Treat him well - a bowl of porridge with butter on Christmas Eve - and the home does well."
 msgstr "[Tréåt hïm wéll - å böwl öf pörrïdgé wïth büttér öñ Chrïštmåš Évé - åñd thé hömé döéš wéll.]"
 
@@ -941,9 +958,6 @@ msgstr "[Wörkïñg… Štöp wåïtš för thé çürréñt štép.]"
 msgid "You can put them back from the Trash until you empty it."
 msgstr "[Yöü çåñ püt thém båçk fröm thé Tråšh üñtïl yöü émpty ït.]"
 
-msgid "You can stop at any time."
-msgstr "[Yöü çåñ štöp åt åñy tïmé.]"
-
 msgid "Your Windows drive was not changed."
 msgstr "[Yöür Wïñdöwš drïvé wåš ñöt çhåñgéd.]"
 
@@ -1028,11 +1042,20 @@ msgstr "[wörkš]"
 msgid "{0} free"
 msgstr "[{0} fréé]"
 
+msgid "{0} selected · {1} to copy, {2} free after. You can stop at any time."
+msgstr "[{0} šéléçtéd · {1} tö çöpy, {2} fréé åftér. Yöü çåñ štöp åt åñy tïmé.]"
+
+msgid "{0} selected · {1}. Run a preview to enable Start migration."
+msgstr "[{0} šéléçtéd · {1}. Rüñ å prévïéw tö éñåblé Štårt mïgråtïöñ.]"
+
 msgid "{0} selected · {1}. They go to the Trash."
 msgstr "[{0} šéléçtéd · {1}. Théy gö tö thé Tråšh.]"
 
 msgid "{0} started on Linux · {1} not yet"
 msgstr "[{0} štårtéd öñ Lïñüx · {1} ñöt yét]"
+
+msgid "{0} · mounted by Nisse"
+msgstr "[{0} · möüñtéd by Nïššé]"
 
 msgid "{n} copy"
 msgid_plural "{n} copies"
@@ -1073,6 +1096,16 @@ msgid "{n} game not on this PC is hidden."
 msgid_plural "{n} games not on this PC are hidden."
 msgstr[0] "[{n} gåmé ñöt öñ thïš PC ïš hïddéñ.]"
 msgstr[1] "[{n} gåméš ñöt öñ thïš PC åré hïddéñ.]"
+
+msgid "{n} game selected. Nothing changes until you press Restore."
+msgid_plural "{n} games selected. Nothing changes until you press Restore."
+msgstr[0] "[{n} gåmé šéléçtéd. Nöthïñg çhåñgéš üñtïl yöü préšš Réštöré.]"
+msgstr[1] "[{n} gåméš šéléçtéd. Nöthïñg çhåñgéš üñtïl yöü préšš Réštöré.]"
+
+msgid "{n} game selected. Run a preview to enable Restore."
+msgid_plural "{n} games selected. Run a preview to enable Restore."
+msgstr[0] "[{n} gåmé šéléçtéd. Rüñ å prévïéw tö éñåblé Réštöré.]"
+msgstr[1] "[{n} gåméš šéléçtéd. Rüñ å prévïéw tö éñåblé Réštöré.]"
 
 msgid "{n} game without its folder is hidden."
 msgid_plural "{n} games without their folders are hidden."

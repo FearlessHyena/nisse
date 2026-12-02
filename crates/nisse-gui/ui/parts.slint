@@ -236,6 +236,30 @@ export component PageFrame inherits ScrollView {
     }
 }
 
+// Pinned under a page that scrolls: what is chosen and the buttons that act on it, always in view.
+export component ActionBar inherits Rectangle {
+    in property <string> text;
+    background: Theme.bg-sidebar;
+    Rectangle { y: 0px; height: 1px; background: Theme.border; }
+    HorizontalLayout {
+        padding-left: 24px;
+        padding-right: 24px;
+        padding-top: 12px;
+        padding-bottom: 12px;
+        spacing: 12px;
+        Text {
+            horizontal-stretch: 1;
+            min-width: 0px;
+            text: root.text;
+            color: Theme.text;
+            font-size: Theme.body;
+            vertical-alignment: center;
+            wrap: word-wrap;
+        }
+        @children
+    }
+}
+
 // go = the final positive action only (Restore, Start migration)
 export enum ActionKind { secondary, primary, go }
 

@@ -488,7 +488,10 @@ fn check(app: &App) {
         if report.interrupted {
             return;
         }
-        app.global::<Restore>().set_checked(true);
+        let r = app.global::<Restore>();
+        r.set_checked(true);
+        // read: the backup folds into one line
+        r.set_editing(false);
         STATE
             .with_borrow_mut(|s| {
                 s.games = report.games;
@@ -585,6 +588,36 @@ fn toggle(app: &App, index: i32) {
         };
         let (name, now) = (g.name.clone(), is_ticked(s, g));
         s.ticks.insert(name, !now);
+        let had = s.previewed.is_some();
+        forget_preview(app, s);
+        if had {
+            app.global::<Restore>()
+                .set_hint(crate::t(text::CHANGED).into());
+        }
+        show_games(app, s);
+    });
+}
+
+/// Tick (or untick) every game shown. "Linux save is newer" ones too: the preview says so first, and a
+/// replaced save is kept as a safety copy.
+fn tick_all(app: &App, on: bool) {
+    if busy(app) {
+        return;
+    }
+    STATE.with_borrow_mut(|s| {
+        let names: Vec<String> = s
+            .games
+            .iter()
+            .filter(|g| selectable(g))
+            .map(|g| g.name.clone())
+            .collect();
+        let before = ticked_names(s);
+        for name in names {
+            s.ticks.insert(name, on);
+        }
+        if ticked_names(s) == before {
+            return;
+        }
         let had = s.previewed.is_some();
         forget_preview(app, s);
         if had {
@@ -733,6 +766,8 @@ pub(crate) fn connect(app: &App) {
     on!(on_again, |app: &App| app
         .global::<Restore>()
         .set_done(false));
+    on!(on_select_all, |app: &App| tick_all(app, true));
+    on!(on_select_none, |app: &App| tick_all(app, false));
     r.on_cancel(util::cancel);
     let weak = app.as_weak();
     r.on_use_path(move |path| {

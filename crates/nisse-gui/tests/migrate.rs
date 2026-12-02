@@ -192,6 +192,10 @@ fn whole_flow() {
     nisse_gui::load_now(&app);
     let m = app.global::<Migrate>();
     let r = app.global::<Restore>();
+    // drives that aren't mounted are tucked away while a mounted one is listed (this PC's, too): shown
+    assert!(!m.get_show_unmounted());
+    m.invoke_toggle_unmounted();
+    assert!(m.get_show_unmounted());
     r.invoke_use_path(root.join("bk").to_str().unwrap().into());
     assert!(r.get_checked(), "{}", r.get_error());
     assert!(
@@ -326,6 +330,16 @@ fn whole_flow() {
         "games are big: nothing is ticked at first"
     );
     assert!(settings().unwrap().contains("lib 2"));
+    // listed: drive and library fold into one line each; Change shows them again
+    assert!(!m.get_editing() && m.get_target_line().contains("lib 2"));
+    m.set_editing(true);
+    m.invoke_read_again();
+    assert!(m.get_listed() && !m.get_editing());
+    // select all and none: only games that can be copied
+    m.invoke_select_all();
+    assert_eq!(ticked(&app), ["Alpha", "Beta", "Huge"]);
+    m.invoke_select_none();
+    assert!(ticked(&app).is_empty());
     untouched();
 
     // nothing ticked must never mean everything

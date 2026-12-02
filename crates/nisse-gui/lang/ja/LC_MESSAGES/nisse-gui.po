@@ -27,6 +27,9 @@ msgstr "%0本のゲームを調べました。"
 msgid "%0 safety copies"
 msgstr "セーフティコピー%0個"
 
+msgid "%0 · %1 free"
+msgstr "%0 · 空き%1"
+
 msgid "1 copy is in the Trash now."
 msgstr "1個のコピーをゴミ箱に移しました。"
 
@@ -83,6 +86,9 @@ msgstr "ライブラリに戻る"
 
 msgid "Cancel"
 msgstr "キャンセル"
+
+msgid "Change"
+msgstr "変更"
 
 msgid "Check again"
 msgstr "再確認"
@@ -219,6 +225,9 @@ msgstr "ゲームの準備に使います。Steamでのゲームごとの設定�
 msgid "Found"
 msgstr "あり"
 
+msgid "From"
+msgstr "コピー元"
+
 msgid "From ProtonDB and AreWeAntiCheatYet. Each game you look up sends its Steam number to ProtonDB."
 msgstr "ProtonDBとAreWeAntiCheatYetから。調べたゲームのSteam番号がProtonDBに送られます。"
 
@@ -243,8 +252,8 @@ msgstr "移行したゲーム"
 msgid "Games with \"Linux save is newer\" start unticked."
 msgstr "「Linuxのセーブが新しい」ゲームはチェックなしで始まります。"
 
-msgid "Games · {0} selected, {1}"
-msgstr "ゲーム · {0}本選択、{1}"
+msgid "Games · {0} of {1} selected"
+msgstr "ゲーム · {1}本中{0}本を選択"
 
 msgid "Getting started"
 msgstr "はじめに"
@@ -254,6 +263,9 @@ msgstr "ヘルパー"
 
 msgid "Helpers, defaults, look and about"
 msgstr "ヘルパー、デフォルト、外観、情報"
+
+msgid "Hide the drives that aren't mounted"
+msgstr "未マウントのドライブを隠す"
 
 msgid "Hide them"
 msgstr "隠す"
@@ -499,9 +511,6 @@ msgstr "Linuxで未起動 {0}"
 msgid "Not undone"
 msgstr "元に戻せませんでした"
 
-msgid "Nothing changes until you press Restore."
-msgstr "「復元」を押すまで何も変わりません。"
-
 msgid "Nothing is deleted: the current folder is set aside."
 msgstr "何も削除しません：今のフォルダーは脇に置かれます。"
 
@@ -656,12 +665,6 @@ msgstr "復元中…"
 msgid "Review safety copies"
 msgstr "セーフティコピーを確認"
 
-msgid "Run a preview to enable Restore."
-msgstr "プレビューすると「復元」が使えます。"
-
-msgid "Run a preview to enable Start migration."
-msgstr "プレビューすると「移行開始」が使えます。"
-
 msgid "Runs well"
 msgstr "快適に動作"
 
@@ -686,8 +689,14 @@ msgstr "ゲームを検索"
 msgid "Select Backup"
 msgstr "バックアップを選択"
 
+msgid "Select all"
+msgstr "すべて選択"
+
 msgid "Select another backup"
 msgstr "別のバックアップを選択"
+
+msgid "Select none"
+msgstr "選択を解除"
 
 msgid "Select your Ludusavi backup"
 msgstr "Ludusaviのバックアップを選択"
@@ -706,6 +715,10 @@ msgstr "すべて表示"
 
 msgid "Show technical terms"
 msgstr "技術用語を表示"
+
+msgid "Show {n} drive that isn't mounted"
+msgid_plural "Show {n} drives that aren't mounted"
+msgstr[0] "未マウントのドライブ{n}台を表示"
 
 msgid "Shows App IDs, run numbers and folder paths."
 msgstr "App ID、実行番号、フォルダーのパスを表示します。"
@@ -854,6 +867,9 @@ msgstr "復元するゲームにチェックを入れてください。"
 msgid "Tick what you no longer need. Keep protects a copy for good. \"Started since\" doesn't mean the saves are fine."
 msgstr "不要なものにチェックを入れてください。「保持」でコピーをずっと残せます。「その後起動済み」はセーブが正常という意味ではありません。"
 
+msgid "To"
+msgstr "コピー先"
+
 msgid "Treat him well - a bowl of porridge with butter on Christmas Eve - and the home does well."
 msgstr "大切にすれば（クリスマスイブにバター入りのおかゆを一杯）、家は栄えます。"
 
@@ -941,9 +957,6 @@ msgstr "作業中… 停止は今の手順の完了を待ちます。"
 msgid "You can put them back from the Trash until you empty it."
 msgstr "ゴミ箱を空にするまでは元に戻せます。"
 
-msgid "You can stop at any time."
-msgstr "いつでも停止できます。"
-
 msgid "Your Windows drive was not changed."
 msgstr "Windowsドライブは変更していません。"
 
@@ -1028,11 +1041,20 @@ msgstr "動作する"
 msgid "{0} free"
 msgstr "空き{0}"
 
+msgid "{0} selected · {1} to copy, {2} free after. You can stop at any time."
+msgstr "{0}本を選択 · コピー量{1}、コピー後の空き{2}。いつでも中止できます。"
+
+msgid "{0} selected · {1}. Run a preview to enable Start migration."
+msgstr "{0}本を選択 · {1}。プレビューを実行すると移行を開始できます。"
+
 msgid "{0} selected · {1}. They go to the Trash."
 msgstr "{0}個選択 · {1}。ゴミ箱に移します。"
 
 msgid "{0} started on Linux · {1} not yet"
 msgstr "Linuxで起動済み{0}本 · 未起動{1}本"
+
+msgid "{0} · mounted by Nisse"
+msgstr "{0} · Nisseがマウント"
 
 msgid "{n} copy"
 msgid_plural "{n} copies"
@@ -1065,6 +1087,14 @@ msgstr[0] "{n}本のゲームはすでにLinuxにあるため非表示です。"
 msgid "{n} game not on this PC is hidden."
 msgid_plural "{n} games not on this PC are hidden."
 msgstr[0] "このPCにない{n}本のゲームは非表示です。"
+
+msgid "{n} game selected. Nothing changes until you press Restore."
+msgid_plural "{n} games selected. Nothing changes until you press Restore."
+msgstr[0] "{n}本を選択。「復元」を押すまで何も変わりません。"
+
+msgid "{n} game selected. Run a preview to enable Restore."
+msgid_plural "{n} games selected. Run a preview to enable Restore."
+msgstr[0] "{n}本を選択。プレビューを実行すると復元できます。"
 
 msgid "{n} game without its folder is hidden."
 msgid_plural "{n} games without their folders are hidden."

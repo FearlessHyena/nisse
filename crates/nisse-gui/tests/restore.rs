@@ -208,6 +208,18 @@ fn whole_flow() {
     prefs.invoke_select_language(1);
     r.invoke_opened();
     assert_eq!(status("Same"), "= same as backup");
+    // read: the backup folds into one line
+    assert!(!r.get_editing());
+    // select all (the newer one too: the preview warns) and none; then as before
+    let before = ticked(&app);
+    r.invoke_select_all();
+    assert_eq!(ticked(&app).len(), games(&app).len());
+    r.invoke_select_none();
+    assert!(ticked(&app).is_empty());
+    for name in &before {
+        toggle(&app, name);
+    }
+    assert_eq!(ticked(&app), before);
     untouched();
 
     // another backup: its games are listed instead, and it is the one remembered

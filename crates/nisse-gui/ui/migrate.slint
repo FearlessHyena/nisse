@@ -1,7 +1,7 @@
 import { Theme } from "theme.slint";
 import { Shared } from "shared.slint";
 import { Scene, Lantern, MotionArt } from "art.slint";
-import { Heading, Body, Card, Tone, Banner, Tile, Action, ActionKind, PageFrame, Warning, TickRow, Choice, Progress, RideProgress } from "parts.slint";
+import { Heading, Body, Card, Tone, Banner, Tile, Action, ActionKind, PageFrame, Warning, TickRow, Choice, Progress, RideProgress, ActionBar } from "parts.slint";
 
 // A drive to copy from: mounted (Nisse's own can be unmounted), or not yet (index: to mount it)
 export struct DriveChoice { place: string, path: string, chosen: bool, mounted: bool, ours: bool, index: int }
@@ -63,6 +63,17 @@ export global Migrate {
     in property <string> exit-busy;
     callback exit-try-again();
     callback exit-leave();
+    // drive and library shown in full (else one line each, once the games are listed)
+    in-out property <bool> editing;
+    in property <bool> show-unmounted;
+    callback toggle-unmounted();
+    in property <int> unmounted-count;
+    // a mounted drive is listed (else the unmounted ones are always shown)
+    in property <bool> has-mounted;
+    in property <bool> drive-ours;
+    in property <string> target-line;
+    callback select-all();
+    callback select-none();
     callback again();
     callback restore-saves();
     callback go-library();
@@ -116,18 +127,69 @@ component Results inherits Rectangle {
     }
 }
 
-export component MigratePage inherits PageFrame {
+export component MigratePage inherits VerticalLayout {
+    // after a preview: scroll to it (it is at the end). It is laid out only when the window draws again,
+    // so this tries a few times.
+    property <bool> previewed: Migrate.previewed;
+    property <int> tries;
+    changed previewed => {
+        if (self.previewed) {
+            self.tries = 0;
+            to-preview.running = true;
+        }
+    }
+    to-preview := Timer {
+        interval: 60ms;
+        running: false;
+        triggered => {
+            frame.content-y = min(0px, frame.visible-height - frame.content-height);
+            root.tries += 1;
+            if (root.tries >= 5) { self.running = false; }
+        }
+    }
+    property <bool> folded: Migrate.listed && Migrate.drive != "" && !Migrate.editing;
+    frame := PageFrame {
+    vertical-stretch: 1;
     if !Migrate.done: Banner {
         eyebrow: "";
         title: @tr("Migrate Games");
         scene: Scene.migrate;
         line: @tr("Copy installed games from Windows to Linux - no re-download");
     }
-    if !Migrate.done: Card {
+    if !Migrate.done && root.folded: Card {
+        HorizontalLayout {
+            padding: 18px;
+            spacing: 12px;
+            VerticalLayout {
+                horizontal-stretch: 1;
+                spacing: 8px;
+                HorizontalLayout {
+                    spacing: 12px;
+                    Text { width: 40px; text: @tr("From"); color: Theme.text-muted; font-size: 13px; vertical-alignment: center; }
+                    Text {
+                        horizontal-stretch: 1;
+                        min-width: 0px;
+                        text: Migrate.drive-ours ? @tr("{0} · mounted by Nisse", Migrate.drive) : Migrate.drive;
+                        color: Theme.text;
+                        font-size: 15px;
+                        wrap: char-wrap;
+                    }
+                }
+                HorizontalLayout {
+                    spacing: 12px;
+                    Text { width: 40px; text: @tr("To"); color: Theme.text-muted; font-size: 13px; vertical-alignment: center; }
+                    Text { horizontal-stretch: 1; min-width: 0px; text: Migrate.target-line; color: Theme.text; font-size: 15px; wrap: char-wrap; }
+                }
+            }
+            VerticalLayout { alignment: center; Action { text: @tr("Change"); enabled: !Shared.busy; clicked => { Migrate.editing = true; } } }
+        }
+    }
+    if !Migrate.done && !root.folded: Card {
         VerticalLayout {
             padding: 18px;
             spacing: 12px;
             Text { text: @tr("Copy from: Windows drive"); color: Theme.text-muted; font-size: 13px; }
+            // the drives that aren't mounted are tucked away, unless there is nothing else
             for d in Migrate.drives: HorizontalLayout {
                 spacing: 10px;
                 Choice {
@@ -139,7 +201,14 @@ export component MigratePage inherits PageFrame {
                     clicked => { Migrate.use-drive(d.path); }
                 }
                 if d.ours: Action { text: @tr("Unmount"); icon: @image-url("images/icons/ui-eject.svg"); enabled: !Shared.busy && !Migrate.looking; clicked => { Migrate.unmount-disk(d.path); } }
-                if !d.mounted: Action { text: @tr("Mount read-only"); kind: ActionKind.primary; enabled: !Shared.busy && !Migrate.looking; clicked => { Migrate.mount-disk(d.index); } }
+                if !d.mounted: Action { text: @tr("Mount read-only"); enabled: !Shared.busy && !Migrate.looking; clicked => { Migrate.mount-disk(d.index); } }
+            }
+            if Migrate.unmounted-count > 0 && Migrate.has-mounted: HorizontalLayout {
+                alignment: start;
+                Action {
+                    text: Migrate.show-unmounted ? @tr("Hide the drives that aren't mounted") : @tr("Show {n} drive that isn't mounted" | "Show {n} drives that aren't mounted" % Migrate.unmounted-count);
+                    clicked => { Migrate.toggle-unmounted(); }
+                }
             }
             if Migrate.drives.length == 0 && !Migrate.looking: Body { text: @tr("No Windows drive found. Connect it, or choose its folder."); }
             if Migrate.looking: Body { font-size: Theme.small; text: @tr("Looking for drives…"); }
@@ -156,6 +225,10 @@ export component MigratePage inherits PageFrame {
                 spacing: 8px;
                 for t[i] in Migrate.targets: Choice { text: t.place; right: @tr("{0} free", t.free); chosen: t.chosen; enabled: !Shared.busy; clicked => { Migrate.select-target(i); } }
             }
+            if Migrate.listed && Migrate.drive != "": HorizontalLayout {
+                alignment: end;
+                Action { text: @tr("Done"); kind: ActionKind.primary; clicked => { Migrate.editing = false; } }
+            }
         }
     }
     if !Migrate.done && Migrate.need != "": Body { text: Migrate.need; }
@@ -164,7 +237,9 @@ export component MigratePage inherits PageFrame {
     if Migrate.busy: Busy { }
     if !Migrate.done && Migrate.listed: HorizontalLayout {
         spacing: 12px;
-        Heading { horizontal-stretch: 1; text: Migrate.selected == 0 ? @tr("Games") : @tr("Games · {0} selected, {1}", Migrate.selected, Migrate.selected-size); }
+        Heading { horizontal-stretch: 1; text: Migrate.selected == 0 ? @tr("Games") : @tr("Games · {0} of {1} selected", Migrate.selected, Migrate.games.length); }
+        if Migrate.games.length > 1: VerticalLayout { alignment: center; Action { text: @tr("Select all"); enabled: !Shared.busy && Migrate.selected < Migrate.games.length; clicked => { Migrate.select-all(); } } }
+        if Migrate.games.length > 1: VerticalLayout { alignment: center; Action { text: @tr("Select none"); enabled: !Shared.busy && Migrate.selected > 0; clicked => { Migrate.select-none(); } } }
         VerticalLayout { alignment: center; Action { text: @tr("Read again"); icon: @image-url("images/icons/ui-refresh.svg"); enabled: !Shared.busy && !Migrate.choosing; clicked => { Migrate.read-again(); } } }
     }
     if !Migrate.done && Migrate.listed && Migrate.games.length == 0: Body { text: @tr("Nothing left to copy from this drive."); }
@@ -182,16 +257,6 @@ export component MigratePage inherits PageFrame {
     }
     if !Migrate.done && Migrate.previewed: Heading { text: @tr("Preview · {0} to copy, {1} free after", Migrate.preview-need, Migrate.preview-left); }
     if !Migrate.done && Migrate.previewed: Results { items: Migrate.preview; top: @tr("Preview only. Every file is checked after copying."); }
-    if !Migrate.done && Migrate.listed && Migrate.games.length > 0: HorizontalLayout {
-        spacing: 12px;
-        Body {
-            horizontal-stretch: 1;
-            vertical-alignment: center;
-            text: Migrate.hint != "" ? Migrate.hint : Migrate.selected == 0 ? @tr("Tick the games to copy.") : Migrate.previewed ? @tr("You can stop at any time.") : @tr("Run a preview to enable Start migration.");
-        }
-        Action { text: @tr("Preview"); enabled: !Shared.busy && Migrate.selected > 0; clicked => { Migrate.preview-now(); } }
-        Action { text: @tr("Start migration"); kind: ActionKind.go; enabled: !Shared.busy && Migrate.previewed && Migrate.can-start; clicked => { Migrate.start-now(); } }
-    }
 
     if Migrate.done: Banner {
         eyebrow: "";
@@ -238,5 +303,14 @@ export component MigratePage inherits PageFrame {
         alignment: start;
         Action { text: @tr("Migrate more"); clicked => { Migrate.again(); } }
         Action { text: @tr("Back to library"); clicked => { Migrate.go-library(); } }
+    }
+    }
+    if !Migrate.done && Migrate.listed && Migrate.games.length > 0: ActionBar {
+        text: Migrate.hint != "" ? Migrate.hint
+            : Migrate.selected == 0 ? @tr("Tick the games to copy.")
+            : Migrate.previewed ? @tr("{0} selected · {1} to copy, {2} free after. You can stop at any time.", Migrate.selected, Migrate.preview-need, Migrate.preview-left)
+            : @tr("{0} selected · {1}. Run a preview to enable Start migration.", Migrate.selected, Migrate.selected-size);
+        Action { text: @tr("Preview"); enabled: !Shared.busy && Migrate.selected > 0; clicked => { Migrate.preview-now(); } }
+        Action { text: @tr("Start migration"); kind: ActionKind.go; enabled: !Shared.busy && Migrate.previewed && Migrate.can-start; clicked => { Migrate.start-now(); } }
     }
 }

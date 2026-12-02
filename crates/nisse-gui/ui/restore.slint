@@ -3,7 +3,7 @@ import { Theme } from "theme.slint";
 import { Shared } from "shared.slint";
 import { Scene, Lantern, MotionArt } from "art.slint";
 import { Undo } from "undo.slint";
-import { Heading, Body, Card, Tone, Banner, Tile, Action, ActionKind, PageFrame, Warning, TickRow, Progress, RideProgress } from "parts.slint";
+import { Heading, Body, Card, Tone, Banner, Tile, Action, ActionKind, PageFrame, Warning, TickRow, Progress, RideProgress, ActionBar } from "parts.slint";
 
 export struct RestoreGame {
     name: string,
@@ -62,6 +62,10 @@ export global Restore {
     callback restore-now();
     callback cancel();
     callback again();
+    // the backup shown in full (else one line, once its games are read)
+    in-out property <bool> editing;
+    callback select-all();
+    callback select-none();
 }
 
 component Busy inherits Card {
@@ -101,8 +105,30 @@ component Parchment inherits Rectangle {
     }
 }
 
-export component RestorePage inherits PageFrame {
+export component RestorePage inherits VerticalLayout {
     callback go-activity();
+    // after a preview: scroll to it (it is at the end). It is laid out only when the window draws again,
+    // so this tries a few times.
+    property <bool> previewed: Restore.previewed;
+    property <int> tries;
+    changed previewed => {
+        if (self.previewed) {
+            self.tries = 0;
+            to-preview.running = true;
+        }
+    }
+    to-preview := Timer {
+        interval: 60ms;
+        running: false;
+        triggered => {
+            frame.content-y = min(0px, frame.visible-height - frame.content-height);
+            root.tries += 1;
+            if (root.tries >= 5) { self.running = false; }
+        }
+    }
+    property <bool> folded: Restore.checked && Restore.backup != "" && !Restore.editing;
+    frame := PageFrame {
+    vertical-stretch: 1;
     if !Restore.done: Banner {
         eyebrow: "";
         title: @tr("Restore Saves");
@@ -114,7 +140,12 @@ export component RestorePage inherits PageFrame {
             padding: 18px;
             spacing: 10px;
             Text { text: @tr("Ludusavi backup"); color: Theme.text-muted; font-size: 13px; }
-            HorizontalLayout {
+            if root.folded: HorizontalLayout {
+                spacing: 12px;
+                Text { horizontal-stretch: 1; min-width: 0px; text: Restore.backup; color: Theme.text; font-size: 15px; vertical-alignment: center; wrap: char-wrap; }
+                Action { text: @tr("Change"); enabled: !Shared.busy; clicked => { Restore.editing = true; } }
+            }
+            if !root.folded: HorizontalLayout {
                 spacing: 12px;
                 Text {
                     horizontal-stretch: 1;
@@ -134,7 +165,7 @@ export component RestorePage inherits PageFrame {
                 }
             }
             // Only if the desktop has no folder dialog.
-            if Restore.no-dialog: HorizontalLayout {
+            if !root.folded && Restore.no-dialog: HorizontalLayout {
                 spacing: 12px;
                 typed := LineEdit {
                     horizontal-stretch: 1;
@@ -170,7 +201,12 @@ export component RestorePage inherits PageFrame {
     if Restore.error != "": Warning { text: Restore.error; }
     if !Restore.done && Restore.checked && Restore.notice != "": Warning { text: Restore.notice; }
     if Restore.busy: Busy { }
-    if !Restore.done && Restore.checked: Heading { text: @tr("Games"); }
+    if !Restore.done && Restore.checked: HorizontalLayout {
+        spacing: 12px;
+        Heading { horizontal-stretch: 1; text: Restore.selected == 0 ? @tr("Games") : @tr("Games · {0} of {1} selected", Restore.selected, Restore.games.length); }
+        if Restore.games.length > 1: VerticalLayout { alignment: center; Action { text: @tr("Select all"); enabled: !Shared.busy && Restore.selected < Restore.games.length; clicked => { Restore.select-all(); } } }
+        if Restore.games.length > 1: VerticalLayout { alignment: center; Action { text: @tr("Select none"); enabled: !Shared.busy && Restore.selected > 0; clicked => { Restore.select-none(); } } }
+    }
     if !Restore.done && Restore.checked && Restore.games.length == 0: Body { text: @tr("This backup has no games that are installed here."); }
     if !Restore.done && Restore.checked: VerticalLayout {
         spacing: 8px;
@@ -185,16 +221,6 @@ export component RestorePage inherits PageFrame {
         items: Restore.preview;
         preview: true;
         top: @tr("Preview only. Replaced files are kept as safety copies.");
-    }
-    if !Restore.done && Restore.checked && Restore.games.length > 0: HorizontalLayout {
-        spacing: 12px;
-        Body {
-            horizontal-stretch: 1;
-            vertical-alignment: center;
-            text: Restore.hint != "" ? Restore.hint : Restore.selected == 0 ? @tr("Tick the games to restore.") : Restore.previewed ? @tr("Nothing changes until you press Restore.") : @tr("Run a preview to enable Restore.");
-        }
-        Action { text: @tr("Preview"); enabled: !Shared.busy && Restore.selected > 0; clicked => { Restore.preview-now(); } }
-        Action { text: @tr("Restore"); kind: ActionKind.go; enabled: !Shared.busy && Restore.previewed && Restore.preview-files > 0; clicked => { Restore.restore-now(); } }
     }
 
     if Restore.done: Banner {
@@ -223,5 +249,14 @@ export component RestorePage inherits PageFrame {
         Action { text: @tr("Restore more"); kind: ActionKind.primary; clicked => { Restore.again(); } }
         if Restore.result-run != "": Action { text: @tr("Undo restore…"); enabled: !Shared.busy; clicked => { Undo.ask(Restore.result-run); } }
         Action { text: @tr("Open Activity"); clicked => { root.go-activity(); } }
+    }
+    }
+    if !Restore.done && Restore.checked && Restore.games.length > 0: ActionBar {
+        text: Restore.hint != "" ? Restore.hint
+            : Restore.selected == 0 ? @tr("Tick the games to restore.")
+            : Restore.previewed ? @tr("{n} game selected. Nothing changes until you press Restore." | "{n} games selected. Nothing changes until you press Restore." % Restore.selected)
+            : @tr("{n} game selected. Run a preview to enable Restore." | "{n} games selected. Run a preview to enable Restore." % Restore.selected);
+        Action { text: @tr("Preview"); enabled: !Shared.busy && Restore.selected > 0; clicked => { Restore.preview-now(); } }
+        Action { text: @tr("Restore"); kind: ActionKind.go; enabled: !Shared.busy && Restore.previewed && Restore.preview-files > 0; clicked => { Restore.restore-now(); } }
     }
 }
