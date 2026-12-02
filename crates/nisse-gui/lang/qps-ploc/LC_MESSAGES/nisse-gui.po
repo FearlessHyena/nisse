@@ -10,6 +10,9 @@ msgstr "[%0 çöpïéš åré ïñ thé Tråšh ñöw.]"
 msgid "%0 could not be opened: %1"
 msgstr "[%0 çöüld ñöt bé öpéñéd: %1]"
 
+msgid "%0 days old"
+msgstr "[%0 dåyš öld]"
+
 msgid "%0 files: %1"
 msgstr "[%0 fïléš: %1]"
 
@@ -18,6 +21,9 @@ msgstr "[%0 šåféty çöpïéš]"
 
 msgid "1 copy is in the Trash now."
 msgstr "[1 çöpy ïš ïñ thé Tråšh ñöw.]"
+
+msgid "1 day old"
+msgstr "[1 dåy öld]"
 
 msgid "1 file: %0"
 msgstr "[1 fïlé: %0]"
@@ -247,6 +253,9 @@ msgstr "[Löökïñg…]"
 msgid "Ludusavi backup"
 msgstr "[Lüdüšåvï båçküp]"
 
+msgid "Ludusavi's copy; Ludusavi keeps it up to date"
+msgstr "[Lüdüšåvï'š çöpy; Lüdüšåvï kéépš ït üp tö dåté]"
+
 msgid "Made with Slint"
 msgstr "[Mådé wïth Šlïñt]"
 
@@ -318,8 +327,8 @@ msgstr "[Nïššé çöpïéš thé Wïñdöwš földér ïñtö öñé wïth W�
 msgid "Nisse could not ask the system for drives (%0). Mount the drive in your file manager instead."
 msgstr "[Nïššé çöüld ñöt åšk thé šyštém för drïvéš (%0). Möüñt thé drïvé ïñ yöür fïlé måñågér ïñštéåd.]"
 
-msgid "Nisse could not close Steam. Quit it yourself (Steam menu > Exit), then press Try again."
-msgstr "[Nïššé çöüld ñöt çlöšé Štéåm. Qüït ït yöüršélf (Štéåm méñü > Éxït), théñ préšš Try ågåïñ.]"
+msgid "Nisse could not close Steam (%0). Quit it yourself (Steam menu > Exit), then press Try again."
+msgstr "[Nïššé çöüld ñöt çlöšé Štéåm (%0). Qüït ït yöüršélf (Štéåm méñü > Éxït), théñ préšš Try ågåïñ.]"
 
 msgid "Nisse hasn't changed anything for this game yet."
 msgstr "[Nïššé håšñ't çhåñgéd åñythïñg för thïš gåmé yét.]"
@@ -335,6 +344,9 @@ msgstr "[Nïššé {0}]"
 
 msgid "Nisse · the house spirit for your games"
 msgstr "[Nïššé · thé höüšé špïrït för yöür gåméš]"
+
+msgid "Nisse's copy; downloaded again when it is older than a week"
+msgstr "[Nïššé'š çöpy; döwñlöådéd ågåïñ whéñ ït ïš öldér thåñ å wéék]"
 
 msgid "No Steam library found."
 msgstr "[Nö Štéåm lïbråry föüñd.]"
@@ -374,6 +386,9 @@ msgstr "[Nöt ïñštålléd]"
 
 msgid "Not known whether the game was started since"
 msgstr "[Nöt kñöwñ whéthér thé gåmé wåš štårtéd šïñçé]"
+
+msgid "Not on this PC yet. Nisse downloads it the first time it needs it."
+msgstr "[Nöt öñ thïš PC yét. Nïššé döwñlöådš ït thé fïršt tïmé ït ñéédš ït.]"
 
 msgid "Not undone"
 msgstr "[Nöt üñdöñé]"
@@ -922,6 +937,9 @@ msgstr "[pröblém - šéé prévïéw]"
 
 msgid "same as Steam"
 msgstr "[šåmé åš Štéåm]"
+
+msgid "updated today"
+msgstr "[üpdåtéd tödåy]"
 
 msgid "{0} free"
 msgstr "[{0} fréé]"

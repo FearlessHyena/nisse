@@ -102,7 +102,12 @@ fn texts() -> Texts {
         .collect();
     files.sort();
     for f in files {
-        let text = fs::read_to_string(&f).unwrap();
+        // the word list as it should be, not as it may be on disk while the other test writes it
+        let text = if f.ends_with("words.slint") {
+            words(&rust_texts())
+        } else {
+            fs::read_to_string(&f).unwrap()
+        };
         for c in re.captures_iter(&text) {
             out.insert(c[1].to_string(), c.get(2).map(|p| p.as_str().to_string()));
         }
