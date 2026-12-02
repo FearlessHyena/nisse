@@ -34,6 +34,9 @@ export global Game {
     in property <string> status;
     in property <Tone> tone;
     in property <string> summary;
+    in property <string> badge;
+    in property <Tone> badge-tone;
+    in property <string> compat;
     in property <string> note;
     in property <string> error;
     in property <bool> has-folder;
@@ -117,8 +120,14 @@ export component GamePage inherits PageFrame {
                 alignment: center;
                 spacing: 6px;
                 Text { text: Game.name; color: Theme.text; font-size: 24px; font-weight: 700; wrap: word-wrap; accessible-role: text; }
-                if Game.status != "": HorizontalLayout { alignment: start; Chip { text: Game.status; tone: Game.tone; } }
+                if Game.status != "": HorizontalLayout {
+                    alignment: start;
+                    spacing: 6px;
+                    Chip { text: Game.status; tone: Game.tone; }
+                    if Game.badge != "": Chip { text: Game.badge; tone: Game.badge-tone; }
+                }
                 if Game.summary != "": Body { text: Game.summary; }
+                if Game.compat != "": Body { font-size: Theme.small; text: Game.compat; }
                 if Game.note != "": Body { color: Theme.warn-text; text: Game.note; }
                 if Game.status != "": HorizontalLayout {
                     spacing: 12px;

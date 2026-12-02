@@ -18,6 +18,8 @@ pub const REDUCE_MOTION: &str = "reduce_motion";
 pub const LANGUAGE: &str = "language";
 /// "night", "cottage" (light) or "system".
 pub const THEME: &str = "theme";
+/// Compatibility is looked up online (ProtonDB, AreWeAntiCheatYet).
+pub const COMPAT: &str = "compat_online";
 /// Technical names are shown.
 pub const TECHNICAL: &str = "technical_terms";
 /// Safety copies that are never cleaned up.

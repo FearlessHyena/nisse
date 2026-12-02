@@ -85,7 +85,27 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         draw(name)?;
         x.invoke_close();
     }
-    // the light theme
+    // compatibility badges, with made-up answers instead of the network
+    if std::env::var_os("COMPAT").is_some() {
+        nisse_gui::set_compat_download(|url, dst| {
+            let text = if url.ends_with("games.json") {
+                r#"[{"status":"Denied","anticheats":["BattlEye"],"storeIds":{"steam":"102"}}]"#
+            } else {
+                r#"{"tier":"gold","total":1536}"#
+            };
+            std::fs::write(dst, text).is_ok()
+        });
+        app.set_page(Page::Settings);
+        app.global::<nisse_gui::Prefs>().invoke_set_compat(true);
+        let g = app.global::<Game>();
+        app.set_page(Page::Game);
+        g.invoke_open("101".into());
+        draw("compat-game")?;
+        app.set_page(Page::Library);
+        draw("compat-library")?;
+        app.global::<nisse_gui::Prefs>().invoke_set_compat(false);
+    }
+
     if std::env::var_os("LIGHT").is_some() {
         app.global::<nisse_gui::Theme>().set_light(true);
         for (page, name) in [

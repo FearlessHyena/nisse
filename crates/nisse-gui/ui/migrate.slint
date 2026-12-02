@@ -4,7 +4,7 @@ import { Heading, Body, Card, Tone, Banner, Tile, Action, ActionKind, PageFrame,
 
 export struct DriveChoice { place: string, path: string, chosen: bool }
 export struct TargetChoice { place: string, free: string, chosen: bool }
-export struct MigrateGame { name: string, size: string, status: string, tone: Tone, ticked: bool }
+export struct MigrateGame { name: string, size: string, status: string, tone: Tone, ticked: bool, badge: string, badge-tone: Tone }
 export struct MigrateResult { name: string, line: string, note: string, tone: Tone, can-verify: bool }
 
 export global Migrate {
@@ -157,7 +157,7 @@ export component MigratePage inherits PageFrame {
     if !Migrate.done && Migrate.listed && Migrate.games.length == 0: Body { text: @tr("Nothing left to copy from this drive."); }
     if !Migrate.done && Migrate.listed: VerticalLayout {
         spacing: 8px;
-        for g[i] in Migrate.games: TickRow { text: g.name; chip: g.status; tone: g.tone; right: g.size; ticked: g.ticked; enabled: !Shared.busy; toggled => { Migrate.toggle(i); } }
+        for g[i] in Migrate.games: TickRow { text: g.name; chip: g.status; tone: g.tone; badge: g.badge; badge-tone: g.badge-tone; right: g.size; ticked: g.ticked; enabled: !Shared.busy; toggled => { Migrate.toggle(i); } }
         if Migrate.on-linux > 0: Body { font-size: Theme.small; text: @tr("{n} game is already on Linux and hidden." | "{n} games are already on Linux and hidden." % Migrate.on-linux); }
         if Migrate.missing > 0: Body { font-size: Theme.small; text: @tr("{n} game is listed by Windows Steam, but its folder is missing; it is hidden." | "{n} games are listed by Windows Steam, but their folders are missing; they are hidden." % Migrate.missing); }
     }

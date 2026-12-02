@@ -39,6 +39,44 @@ pub(crate) fn install_command(package: &str) -> Option<String> {
     arch_like.then(|| format!("sudo pacman -S {package}"))
 }
 
+fn compat_age() -> String {
+    match nisse_core::compat::anticheat_age().map(|a| a.as_secs() / 86_400) {
+        None => crate::t("Anti-cheat list: not downloaded yet."),
+        Some(0) => crate::t("Anti-cheat list: updated today."),
+        Some(n) => crate::tf("Anti-cheat list: %0 days old.", &[&n]),
+    }
+}
+
+fn set_compat(app: &App, on: bool) {
+    said(app, settings::set_flag(settings::COMPAT, on));
+    app.global::<Prefs>().set_compat_online(on);
+    // the library shows badges (from what is there, the list fetched if old) or none
+    app.global::<Data>().invoke_reload();
+    app.global::<Prefs>().set_compat_age(compat_age().into());
+}
+
+fn update_compat(app: &App) {
+    let p = app.global::<Prefs>();
+    if p.get_updating() || !crate::compat::online() {
+        return;
+    }
+    p.set_updating(true);
+    let download = crate::compat::DOWNLOAD.get();
+    job(
+        app,
+        move || nisse_core::compat::update_anticheat(download),
+        |app, worked| {
+            let p = app.global::<Prefs>();
+            p.set_updating(false);
+            p.set_compat_age(compat_age().into());
+            if !worked {
+                p.set_error(crate::t("The anti-cheat list could not be downloaded (offline?); the one there is stays.").into());
+            }
+            app.global::<Data>().invoke_reload();
+        },
+    );
+}
+
 fn database_line(which: Option<(PathBuf, std::time::Duration, bool)>) -> String {
     match which {
         None => crate::t("Not on this PC yet. Nisse downloads it the first time it needs it."),
@@ -153,6 +191,8 @@ pub(crate) fn load(app: &App) {
     app.global::<Shared>()
         .set_reduce_motion(p.get_reduce_motion());
     p.set_saves_only(settings::flag(settings::SAVES_ONLY).unwrap_or(true));
+    p.set_compat_online(crate::compat::online());
+    p.set_compat_age(compat_age().into());
     show_languages(app);
     use_theme(app);
     job(
@@ -311,6 +351,18 @@ pub(crate) fn connect(app: &App) {
             said(&app, settings::set_flag(settings::TECHNICAL, on));
             app.global::<Prefs>().set_technical(on);
             app.global::<Shared>().set_technical(on);
+        }
+    });
+    let weak = app.as_weak();
+    p.on_set_compat(move |on| {
+        if let Some(app) = weak.upgrade() {
+            set_compat(&app, on);
+        }
+    });
+    let weak = app.as_weak();
+    p.on_update_compat(move || {
+        if let Some(app) = weak.upgrade() {
+            update_compat(&app);
         }
     });
     let weak = app.as_weak();

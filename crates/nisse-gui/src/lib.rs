@@ -7,6 +7,7 @@ use std::cell::{Cell, RefCell};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
+mod compat;
 mod copies;
 mod folder_dialog;
 mod game;
@@ -26,6 +27,8 @@ slint::include_modules!();
 struct Loaded {
     overview: Result<Overview, String>,
     runs: Result<Vec<RunItem>, String>,
+    /// Badges of the games, from the cache.
+    compat: std::collections::HashMap<u64, compat::Known>,
     /// Name, package, why, found.
     helpers: Vec<(&'static str, &'static str, &'static str, bool)>,
     safety_copies: usize,
@@ -59,8 +62,18 @@ mod text {
 }
 
 fn load() -> Loaded {
+    let overview = overview::load().map_err(|e| format!("{e:#}"));
+    let appids = overview
+        .iter()
+        .flat_map(|o| o.games.iter().map(|g| g.appid));
+    // The anti-cheat list is one download for all games; it is fetched when it is old, if allowed.
+    if compat::online() && nisse_core::compat::anticheat_stale() {
+        nisse_core::compat::update_anticheat(compat::DOWNLOAD.get());
+    }
+    let compat = compat::cached(appids.collect::<Vec<_>>().into_iter());
     Loaded {
-        overview: overview::load().map_err(|e| format!("{e:#}")),
+        compat,
+        overview,
         runs: runlog::runs()
             .map(|runs| runs.iter().map(|r| run_item(&runs, r)).collect())
             .map_err(|e| format!("{e:#}")),
@@ -185,6 +198,8 @@ fn game_item(g: &overview::GameInfo) -> GameItem {
         status: status.into(),
         tone,
         appid: g.appid.to_string().into(),
+        badge: SharedString::new(),
+        badge_tone: Tone::Neutral,
     }
 }
 
@@ -208,10 +223,16 @@ fn show_games(app: &App, o: &Overview) {
     let data = app.global::<Data>();
     let (filter, search) = (data.get_filter(), data.get_search());
     let shown = o.games.iter().filter(|g| matches(g, filter, &search));
-    let item = |g| {
+    let item = |g: &overview::GameInfo| {
         let item = game_item(g);
+        let known = COMPAT
+            .with_borrow(|c| c.get(&g.appid).cloned())
+            .unwrap_or_default();
+        let (badge, badge_tone) = compat::badge(&known);
         GameItem {
             status: crate::t(&item.status).into(),
+            badge: badge.into(),
+            badge_tone,
             ..item
         }
     };
@@ -219,6 +240,8 @@ fn show_games(app: &App, o: &Overview) {
 }
 
 thread_local! {
+    /// Badges of the library's games, as last loaded.
+    static COMPAT: RefCell<std::collections::HashMap<u64, compat::Known>> = RefCell::default();
     /// The windows, for texts in their language. Only on their own thread; elsewhere texts stay English.
     static WINDOWS: RefCell<Vec<slint::Weak<App>>> = const { RefCell::new(Vec::new()) };
 }
@@ -266,6 +289,7 @@ fn fill(text: &str, values: &[&dyn std::fmt::Display]) -> String {
 }
 
 fn show(app: &App, loaded: Loaded) -> Overview {
+    COMPAT.set(loaded.compat);
     let data = app.global::<Data>();
     let (o, error) = match loaded.overview {
         Ok(o) => (o, String::new()),
@@ -451,6 +475,11 @@ pub type DiskUnmounter = fn(&str) -> Result<(), String>;
 /// Another way to ask the desktop for light or dark (tests: not the real desktop).
 pub fn set_desktop_light(ask: fn() -> Option<bool>) {
     prefs::DESKTOP_LIGHT.set(ask);
+}
+
+/// Another way to download compatibility data (tests: no network).
+pub fn set_compat_download(download: nisse_core::compat::Download) {
+    compat::DOWNLOAD.set(download);
 }
 
 /// Another way to download the game save database (tests: no network).

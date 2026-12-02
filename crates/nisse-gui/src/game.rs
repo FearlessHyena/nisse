@@ -186,6 +186,8 @@ fn clear(app: &App) {
     g.set_file_names(FileNamesState::Unknown);
     g.set_technical(model(Vec::new()));
     g.set_history(model(Vec::new()));
+    g.set_badge(SharedString::new());
+    g.set_compat(SharedString::new());
 }
 
 fn show(app: &App, appid: u64, loaded: Loaded) {
@@ -241,6 +243,32 @@ fn show(app: &App, appid: u64, loaded: Loaded) {
         ..r
     });
     g.set_history(model(past.collect()));
+    look_up(app, appid);
+}
+
+/// The game's compatibility, looked up away from the window, if allowed.
+fn look_up(app: &App, appid: u64) {
+    // only while the page is shown: a refresh of the page in the background asks nobody
+    if !crate::compat::online() || app.get_page() != Page::Game {
+        return;
+    }
+    let download = crate::compat::DOWNLOAD.get();
+    job(
+        app,
+        move || crate::compat::looked_up(&[appid], download),
+        move |app, mut found| {
+            // another game was opened meanwhile
+            if STATE.with_borrow(|s| s.appid) != Some(appid) {
+                return;
+            }
+            let known = found.remove(&appid).unwrap_or_default();
+            let (badge, tone) = crate::compat::badge(&known);
+            let g = app.global::<Game>();
+            g.set_badge(badge.into());
+            g.set_badge_tone(tone);
+            g.set_compat(crate::compat::details(&known).into());
+        },
+    );
 }
 
 /// What is shown may have changed.

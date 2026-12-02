@@ -28,6 +28,10 @@ to the Trash:
 cargo build --release --locked -p nisse-gui
 ```
 
+If you turn it on in Settings, it shows compatibility badges from [ProtonDB](https://www.protondb.com) and
+[AreWeAntiCheatYet](https://areweanticheatyet.com) (MIT license). It looks up only the games you open or
+migrate, and sends their Steam numbers to ProtonDB; it is off at first.
+
 It uses [Slint](https://slint.dev) under the GPL-3.0-only option, so the finished `nisse-gui` program as a
 whole is under GPL version 3. Nisse's own source, the library and the command line are GPL-3.0-or-later.
 

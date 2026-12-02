@@ -23,6 +23,8 @@ export global Prefs {
     in property <[TargetChoice]> themes;
     in property <bool> technical;
     in property <bool> reduce-motion;
+    in property <bool> compat-online;
+    in property <string> compat-age;
     in property <bool> saves-only: true;
     callback opened();
     callback update-database();
@@ -32,6 +34,8 @@ export global Prefs {
     callback select-theme(int);
     callback set-technical(bool);
     callback set-reduce-motion(bool);
+    callback set-compat(bool);
+    callback update-compat();
     callback set-saves-only(bool);
 }
 
@@ -110,6 +114,21 @@ export component SettingsPage inherits PageFrame {
             toggled => { Prefs.set-saves-only(!Prefs.saves-only); }
         }
     }
+    Group {
+        title: @tr("Linux compatibility");
+        line: @tr("Badges like \"Runs well\" or \"Anti-cheat blocks Linux\". From ProtonDB (players' reports) and AreWeAntiCheatYet (MIT license). When a game's page or the Migrate list is shown, its Steam number is sent to ProtonDB; the anti-cheat list is one download for all games.");
+        TickRow {
+            plain: true;
+            text: @tr("Look up compatibility online");
+            ticked: Prefs.compat-online;
+            toggled => { Prefs.set-compat(!Prefs.compat-online); }
+        }
+        if Prefs.compat-online: HorizontalLayout {
+            spacing: 12px;
+            Text { horizontal-stretch: 1; min-width: 0px; text: Prefs.compat-age; color: Theme.text-muted; font-size: 13px; vertical-alignment: center; wrap: word-wrap; }
+            Action { text: Prefs.updating ? @tr("Downloading…") : @tr("Update now"); enabled: !Shared.busy && !Prefs.updating; clicked => { Prefs.update-compat(); } }
+        }
+    }
     Heading { text: @tr("Look & language"); }
     Group {
         title: @tr("Theme");
@@ -155,6 +174,7 @@ export component SettingsPage inherits PageFrame {
             Text { text: @tr("Nisse {0}", root.version); color: Theme.text; font-size: 15px; font-weight: 600; }
             Body { text: @tr("Migrate games and restore saves on Linux · GPL-3.0"); }
             Body { text: @tr("Made with Slint"); }
+            Body { text: @tr("Compatibility data: ProtonDB, AreWeAntiCheatYet"); }
             Body { text: @tr("Created with woofs by {0}", "Cosmic Husky"); }
         }
     }

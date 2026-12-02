@@ -4,6 +4,7 @@
 mod print;
 
 pub mod cloud;
+pub mod compat;
 pub mod copies;
 pub mod doctor;
 pub mod manifest;

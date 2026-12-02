@@ -322,6 +322,9 @@ export component TickRow inherits Rectangle {
     in property <string> chip;
     in property <Tone> tone: Tone.neutral;
     in property <string> right;
+    // a second chip, e.g. compatibility
+    in property <string> badge;
+    in property <Tone> badge-tone: Tone.neutral;
     in property <bool> ticked;
     in property <bool> enabled: true;
     // without a frame, for options
@@ -373,6 +376,7 @@ export component TickRow inherits Rectangle {
             vertical-alignment: center;
             wrap: word-wrap;
         }
+        if root.badge != "": VerticalLayout { alignment: center; Chip { text: root.badge; tone: root.badge-tone; } }
         if root.chip != "": VerticalLayout { alignment: center; Chip { text: root.chip; tone: root.tone; } }
         if root.right != "": Text { text: root.right; color: Theme.text-muted; font-size: 13px; vertical-alignment: center; horizontal-alignment: TextHorizontalAlignment.right; min-width: 48px; }
     }

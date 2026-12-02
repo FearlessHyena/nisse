@@ -35,6 +35,8 @@ struct State {
     copied: Vec<u64>,
     /// The games that the last run copied.
     new_games: Vec<(u64, String)>,
+    /// Compatibility of the listed games, once looked up.
+    compat: std::collections::HashMap<u64, crate::compat::Known>,
 }
 
 /// Opens a link; Err = why not.
@@ -151,6 +153,8 @@ fn show(app: &App, s: &State) {
     );
     let rows = s.games.iter().filter(|g| selectable(g)).map(|g| {
         let (status, tone) = status(g);
+        let known = s.compat.get(&g.appid).cloned().unwrap_or_default();
+        let (badge, badge_tone) = crate::compat::badge(&known);
         MigrateGame {
             name: if g.name.is_empty() {
                 g.appid.to_string()
@@ -162,6 +166,8 @@ fn show(app: &App, s: &State) {
             status: status.into(),
             tone,
             ticked: s.ticked.contains(&g.appid),
+            badge: badge.into(),
+            badge_tone,
         }
     });
     m.set_games(model(rows.collect()));
@@ -288,9 +294,28 @@ fn read(app: &App) {
                     );
                     m.set_listed(true);
                     show(app, s);
+                    look_up(app, s.games.iter().map(|g| g.appid).collect());
                 }),
                 Err(e) => m.set_error(e.into()),
             }
+        },
+    );
+}
+
+/// Look up the listed games' compatibility, if allowed; the list shows it when it is there.
+fn look_up(app: &App, appids: Vec<u64>) {
+    if !crate::compat::online() || appids.is_empty() {
+        return;
+    }
+    let download = crate::compat::DOWNLOAD.get();
+    job(
+        app,
+        move || crate::compat::looked_up(&appids, download),
+        |app, found| {
+            STATE.with_borrow_mut(|s| {
+                s.compat = found;
+                show(app, s);
+            });
         },
     );
 }

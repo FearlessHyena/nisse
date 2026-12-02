@@ -52,8 +52,29 @@ msgstr "[Åll]"
 msgid "All {0}"
 msgstr "[Åll {0}]"
 
+msgid "Anti-cheat (%0): %1"
+msgstr "[Åñtï-çhéåt (%0): %1]"
+
+msgid "Anti-cheat blocks Linux"
+msgstr "[Åñtï-çhéåt blöçkš Lïñüx]"
+
+msgid "Anti-cheat list: %0 days old."
+msgstr "[Åñtï-çhéåt lïšt: %0 dåyš öld.]"
+
+msgid "Anti-cheat list: not downloaded yet."
+msgstr "[Åñtï-çhéåt lïšt: ñöt döwñlöådéd yét.]"
+
+msgid "Anti-cheat list: updated today."
+msgstr "[Åñtï-çhéåt lïšt: üpdåtéd tödåy.]"
+
+msgid "Anti-cheat: not on Linux yet"
+msgstr "[Åñtï-çhéåt: ñöt öñ Lïñüx yét]"
+
 msgid "Back to library"
 msgstr "[Båçk tö lïbråry]"
+
+msgid "Badges like \"Runs well\" or \"Anti-cheat blocks Linux\". From ProtonDB (players' reports) and AreWeAntiCheatYet (MIT license). When a game's page or the Migrate list is shown, its Steam number is sent to ProtonDB; the anti-cheat list is one download for all games."
+msgstr "[Bådgéš lïké \"Rüñš wéll\" ör \"Åñtï-çhéåt blöçkš Lïñüx\". Fröm PrötöñDB (plåyérš' répörtš) åñd ÅréWéÅñtïChéåtYét (MIT lïçéñšé). Whéñ å gåmé'š pågé ör thé Mïgråté lïšt ïš šhöwñ, ïtš Štéåm ñümbér ïš šéñt tö PrötöñDB; thé åñtï-çhéåt lïšt ïš öñé döwñlöåd för åll gåméš.]"
 
 msgid "Cancel"
 msgstr "[Cåñçél]"
@@ -100,6 +121,9 @@ msgstr "[Clöšïñg Štéåm…]"
 msgid "Comparing every byte"
 msgstr "[Cömpårïñg évéry byté]"
 
+msgid "Compatibility data: ProtonDB, AreWeAntiCheatYet"
+msgstr "[Cömpåtïbïlïty dåtå: PrötöñDB, ÅréWéÅñtïChéåtYét]"
+
 msgid "Copied and checked"
 msgstr "[Cöpïéd åñd çhéçkéd]"
 
@@ -117,6 +141,9 @@ msgstr "[Créåtéd wïth wööfš by {0}]"
 
 msgid "Defaults"
 msgstr "[Défåültš]"
+
+msgid "Doesn't run"
+msgstr "[Döéšñ't rüñ]"
 
 msgid "Don't start the game yet: the new Windows folder doesn't have Windows-style file names. The old folder is kept; Undo in the history below puts it back."
 msgstr "[Döñ't štårt thé gåmé yét: thé ñéw Wïñdöwš földér döéšñ't håvé Wïñdöwš-štylé fïlé ñåméš. Thé öld földér ïš képt; Uñdö ïñ thé hïštöry bélöw pütš ït båçk.]"
@@ -241,8 +268,14 @@ msgstr "[Låšt rüñ {0}]"
 msgid "Library"
 msgstr "[Lïbråry]"
 
+msgid "Linux compatibility"
+msgstr "[Lïñüx çömpåtïbïlïty]"
+
 msgid "Look & language"
 msgstr "[Löök & låñgüågé]"
+
+msgid "Look up compatibility online"
+msgstr "[Löök üp çömpåtïbïlïty öñlïñé]"
 
 msgid "Looking for your games…"
 msgstr "[Löökïñg för yöür gåméš…]"
@@ -261,6 +294,9 @@ msgstr "[Mådé wïth Šlïñt]"
 
 msgid "May be the only copy - never cleaned up"
 msgstr "[Måy bé thé öñly çöpy - ñévér çléåñéd üp]"
+
+msgid "May need tweaks"
+msgstr "[Måy ñééd twéåkš]"
 
 msgid "Migrate Games"
 msgstr "[Mïgråté Gåméš]"
@@ -482,6 +518,9 @@ msgstr "[Pröblémš]"
 msgid "Proton for games without their own setting"
 msgstr "[Prötöñ för gåméš wïthöüt théïr öwñ šéttïñg]"
 
+msgid "ProtonDB: %0 from %1 reports"
+msgstr "[PrötöñDB: %0 fröm %1 répörtš]"
+
 msgid "Put it back"
 msgstr "[Püt ït båçk]"
 
@@ -562,6 +601,9 @@ msgstr "[Rüñ å prévïéw tö éñåblé Réštöré.]"
 
 msgid "Run a preview to enable Start migration."
 msgstr "[Rüñ å prévïéw tö éñåblé Štårt mïgråtïöñ.]"
+
+msgid "Runs well"
+msgstr "[Rüñš wéll]"
 
 msgid "Safety copies"
 msgstr "[Šåféty çöpïéš]"
@@ -685,6 +727,9 @@ msgstr "[Thåt dïdñ't wörk]"
 
 msgid "The Windows drive is only read. Nothing on it changes."
 msgstr "[Thé Wïñdöwš drïvé ïš öñly réåd. Nöthïñg öñ ït çhåñgéš.]"
+
+msgid "The anti-cheat list could not be downloaded (offline?); the one there is stays."
+msgstr "[Thé åñtï-çhéåt lïšt çöüld ñöt bé döwñlöådéd (öfflïñé?); thé öñé théré ïš štåyš.]"
 
 msgid "The choice changed. Run the preview again."
 msgstr "[Thé çhöïçé çhåñgéd. Rüñ thé prévïéw ågåïñ.]"
@@ -884,6 +929,9 @@ msgstr "[\"Šåvé.dåt\" åñd \"šåvé.dåt\" çöüñt åš öñé fïlé, l
 msgid "already here, not in Steam yet"
 msgstr "[ålréådy héré, ñöt ïñ Štéåm yét]"
 
+msgid "blocks Linux"
+msgstr "[blöçkš Lïñüx]"
+
 msgid "can be copied"
 msgstr "[çåñ bé çöpïéd]"
 
@@ -926,6 +974,9 @@ msgstr "[ñïššé (ñ.) · plürål ñïššér · Nörwégïåñ åñd Dåñ�
 msgid "no Windows folder yet"
 msgstr "[ñö Wïñdöwš földér yét]"
 
+msgid "not on Linux yet"
+msgstr "[ñöt öñ Lïñüx yét]"
+
 msgid "nothing to restore"
 msgstr "[ñöthïñg tö réštöré]"
 
@@ -940,6 +991,9 @@ msgstr "[šåmé åš Štéåm]"
 
 msgid "updated today"
 msgstr "[üpdåtéd tödåy]"
+
+msgid "works on Linux"
+msgstr "[wörkš öñ Lïñüx]"
 
 msgid "{0} free"
 msgstr "[{0} fréé]"
