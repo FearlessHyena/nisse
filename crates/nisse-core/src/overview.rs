@@ -65,11 +65,12 @@ pub struct Details {
     pub file_names: Option<FileNames>,
 }
 
-pub fn details(appid: u64) -> Result<Details> {
-    details_of(&Steam::locate()?, appid)
+/// `proton`: the one to use for a game that has no setting of its own in Steam (else Steam's default).
+pub fn details(appid: u64, proton: Option<&std::path::Path>) -> Result<Details> {
+    details_of(&Steam::locate()?, appid, proton)
 }
 
-pub fn details_of(steam: &Steam, appid: u64) -> Result<Details> {
+pub fn details_of(steam: &Steam, appid: u64, proton: Option<&std::path::Path>) -> Result<Details> {
     let info = of(steam).games.into_iter().find(|g| g.appid == appid);
     let (Some(info), Some(game), Some(compat)) =
         (info, steam.games.get(&appid), steam.compat_dir(appid))
@@ -84,7 +85,7 @@ pub fn details_of(steam: &Steam, appid: u64) -> Result<Details> {
         version: version
             .map(|v| v.trim().to_string())
             .filter(|v| !v.is_empty()),
-        proton: steam.proton_for(appid, None),
+        proton: steam.proton_for(appid, proton),
         file_names: prefix::file_names(&game.lib, &compat),
         windows_folder: compat,
     })
@@ -211,18 +212,18 @@ mod tests {
 
         fs::write(c.join("1/version"), "11.0-100\n").unwrap();
         let steam = Steam::at(lib);
-        let d = details_of(&steam, 1).unwrap();
+        let d = details_of(&steam, 1, None).unwrap();
         assert_eq!(d.version.as_deref(), Some("11.0-100"));
         assert!(d.has_windows_folder && d.windows_folder.ends_with("compatdata/1"));
         assert!(d.file_names.is_some() && d.proton.is_err());
-        let d = details_of(&steam, 2).unwrap();
+        let d = details_of(&steam, 2, None).unwrap();
         assert!(!d.has_windows_folder && d.file_names.is_none() && d.version.is_none());
-        let d = details_of(&steam, 4).unwrap();
+        let d = details_of(&steam, 4, None).unwrap();
         assert!(
             d.has_windows_folder && d.file_names.is_none(),
             "made by umu"
         );
-        assert!(details_of(&steam, 5).is_err(), "Proton is no game");
-        assert!(details_of(&steam, 77).is_err());
+        assert!(details_of(&steam, 5, None).is_err(), "Proton is no game");
+        assert!(details_of(&steam, 77, None).is_err());
     }
 }

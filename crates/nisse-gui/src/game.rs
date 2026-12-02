@@ -3,7 +3,7 @@
 
 use crate::{
     App, Data, DetailRow, FileNamesState, Fix, FixKind, FixLine, FixOutcome, Game, GameRun, Page,
-    Shared, Tone, game_item, initials, job, migrate, model, restore, steam,
+    Shared, Tone, game_item, initials, job, migrate, model, restore, settings, steam,
 };
 use nisse_core::copies;
 use nisse_core::msg::Msg;
@@ -59,7 +59,8 @@ struct Loaded {
 
 fn load(appid: u64) -> Loaded {
     Loaded {
-        details: overview::details(appid).map_err(|e| format!("{e:#}")),
+        details: overview::details(appid, settings::proton().as_deref())
+            .map_err(|e| format!("{e:#}")),
         safety_copies: copies::list(false).map_or(0, |all| {
             all.iter().filter(|c| c.appid == Some(appid)).count()
         }),
@@ -141,7 +142,12 @@ fn summary(d: &Details, safety_copies: usize, history: &[GameRun]) -> String {
     if let Ok((dir, _)) = &d.proton
         && let Some(name) = dir.file_name()
     {
-        parts.push(format!("{} (same as Steam)", name.to_string_lossy()));
+        let how = if settings::proton().as_deref() == Some(dir.as_path()) {
+            "chosen in Settings"
+        } else {
+            "same as Steam"
+        };
+        parts.push(format!("{} ({how})", name.to_string_lossy()));
     }
     match safety_copies {
         0 => {}
@@ -277,7 +283,8 @@ fn no_proton(why: &Msg) -> String {
 
 /// What would be done now, or why it can't be.
 fn plan(appid: u64, kind: FixKind) -> Result<Plan, String> {
-    let d = overview::details(appid).map_err(|e| format!("{e:#}"))?;
+    let d =
+        overview::details(appid, settings::proton().as_deref()).map_err(|e| format!("{e:#}"))?;
     if util::which("chattr").is_none() || util::which("lsattr").is_none() {
         return Err(text::TOOLS.into());
     }

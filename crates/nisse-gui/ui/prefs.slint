@@ -16,10 +16,12 @@ export global Prefs {
     in property <string> error;
     in property <string> database;
     in property <[TargetChoice]> targets;
+    in property <[TargetChoice]> protons;
     in property <bool> technical;
     in property <bool> saves-only: true;
     callback opened();
     callback select-target(int);
+    callback select-proton(int);
     callback set-technical(bool);
     callback set-saves-only(bool);
 }
@@ -80,6 +82,11 @@ export component SettingsPage inherits PageFrame {
         title: @tr("Install migrated games to");
         line: Prefs.targets.length == 0 ? @tr("No Steam library found.") : "";
         for t[i] in Prefs.targets: Choice { text: t.place; right: @tr("{0} free", t.free); chosen: t.chosen; enabled: !Shared.busy; clicked => { Prefs.select-target(i); } }
+    }
+    Group {
+        title: @tr("Proton for games without their own setting");
+        line: @tr("Used when Nisse prepares a game's Windows folder. A game's own choice in Steam always comes first.");
+        for t[i] in Prefs.protons: Choice { text: t.place; chosen: t.chosen; enabled: !Shared.busy; clicked => { Prefs.select-proton(i); } }
     }
     Group {
         title: @tr("Restoring saves");

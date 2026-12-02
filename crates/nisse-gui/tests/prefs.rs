@@ -85,6 +85,52 @@ fn whole_flow() {
     assert_eq!(chosen(&app), [false, true]);
     app.global::<Shared>().set_busy(false);
 
+    // Proton: Steam's default, or one that is installed
+    let tool = root.join("steam/compatibilitytools.d/GE-Proton10-1");
+    put(&tool.join("proton"), "");
+    use std::os::unix::fs::PermissionsExt;
+    fs::set_permissions(tool.join("proton"), fs::Permissions::from_mode(0o755)).unwrap();
+    p.invoke_opened();
+    let protons = || {
+        let all = p.get_protons();
+        all.iter()
+            .map(|t| (t.place.to_string(), t.chosen))
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(
+        protons()[0],
+        ("Same as Steam (none chosen there yet)".into(), true)
+    );
+    // (Protons installed system-wide on this PC are listed, too.)
+    let ge = || protons().iter().position(|p| p.0 == "GE-Proton10-1");
+    assert!(!protons()[ge().unwrap()].1);
+    let g = app.global::<Game>();
+    g.invoke_open("1".into());
+    assert!(
+        g.get_technical()
+            .iter()
+            .any(|r| r.value == "not chosen in Steam")
+    );
+    p.invoke_select_proton(ge().unwrap() as i32);
+    assert!(protons()[ge().unwrap()].1 && !protons()[0].1);
+    g.invoke_open("1".into());
+    assert!(
+        g.get_summary()
+            .contains("GE-Proton10-1 (chosen in Settings)"),
+        "{}",
+        g.get_summary()
+    );
+    // gone: as Steam's default again
+    fs::remove_file(tool.join("proton")).unwrap();
+    p.invoke_opened();
+    assert!(ge().is_none() && protons()[0].1);
+    put(&tool.join("proton"), "");
+    fs::set_permissions(tool.join("proton"), fs::Permissions::from_mode(0o755)).unwrap();
+    p.invoke_opened();
+    assert!(protons()[ge().unwrap()].1, "remembered");
+    p.invoke_select_proton(0);
+    assert!(protons()[0].1);
+
     // "only saves" and technical terms are remembered and used
     p.invoke_set_saves_only(false);
     assert!(!r.get_saves_only());
@@ -138,7 +184,6 @@ fn whole_flow() {
     assert!(p.get_database().contains("Ludusavi's copy"));
     // a settings file that can't be written: says so
     let config = root.join("home/.config/nisse");
-    use std::os::unix::fs::PermissionsExt;
     fs::set_permissions(&config, fs::Permissions::from_mode(0o555)).unwrap();
     p.invoke_set_technical(false);
     fs::set_permissions(&config, fs::Permissions::from_mode(0o755)).unwrap();

@@ -21,6 +21,8 @@ struct Plan {
     only: Vec<String>,
     saves_only: bool,
     prepare: bool,
+    /// For preparing games without their own setting.
+    proton: Option<PathBuf>,
 }
 
 #[derive(Default)]
@@ -85,6 +87,7 @@ fn plan(app: &App, s: &State, only: Vec<String>) -> Option<Plan> {
         only,
         saves_only: r.get_saves_only(),
         prepare: r.get_prepare(),
+        proton: settings::proton(),
     })
 }
 
@@ -198,7 +201,7 @@ fn options(p: &Plan, apply: bool) -> restore::Options {
         saves_only: p.saves_only,
         apply,
         create_prefix: p.prepare,
-        proton: None,
+        proton: p.proton.clone(),
         manifest: None,
         verbose: false,
         json: false,

@@ -10,6 +10,8 @@ pub const DRIVE: &str = "windows_drive";
 pub const MIGRATE_TO: &str = "migrate_to";
 /// Restore Saves starts with "Only saves" like this.
 pub const SAVES_ONLY: &str = "saves_only";
+/// Proton for games without their own setting; none = as Steam's default.
+pub const PROTON: &str = "proton";
 /// Technical names are shown.
 pub const TECHNICAL: &str = "technical_terms";
 /// Safety copies that are never cleaned up.
@@ -33,6 +35,18 @@ pub fn path(key: &str) -> Option<PathBuf> {
 pub fn set_path(key: &str, folder: &Path) -> Result<(), String> {
     let file = file().ok_or("HOME is not set")?;
     set(&file, key, Value::from(folder.to_string_lossy()))
+}
+
+/// The chosen Proton, if it is still there.
+pub fn proton() -> Option<PathBuf> {
+    path(PROTON).filter(|p| nisse_core::steam::tool_dir_ok(p))
+}
+
+/// None = as Steam's default. Err = why it could not be remembered.
+pub fn set_proton(dir: Option<&Path>) -> Result<(), String> {
+    let file = file().ok_or("HOME is not set")?;
+    let value = dir.map_or(Value::Null, |d| Value::from(d.to_string_lossy()));
+    set(&file, PROTON, value)
 }
 
 pub fn flag(key: &str) -> Option<bool> {

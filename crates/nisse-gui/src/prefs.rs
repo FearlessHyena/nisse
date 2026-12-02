@@ -8,6 +8,8 @@ use std::path::PathBuf;
 
 thread_local! {
     static TARGETS: RefCell<Vec<PathBuf>> = const { RefCell::new(Vec::new()) };
+    /// None first: as Steam's default.
+    static PROTONS: RefCell<Vec<Option<PathBuf>>> = const { RefCell::new(Vec::new()) };
 }
 
 /// The command that installs a package, where it is known for sure: Arch and the systems based on it
@@ -51,9 +53,17 @@ pub(crate) fn load(app: &App) {
     p.set_saves_only(settings::flag(settings::SAVES_ONLY).unwrap_or(true));
     job(
         app,
-        || (migrate_targets(), database_line()),
-        |app, ((targets, chosen), database)| {
+        || (migrate_targets(), database_line(), protons()),
+        |app, ((targets, chosen), database, protons)| {
             let p = app.global::<Prefs>();
+            let now = settings::proton();
+            let rows = protons.iter().map(|(name, dir)| TargetChoice {
+                place: name.into(),
+                free: SharedString::new(),
+                chosen: *dir == now,
+            });
+            p.set_protons(model(rows.collect()));
+            PROTONS.set(protons.into_iter().map(|p| p.1).collect());
             p.set_database(database.into());
             let rows = targets.iter().map(|(lib, free)| TargetChoice {
                 place: util::tilde(lib).into(),
@@ -64,6 +74,25 @@ pub(crate) fn load(app: &App) {
             TARGETS.set(targets.into_iter().map(|t| t.0).collect());
         },
     );
+}
+
+/// "Same as Steam" first, then every Proton that is installed.
+fn protons() -> Vec<(String, Option<PathBuf>)> {
+    let Ok(steam) = nisse_core::steam::Steam::locate() else {
+        return Vec::new();
+    };
+    let default = match steam.proton_for(0, None) {
+        Ok((dir, _)) => {
+            let name = dir.file_name().unwrap_or_default().to_string_lossy();
+            format!("Same as Steam ({name})")
+        }
+        Err(_) => "Same as Steam (none chosen there yet)".into(),
+    };
+    let all = steam
+        .protons()
+        .into_iter()
+        .map(|(name, dir)| (name, Some(dir)));
+    std::iter::once((default, None)).chain(all).collect()
 }
 
 fn migrate_targets() -> (Vec<(PathBuf, u64)>, Option<PathBuf>) {
@@ -91,6 +120,22 @@ fn set_target(app: &App, index: i32) {
     load(app);
 }
 
+fn set_proton(app: &App, index: i32) {
+    if app.global::<Shared>().get_busy() {
+        return;
+    }
+    let found =
+        PROTONS.with_borrow(|p| usize::try_from(index).ok().and_then(|i| p.get(i).cloned()));
+    let Some(dir) = found else { return };
+    said(app, settings::set_proton(dir.as_deref()));
+    // what was previewed was with another one
+    let r = app.global::<Restore>();
+    if r.get_checked() && !r.get_done() {
+        r.invoke_options_changed();
+    }
+    load(app);
+}
+
 pub(crate) fn connect(app: &App) {
     let p = app.global::<Prefs>();
     let weak = app.as_weak();
@@ -104,6 +149,12 @@ pub(crate) fn connect(app: &App) {
     p.on_select_target(move |i| {
         if let Some(app) = weak.upgrade() {
             set_target(&app, i);
+        }
+    });
+    let weak = app.as_weak();
+    p.on_select_proton(move |i| {
+        if let Some(app) = weak.upgrade() {
+            set_proton(&app, i);
         }
     });
     let weak = app.as_weak();

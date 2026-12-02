@@ -205,6 +205,33 @@ impl Steam {
         }
     }
 
+    /// Every Proton that is installed: Valve's own (installed like games) and custom ones, by name.
+    pub fn protons(&self) -> Vec<(String, PathBuf)> {
+        let mut out: Vec<(String, PathBuf)> = Vec::new();
+        let mut add = |d: PathBuf| {
+            let name = d.file_name().map(|n| n.to_string_lossy().into_owned());
+            if let Some(name) = name.filter(|_| tool_dir_ok(&d))
+                && !out.iter().any(|(_, p)| *p == d)
+            {
+                out.push((name, d));
+            }
+        };
+        for lib in &self.libs {
+            for d in sorted_dirs(&lib.join("steamapps/common")) {
+                let n = d.file_name().unwrap_or_default().to_string_lossy();
+                if n.starts_with("Proton") && d.join("toolmanifest.vdf").is_file() {
+                    add(d);
+                }
+            }
+        }
+        for base in &self.tool_dirs {
+            for d in sorted_dirs(base) {
+                add(d);
+            }
+        }
+        out
+    }
+
     /// Steam compatibility tool internal name -> folder containing 'proton'.
     pub fn resolve_tool(&self, name: &str) -> Option<PathBuf> {
         let lname = name.to_lowercase();
@@ -277,6 +304,19 @@ impl Steam {
         }
         None
     }
+}
+
+fn sorted_dirs(base: &Path) -> Vec<PathBuf> {
+    let mut dirs: Vec<PathBuf> = fs::read_dir(base)
+        .map(|rd| {
+            rd.flatten()
+                .map(|e| e.path())
+                .filter(|p| p.is_dir())
+                .collect()
+        })
+        .unwrap_or_default();
+    dirs.sort();
+    dirs
 }
 
 pub fn tool_dir_ok(d: &Path) -> bool {
@@ -593,6 +633,28 @@ mod tests {
         assert_eq!(v.path(&["a", "b"]).unwrap().as_str(), Some(r#"x"y"#));
         assert_eq!(v.path(&["a", "c"]).unwrap().as_str(), Some(r"D:\Games"));
         assert_eq!(v.path(&["a", "d"]).unwrap().as_str(), Some(r"keep\n"));
+    }
+
+    #[test]
+    fn installed_protons() {
+        let t = tempfile::tempdir().unwrap();
+        let root = t.path();
+        let exe = |d: &Path| {
+            fs::create_dir_all(d).unwrap();
+            let p = d.join("proton");
+            fs::write(&p, "").unwrap();
+            use std::os::unix::fs::PermissionsExt;
+            fs::set_permissions(&p, fs::Permissions::from_mode(0o755)).unwrap();
+        };
+        let common = root.join("steamapps/common");
+        exe(&common.join("Proton 9.0"));
+        fs::write(common.join("Proton 9.0/toolmanifest.vdf"), "").unwrap();
+        exe(&common.join("Proton Game")); // a game called like that
+        exe(&root.join("compatibilitytools.d/GE-Proton10-1"));
+        fs::create_dir_all(root.join("compatibilitytools.d/broken")).unwrap();
+        fs::write(root.join("steamapps/libraryfolders.vdf"), "").unwrap();
+        let names: Vec<String> = Steam::at(root).protons().into_iter().map(|p| p.0).collect();
+        assert_eq!(names, ["Proton 9.0", "GE-Proton10-1"]);
     }
 
     #[test]
