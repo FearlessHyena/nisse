@@ -29,11 +29,26 @@ thread_local! {
 mod text {
     pub const GAME: &str = "A game seems to be running. Save, quit it, and then try again.";
     pub const STILL: &str = "Steam is still running. It may be finishing a download or asking something: check its window, then try again.";
-    pub const CANT: &str =
-        "Nisse could not close Steam. Quit it yourself (Steam menu > Exit), then press Try again.";
+    pub const CANT: &str = "Nisse could not close Steam (%0). Quit it yourself (Steam menu > Exit), then press Try again.";
+}
+
+/// A running Steam inside a Flatpak sandbox: one of its processes sees /.flatpak-info.
+fn flatpak_steam(proc: &std::path::Path) -> bool {
+    let Ok(rd) = std::fs::read_dir(proc) else {
+        return false;
+    };
+    rd.flatten().any(|e| {
+        let p = e.path();
+        let comm = std::fs::read_to_string(p.join("comm")).unwrap_or_default();
+        comm.trim_end() == "steam" && p.join("root/.flatpak-info").exists()
+    })
 }
 
 fn quit() -> Result<(), String> {
+    // `steam -shutdown` would start another Steam outside the sandbox instead of closing this one
+    if flatpak_steam(std::path::Path::new("/proc")) {
+        return Err("Steam runs as a Flatpak".into());
+    }
     let steam = util::which("steam").ok_or("no steam command found")?;
     let mut child = Command::new(steam)
         .arg("-shutdown")
@@ -47,22 +62,22 @@ fn quit() -> Result<(), String> {
     Ok(())
 }
 
-/// None = Steam is closed, else what to tell the user.
-fn close_and_wait(steam: Steam) -> Option<String> {
+/// None = Steam is closed, else what to tell the user (a text of `text`, and a reason for CANT).
+fn close_and_wait(steam: Steam) -> Option<(&'static str, String)> {
     if !(steam.running)() {
         return None;
     }
     // Closing Steam would take the game down with it.
     if (steam.game_running)() {
-        return Some(crate::t(text::GAME));
+        return Some((text::GAME, String::new()));
     }
     if let Err(e) = (steam.quit)() {
-        return Some(format!("{} ({e})", crate::t(text::CANT)));
+        return Some((text::CANT, e));
     }
     let start = Instant::now();
     while (steam.running)() {
         if start.elapsed() >= steam.patience {
-            return Some(crate::t(text::STILL));
+            return Some((text::STILL, String::new()));
         }
         std::thread::sleep(Duration::from_millis(300).min(steam.patience));
     }
@@ -92,8 +107,8 @@ fn close(app: &App) {
         |app, problem| {
             let shared = app.global::<Shared>();
             shared.set_steam_closing(false);
-            if let Some(why) = problem {
-                shared.set_steam_note(why.into());
+            if let Some((why, reason)) = problem {
+                shared.set_steam_note(crate::tf(why, &[&reason]).into());
                 return;
             }
             // Go on with what was asked for, unless it was canceled meanwhile. Each of these checks
@@ -131,4 +146,28 @@ pub(crate) fn connect(app: &App) {
             forget(&app);
         }
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn steam_in_a_flatpak() {
+        let t = tempfile::tempdir().unwrap();
+        let process = |pid: &str, name: &str, sandboxed: bool| {
+            let p = t.path().join(pid);
+            std::fs::create_dir_all(p.join("root")).unwrap();
+            std::fs::write(p.join("comm"), format!("{name}\n")).unwrap();
+            if sandboxed {
+                std::fs::write(p.join("root/.flatpak-info"), "").unwrap();
+            }
+        };
+        process("10", "steam", false);
+        process("11", "bash", true);
+        assert!(!flatpak_steam(t.path()));
+        process("12", "steam", true);
+        assert!(flatpak_steam(t.path()));
+        assert!(!flatpak_steam(&t.path().join("none")));
+    }
 }

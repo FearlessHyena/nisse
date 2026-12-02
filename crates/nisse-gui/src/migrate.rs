@@ -52,7 +52,7 @@ thread_local! {
     pub(crate) static DISKS: Cell<(crate::DiskLister, crate::DiskMounter, crate::DiskUnmounter)> =
         const { Cell::new((list_disks, crate::udisks::mount, crate::udisks::unmount)) };
     /// The drive Nisse mounted: what UDisks calls it, and where it is.
-    static OURS: RefCell<Option<(String, PathBuf)>> = const { RefCell::new(None) };
+    static OURS: RefCell<Vec<(String, PathBuf)>> = const { RefCell::new(Vec::new()) };
     /// The unmounted drives that were found, as UDisks calls them.
     static FOUND: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
     static STATE: RefCell<State> = RefCell::default();
@@ -350,9 +350,10 @@ fn select_drive(app: &App) {
     let start = STATE.with_borrow(|s| s.drive.clone());
     let start = start.or_else(|| windrive::mounted().into_iter().next());
     let choose = CHOOSER.get();
+    let title = crate::t(text::DIALOG);
     job(
         app,
-        move || choose(&crate::t(text::DIALOG), start.as_deref()),
+        move || choose(&title, start.as_deref()),
         |app, result| {
             let m = app.global::<Migrate>();
             m.set_choosing(false);
@@ -439,7 +440,7 @@ fn mount_disk(app: &App, index: i32) {
             FOUND.set(Vec::new());
             match result {
                 Ok((object, place)) => {
-                    OURS.set(Some((object, place.clone())));
+                    OURS.with_borrow_mut(|o| o.push((object, place.clone())));
                     m.set_can_unmount(true);
                     refresh_drives(app);
                     use_drive(app, &place);
@@ -456,52 +457,71 @@ fn mount_disk(app: &App, index: i32) {
     );
 }
 
-/// Unmount the drive Nisse mounted, when nothing uses it.
+/// Unmount the drives Nisse mounted, when nothing uses them.
 fn unmount_disk(app: &App) {
     let m = app.global::<Migrate>();
     if busy(app) || m.get_looking() {
         return;
     }
-    let Some((object, place)) = OURS.with_borrow(Clone::clone) else {
+    let ours = OURS.with_borrow(Clone::clone);
+    if ours.is_empty() {
         return;
-    };
+    }
     m.set_looking(true);
     m.set_error(SharedString::new());
     let unmount = DISKS.get().2;
     job(
         app,
-        move || unmount(&object),
-        move |app, result| {
+        move || {
+            let tried = ours.into_iter().map(|(object, place)| {
+                let result = unmount(&object);
+                (object, place, result)
+            });
+            tried.collect::<Vec<_>>()
+        },
+        |app, tried| {
             let m = app.global::<Migrate>();
             m.set_looking(false);
-            match result {
-                Ok(()) => {
-                    OURS.set(None);
-                    m.set_can_unmount(false);
-                    // its games aren't there any more
-                    let was_ours = STATE.with_borrow(|s| s.drive.as_ref() == Some(&place));
-                    if was_ours {
-                        STATE.with_borrow_mut(|s| {
-                            s.drive = None;
-                            s.games.clear();
-                            forget_preview(app, s);
-                            show(app, s);
-                        });
-                        m.set_drive(SharedString::new());
-                        m.set_listed(false);
+            let mut problems = Vec::new();
+            for (object, place, result) in tried {
+                match result {
+                    Ok(()) => {
+                        OURS.with_borrow_mut(|o| o.retain(|(ob, _)| *ob != object));
+                        gone(app, &place);
                     }
-                    refresh_drives(app);
+                    Err(e) => problems.push(e),
                 }
-                Err(e) => {
-                    let line = crate::tf(
-                        "The drive could not be unmounted (%0). Close what uses it (e.g. a file manager window) and try again.",
-                        &[&e],
-                    );
-                    m.set_error(line.into());
-                }
+            }
+            m.set_can_unmount(OURS.with_borrow(|o| !o.is_empty()));
+            refresh_drives(app);
+            if !problems.is_empty() {
+                let line = crate::tf(
+                    "The drive could not be unmounted (%0). Close what uses it (e.g. a file manager window) and try again.",
+                    &[&problems.join("; ")],
+                );
+                m.set_error(line.into());
             }
         },
     );
+}
+
+/// A drive was unmounted: its games aren't there any more, and it isn't the one to start with.
+fn gone(app: &App, place: &Path) {
+    let m = app.global::<Migrate>();
+    let chosen = STATE.with_borrow(|s| s.drive.as_deref() == Some(place));
+    if chosen {
+        STATE.with_borrow_mut(|s| {
+            s.drive = None;
+            s.games.clear();
+            forget_preview(app, s);
+            show(app, s);
+        });
+        m.set_drive(SharedString::new());
+        m.set_listed(false);
+    }
+    if settings::path(settings::DRIVE).as_deref() == Some(place) {
+        let _ = settings::forget(settings::DRIVE);
+    }
 }
 
 /// The Settings screen chose where games go.
@@ -643,7 +663,7 @@ fn start(
                         );
                         m.set_no_space(line.into());
                     }
-                    Trouble::Other(e) => m.set_error(e.as_str().into()),
+                    Trouble::Other(e) => m.set_error(crate::t(e).into()),
                 }
             }
             done(app, result);

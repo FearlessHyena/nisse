@@ -247,7 +247,7 @@ component Activity inherits PageFrame {
 export component App inherits Window {
     in-out property <Page> page: Page.home;
     changed page => {
-        if (root.page == Page.restore) { Restore.opened(); }
+        if (root.page == Page.restore) { Restore.opened(); } else { Restore.left(); }
         if (root.page == Page.migrate) { Migrate.opened(); }
         if (root.page == Page.copies) { Copies.opened(); }
         if (root.page == Page.settings) { Prefs.opened(); }

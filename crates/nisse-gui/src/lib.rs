@@ -26,7 +26,8 @@ slint::include_modules!();
 struct Loaded {
     overview: Result<Overview, String>,
     runs: Result<Vec<RunItem>, String>,
-    helpers: Vec<HelperItem>,
+    /// Name, package, why, found.
+    helpers: Vec<(&'static str, &'static str, &'static str, bool)>,
     safety_copies: usize,
 }
 
@@ -65,17 +66,18 @@ fn load() -> Loaded {
             .map_err(|e| format!("{e:#}")),
         // an error shows up in the overview already
         safety_copies: nisse_core::copies::list(false).map_or(0, |c| c.len()),
+        // made into texts on the window's thread, in its language
         helpers: vec![
-            helper(
+            (
                 "umu-launcher",
                 "umu-launcher",
-                &crate::t(text::UMU),
+                text::UMU,
                 util::which("umu-run").is_some(),
             ),
-            helper(
-                &crate::t(text::FILE_TOOLS_NAME),
+            (
+                text::FILE_TOOLS_NAME,
                 "e2fsprogs",
-                &crate::t(text::FILE_TOOLS),
+                text::FILE_TOOLS,
                 util::which("chattr").is_some() && util::which("lsattr").is_some(),
             ),
         ],
@@ -217,14 +219,14 @@ fn show_games(app: &App, o: &Overview) {
 }
 
 thread_local! {
-    /// The window, for texts in its language. Only on its own thread; elsewhere texts stay English.
-    static WINDOW: RefCell<Option<slint::Weak<App>>> = const { RefCell::new(None) };
+    /// The windows, for texts in their language. Only on their own thread; elsewhere texts stay English.
+    static WINDOWS: RefCell<Vec<slint::Weak<App>>> = const { RefCell::new(Vec::new()) };
 }
 
 /// A text of the window in the chosen language (ui/words.slint, made from the Rust sources by
 /// tests/translations.rs). English where it isn't translated, and on other threads.
 pub(crate) fn t(english: &str) -> String {
-    let app = WINDOW.with_borrow(|w| w.as_ref().and_then(slint::Weak::upgrade));
+    let app = WINDOWS.with_borrow(|w| w.iter().find_map(slint::Weak::upgrade));
     match app {
         Some(app) => app.global::<Words>().invoke_text(english.into()).into(),
         None => english.to_string(),
@@ -233,11 +235,34 @@ pub(crate) fn t(english: &str) -> String {
 
 /// `t` for a text with values: "%0", "%1"… are replaced after it was translated.
 pub(crate) fn tf(template: &str, values: &[&dyn std::fmt::Display]) -> String {
-    let mut text = t(template);
-    for (i, v) in values.iter().enumerate().rev() {
-        text = text.replace(&format!("%{i}"), &v.to_string());
+    fill(&t(template), values)
+}
+
+/// "%0", "%1"… replaced in one pass, so that a value with "%1" in it stays as it is.
+fn fill(text: &str, values: &[&dyn std::fmt::Display]) -> String {
+    let mut out = String::new();
+    let mut rest = text;
+    while let Some(at) = rest.find('%') {
+        out.push_str(&rest[..at]);
+        let after = &rest[at + 1..];
+        let digits = after.bytes().take_while(u8::is_ascii_digit).count();
+        let value = after[..digits]
+            .parse::<usize>()
+            .ok()
+            .and_then(|i| values.get(i));
+        match value {
+            Some(v) => {
+                out.push_str(&v.to_string());
+                rest = &after[digits..];
+            }
+            None => {
+                out.push('%');
+                rest = after;
+            }
+        }
     }
-    text
+    out.push_str(rest);
+    out
 }
 
 fn show(app: &App, loaded: Loaded) -> Overview {
@@ -274,15 +299,13 @@ fn show(app: &App, loaded: Loaded) -> Overview {
     RUNS.set(runs);
     show_runs(app);
     data.set_runs_error(runs_error.into());
-    let missing = loaded.helpers.iter().filter(|h| h.tone != Tone::Good);
-    data.set_helpers_missing(missing.count() as i32);
-    let helpers = loaded.helpers.into_iter().map(|h| HelperItem {
-        name: crate::t(&h.name).into(),
-        why: crate::t(&h.why).into(),
-        status: crate::t(&h.status).into(),
-        ..h
+    let helpers = loaded.helpers.iter();
+    let helpers = helpers.map(|(name, package, why, found)| {
+        helper(&crate::t(name), package, &crate::t(why), *found)
     });
-    data.set_helpers(model(helpers.collect()));
+    let helpers: Vec<HelperItem> = helpers.collect();
+    data.set_helpers_missing(helpers.iter().filter(|h| h.tone != Tone::Good).count() as i32);
+    data.set_helpers(model(helpers));
     data.set_loading(false);
     show_games(app, &o);
     o
@@ -306,7 +329,10 @@ fn show_runs(app: &App) {
 /// The window, not loaded yet.
 pub fn create() -> Result<App, slint::PlatformError> {
     let app = App::new()?;
-    WINDOW.set(Some(app.as_weak()));
+    WINDOWS.with_borrow_mut(|w| {
+        w.retain(|w| w.upgrade().is_some());
+        w.push(app.as_weak());
+    });
     prefs::use_language();
     app.global::<Data>()
         .set_version(env!("CARGO_PKG_VERSION").into());
@@ -522,6 +548,12 @@ mod tests {
         ] {
             assert_eq!(kind(c).0, "fix", "{c}");
         }
+    }
+
+    #[test]
+    fn gaps_are_filled_once() {
+        let v: [&dyn std::fmt::Display; 2] = [&"a%1b", &"%0"];
+        assert_eq!(fill("%0 and %1, 100% %2 %x", &v), "a%1b and %0, 100% %2 %x");
     }
 
     #[test]

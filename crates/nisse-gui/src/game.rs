@@ -287,11 +287,20 @@ fn restore_saves(app: &App) {
     }
 }
 
+/// An error from away from the window, in the window's language where it is one of ours.
+fn shown(e: &str) -> String {
+    // "<NO_PROTON> (<why>)": the reason comes from the library, the rest is ours
+    match e.strip_prefix(text::NO_PROTON) {
+        Some(rest) => format!("{}{rest}", crate::t(text::NO_PROTON)),
+        None => crate::t(e),
+    }
+}
+
 fn no_proton(why: &Msg) -> String {
     match why {
         // talks about an option of the command line
-        Msg::ProtonUnknown => crate::t(text::NO_PROTON),
-        why => format!("{} ({why})", crate::t(text::NO_PROTON)),
+        Msg::ProtonUnknown => text::NO_PROTON.to_string(),
+        why => format!("{} ({why})", text::NO_PROTON),
     }
 }
 
@@ -402,7 +411,7 @@ fn start<T: Send + 'static>(
             let x = app.global::<Fix>();
             x.set_busy(false);
             if let Err(e) = &result {
-                x.set_error(e.as_str().into());
+                x.set_error(shown(e).into());
             }
             done(app, result);
         },

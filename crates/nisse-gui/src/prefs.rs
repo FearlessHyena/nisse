@@ -39,20 +39,20 @@ pub(crate) fn install_command(package: &str) -> Option<String> {
     arch_like.then(|| format!("sudo pacman -S {package}"))
 }
 
-fn database_line() -> String {
-    match manifest::which() {
-        None => "Not on this PC yet. Nisse downloads it the first time it needs it.".into(),
+fn database_line(which: Option<(PathBuf, std::time::Duration, bool)>) -> String {
+    match which {
+        None => crate::t("Not on this PC yet. Nisse downloads it the first time it needs it."),
         Some((place, age, own)) => {
             let days = age.as_secs() / 86_400;
             let age = match days {
-                0 => "updated today".to_string(),
-                1 => "1 day old".into(),
-                n => format!("{n} days old"),
+                0 => crate::t("updated today"),
+                1 => crate::t("1 day old"),
+                n => crate::tf("%0 days old", &[&n]),
             };
             let whose = if own {
-                "Nisse's copy; downloaded again when it is older than a week"
+                crate::t("Nisse's copy; downloaded again when it is older than a week")
             } else {
-                "Ludusavi's copy; Ludusavi keeps it up to date"
+                crate::t("Ludusavi's copy; Ludusavi keeps it up to date")
             };
             format!("{age} · {whose} · {}", util::tilde(&place))
         }
@@ -79,12 +79,19 @@ pub(crate) const THEMES: &[(&str, &str)] = &[
 /// Use the remembered theme.
 pub(crate) fn use_theme(app: &App) {
     let theme = settings::text(settings::THEME).unwrap_or_else(|| "night".into());
-    let light = match theme.as_str() {
-        "cottage" => true,
-        "system" => DESKTOP_LIGHT.get()().unwrap_or(false),
-        _ => false,
-    };
-    app.global::<Theme>().set_light(light);
+    match theme.as_str() {
+        // The desktop is asked away from the window: a slow answer must not freeze it.
+        "system" => {
+            let ask = DESKTOP_LIGHT.get();
+            job(app, ask, |app, light| {
+                let still = settings::text(settings::THEME).as_deref() == Some("system");
+                if still {
+                    app.global::<Theme>().set_light(light.unwrap_or(false));
+                }
+            });
+        }
+        theme => app.global::<Theme>().set_light(theme == "cottage"),
+    }
     let rows = THEMES.iter().map(|(code, name)| TargetChoice {
         place: (*name).into(),
         free: SharedString::new(),
@@ -152,11 +159,13 @@ pub(crate) fn load(app: &App) {
         app,
         || {
             // Ludusavi keeps its own copy up to date; Nisse updates only its own
-            let own = manifest::which().is_none_or(|(_, _, own)| own);
-            (migrate_targets(), database_line(), protons(), own)
+            let which = manifest::which();
+            let own = which.as_ref().is_none_or(|(_, _, own)| *own);
+            (migrate_targets(), which, protons(), own)
         },
-        |app, ((targets, chosen), database, protons, own)| {
+        |app, ((targets, chosen), which, protons, own)| {
             let p = app.global::<Prefs>();
+            let database = database_line(which);
             p.set_can_update(own);
             let now = settings::proton();
             let rows = protons.iter().map(|(name, dir)| TargetChoice {

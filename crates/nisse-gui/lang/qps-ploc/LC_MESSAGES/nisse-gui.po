@@ -797,8 +797,8 @@ msgstr "[Uñdöñé, éxçépt šömé fïléš]"
 msgid "Undo…"
 msgstr "[Uñdö…]"
 
-msgid "Unmount the drive Nisse mounted"
-msgstr "[Uñmöüñt thé drïvé Nïššé möüñtéd]"
+msgid "Unmount the drives Nisse mounted"
+msgstr "[Uñmöüñt thé drïvéš Nïššé möüñtéd]"
 
 msgid "Update now"
 msgstr "[Updåté ñöw]"

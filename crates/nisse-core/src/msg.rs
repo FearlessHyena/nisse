@@ -392,6 +392,7 @@ messages! {
     OldFilePutBack { error: String } => "{error}; the old file was put back";
 
     // history
+    RunLogChangeSkipped => "one change could not be noted in the run log (its path isn't text), so it can't be undone later; the others can";
     RunLogNotWritten => "the run log could not be written, so this run can't be undone later";
     ColumnRun => "Run";
     ColumnTime => "Time";

@@ -261,7 +261,11 @@ fn whole_flow() {
     assert!(!m.get_looked() && m.get_unmounted().row_count() == 0);
     assert!(m.get_can_unmount());
     untouched();
-    // unmounting: busy, then it works and the drive is no longer chosen
+    // a second drive: both are unmounted together
+    m.invoke_find_disks();
+    m.invoke_mount_disk(0);
+    assert!(settings().unwrap().contains("windows_drive"));
+    // unmounting: busy, then it works, and the drive is neither chosen nor remembered
     m.invoke_unmount_disk();
     assert!(m.get_error().contains("target is busy") && m.get_drive().ends_with("win"));
     nisse_gui::set_disks(
@@ -272,11 +276,13 @@ fn whole_flow() {
             Ok(())
         },
     );
+    assert!(m.get_can_unmount(), "still mounted");
     m.invoke_unmount_disk();
     assert!(m.get_drive().is_empty() && !m.get_listed() && !m.get_can_unmount());
-    assert_eq!(MOUNTED.lock().unwrap().len(), 3);
+    assert_eq!(MOUNTED.lock().unwrap().len(), 5, "both drives, twice");
+    assert!(!settings().unwrap().contains("win\""), "not remembered");
     m.invoke_unmount_disk();
-    assert_eq!(MOUNTED.lock().unwrap().len(), 3, "only once");
+    assert_eq!(MOUNTED.lock().unwrap().len(), 5, "only once");
 
     // the drive: what can be copied, what is hidden
     nisse_gui::set_folder_chooser(|_, _| Ok(CHOICE.get().cloned()));
@@ -397,6 +403,11 @@ fn whole_flow() {
     assert_eq!((r.get_preview().row_count(), r.get_preview_files()), (1, 1));
     assert!(here() == now && logs() == 1 && !r.get_done());
     assert!(r.get_notice().is_empty(), "{}", r.get_notice());
+    // leaving the screen ends the visit: "prepare" is as before
+    r.invoke_left();
+    assert!(!r.get_prepare());
+    m.invoke_restore_saves();
+    assert!(r.get_prepare() && r.get_previewed());
     // another way there: "prepare" is off again, and nothing is previewed
     app.global::<nisse_gui::Game>().invoke_open("3".into());
     app.global::<nisse_gui::Game>().invoke_restore_saves();

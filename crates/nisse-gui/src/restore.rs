@@ -161,9 +161,10 @@ fn select(app: &App) {
     r.set_choosing(true);
     let start = STATE.with_borrow(|s| s.backup.clone()).or_else(util::home);
     let choose = CHOOSER.get();
+    let title = crate::t(text::DIALOG);
     job(
         app,
-        move || choose(&crate::t(text::DIALOG), start.as_deref()),
+        move || choose(&title, start.as_deref()),
         |app, result| {
             let r = app.global::<Restore>();
             r.set_choosing(false);
@@ -445,7 +446,7 @@ fn start(
             shared.set_busy(false);
             shared.set_changing(false);
             if let Err(e) = &result {
-                r.set_error(e.as_str().into());
+                r.set_error(crate::t(e).into());
             }
             done(app, result);
         },
@@ -520,8 +521,9 @@ fn only_wanted(app: &App, s: &mut State) -> bool {
     wanted.preview
 }
 
-/// "Prepare games" is as the user had it.
+/// "Prepare games" is as the user had it, and no games are wanted any more.
 fn end_visit(app: &App, s: &mut State) {
+    s.wanted = None;
     if let Some(before) = s.prepare_before.take() {
         app.global::<Restore>().set_prepare(before);
     }
@@ -717,6 +719,12 @@ pub(crate) fn connect(app: &App) {
     });
     on!(on_select_backup, select);
     on!(on_opened, opened);
+    on!(on_left, |app: &App| {
+        // a visit for some games ends when the screen is left
+        if !busy(app) {
+            STATE.with_borrow_mut(|s| end_visit(app, s));
+        }
+    });
     on!(on_again, |app: &App| app
         .global::<Restore>()
         .set_done(false));

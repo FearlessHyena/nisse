@@ -234,10 +234,18 @@ fn whole_flow() {
     assert!(read(&root.join("home/.config/nisse/settings.json")).contains("qps-ploc"));
     p.invoke_select_language(9);
     assert_eq!(langs(), [false, false, true]);
+    // a text from Rust in the test language
     p.invoke_select_language(0);
-    assert!(langs()[0] && p.get_error().contains("next start"));
+    assert!(
+        langs()[0] && p.get_error().starts_with("[Thé šyštém"),
+        "{}",
+        p.get_error()
+    );
     p.invoke_select_language(1);
     assert_eq!(langs(), [false, true, false]);
+    p.invoke_select_language(0);
+    assert!(p.get_error().contains("next start"));
+    p.invoke_select_language(1);
 
     // a settings file that can't be written: says so
     let config = root.join("home/.config/nisse");

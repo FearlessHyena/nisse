@@ -43,6 +43,12 @@ pub fn set_path(key: &str, folder: &Path) -> Result<(), String> {
     set(&file, key, Value::from(folder.to_string_lossy()))
 }
 
+/// Remove a setting.
+pub fn forget(key: &str) -> Result<(), String> {
+    let file = file().ok_or("HOME is not set")?;
+    set(&file, key, Value::Null)
+}
+
 /// The chosen Proton, if it is still there.
 pub fn proton() -> Option<PathBuf> {
     path(PROTON).filter(|p| nisse_core::steam::tool_dir_ok(p))

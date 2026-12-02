@@ -133,7 +133,7 @@ export component MigratePage inherits PageFrame {
             if !Migrate.looked: HorizontalLayout {
                 alignment: start;
                 spacing: 12px;
-                if Migrate.can-unmount: Action { text: @tr("Unmount the drive Nisse mounted"); enabled: !Shared.busy && !Migrate.looking; clicked => { Migrate.unmount-disk(); } }
+                if Migrate.can-unmount: Action { text: @tr("Unmount the drives Nisse mounted"); enabled: !Shared.busy && !Migrate.looking; clicked => { Migrate.unmount-disk(); } }
                 Action { text: Migrate.looking ? @tr("Looking…") : @tr("Find Windows drives that aren't mounted"); enabled: !Shared.busy && !Migrate.looking; clicked => { Migrate.find-disks(); } }
             }
             if Migrate.looked && Migrate.unmounted.length == 0: Body { font-size: Theme.small; text: @tr("No other Windows drive found."); }
@@ -203,7 +203,7 @@ export component MigratePage inherits PageFrame {
     }
     if Migrate.done && Migrate.can-unmount: HorizontalLayout {
         alignment: start;
-        Action { text: @tr("Unmount the drive Nisse mounted"); enabled: !Shared.busy && !Migrate.looking; clicked => { Migrate.unmount-disk(); } }
+        Action { text: @tr("Unmount the drives Nisse mounted"); enabled: !Shared.busy && !Migrate.looking; clicked => { Migrate.unmount-disk(); } }
     }
     if Migrate.done: Body { text: @tr("Keep the Windows copy until each game has started once here."); }
     if Migrate.done: HorizontalLayout {

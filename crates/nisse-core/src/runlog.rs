@@ -218,13 +218,23 @@ pub(crate) fn current_id() -> Option<String> {
 
 /// Note a change that just happened. Never stops the run: if it can't be written, that is said once.
 pub(crate) fn record(change: Change) {
+    let noting = CURRENT.with_borrow(|c| c.as_ref().is_some_and(|c| !c.broken));
+    if !noting {
+        return;
+    }
+    // A path that isn't text can't be noted: that line is missing, the next ones aren't.
+    let line = match line(&change) {
+        Ok(line) => line,
+        Err(e) => {
+            ui::warn(Text::list(
+                Join::Causes,
+                vec![Msg::RunLogChangeSkipped.into(), (&e).into()],
+            ));
+            return;
+        }
+    };
     let result = CURRENT.with_borrow_mut(|c| {
         let Some(c) = c else { return Ok(()) };
-        if c.broken {
-            return Ok(());
-        }
-        // A path that isn't text can't be noted: that line is missing, the next ones aren't.
-        let line = line(&change)?;
         let result = (|| {
             if c.file.is_none() {
                 let (file, id) = create(&dir()?, c.command)?;
