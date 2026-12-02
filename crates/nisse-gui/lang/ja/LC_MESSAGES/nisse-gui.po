@@ -511,6 +511,9 @@ msgstr "次：セーブ"
 msgid "Nisse copies the Windows folder, checks every file and swaps it in. The old one is kept."
 msgstr "NisseがWindowsフォルダーをコピーし、全ファイルを確認して入れ替えます。古いものは保管されます。"
 
+msgid "Nisse couldn't set this game up on Linux. Start it once in Steam, then preview again."
+msgstr "NisseはこのゲームをLinuxで準備できませんでした。Steamで一度起動してから、もう一度プレビューしてください。"
+
 msgid "Nisse hasn't changed anything for this game yet."
 msgstr "このゲームはまだ何も変更していません。"
 
@@ -924,6 +927,9 @@ msgstr "このドライブではWindows形式のファイル名を使えませ�
 msgid "This drive is writable. Nisse only reads it, but read-only is safer."
 msgstr "このドライブは書き込み可能です。Nisseは読むだけですが、読み取り専用のほうが安全です。"
 
+msgid "This game isn't set up on Linux yet, and no Proton is installed to set it up with. Install one in Steam (Library > Tools), then preview again."
+msgstr "このゲームはまだLinuxで準備されておらず、準備に使えるProtonもインストールされていません。Steam（ライブラリ > ツール）でインストールしてから、もう一度プレビューしてください。"
+
 msgid "This game isn't set up on Linux yet. Install umu-launcher (see Settings) so Nisse can set it up, or start the game once in Steam."
 msgstr "このゲームはまだLinuxで準備されていません。umu-launcherをインストールする（設定を参照）か、Steamで一度ゲームを起動してください。"
 
@@ -1091,6 +1097,9 @@ msgstr "まだLinux非対応"
 
 msgid "nothing to restore"
 msgstr "復元するものはありません"
+
+msgid "picked by Nisse"
+msgstr "Nisseが選択"
 
 msgid "prepared first"
 msgstr "先に準備"

@@ -510,6 +510,9 @@ msgstr "[Néxt: théïr šåvéš]"
 msgid "Nisse copies the Windows folder, checks every file and swaps it in. The old one is kept."
 msgstr "[Nïššé çöpïéš thé Wïñdöwš földér, çhéçkš évéry fïlé åñd šwåpš ït ïñ. Thé öld öñé ïš képt.]"
 
+msgid "Nisse couldn't set this game up on Linux. Start it once in Steam, then preview again."
+msgstr "[Nïššé çöüldñ't šét thïš gåmé üp öñ Lïñüx. Štårt ït öñçé ïñ Štéåm, théñ prévïéw ågåïñ.]"
+
 msgid "Nisse hasn't changed anything for this game yet."
 msgstr "[Nïššé håšñ't çhåñgéd åñythïñg för thïš gåmé yét.]"
 
@@ -925,6 +928,9 @@ msgstr "[Thïš drïvé çåñ't üšé Wïñdöwš-štylé fïlé ñåméš. M�
 msgid "This drive is writable. Nisse only reads it, but read-only is safer."
 msgstr "[Thïš drïvé ïš wrïtåblé. Nïššé öñly réådš ït, büt réåd-öñly ïš šåfér.]"
 
+msgid "This game isn't set up on Linux yet, and no Proton is installed to set it up with. Install one in Steam (Library > Tools), then preview again."
+msgstr "[Thïš gåmé ïšñ't šét üp öñ Lïñüx yét, åñd ñö Prötöñ ïš ïñštålléd tö šét ït üp wïth. Iñštåll öñé ïñ Štéåm (Lïbråry > Töölš), théñ prévïéw ågåïñ.]"
+
 msgid "This game isn't set up on Linux yet. Install umu-launcher (see Settings) so Nisse can set it up, or start the game once in Steam."
 msgstr "[Thïš gåmé ïšñ't šét üp öñ Lïñüx yét. Iñštåll ümü-låüñçhér (šéé Šéttïñgš) šö Nïššé çåñ šét ït üp, ör štårt thé gåmé öñçé ïñ Štéåm.]"
 
@@ -1092,6 +1098,9 @@ msgstr "[ñöt öñ Lïñüx yét]"
 
 msgid "nothing to restore"
 msgstr "[ñöthïñg tö réštöré]"
+
+msgid "picked by Nisse"
+msgstr "[pïçkéd by Nïššé]"
 
 msgid "prepared first"
 msgstr "[prépåréd fïršt]"

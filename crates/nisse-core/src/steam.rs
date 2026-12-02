@@ -223,6 +223,12 @@ impl Steam {
         None
     }
 
+    /// The Proton to use when neither the game nor Steam's settings name one Nisse can read: the newest
+    /// stable Valve Proton ("Proton 10.0"), else Proton Experimental, else the first one installed.
+    pub fn likely_default(&self) -> Option<(String, PathBuf)> {
+        likely_default(self.protons())
+    }
+
     /// Every Proton that is installed: Valve's own (installed like games) and custom ones, by name.
     pub fn protons(&self) -> Vec<(String, PathBuf)> {
         let mut out: Vec<(String, PathBuf)> = Vec::new();
@@ -337,6 +343,28 @@ fn sorted_dirs(base: &Path) -> Vec<PathBuf> {
     dirs
 }
 
+/// See [`Steam::likely_default`].
+fn likely_default(all: Vec<(String, PathBuf)>) -> Option<(String, PathBuf)> {
+    // "Proton 9.0", "Proton 10.0": numbers compared as numbers; betas and hotfixes don't count
+    let stable = |name: &str| {
+        let v = name.strip_prefix("Proton ")?;
+        let (major, minor) = v.split_once('.')?;
+        Some((major.parse::<u32>().ok()?, minor.parse::<u32>().ok()?))
+    };
+    let newest = all
+        .iter()
+        .filter_map(|(n, d)| stable(n).map(|v| (v, n, d)))
+        .max_by_key(|(v, _, _)| *v)
+        .map(|(_, n, d)| (n.clone(), d.clone()));
+    newest
+        .or_else(|| {
+            all.iter()
+                .find(|(n, _)| n == "Proton - Experimental")
+                .cloned()
+        })
+        .or_else(|| all.into_iter().next())
+}
+
 pub fn tool_dir_ok(d: &Path) -> bool {
     util::is_executable(&d.join("proton"))
 }
@@ -446,6 +474,33 @@ pub fn vdf_parse(txt: &str) -> Vdf {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn likely_default_proton() {
+        let p = |names: &[&str]| -> Vec<(String, PathBuf)> {
+            names
+                .iter()
+                .map(|n| (n.to_string(), PathBuf::from(format!("/t/{n}"))))
+                .collect()
+        };
+        let name = |names: &[&str]| super::likely_default(p(names)).map(|(n, _)| n);
+        assert_eq!(
+            name(&[
+                "Proton 9.0 (Beta)",
+                "Proton 9.0",
+                "Proton 10.0",
+                "Proton - Experimental"
+            ]),
+            Some("Proton 10.0".into()),
+            "the newest stable, numbers as numbers"
+        );
+        assert_eq!(
+            name(&["GE-Proton10-1", "Proton - Experimental", "Proton Hotfix"]),
+            Some("Proton - Experimental".into())
+        );
+        assert_eq!(name(&["GE-Proton10-1"]), Some("GE-Proton10-1".into()));
+        assert_eq!(name(&[]), None);
+    }
+
     use super::*;
     use std::os::unix::fs::PermissionsExt;
 

@@ -105,12 +105,20 @@ fn whole_flow() {
     // (Protons installed system-wide on this PC are listed, too.)
     let ge = || protons().iter().position(|p| p.0 == "GE-Proton10-1");
     assert!(!protons()[ge().unwrap()].1);
+    // Steam's default can't be read here: the game page shows the one Nisse picks
+    let picked = nisse_core::steam::Steam::locate()
+        .unwrap()
+        .likely_default()
+        .unwrap()
+        .1;
     let g = app.global::<Game>();
     g.invoke_open("1".into());
     assert!(
-        g.get_technical()
-            .iter()
-            .any(|r| r.value == "Steam's default")
+        g.get_technical().iter().any(|r| r
+            .value
+            .contains(&*picked.file_name().unwrap().to_string_lossy())),
+        "{:?}",
+        g.get_technical().iter().collect::<Vec<_>>()
     );
     p.invoke_select_proton(ge().unwrap() as i32);
     assert!(protons()[ge().unwrap()].1 && !protons()[0].1);

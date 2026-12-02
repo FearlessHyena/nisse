@@ -355,11 +355,10 @@ fn whole_flow() {
     x.invoke_run_now();
     same("Proton changed");
     x.invoke_close();
-    // none is chosen
+    // none is chosen in Steam (or none Nisse can read): Nisse picks an installed one
     m.proton("");
     x.invoke_ask(FixKind::Fresh);
-    assert!(!x.get_can_run() && x.get_error().contains("No Proton chosen"));
-    x.invoke_run_now();
+    assert!(x.get_can_run(), "{}", x.get_error());
     x.invoke_close();
     m.proton("GE-A");
     // Steam and games

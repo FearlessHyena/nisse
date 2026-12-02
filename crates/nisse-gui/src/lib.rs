@@ -251,6 +251,19 @@ pub(crate) fn t(english: &str) -> String {
     }
 }
 
+/// The Proton to prepare a game with when the game has none of its own in Steam: the one chosen in
+/// Settings; else none, if Steam's default can be read (the library uses it); else the newest stable
+/// Proton that is installed (Steam keeps its default where Nisse can't read it).
+pub(crate) fn proton_choice() -> Option<std::path::PathBuf> {
+    settings::proton().or_else(|| {
+        let steam = nisse_core::steam::Steam::locate().ok()?;
+        if steam.proton_for(0, None).is_ok() {
+            return None;
+        }
+        steam.likely_default().map(|(_, dir)| dir)
+    })
+}
+
 /// A count in a whole sentence, singular or plural: plural(2, "%0 game copied", "%0 games copied").
 pub(crate) fn plural(n: impl Into<u64>, one: &str, many: &str) -> String {
     let n = n.into();

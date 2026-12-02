@@ -73,6 +73,9 @@ mod text {
         "Something went wrong. Nothing was deleted; Activity shows what was done.";
     pub const CHANGED: &str = "The selection changed. Run the preview again.";
     pub const NOT_SET_UP: &str = "This game isn't set up on Linux yet. Tick \"Prepare games you haven't started yet\" and Nisse sets it up for you.";
+    pub const NO_PROTON: &str = "This game isn't set up on Linux yet, and no Proton is installed to set it up with. Install one in Steam (Library > Tools), then preview again.";
+    pub const NOT_SET_UP_FAILED: &str =
+        "Nisse couldn't set this game up on Linux. Start it once in Steam, then preview again.";
     pub const NOT_SET_UP_NO_UMU: &str = "This game isn't set up on Linux yet. Install umu-launcher (see Settings) so Nisse can set it up, or start the game once in Steam.";
 }
 
@@ -83,7 +86,7 @@ fn plan(app: &App, s: &State, only: Vec<String>) -> Option<Plan> {
         only,
         saves_only: r.get_saves_only(),
         prepare: r.get_prepare(),
-        proton: settings::proton(),
+        proton: crate::proton_choice(),
     })
 }
 
@@ -209,6 +212,11 @@ fn options(p: &Plan, apply: bool) -> restore::Options {
     }
 }
 
+/// Steam's own default Proton can be read (so the library finds a Proton without Nisse's pick).
+fn steam_default_known() -> bool {
+    nisse_core::steam::Steam::locate().is_ok_and(|s| s.proton_for(0, None).is_ok())
+}
+
 fn selectable(g: &GameReport) -> bool {
     !matches!(
         g.state,
@@ -276,7 +284,8 @@ fn forget_preview(app: &App, s: &mut State) {
     r.set_hint(SharedString::new());
 }
 
-fn item(g: &GameReport, done: bool) -> PreviewItem {
+/// One game of a preview or a result. `prepare`: games without a Windows folder were to get one.
+fn item(g: &GameReport, done: bool, prepare: bool) -> PreviewItem {
     let mut lines = Vec::new();
     let files = |n: usize| crate::plural(n as u64, "%0 file", "%0 files");
     if g.state == GameState::Prepare {
@@ -315,18 +324,23 @@ fn item(g: &GameReport, done: bool) -> PreviewItem {
         lines.push(format!("✗ {} failed", files(g.failed)));
     }
     let mut notes: Vec<String> = g.todo.iter().map(|t| t.to_string()).collect();
-    // The library's hint is for the command line ("--create-prefix"); here the tick box does that.
+    // The library's hints are for the command line ("--create-prefix", "--proton DIR"); here the tick
+    // box and Settings do that.
     if g.state == GameState::NoPrefix {
-        let cli = Msg::TodoStartOnce {
-            game: g.name.clone(),
-        }
-        .to_string();
-        notes.retain(|n| *n != cli);
-        notes.push(if util::which("umu-run").is_some() {
-            crate::t(text::NOT_SET_UP)
+        let game = g.name.clone();
+        let start_once = Msg::TodoStartOnce { game: game.clone() }.to_string();
+        let not_created = Msg::TodoPrefixNotCreated { game }.to_string();
+        notes.retain(|n| *n != start_once && !n.starts_with(&not_created));
+        let umu = util::which("umu-run").is_some();
+        notes.push(crate::t(if !umu {
+            text::NOT_SET_UP_NO_UMU
+        } else if !prepare {
+            text::NOT_SET_UP
+        } else if crate::proton_choice().is_none() && !steam_default_known() {
+            text::NO_PROTON
         } else {
-            crate::t(text::NOT_SET_UP_NO_UMU)
-        });
+            text::NOT_SET_UP_FAILED
+        }));
     }
     if g.newer_here > 0 && !done {
         notes.insert(0, crate::t(text::NEWER_WARNING));
@@ -658,7 +672,9 @@ fn preview(app: &App) {
                 return;
             }
             let r = app.global::<Restore>();
-            r.set_preview(model(report.games.iter().map(|g| item(g, false)).collect()));
+            let prepare = r.get_prepare();
+            let items = report.games.iter().map(|g| item(g, false, prepare));
+            r.set_preview(model(items.collect()));
             let files: usize = report.games.iter().map(|g| g.copied).sum();
             r.set_preview_files(files as i32);
             r.set_previewed(true);
@@ -697,7 +713,9 @@ fn apply(app: &App) {
         if let Ok(report) = result {
             let sum =
                 |f: fn(&GameReport) -> usize| report.games.iter().map(f).sum::<usize>() as i32;
-            r.set_result(model(report.games.iter().map(|g| item(g, true)).collect()));
+            let prepare = r.get_prepare();
+            let items = report.games.iter().map(|g| item(g, true, prepare));
+            r.set_result(model(items.collect()));
             r.set_result_copied(sum(|g| g.copied));
             r.set_result_kept(sum(|g| g.replaced));
             r.set_result_failed(sum(|g| g.failed));
