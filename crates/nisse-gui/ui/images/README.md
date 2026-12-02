@@ -5,6 +5,8 @@ unchanged except: an xmlns was added, the page's CSS attributes (style, class, a
 each picture's outer element, and the nisse in the logo has no eyes (like everywhere else).
 icons/app.svg is the logo on a square canvas, the app's icon. motion/keyframes-from-design.css has the
 design's CSS animations, the reference for rebuilding them in Slint (ui/art.slint).
+icons/ui-*.svg (refresh, eject, folder, drive) are not from the design: simple line icons for buttons,
+in the style of the menu icons.
 
 | File | Size (viewBox) | From |
 |---|---|---|

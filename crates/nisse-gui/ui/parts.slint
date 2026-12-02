@@ -241,6 +241,8 @@ export enum ActionKind { secondary, primary, go }
 
 export component Action inherits Rectangle {
     in property <string> text;
+    // a small line picture before the text (drawn in currentColor)
+    in property <image> icon;
     in property <ActionKind> kind: ActionKind.secondary;
     in property <bool> enabled: true;
     callback clicked;
@@ -248,7 +250,7 @@ export component Action inherits Rectangle {
     border-radius: 22px;
     border-width: focus.has-focus ? 2px : kind == ActionKind.secondary ? 1px : 0px;
     border-color: focus.has-focus ? Theme.text : enabled ? Theme.border-strong : Theme.border;
-    background: !enabled ? Theme.disabled : kind == ActionKind.go ? (area.has-hover ? Theme.good-hover : Theme.good) : kind == ActionKind.primary ? (area.has-hover ? Theme.accent-hover : Theme.accent) : area.has-hover ? Theme.surface : transparent;
+    background: !enabled ? Theme.disabled : kind == ActionKind.go ? (area.has-hover ? Theme.good-hover : Theme.good) : kind == ActionKind.primary ? (area.has-hover ? Theme.accent-hover : Theme.accent) : area.has-hover ? Theme.button-hover : Theme.button;
     animate background { duration: Shared.reduce-motion ? 0ms : 150ms; }
     accessible-role: button;
     accessible-label: text;
@@ -262,12 +264,18 @@ export component Action inherits Rectangle {
         }
     }
     area := TouchArea { enabled: root.enabled; clicked => { root.clicked(); } }
+    property <color> ink: !root.enabled ? Theme.on-disabled : root.kind == ActionKind.go ? Theme.on-good : root.kind == ActionKind.primary ? Theme.on-accent : Theme.text;
     HorizontalLayout {
-        padding-left: 22px;
+        padding-left: root.icon.width > 0 ? 18px : 22px;
         padding-right: 22px;
+        spacing: 8px;
+        if root.icon.width > 0: VerticalLayout {
+            alignment: center;
+            Image { source: root.icon; width: 18px; height: 18px; colorize: root.ink; accessible-role: none; }
+        }
         Text {
             text: root.text;
-            color: !root.enabled ? Theme.on-disabled : root.kind == ActionKind.go ? Theme.on-good : root.kind == ActionKind.primary ? Theme.on-accent : Theme.text;
+            color: root.ink;
             font-size: Theme.body;
             font-weight: 700;
             vertical-alignment: center;
