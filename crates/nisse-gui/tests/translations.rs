@@ -193,14 +193,140 @@ fn test_language_is_up_to_date() {
 /// must not start like a real one.
 #[test]
 fn no_real_language_is_taken_for_the_test_language() {
-    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("lang");
-    for e in fs::read_dir(dir).unwrap().flatten() {
-        let name = e.file_name().to_string_lossy().into_owned();
+    for name in languages() {
         let first = name.split(['-', '_', '@']).next().unwrap();
+        assert!(first != "en", "{name}: English systems would get it");
+    }
+    assert!(languages().contains(&"qps-ploc".to_string()));
+}
+
+/// The real languages (all but the test language).
+fn languages() -> Vec<String> {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("lang");
+    let mut out: Vec<String> = fs::read_dir(dir)
+        .unwrap()
+        .flatten()
+        .map(|e| e.file_name().to_string_lossy().into_owned())
+        .collect();
+    out.sort();
+    out
+}
+
+/// One entry of a .po file: msgid, msgid_plural and the translations.
+#[derive(Debug, Default)]
+struct Entry {
+    one: String,
+    many: Option<String>,
+    said: Vec<String>,
+}
+
+/// Our own .po files: the header, then the entries (no comments or line breaks inside entries).
+fn read_po(text: &str) -> (String, Vec<Entry>) {
+    let quoted = |l: &str| {
+        l.split_once(' ')
+            .map(|x| x.1.trim().trim_matches('"').to_string())
+    };
+    let mut blocks = text.split("\n\n");
+    let header = blocks.next().unwrap_or_default().to_string();
+    let mut out = Vec::new();
+    for b in blocks {
+        let mut e = Entry::default();
+        for l in b.lines() {
+            if l.starts_with("msgid_plural ") {
+                e.many = quoted(l);
+            } else if l.starts_with("msgid ") {
+                e.one = quoted(l).unwrap_or_default();
+            } else if l.starts_with("msgstr") {
+                e.said.push(quoted(l).unwrap_or_default());
+            }
+        }
+        out.push(e);
+    }
+    (header, out)
+}
+
+/// A language's file with the texts as they are now; translations made before are kept, new texts get
+/// an empty one (shown in English) until someone translates them.
+fn synced(file: &str, texts: &Texts) -> String {
+    let (header, old) = read_po(file);
+    let plurals = header
+        .split("nplurals=")
+        .nth(1)
+        .and_then(|r| r.split(';').next())
+        .and_then(|n| n.trim().parse().ok())
+        .unwrap_or(2usize);
+    let mut out = header;
+    out.push('\n');
+    for (one, many) in texts {
+        let said = old.iter().find(|e| e.one == *one).map(|e| e.said.clone());
+        let said = said.unwrap_or_default();
+        out.push_str(&format!("\nmsgid \"{one}\"\n"));
+        match many {
+            None => {
+                let t = said.first().cloned().unwrap_or_default();
+                out.push_str(&format!("msgstr \"{t}\"\n"));
+            }
+            Some(many) => {
+                out.push_str(&format!("msgid_plural \"{many}\"\n"));
+                for i in 0..plurals {
+                    let t = said.get(i).cloned().unwrap_or_default();
+                    out.push_str(&format!("msgstr[{i}] \"{t}\"\n"));
+                }
+            }
+        }
+    }
+    out
+}
+
+#[test]
+fn languages_are_in_sync() {
+    let texts = texts();
+    for lang in languages().iter().filter(|l| !l.starts_with("qps")) {
+        let file = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("lang")
+            .join(lang)
+            .join("LC_MESSAGES/nisse-gui.po");
+        let have = fs::read_to_string(&file).unwrap();
+        let want = synced(&have, &texts);
+        if std::env::var_os("NISSE_WRITE_PO").is_some() {
+            fs::write(&file, &want).unwrap();
+        }
         assert!(
-            first == "qps",
-            "{name}: only test languages are bundled so far"
+            have == want,
+            "{lang}: texts changed: run NISSE_WRITE_PO=1 cargo test -p nisse-gui --test translations"
         );
+    }
+}
+
+/// A translation that loses or adds {0}, {n} or %0 would show the wrong thing.
+#[test]
+fn translations_keep_placeholders() {
+    let gaps = Regex::new(r"\{\w+\}|%\d").unwrap();
+    let of = |t: &str| {
+        let mut v: Vec<String> = gaps.find_iter(t).map(|m| m.as_str().to_string()).collect();
+        v.sort();
+        v
+    };
+    for lang in languages() {
+        let file = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("lang")
+            .join(&lang)
+            .join("LC_MESSAGES/nisse-gui.po");
+        let (_, entries) = read_po(&fs::read_to_string(file).unwrap());
+        for e in entries {
+            for (i, t) in e.said.iter().enumerate().filter(|(_, t)| !t.is_empty()) {
+                // a plural form has the gaps of the plural text, the others those of the singular one
+                let source = match (&e.many, i) {
+                    (Some(many), i) if i > 0 => many,
+                    _ => &e.one,
+                };
+                let source_gaps = of(source);
+                let mine = of(t);
+                // a language with one form may use {n} where English says "1"
+                let ok = mine == source_gaps || e.many.as_ref().is_some_and(|m| mine == of(m));
+                assert!(ok, "{lang}: \"{t}\" has other gaps than \"{source}\"");
+            }
+        }
     }
 }
 

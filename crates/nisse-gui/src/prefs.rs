@@ -149,6 +149,8 @@ fn database_line(which: Option<(PathBuf, std::time::Duration, bool)>) -> String 
 pub(crate) const LANGUAGES: &[(&str, &str)] = &[
     ("", "System language"),
     ("en", "English"),
+    // machine-made, not checked by a native speaker yet
+    ("ja", "日本語 (Japanese)"),
     ("qps-ploc", "Test language (accented English)"),
 ];
 

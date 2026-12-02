@@ -149,7 +149,7 @@ export component SettingsPage inherits PageFrame {
         line: @tr("More languages to come.");
         // the test language is for checking how translations fit
         for l[i] in Prefs.languages: Choice {
-            visible: i < 2 || Shared.technical;
+            visible: i < 3 || Shared.technical;
             height: self.visible ? self.preferred-height : 0px;
             text: l.place;
             chosen: l.chosen;

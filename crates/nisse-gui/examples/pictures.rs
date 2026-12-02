@@ -118,8 +118,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
     }
     // what a translation changes (the test language), then back
-    if std::env::var_os("TEST_LANGUAGE").is_some() {
-        slint::select_bundled_translation("qps-ploc")?;
+    // TEST_LANGUAGE=1 for the test language, or a language's code such as ja
+    if let Some(lang) = std::env::var_os("TEST_LANGUAGE") {
+        let lang = lang.to_string_lossy();
+        let lang = if lang == "1" {
+            "qps-ploc"
+        } else {
+            lang.as_ref()
+        };
+        slint::select_bundled_translation(lang)?;
         nisse_gui::load_now(&app); // texts from Rust are translated when they are shown
         app.set_page(Page::Library);
         draw("library-test-language")?;

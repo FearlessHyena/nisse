@@ -227,13 +227,21 @@ fn whole_flow() {
         let l = p.get_languages();
         l.iter().map(|l| l.chosen).collect::<Vec<_>>()
     };
-    assert_eq!(langs(), [true, false, false]);
+    assert_eq!(langs(), [true, false, false, false]);
+    // Japanese: a text from Rust in it
     p.invoke_select_language(2);
-    assert_eq!(langs(), [false, false, true]);
+    p.invoke_select_language(0);
+    assert!(
+        p.get_error().starts_with("次回の起動から"),
+        "{}",
+        p.get_error()
+    );
+    p.invoke_select_language(3);
+    assert_eq!(langs(), [false, false, false, true]);
     assert!(p.get_error().is_empty(), "{}", p.get_error());
     assert!(read(&root.join("home/.config/nisse/settings.json")).contains("qps-ploc"));
     p.invoke_select_language(9);
-    assert_eq!(langs(), [false, false, true]);
+    assert_eq!(langs(), [false, false, false, true]);
     // a text from Rust in the test language
     p.invoke_select_language(0);
     assert!(
@@ -242,7 +250,7 @@ fn whole_flow() {
         p.get_error()
     );
     p.invoke_select_language(1);
-    assert_eq!(langs(), [false, true, false]);
+    assert_eq!(langs(), [false, true, false, false]);
     p.invoke_select_language(0);
     assert!(p.get_error().contains("next start"));
     p.invoke_select_language(1);

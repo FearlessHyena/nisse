@@ -1,0 +1,1104 @@
+# Japanese for Nisse. Machine-made by Claude, not checked by a native speaker yet.
+# Kept in sync with the texts by tests/translations.rs; an empty msgstr shows the English text.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ja\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "%0 (ProtonDB: %1, %2 reports)"
+msgstr "%0（ProtonDB：%1、レポート%2件）"
+
+msgid "%0 copies are in the Trash now."
+msgstr "%0個のコピーをゴミ箱に移しました。"
+
+msgid "%0 could not be opened: %1"
+msgstr "%0を開けませんでした：%1"
+
+msgid "%0 days old"
+msgstr "%0日前"
+
+msgid "%0 files: %1"
+msgstr "%0ファイル：%1"
+
+msgid "%0 games looked up."
+msgstr "%0本のゲームを調べました。"
+
+msgid "%0 safety copies"
+msgstr "セーフティコピー%0個"
+
+msgid "1 copy is in the Trash now."
+msgstr "1個のコピーをゴミ箱に移しました。"
+
+msgid "1 day old"
+msgstr "1日前"
+
+msgid "1 file: %0"
+msgstr "1ファイル：%0"
+
+msgid "1 safety copy"
+msgstr "セーフティコピー1個"
+
+msgid "= same as backup"
+msgstr "= バックアップと同じ"
+
+msgid "A game is running. Quit it, then try again."
+msgstr "ゲームが起動中です。終了してから再試行してください。"
+
+msgid "A new, empty Windows folder is made. The current one is kept."
+msgstr "新しい空のWindowsフォルダーを作ります。今のフォルダーは保管されます。"
+
+msgid "About"
+msgstr "情報"
+
+msgid "Activity"
+msgstr "アクティビティ"
+
+msgid "All"
+msgstr "すべて"
+
+msgid "All {0}"
+msgstr "すべて {0}"
+
+msgid "Anti-cheat (%0): %1"
+msgstr "アンチチート（%0）：%1"
+
+msgid "Anti-cheat list: %0 days old."
+msgstr "アンチチートリスト：%0日前。"
+
+msgid "Anti-cheat list: not downloaded yet."
+msgstr "アンチチートリスト：未ダウンロード。"
+
+msgid "Anti-cheat list: updated today."
+msgstr "アンチチートリスト：今日更新。"
+
+msgid "Back to library"
+msgstr "ライブラリに戻る"
+
+msgid "Cancel"
+msgstr "キャンセル"
+
+msgid "Check again"
+msgstr "再確認"
+
+msgid "Checking sizes and free space…"
+msgstr "サイズと空き容量を確認中…"
+
+msgid "Checking what can be undone…"
+msgstr "元に戻せる内容を確認中…"
+
+msgid "Checking…"
+msgstr "確認中…"
+
+msgid "Choose a mounted drive, or a folder"
+msgstr "マウント済みのドライブかフォルダーを選択"
+
+msgid "Choose where to copy to, and tick the games."
+msgstr "コピー先を選び、ゲームにチェックを入れてください。"
+
+msgid "Clean up…"
+msgstr "片付ける…"
+
+msgid "Close"
+msgstr "閉じる"
+
+msgid "Close Steam and go on"
+msgstr "Steamを閉じて続行"
+
+msgid "Close Steam and migrate"
+msgstr "Steamを閉じて移行"
+
+msgid "Close Steam and restore"
+msgstr "Steamを閉じて復元"
+
+msgid "Close Steam and undo"
+msgstr "Steamを閉じて元に戻す"
+
+msgid "Closing Steam…"
+msgstr "Steamを閉じています…"
+
+msgid "Comparing every byte"
+msgstr "全バイトを比較中"
+
+msgid "Compatibility data: ProtonDB, AreWeAntiCheatYet"
+msgstr "互換性データ：ProtonDB、AreWeAntiCheatYet"
+
+msgid "Copied and checked"
+msgstr "コピー・確認済み"
+
+msgid "Copy installed games from Windows to Linux - no re-download"
+msgstr "インストール済みのゲームをWindowsからLinuxへコピー（再ダウンロード不要）"
+
+msgid "Copy to"
+msgstr "コピー先"
+
+msgid "Copying"
+msgstr "コピー中"
+
+msgid "Couldn't close Steam (%0). Quit it yourself, then press Try again."
+msgstr "Steamを閉じられませんでした（%0）。手動で終了してから「再試行」を押してください。"
+
+msgid "Couldn't download the anti-cheat list (offline?). The old one stays."
+msgstr "アンチチートリストをダウンロードできませんでした（オフライン？）。古いリストを使います。"
+
+msgid "Couldn't list drives (%0). Mount the drive in your file manager."
+msgstr "ドライブを一覧できませんでした（%0）。ファイルマネージャーでマウントしてください。"
+
+msgid "Couldn't mount (%0)."
+msgstr "マウントできませんでした（%0）。"
+
+msgid "Couldn't open Steam (%0). In Steam: Properties > Installed Files > Verify integrity."
+msgstr "Steamを開けませんでした（%0）。Steamで：プロパティ > インストール済みファイル > 整合性を確認。"
+
+msgid "Couldn't remember this for next time: %0"
+msgstr "次回のために記憶できませんでした：%0"
+
+msgid "Couldn't unmount (%0). Close what uses the drive, then try again."
+msgstr "アンマウントできませんでした（%0）。ドライブを使っているものを閉じてから再試行してください。"
+
+msgid "Created with woofs by {0}"
+msgstr "{0} がワンワンと作りました"
+
+msgid "Defaults"
+msgstr "デフォルト"
+
+msgid "Doesn't run"
+msgstr "動作しない"
+
+msgid "Don't start the game yet: Windows-style file names are missing. Undo in the history puts the old folder back."
+msgstr "まだゲームを起動しないでください：Windows式のファイル名がありません。履歴の「元に戻す」で古いフォルダーに戻せます。"
+
+msgid "Done"
+msgstr "完了"
+
+msgid "Done, but something is missing"
+msgstr "完了しましたが、一部足りません"
+
+msgid "Downloading…"
+msgstr "ダウンロード中…"
+
+msgid "Each game has its own Windows folder, where its saves live."
+msgstr "ゲームごとに専用のWindowsフォルダーがあり、セーブはそこにあります。"
+
+msgid "Everything Nisse has changed, newest first"
+msgstr "Nisseが変更したすべて（新しい順）"
+
+msgid "Failed or unfinished attempt"
+msgstr "失敗または未完了の作業"
+
+msgid "File-name tools (e2fsprogs)"
+msgstr "ファイル名ツール（e2fsprogs）"
+
+msgid "Files restored"
+msgstr "復元したファイル"
+
+msgid "Find Windows drives that aren't mounted"
+msgstr "マウントされていないWindowsドライブを探す"
+
+msgid "Finished games are ready. Migrate again for the rest."
+msgstr "完了したゲームは使えます。残りはもう一度移行してください。"
+
+msgid "Fixes"
+msgstr "修正"
+
+msgid "Folder of the backup, e.g. ~/ludusavi-backup"
+msgstr "バックアップのフォルダー（例：~/ludusavi-backup）"
+
+msgid "For Windows-style file names"
+msgstr "Windows式のファイル名に必要"
+
+msgid "For preparing games. A game's own choice in Steam comes first."
+msgstr "ゲームの準備に使います。Steamでのゲームごとの設定が優先されます。"
+
+msgid "Found"
+msgstr "あり"
+
+msgid "From ProtonDB and AreWeAntiCheatYet. Each game you look up sends its Steam number to ProtonDB."
+msgstr "ProtonDBとAreWeAntiCheatYetから。調べたゲームのSteam番号がProtonDBに送られます。"
+
+msgid "From your Ludusavi backup, with a preview first. Their Windows folders are prepared with umu-launcher."
+msgstr "Ludusaviのバックアップから、まずプレビューします。Windowsフォルダーはumu-launcherで準備します。"
+
+msgid "Game not started since"
+msgstr "その後ゲームは未起動"
+
+msgid "Game save database"
+msgstr "ゲームのセーブデータベース"
+
+msgid "Game was started since"
+msgstr "その後ゲームを起動済み"
+
+msgid "Games"
+msgstr "ゲーム"
+
+msgid "Games migrated"
+msgstr "移行したゲーム"
+
+msgid "Games with \"Linux save is newer\" start unticked."
+msgstr "「Linuxのセーブが新しい」ゲームはチェックなしで始まります。"
+
+msgid "Games · {0} selected, {1}"
+msgstr "ゲーム · {0}本選択、{1}"
+
+msgid "Getting started"
+msgstr "はじめに"
+
+msgid "Helpers"
+msgstr "ヘルパー"
+
+msgid "Helpers, defaults, look and about"
+msgstr "ヘルパー、デフォルト、外観、情報"
+
+msgid "Hide them"
+msgstr "隠す"
+
+msgid "History"
+msgstr "履歴"
+
+msgid "Home"
+msgstr "ホーム"
+
+msgid "If something's wrong"
+msgstr "うまくいかないとき"
+
+msgid "If the game won't start. The old folder is kept and can be put back."
+msgstr "ゲームが起動しないとき。古いフォルダーは保管され、戻せます。"
+
+msgid "In Nordic folklore, a nisse is a small house spirit in a red cap and grey clothes. He quietly looks after the farm and keeps its people and animals safe."
+msgstr "北欧の民話で、ニッセは赤い帽子と灰色の服の小さな家の精です。農場を静かに見守り、人と動物を守ります。"
+
+msgid "Install migrated games to"
+msgstr "移行したゲームのインストール先"
+
+msgid "Install the package \"%0\"."
+msgstr "パッケージ「%0」をインストールしてください。"
+
+msgid "Keep"
+msgstr "保持"
+
+msgid "Keep could not be saved"
+msgstr "保持を保存できませんでした"
+
+msgid "Keep the Windows copy until each game has started once."
+msgstr "各ゲームを一度起動するまで、Windows側のコピーは残してください。"
+
+msgid "Keep your backup until each game has started once."
+msgstr "各ゲームを一度起動するまで、バックアップは残してください。"
+
+msgid "Kept"
+msgstr "保持中"
+
+msgid "Kept - never cleaned up"
+msgstr "保持中 - 片付けません"
+
+msgid "Language"
+msgstr "言語"
+
+msgid "Last run {0}"
+msgstr "最終実行 {0}"
+
+msgid "Let Steam verify each game once. It fixes damaged files without a full download."
+msgstr "各ゲームをSteamで一度確認してください。破損したファイルを全部ダウンロードせずに直します。"
+
+msgid "Library"
+msgstr "ライブラリ"
+
+msgid "Linux compatibility"
+msgstr "Linux互換性"
+
+msgid "Look & language"
+msgstr "外観と言語"
+
+msgid "Look up all my games"
+msgstr "すべてのゲームを調べる"
+
+msgid "Look up compatibility online"
+msgstr "互換性をオンラインで調べる"
+
+msgid "Looked up %0 of %1 games…"
+msgstr "%1本中%0本を調べました…"
+
+msgid "Looking for your games…"
+msgstr "ゲームを探しています…"
+
+msgid "Looking up…"
+msgstr "調べています…"
+
+msgid "Looking…"
+msgstr "探しています…"
+
+msgid "Looks up every installed game, one every half second. Answers are kept for a week."
+msgstr "インストール済みの全ゲームを0.5秒ごとに1本ずつ調べます。結果は1週間保存されます。"
+
+msgid "Ludusavi backup"
+msgstr "Ludusaviのバックアップ"
+
+msgid "Ludusavi's copy"
+msgstr "Ludusaviのコピー"
+
+msgid "Made with Slint"
+msgstr "Slintで作成"
+
+msgid "May be the only copy - never cleaned up"
+msgstr "唯一のコピーかもしれません - 片付けません"
+
+msgid "May need tweaks"
+msgstr "調整が必要かも"
+
+msgid "Migrate Games"
+msgstr "ゲームの移行"
+
+msgid "Migrate games and restore saves on Linux · GPL-3.0"
+msgstr "Linuxでゲームを移行し、セーブを復元 · GPL-3.0"
+
+msgid "Migrate more"
+msgstr "さらに移行"
+
+msgid "Migrated games"
+msgstr "ゲームを移行しました"
+
+msgid "Migrated with problems"
+msgstr "問題ありで移行しました"
+
+msgid "Migration complete"
+msgstr "移行完了"
+
+msgid "Migrations"
+msgstr "移行"
+
+msgid "More languages to come."
+msgstr "ほかの言語も追加予定です。"
+
+msgid "Mount read-only"
+msgstr "読み取り専用でマウント"
+
+msgid "Mounted read-only. Your system may ask for your password."
+msgstr "読み取り専用でマウントしました。パスワードを求められることがあります。"
+
+msgid "Move to the Trash"
+msgstr "ゴミ箱に移す"
+
+msgid "Move {n} copy to the Trash?"
+msgid_plural "Move {n} copies to the Trash?"
+msgstr[0] "{n}個のコピーをゴミ箱に移しますか？"
+
+msgid "Moved safety copies to the Trash"
+msgstr "セーフティコピーをゴミ箱に移しました"
+
+msgid "Needed to prepare games you haven't started yet"
+msgstr "まだ起動していないゲームの準備に必要"
+
+msgid "Needs %0 (+1G spare), %1 is free. Untick a game or pick another library."
+msgstr "%0（+1Gの余裕）が必要ですが、空きは%1です。ゲームを外すか、別のライブラリを選んでください。"
+
+msgid "Needs attention"
+msgstr "要確認"
+
+msgid "Needs attention {0}"
+msgstr "要確認 {0}"
+
+msgid "Needs the file-name tools (e2fsprogs); see Settings."
+msgstr "ファイル名ツール（e2fsprogs）が必要です。設定を参照してください。"
+
+msgid "Needs umu-launcher; a few minutes per game."
+msgstr "umu-launcherが必要です。1本につき数分かかります。"
+
+msgid "Needs umu-launcher; see Settings."
+msgstr "umu-launcherが必要です。設定を参照してください。"
+
+msgid "New Windows folder made. Restore the saves from your backup, or let Steam Cloud bring them back."
+msgstr "新しいWindowsフォルダーを作りました。セーブはバックアップから復元するか、Steamクラウドから戻してください。"
+
+msgid "Next: their saves"
+msgstr "次：セーブ"
+
+msgid "Nisse copies the Windows folder, checks every file and swaps it in. The old one is kept."
+msgstr "NisseがWindowsフォルダーをコピーし、全ファイルを確認して入れ替えます。古いものは保管されます。"
+
+msgid "Nisse hasn't changed anything for this game yet."
+msgstr "このゲームはまだ何も変更していません。"
+
+msgid "Nisse moves your Windows games and saves to Linux. Every change is previewed first."
+msgstr "NisseはWindowsのゲームとセーブをLinuxへ移します。変更はすべて事前にプレビューします。"
+
+msgid "Nisse {0}"
+msgstr "Nisse {0}"
+
+msgid "Nisse · the house spirit for your games"
+msgstr "Nisse · あなたのゲームの家の精"
+
+msgid "Nisse's copy, renewed weekly"
+msgstr "Nisseのコピー、毎週更新"
+
+msgid "No Proton chosen. Pick one in Settings, or for the game in Steam (Properties > Compatibility)."
+msgstr "Protonが選ばれていません。設定で選ぶか、Steamでゲームごとに選んでください（プロパティ > 互換性）。"
+
+msgid "No Steam library found."
+msgstr "Steamライブラリが見つかりません。"
+
+msgid "No Windows drive mounted. Find it below, or select its folder."
+msgstr "Windowsドライブがマウントされていません。下で探すか、フォルダーを選んでください。"
+
+msgid "No backup selected yet"
+msgstr "バックアップ未選択"
+
+msgid "No folder dialog (%0). Pick a mounted drive above."
+msgstr "フォルダーダイアログがありません（%0）。上のマウント済みドライブを選んでください。"
+
+msgid "No folder dialog (%0). Type the folder instead."
+msgstr "フォルダーダイアログがありません（%0）。フォルダーを入力してください。"
+
+msgid "No game matches."
+msgstr "一致するゲームはありません。"
+
+msgid "No games found."
+msgstr "ゲームが見つかりません。"
+
+msgid "No other Windows drive found."
+msgstr "ほかのWindowsドライブは見つかりません。"
+
+msgid "None of these yet."
+msgstr "まだありません。"
+
+msgid "Not available on this drive. Most games don't need it."
+msgstr "このドライブでは使えません。たいていのゲームには不要です。"
+
+msgid "Not downloaded yet; Nisse gets it when needed."
+msgstr "未ダウンロード。必要なときにNisseが取得します。"
+
+msgid "Not enough space"
+msgstr "空き容量が足りません"
+
+msgid "Not installed"
+msgstr "未インストール"
+
+msgid "Not known whether the game was started since"
+msgstr "その後ゲームを起動したかは不明"
+
+msgid "Not started on Linux"
+msgstr "Linuxで未起動"
+
+msgid "Not started on Linux {0}"
+msgstr "Linuxで未起動 {0}"
+
+msgid "Not undone"
+msgstr "元に戻せませんでした"
+
+msgid "Nothing changes until you press Restore."
+msgstr "「復元」を押すまで何も変わりません。"
+
+msgid "Nothing is deleted: the current folder is set aside."
+msgstr "何も削除しません：今のフォルダーは脇に置かれます。"
+
+msgid "Nothing left to copy from this drive."
+msgstr "このドライブからコピーするものはもうありません。"
+
+msgid "Nothing selected."
+msgstr "何も選択されていません。"
+
+msgid "Nothing was deleted."
+msgstr "何も削除していません。"
+
+msgid "Nothing was moved."
+msgstr "何も移していません。"
+
+msgid "Nothing yet."
+msgstr "まだありません。"
+
+msgid "Old saves and Windows folders Nisse kept for you"
+msgstr "Nisseが保管した古いセーブとWindowsフォルダー"
+
+msgid "Older files kept"
+msgstr "保管した古いファイル"
+
+msgid "Older save"
+msgstr "古いセーブ"
+
+msgid "Only saves, not Windows settings (recommended)"
+msgstr "セーブのみ、Windowsの設定は除く（推奨）"
+
+msgid "Open"
+msgstr "開く"
+
+msgid "Open Activity"
+msgstr "アクティビティを開く"
+
+msgid "Open Windows folder"
+msgstr "Windowsフォルダーを開く"
+
+msgid "Open library"
+msgstr "ライブラリを開く"
+
+msgid "Open save folder"
+msgstr "セーブフォルダーを開く"
+
+msgid "Other changes of this run stay."
+msgstr "この実行のほかの変更はそのままです。"
+
+msgid "Plain words only."
+msgstr "わかりやすい言葉のみ。"
+
+msgid "Prepare games you haven't started yet"
+msgstr "まだ起動していないゲームを準備する"
+
+msgid "Prepared a game"
+msgstr "ゲームを準備しました"
+
+msgid "Preview"
+msgstr "プレビュー"
+
+msgid "Preview only. Every file is checked after copying."
+msgstr "プレビューのみ。コピー後に全ファイルを確認します。"
+
+msgid "Preview only. Replaced files are kept as safety copies."
+msgstr "プレビューのみ。置き換えるファイルはセーフティコピーとして保管します。"
+
+msgid "Preview · nothing to restore"
+msgstr "プレビュー · 復元するものはありません"
+
+msgid "Preview · {0} to copy, {1} free after"
+msgstr "プレビュー · コピー{0}、残り{1}"
+
+msgid "Preview · {n} file to restore"
+msgid_plural "Preview · {n} files to restore"
+msgstr[0] "プレビュー · 復元するファイル{n}個"
+
+msgid "Problems"
+msgstr "問題"
+
+msgid "Proton for games without their own setting"
+msgstr "ゲームごとの設定がないときのProton"
+
+msgid "Put it back"
+msgstr "戻す"
+
+msgid "Put the old Windows folder back?"
+msgstr "古いWindowsフォルダーに戻しますか？"
+
+msgid "Read again"
+msgstr "再読み込み"
+
+msgid "Reading the Windows drive…"
+msgstr "Windowsドライブを読み込み中…"
+
+msgid "Reading…"
+msgstr "読み込み中…"
+
+msgid "Reduce motion"
+msgstr "動きを減らす"
+
+msgid "Restore"
+msgstr "復元"
+
+msgid "Restore Saves"
+msgstr "セーブの復元"
+
+msgid "Restore complete"
+msgstr "復元完了"
+
+msgid "Restore more"
+msgstr "さらに復元"
+
+msgid "Restore saves"
+msgstr "セーブを復元"
+
+msgid "Restore saves from a Windows backup to Linux"
+msgstr "WindowsのバックアップからLinuxへセーブを復元"
+
+msgid "Restore stopped"
+msgstr "復元を中止しました"
+
+msgid "Restore their saves…"
+msgstr "セーブを復元…"
+
+msgid "Restore undone"
+msgstr "復元を元に戻しました"
+
+msgid "Restored save set aside by an undo"
+msgstr "元に戻す操作で脇に置いた復元済みセーブ"
+
+msgid "Restored saves"
+msgstr "セーブを復元しました"
+
+msgid "Restored saves from a Windows drive"
+msgstr "Windowsドライブからセーブを復元しました"
+
+msgid "Restored with problems"
+msgstr "問題ありで復元しました"
+
+msgid "Restores"
+msgstr "復元"
+
+msgid "Restoring saves"
+msgstr "セーブの復元"
+
+msgid "Restoring…"
+msgstr "復元中…"
+
+msgid "Review safety copies"
+msgstr "セーフティコピーを確認"
+
+msgid "Run a preview to enable Restore."
+msgstr "プレビューすると「復元」が使えます。"
+
+msgid "Run a preview to enable Start migration."
+msgstr "プレビューすると「移行開始」が使えます。"
+
+msgid "Runs well"
+msgstr "快適に動作"
+
+msgid "Safety copies"
+msgstr "セーフティコピー"
+
+msgid "Safety copy"
+msgstr "セーフティコピー"
+
+msgid "Saves from the newer folder are in the set-aside copy."
+msgstr "新しいフォルダーのセーブは脇に置いたコピーにあります。"
+
+msgid "Saves made since then stay in the current folder, which is set aside."
+msgstr "その後のセーブは今のフォルダーに残り、それは脇に置かれます。"
+
+msgid "Search games"
+msgstr "ゲームを検索"
+
+msgid "Select Backup"
+msgstr "バックアップを選択"
+
+msgid "Select another backup"
+msgstr "別のバックアップを選択"
+
+msgid "Select drive"
+msgstr "ドライブを選択"
+
+msgid "Select your Ludusavi backup"
+msgstr "Ludusaviのバックアップを選択"
+
+msgid "Select your Ludusavi backup first."
+msgstr "まずLudusaviのバックアップを選んでください。"
+
+msgid "Select your Windows drive"
+msgstr "Windowsドライブを選択"
+
+msgid "Settings"
+msgstr "設定"
+
+msgid "Show all"
+msgstr "すべて表示"
+
+msgid "Show technical terms"
+msgstr "技術用語を表示"
+
+msgid "Shows App IDs, run numbers and folder paths."
+msgstr "App ID、実行番号、フォルダーのパスを表示します。"
+
+msgid "Something changed since the preview. Nothing was done; try again."
+msgstr "プレビュー後に変更がありました。何もしていません。再試行してください。"
+
+msgid "Something went wrong. Nothing was deleted; Activity shows what was done."
+msgstr "問題が発生しました。何も削除していません。アクティビティで内容を確認できます。"
+
+msgid "Something went wrong. The Windows drive wasn't changed; Activity shows what was done."
+msgstr "問題が発生しました。Windowsドライブは変更していません。アクティビティで内容を確認できます。"
+
+msgid "Start each game once to check your progress."
+msgstr "各ゲームを一度起動して、進行状況を確認してください。"
+
+msgid "Start fresh"
+msgstr "作り直す"
+
+msgid "Start fresh…"
+msgstr "作り直す…"
+
+msgid "Start migration"
+msgstr "移行開始"
+
+msgid "Start the Windows folder fresh"
+msgstr "Windowsフォルダーを作り直す"
+
+msgid "Start the Windows folder fresh?"
+msgstr "Windowsフォルダーを作り直しますか？"
+
+msgid "Start the game once to check it. The old folder is kept."
+msgstr "一度ゲームを起動して確認してください。古いフォルダーは保管されます。"
+
+msgid "Started on Linux"
+msgstr "Linuxで起動済み"
+
+msgid "Steam is running"
+msgstr "Steamが起動しています"
+
+msgid "Steam is still running. Check its window, then try again."
+msgstr "Steamがまだ起動しています。ウィンドウを確認してから再試行してください。"
+
+msgid "Steam lists the library %0, but it isn't there (drive not mounted?)"
+msgstr "Steamのライブラリ%0がありません（ドライブ未マウント？）"
+
+msgid "Steam must be closed during migration, so it doesn't see half-copied games."
+msgstr "移行中はSteamを閉じる必要があります（コピー途中のゲームを見せないため）。"
+
+msgid "Steam must be closed while a Windows folder is changed."
+msgstr "Windowsフォルダーを変更する間はSteamを閉じる必要があります。"
+
+msgid "Steam must be closed while saves are restored, or it may overwrite them."
+msgstr "セーブを復元する間はSteamを閉じる必要があります。上書きされるおそれがあります。"
+
+msgid "Steam must be closed while something is undone, or it may overwrite the saves."
+msgstr "元に戻す間はSteamを閉じる必要があります。セーブが上書きされるおそれがあります。"
+
+msgid "Steam's default (Nisse can't see which)"
+msgstr "Steamのデフォルト（Nisseからは不明）"
+
+msgid "Stop"
+msgstr "停止"
+
+msgid "Stop any time; migrating again picks up where it stopped."
+msgstr "いつでも停止できます。もう一度移行すると続きから再開します。"
+
+msgid "Stop safely"
+msgstr "安全に停止"
+
+msgid "Stopped"
+msgstr "停止しました"
+
+msgid "Stopped before the rest."
+msgstr "残りの前に停止しました。"
+
+msgid "Stopped safely"
+msgstr "安全に停止しました"
+
+msgid "Stops animations. Progress still shows."
+msgstr "アニメーションを止めます。進行状況は表示されます。"
+
+msgid "Takes a few minutes. The first time, umu-launcher may download what it needs."
+msgstr "数分かかります。初回はumu-launcherが必要なものをダウンロードすることがあります。"
+
+msgid "That didn't work"
+msgstr "うまくいきませんでした"
+
+msgid "The Windows drive is only read. Nothing on it changes."
+msgstr "Windowsドライブは読み取るだけです。何も変わりません。"
+
+msgid "The choice changed. Run the preview again."
+msgstr "選択が変わりました。もう一度プレビューしてください。"
+
+msgid "The library %0 could not be read"
+msgstr "ライブラリ%0を読み込めませんでした"
+
+msgid "The old Windows folder is back"
+msgstr "古いWindowsフォルダーに戻しました"
+
+msgid "The original is in place"
+msgstr "元のものはそのままあります"
+
+msgid "The save on this PC is newer. It's kept as a safety copy, but compare first: newer isn't always further."
+msgstr "このPCのセーブのほうが新しいです。セーフティコピーとして保管しますが、先に比べてください：新しくても進んでいるとは限りません。"
+
+msgid "The saves stay in the old folder. Restore them afterwards, or the game starts from zero."
+msgstr "セーブは古いフォルダーに残ります。後で復元しないと、ゲームは最初からになります。"
+
+msgid "The selection changed. Nothing was moved."
+msgstr "選択が変わりました。何も移していません。"
+
+msgid "The selection changed. Run the preview again."
+msgstr "選択が変わりました。もう一度プレビューしてください。"
+
+msgid "The setting could not be saved: %0"
+msgstr "設定を保存できませんでした：%0"
+
+msgid "The system language is used from the next start."
+msgstr "次回の起動からシステムの言語を使います。"
+
+msgid "Theme"
+msgstr "テーマ"
+
+msgid "There are none."
+msgstr "ありません。"
+
+msgid "There is nothing to undo."
+msgstr "元に戻すものはありません。"
+
+msgid "This backup has no games that are installed here."
+msgstr "このバックアップには、ここにインストールされたゲームがありません。"
+
+msgid "This backup has no saves for %0."
+msgstr "このバックアップには%0のセーブがありません。"
+
+msgid "This can take half a minute. Nisse goes on by itself."
+msgstr "30秒ほどかかることがあります。終わると自動で続けます。"
+
+msgid "This drive is writable. Nisse only reads it, but read-only is safer."
+msgstr "このドライブは書き込み可能です。Nisseは読むだけですが、読み取り専用のほうが安全です。"
+
+msgid "This language can't be shown (%0)."
+msgstr "この言語は表示できません（%0）。"
+
+msgid "Tick the games to copy."
+msgstr "コピーするゲームにチェックを入れてください。"
+
+msgid "Tick the games to restore."
+msgstr "復元するゲームにチェックを入れてください。"
+
+msgid "Tick what you no longer need. Keep protects a copy for good. \"Started since\" doesn't mean the saves are fine."
+msgstr "不要なものにチェックを入れてください。「保持」でコピーをずっと残せます。「その後起動済み」はセーブが正常という意味ではありません。"
+
+msgid "Treat him well - a bowl of porridge with butter on Christmas Eve - and the home does well."
+msgstr "大切にすれば（クリスマスイブにバター入りのおかゆを一杯）、家は栄えます。"
+
+msgid "Try again"
+msgstr "再試行"
+
+msgid "Turn on"
+msgstr "オンにする"
+
+msgid "Turn on Windows-style file names?"
+msgstr "Windows式のファイル名をオンにしますか？"
+
+msgid "Turn on…"
+msgstr "オンにする…"
+
+msgid "Turned on Windows-style file names"
+msgstr "Windows式のファイル名をオンにしました"
+
+msgid "Undid a change"
+msgstr "変更を元に戻しました"
+
+msgid "Undo restore"
+msgstr "復元を元に戻す"
+
+msgid "Undo restore…"
+msgstr "復元を元に戻す…"
+
+msgid "Undo stopped"
+msgstr "元に戻す操作を中止しました"
+
+msgid "Undo this restore?"
+msgstr "この復元を元に戻しますか？"
+
+msgid "Undoing…"
+msgstr "元に戻しています…"
+
+msgid "Undone, except some files"
+msgstr "元に戻しました（一部のファイルを除く）"
+
+msgid "Undo…"
+msgstr "元に戻す…"
+
+msgid "Unmount the drives Nisse mounted"
+msgstr "Nisseがマウントしたドライブをアンマウント"
+
+msgid "Update now"
+msgstr "今すぐ更新"
+
+msgid "Use"
+msgstr "使う"
+
+msgid "Verify in Steam"
+msgstr "Steamで確認"
+
+msgid "Welcome home"
+msgstr "おかえりなさい"
+
+msgid "What was done"
+msgstr "実行した内容"
+
+msgid "What's a nisse?"
+msgstr "ニッセとは？"
+
+msgid "Windows drive"
+msgstr "Windowsドライブ"
+
+msgid "Windows folder before Windows-style names"
+msgstr "Windows式ファイル名にする前のWindowsフォルダー"
+
+msgid "Windows folder before a fresh start"
+msgstr "作り直す前のWindowsフォルダー"
+
+msgid "Windows folder set aside by an undo"
+msgstr "元に戻す操作で脇に置いたWindowsフォルダー"
+
+msgid "Windows update was pending"
+msgstr "Windowsの更新が保留中でした"
+
+msgid "Windows-style file names"
+msgstr "Windows式のファイル名"
+
+msgid "Working… Stop waits for the current step."
+msgstr "作業中… 停止は今の手順の完了を待ちます。"
+
+msgid "You can put them back from the Trash until you empty it."
+msgstr "ゴミ箱を空にするまでは元に戻せます。"
+
+msgid "You can stop at any time."
+msgstr "いつでも停止できます。"
+
+msgid "Your Windows drive was not changed."
+msgstr "Windowsドライブは変更していません。"
+
+msgid "Your library"
+msgstr "あなたのライブラリ"
+
+msgid "\"Save.dat\" and \"save.dat\" count as one file, like on Windows."
+msgstr "「Save.dat」と「save.dat」をWindowsと同じく同じファイルとして扱います。"
+
+msgid "already here, not in Steam yet"
+msgstr "すでにあります（Steam未登録）"
+
+msgid "blocks online play"
+msgstr "オンラインプレイを妨げます"
+
+msgid "can be copied"
+msgstr "コピー可能"
+
+msgid "chosen in Settings"
+msgstr "設定で選択"
+
+msgid "copy not finished - continues"
+msgstr "コピー未完了 - 続きから"
+
+msgid "differs from backup"
+msgstr "バックアップと異なる"
+
+msgid "file"
+msgstr "ファイル"
+
+msgid "files"
+msgstr "ファイル"
+
+msgid "is the folder of one game. Choose the folder above it."
+msgstr "は1本のゲームのフォルダーです。1つ上のフォルダーを選んでください。"
+
+msgid "isn't a Ludusavi backup. Choose the folder Ludusavi saves its backups to."
+msgstr "はLudusaviのバックアップではありません。Ludusaviがバックアップを保存するフォルダーを選んでください。"
+
+msgid "isn't there. Mount its drive, or select another backup."
+msgstr "がありません。ドライブをマウントするか、別のバックアップを選んでください。"
+
+msgid "last changed %0"
+msgstr "最終変更 %0"
+
+msgid "needed by Undo"
+msgstr "元に戻す操作に必要"
+
+msgid "new"
+msgstr "新規"
+
+msgid "nisse (n.) · plural nisser · Norwegian and Danish"
+msgstr "nisse（名詞）· 複数形 nisser · ノルウェー語・デンマーク語"
+
+msgid "no Windows folder yet"
+msgstr "Windowsフォルダーなし"
+
+msgid "not on Linux yet"
+msgstr "まだLinux非対応"
+
+msgid "nothing to restore"
+msgstr "復元するものはありません"
+
+msgid "prepared first"
+msgstr "先に準備"
+
+msgid "problem - see preview"
+msgstr "問題あり - プレビューを確認"
+
+msgid "same as Steam"
+msgstr "Steamと同じ"
+
+msgid "updated today"
+msgstr "今日更新"
+
+msgid "works"
+msgstr "動作する"
+
+msgid "{0} free"
+msgstr "空き{0}"
+
+msgid "{0} selected · {1}. They go to the Trash."
+msgstr "{0}個選択 · {1}。ゴミ箱に移します。"
+
+msgid "{0} started on Linux · {1} not yet"
+msgstr "Linuxで起動済み{0}本 · 未起動{1}本"
+
+msgid "{n} copy"
+msgid_plural "{n} copies"
+msgstr[0] "{n}個"
+
+msgid "{n} copy is of a game that isn't installed."
+msgid_plural "{n} copies are of games that aren't installed."
+msgstr[0] "{n}個はインストールされていないゲームのものです。"
+
+msgid "{n} copy of a game that isn't installed is hidden."
+msgid_plural "{n} copies of games that aren't installed are hidden."
+msgstr[0] "インストールされていないゲームのコピー{n}個は非表示です。"
+
+msgid "{n} file goes back to before. Nothing is deleted."
+msgid_plural "{n} files go back to before. Nothing is deleted."
+msgstr[0] "{n}個のファイルを元に戻します。何も削除しません。"
+
+msgid "{n} file undone. Nothing was deleted."
+msgid_plural "{n} files undone. Nothing was deleted."
+msgstr[0] "{n}個のファイルを元に戻しました。何も削除していません。"
+
+msgid "{n} game in Steam"
+msgid_plural "{n} games in Steam"
+msgstr[0] "Steamのゲーム{n}本"
+
+msgid "{n} game is already on Linux and hidden."
+msgid_plural "{n} games are already on Linux and hidden."
+msgstr[0] "{n}本のゲームはすでにLinuxにあるため非表示です。"
+
+msgid "{n} game not on this PC is hidden."
+msgid_plural "{n} games not on this PC are hidden."
+msgstr[0] "このPCにない{n}本のゲームは非表示です。"
+
+msgid "{n} game without its folder is hidden."
+msgid_plural "{n} games without their folders are hidden."
+msgstr[0] "フォルダーのない{n}本のゲームは非表示です。"
+
+msgid "{n} helper is missing - see Settings"
+msgid_plural "{n} helpers are missing - see Settings"
+msgstr[0] "ヘルパーが{n}個足りません - 設定を参照"
+
+msgid "{n} helper missing"
+msgid_plural "{n} helpers missing"
+msgstr[0] "ヘルパー{n}個不足"
+
+msgid "{n} of them is needed by Undo."
+msgid_plural "{n} of them are needed by Undo."
+msgstr[0] "うち{n}個は「元に戻す」に必要です。"
+
+msgid "~ Anti-cheat"
+msgstr "~ アンチチート"
+
+msgid "~ Linux"
+msgstr "~ Linux"
+
+msgid "← Library"
+msgstr "← ライブラリ"
+
+msgid "▲ backup is newer"
+msgstr "▲ バックアップが新しい"
+
+msgid "▸ Technical details"
+msgstr "▸ 技術的な詳細"
+
+msgid "▼ Linux save is newer"
+msgstr "▼ Linuxのセーブが新しい"
+
+msgid "▾ Technical details"
+msgstr "▾ 技術的な詳細"
+
+msgid "✓ All helpers are installed"
+msgstr "✓ ヘルパーはすべてインストール済み"
+
+msgid "✓ Linux"
+msgstr "✓ Linux"
+
+msgid "✓ On"
+msgstr "✓ オン"
+
+msgid "✗ Anti-cheat"
+msgstr "✗ アンチチート"
+
+msgid "✗ Linux"
+msgstr "✗ Linux"
