@@ -100,6 +100,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // what a translation changes (the test language), then back
     if std::env::var_os("TEST_LANGUAGE").is_some() {
         slint::select_bundled_translation("en-XA")?;
+        nisse_gui::load_now(&app); // texts from Rust are translated when they are shown
+        app.set_page(Page::Library);
+        draw("library-test-language")?;
         app.set_page(Page::Settings);
         draw("settings-test-language")?;
         app.set_page(Page::Home);

@@ -196,7 +196,19 @@ fn show_games(app: &App, o: &Overview) {
     let data = app.global::<Data>();
     let (filter, search) = (data.get_filter(), data.get_search());
     let shown = o.games.iter().filter(|g| matches(g, filter, &search));
-    data.set_games(model(shown.map(game_item).collect()));
+    let item = |g| {
+        let item = game_item(g);
+        GameItem {
+            status: tr(app, &item.status),
+            ..item
+        }
+    };
+    data.set_games(model(shown.map(item).collect()));
+}
+
+/// A text of the `text` modules in the chosen language (see ui/words.slint).
+pub(crate) fn tr(app: &App, english: &str) -> SharedString {
+    app.global::<Words>().invoke_text(english.into())
 }
 
 fn show(app: &App, loaded: Loaded) -> Overview {
@@ -232,7 +244,13 @@ fn show(app: &App, loaded: Loaded) -> Overview {
     data.set_runs_error(runs_error.into());
     let missing = loaded.helpers.iter().filter(|h| h.tone != Tone::Good);
     data.set_helpers_missing(missing.count() as i32);
-    data.set_helpers(model(loaded.helpers));
+    let helpers = loaded.helpers.into_iter().map(|h| HelperItem {
+        name: tr(app, &h.name),
+        why: tr(app, &h.why),
+        status: tr(app, &h.status),
+        ..h
+    });
+    data.set_helpers(model(helpers.collect()));
     data.set_loading(false);
     show_games(app, &o);
     o
@@ -243,7 +261,12 @@ fn show_runs(app: &App) {
     let filter = data.get_run_filter();
     let shown = RUNS.with_borrow(|runs| {
         let wanted = |r: &&RunItem| filter == "all" || r.kind == filter;
-        runs.iter().filter(wanted).cloned().collect()
+        let shown = runs.iter().filter(wanted).cloned();
+        let item = |r: RunItem| RunItem {
+            title: tr(app, &r.title),
+            ..r
+        };
+        shown.map(item).collect()
     });
     data.set_runs(model(shown));
 }
@@ -465,6 +488,36 @@ mod tests {
             "new",
         ] {
             assert_eq!(kind(c).0, "fix", "{c}");
+        }
+    }
+
+    #[test]
+    fn rust_texts_are_translatable() {
+        let words = include_str!("../ui/words.slint");
+        let mut texts = vec![
+            text::READY,
+            text::NOT_STARTED,
+            text::ATTENTION,
+            text::FOUND,
+            text::MISSING,
+            text::UMU,
+            text::FILE_TOOLS_NAME,
+            text::FILE_TOOLS,
+        ];
+        for c in [
+            "restore",
+            "restore-drive",
+            "migrate",
+            "clean up",
+            "undo",
+            "prefix create",
+            "prefix casefold",
+        ] {
+            texts.push(text::command(c));
+        }
+        for t in texts {
+            let listed = format!("@tr(\"{}\")", t.replace('"', "\\\""));
+            assert!(words.contains(&listed), "not in ui/words.slint: {t}");
         }
     }
 

@@ -1,0 +1,24 @@
+// Texts that Rust code shows, made translatable: Rust passes the English text and gets it in the chosen
+// language. Only texts listed here are translated; others stay English (a test in src/lib.rs checks that
+// the texts of its `text` module are here).
+export global Words {
+    public pure function text(text: string) -> string {
+        return false ? ""
+            : text == "Ready" ? @tr("Ready")
+            : text == "No Windows folder yet" ? @tr("No Windows folder yet")
+            : text == "Needs attention" ? @tr("Needs attention")
+            : text == "Found" ? @tr("Found")
+            : text == "Not installed" ? @tr("Not installed")
+            : text == "Needed to prepare games you haven't started yet" ? @tr("Needed to prepare games you haven't started yet")
+            : text == "File-name tools (e2fsprogs)" ? @tr("File-name tools (e2fsprogs)")
+            : text == "For Windows-style file names" ? @tr("For Windows-style file names")
+            : text == "Restored saves" ? @tr("Restored saves")
+            : text == "Restored saves from a Windows drive" ? @tr("Restored saves from a Windows drive")
+            : text == "Migrated games" ? @tr("Migrated games")
+            : text == "Moved safety copies to the Trash" ? @tr("Moved safety copies to the Trash")
+            : text == "Undid a change" ? @tr("Undid a change")
+            : text == "Prepared a game" ? @tr("Prepared a game")
+            : text == "Turned on Windows-style file names" ? @tr("Turned on Windows-style file names")
+            : text;
+    }
+}

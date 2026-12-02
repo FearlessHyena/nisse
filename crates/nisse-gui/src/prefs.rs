@@ -121,6 +121,8 @@ fn set_language(app: &App, index: i32) {
         p.set_error(format!("This language can't be shown ({e:?}).").into());
     }
     show_languages(app);
+    // texts that come from Rust are translated when they are shown
+    app.global::<Data>().invoke_reload();
 }
 
 fn show_languages(app: &App) {

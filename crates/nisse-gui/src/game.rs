@@ -107,6 +107,14 @@ fn history(runs: &[Run], appid: u64) -> Vec<GameRun> {
     out
 }
 
+/// "Restored saves · 2 save(s)": the first part is a text of `text::command`.
+fn translated_what(app: &App, what: &str) -> SharedString {
+    match what.split_once(" · ") {
+        Some((command, rest)) => format!("{} · {rest}", crate::tr(app, command)).into(),
+        None => crate::tr(app, what),
+    }
+}
+
 fn technical(d: &Details) -> Vec<DetailRow> {
     let mut rows = vec![("Steam App ID", d.info.appid.to_string())];
     rows.push(("Game folder", util::tilde(&d.game_folder)));
@@ -201,7 +209,7 @@ fn show(app: &App, appid: u64, loaded: Loaded) {
             g.set_name(item.name);
             g.set_initials(initials(&d.info.name));
             g.set_cover(item.cover);
-            g.set_status(item.status);
+            g.set_status(crate::tr(app, &item.status));
             g.set_tone(item.tone);
             g.set_note(item.detail);
             g.set_summary(summary(&d, loaded.safety_copies, &past).into());
@@ -228,7 +236,11 @@ fn show(app: &App, appid: u64, loaded: Loaded) {
             g.set_error(e.into());
         }
     }
-    g.set_history(model(past));
+    let past = past.into_iter().map(|r| GameRun {
+        what: translated_what(app, &r.what),
+        ..r
+    });
+    g.set_history(model(past.collect()));
 }
 
 /// What is shown may have changed.

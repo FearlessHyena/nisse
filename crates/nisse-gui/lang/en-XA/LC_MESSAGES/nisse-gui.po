@@ -91,6 +91,9 @@ msgstr "[Éåçh gåmé håš ïtš öwñ Wïñdöwš földér, å prïvåté š
 msgid "Everything Nisse has changed, newest first"
 msgstr "[Évérythïñg Nïššé håš çhåñgéd, ñéwéšt fïršt]"
 
+msgid "File-name tools (e2fsprogs)"
+msgstr "[Fïlé-ñåmé töölš (é2fšprögš)]"
+
 msgid "Files restored"
 msgstr "[Fïléš réštöréd]"
 
@@ -105,6 +108,12 @@ msgstr "[Fïxéš]"
 
 msgid "Folder of the backup, e.g. ~/ludusavi-backup"
 msgstr "[Földér öf thé båçküp, é.g. ~/lüdüšåvï-båçküp]"
+
+msgid "For Windows-style file names"
+msgstr "[För Wïñdöwš-štylé fïlé ñåméš]"
+
+msgid "Found"
+msgstr "[Föüñd]"
 
 msgid "Game save database"
 msgstr "[Gåmé šåvé dåtåbåšé]"
@@ -193,6 +202,9 @@ msgstr "[Mïgråté gåméš åñd réštöré šåvéš öñ Lïñüx · GPL-3.
 msgid "Migrate more"
 msgstr "[Mïgråté möré]"
 
+msgid "Migrated games"
+msgstr "[Mïgråtéd gåméš]"
+
 msgid "Migrated with problems"
 msgstr "[Mïgråtéd wïth pröblémš]"
 
@@ -218,6 +230,12 @@ msgid "Move {n} copy to the Trash?"
 msgid_plural "Move {n} copies to the Trash?"
 msgstr[0] "[Mövé {n} çöpy tö thé Tråšh?]"
 msgstr[1] "[Mövé {n} çöpïéš tö thé Tråšh?]"
+
+msgid "Moved safety copies to the Trash"
+msgstr "[Mövéd šåféty çöpïéš tö thé Tråšh]"
+
+msgid "Needed to prepare games you haven't started yet"
+msgstr "[Néédéd tö prépåré gåméš yöü håvéñ't štårtéd yét]"
 
 msgid "Needs attention"
 msgstr "[Néédš åttéñtïöñ]"
@@ -279,6 +297,9 @@ msgstr "[Nöt åvåïlåblé öñ thïš drïvé, åš får åš Nïššé çå�
 msgid "Not enough space"
 msgstr "[Nöt éñöügh špåçé]"
 
+msgid "Not installed"
+msgstr "[Nöt ïñštålléd]"
+
 msgid "Not undone"
 msgstr "[Nöt üñdöñé]"
 
@@ -332,6 +353,9 @@ msgstr "[Öpéñ šåvé földér]"
 
 msgid "Prepare games you haven't started yet"
 msgstr "[Prépåré gåméš yöü håvéñ't štårtéd yét]"
+
+msgid "Prepared a game"
+msgstr "[Prépåréd å gåmé]"
 
 msgid "Preparing needs umu-launcher and can take a few minutes per game."
 msgstr "[Prépårïñg ñéédš ümü-låüñçhér åñd çåñ tåké å féw mïñütéš pér gåmé.]"
@@ -403,6 +427,12 @@ msgstr "[Réštöré théïr šåvéš…]"
 
 msgid "Restore undone"
 msgstr "[Réštöré üñdöñé]"
+
+msgid "Restored saves"
+msgstr "[Réštöréd šåvéš]"
+
+msgid "Restored saves from a Windows drive"
+msgstr "[Réštöréd šåvéš fröm å Wïñdöwš drïvé]"
 
 msgid "Restored with problems"
 msgstr "[Réštöréd wïth pröblémš]"
@@ -562,6 +592,12 @@ msgstr "[Türñ öñ Wïñdöwš-štylé fïlé ñåméš?]"
 
 msgid "Turn on…"
 msgstr "[Türñ öñ…]"
+
+msgid "Turned on Windows-style file names"
+msgstr "[Türñéd öñ Wïñdöwš-štylé fïlé ñåméš]"
+
+msgid "Undid a change"
+msgstr "[Uñdïd å çhåñgé]"
 
 msgid "Undo restore"
 msgstr "[Uñdö réštöré]"
