@@ -119,6 +119,11 @@ fn parse_protondb(bytes: &[u8]) -> Option<ProtonDb> {
     })
 }
 
+/// ProtonDB's answer for this game is in the cache and less than a week old.
+pub fn protondb_fresh(appid: u64) -> bool {
+    dir().is_some_and(|d| fresh(&d.join(format!("protondb/{appid}.json"))))
+}
+
 /// ProtonDB's summary of a game. With `download` it is looked up when the cached one is older than a
 /// week (an older one is used when that fails); without, only the cache is read.
 pub fn protondb(appid: u64, download: Option<Download>) -> Option<ProtonDb> {

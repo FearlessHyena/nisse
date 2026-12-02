@@ -350,6 +350,22 @@ fn show_runs(app: &App) {
     data.set_runs(model(shown));
 }
 
+/// The Steam numbers of the library's games, as last loaded.
+pub(crate) fn library_appids() -> Vec<u64> {
+    CURRENT.with(|o| o.borrow().games.iter().map(|g| g.appid).collect())
+}
+
+/// Another pause between questions to ProtonDB (tests: none).
+pub fn set_compat_pause(pause: std::time::Duration) {
+    compat::PAUSE.set(pause);
+}
+
+/// Games were looked up: the library shows their badges now, without loading everything again.
+pub(crate) fn compat_found(app: &App, found: std::collections::HashMap<u64, compat::Known>) {
+    COMPAT.with_borrow_mut(|c| c.extend(found));
+    CURRENT.with(|o| show_games(app, &o.borrow()));
+}
+
 /// The window, not loaded yet.
 pub fn create() -> Result<App, slint::PlatformError> {
     let app = App::new()?;

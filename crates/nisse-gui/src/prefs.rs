@@ -55,6 +55,46 @@ fn set_compat(app: &App, on: bool) {
     app.global::<Prefs>().set_compat_age(compat_age().into());
 }
 
+fn look_up_all(app: &App) {
+    let shared = app.global::<Shared>();
+    let p = app.global::<Prefs>();
+    if shared.get_busy() || p.get_updating() || !crate::compat::online() {
+        return;
+    }
+    let appids = crate::library_appids();
+    if appids.is_empty() {
+        return;
+    }
+    p.set_updating(true);
+    p.set_compat_progress(crate::t("Looking up…").into());
+    shared.set_busy(true);
+    let download = crate::compat::DOWNLOAD.get();
+    let pause = crate::compat::PAUSE.get();
+    let weak = app.as_weak();
+    job(
+        app,
+        move || {
+            crate::compat::PAUSE.set(pause);
+            crate::compat::look_up_all(&appids, download, |done, all| {
+                let _ = weak.upgrade_in_event_loop(move |app| {
+                    let line = crate::tf("Looked up %0 of %1 games…", &[&done, &all]);
+                    app.global::<Prefs>().set_compat_progress(line.into());
+                });
+            })
+        },
+        |app, found| {
+            nisse_core::util::reset_interrupted();
+            let p = app.global::<Prefs>();
+            p.set_updating(false);
+            app.global::<Shared>().set_busy(false);
+            let line = crate::tf("%0 games looked up.", &[&found.len()]);
+            p.set_compat_progress(line.into());
+            p.set_compat_age(compat_age().into());
+            crate::compat_found(app, found);
+        },
+    );
+}
+
 fn update_compat(app: &App) {
     let p = app.global::<Prefs>();
     if p.get_updating() || !crate::compat::online() {
@@ -359,6 +399,13 @@ pub(crate) fn connect(app: &App) {
             set_compat(&app, on);
         }
     });
+    let weak = app.as_weak();
+    p.on_look_up_all(move || {
+        if let Some(app) = weak.upgrade() {
+            look_up_all(&app);
+        }
+    });
+    p.on_stop(nisse_core::util::cancel);
     let weak = app.as_weak();
     p.on_update_compat(move || {
         if let Some(app) = weak.upgrade() {

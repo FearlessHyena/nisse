@@ -108,7 +108,9 @@ fn whole_flow() {
     assert!(game.get_badge_tone() == Tone::Good);
     assert!(game.get_compat().contains("gold from 1536 reports"));
     assert!(game.get_compat().contains("Easy Anti-Cheat"));
-    // cached: no second question, and the library shows it now
+    // the library shows it right away, without loading again
+    assert_eq!(badges(&data)[0].1, "Runs well");
+    // cached: no second question
     game.invoke_open("1".into());
     assert_eq!(asked().len(), 2);
     data.invoke_reload();
@@ -120,6 +122,20 @@ fn whole_flow() {
     game.invoke_open("3".into());
     assert_eq!(game.get_badge(), "Anti-cheat blocks Linux");
     assert!(game.get_compat().contains("platinum"));
+
+    // all games at once: only those without a fresh answer are asked for
+    nisse_gui::set_compat_pause(std::time::Duration::ZERO);
+    let before = asked().len();
+    app.global::<nisse_gui::Shared>().set_busy(true);
+    p.invoke_look_up_all();
+    assert_eq!(asked().len(), before, "not while something runs");
+    app.global::<nisse_gui::Shared>().set_busy(false);
+    p.invoke_look_up_all();
+    let new: Vec<String> = asked()[before..].to_vec();
+    assert_eq!(new.len(), 1, "{new:?}");
+    assert!(new[0].ends_with("/2.json"), "1 and 3 were fresh");
+    assert!(p.get_compat_progress().contains("3 games"));
+    assert!(!p.get_updating() && !app.global::<nisse_gui::Shared>().get_busy());
 
     // updating the list on request
     let before = asked().len();
@@ -133,4 +149,6 @@ fn whole_flow() {
     game.invoke_open("1".into());
     assert!(game.get_badge().is_empty() && asked().len() == before);
     assert!(badges(&data).iter().all(|b| b.1.is_empty()));
+    p.invoke_look_up_all();
+    assert_eq!(asked().len(), before, "not while it is off");
 }

@@ -312,6 +312,7 @@ fn look_up(app: &App, appids: Vec<u64>) {
         app,
         move || crate::compat::looked_up(&appids, download),
         |app, found| {
+            crate::compat_found(app, found.clone());
             STATE.with_borrow_mut(|s| {
                 s.compat = found;
                 show(app, s);

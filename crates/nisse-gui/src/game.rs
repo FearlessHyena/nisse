@@ -262,6 +262,7 @@ fn look_up(app: &App, appid: u64) {
                 return;
             }
             let known = found.remove(&appid).unwrap_or_default();
+            crate::compat_found(app, [(appid, known.clone())].into());
             let (badge, tone) = crate::compat::badge(&known);
             let g = app.global::<Game>();
             g.set_badge(badge.into());

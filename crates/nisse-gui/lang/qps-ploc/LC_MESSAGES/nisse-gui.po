@@ -16,6 +16,9 @@ msgstr "[%0 dåyš öld]"
 msgid "%0 files: %1"
 msgstr "[%0 fïléš: %1]"
 
+msgid "%0 games looked up."
+msgstr "[%0 gåméš löökéd üp.]"
+
 msgid "%0 safety copies"
 msgstr "[%0 šåféty çöpïéš]"
 
@@ -274,11 +277,20 @@ msgstr "[Lïñüx çömpåtïbïlïty]"
 msgid "Look & language"
 msgstr "[Löök & låñgüågé]"
 
+msgid "Look up all my games"
+msgstr "[Löök üp åll my gåméš]"
+
 msgid "Look up compatibility online"
 msgstr "[Löök üp çömpåtïbïlïty öñlïñé]"
 
+msgid "Looked up %0 of %1 games…"
+msgstr "[Löökéd üp %0 öf %1 gåméš…]"
+
 msgid "Looking for your games…"
 msgstr "[Löökïñg för yöür gåméš…]"
+
+msgid "Looking up…"
+msgstr "[Löökïñg üp…]"
 
 msgid "Looking…"
 msgstr "[Löökïñg…]"
@@ -707,6 +719,9 @@ msgstr "[Štéåm ñéédš tö bé çlöšéd whïlé šåvéš åré réštör
 msgid "Steam needs to be closed while something is undone, or it may overwrite the saves. Nisse can close it, or you quit it yourself (Steam menu > Exit) and press Try again."
 msgstr "[Štéåm ñéédš tö bé çlöšéd whïlé šöméthïñg ïš üñdöñé, ör ït måy övérwrïté thé šåvéš. Nïššé çåñ çlöšé ït, ör yöü qüït ït yöüršélf (Štéåm méñü > Éxït) åñd préšš Try ågåïñ.]"
 
+msgid "Stop"
+msgstr "[Štöp]"
+
 msgid "Stop safely"
 msgstr "[Štöp šåfély]"
 
@@ -754,6 +769,9 @@ msgstr "[Thé gåmé håš å ñéw Wïñdöwš földér. Itš šåvéš åré �
 
 msgid "The library %0 could not be read"
 msgstr "[Thé lïbråry %0 çöüld ñöt bé réåd]"
+
+msgid "The library shows a game's badge once it was looked up: when its page was opened, or for all games at once here. That sends ProtonDB the Steam numbers of all your installed games, one every half second; answers are kept for a week."
+msgstr "[Thé lïbråry šhöwš å gåmé'š bådgé öñçé ït wåš löökéd üp: whéñ ïtš pågé wåš öpéñéd, ör för åll gåméš åt öñçé héré. Thåt šéñdš PrötöñDB thé Štéåm ñümbérš öf åll yöür ïñštålléd gåméš, öñé évéry hålf šéçöñd; åñšwérš åré képt för å wéék.]"
 
 msgid "The old Windows folder is back"
 msgstr "[Thé öld Wïñdöwš földér ïš båçk]"

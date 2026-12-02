@@ -9,6 +9,9 @@ use std::collections::HashMap;
 thread_local! {
     /// Downloads (tests: no network).
     pub(crate) static DOWNLOAD: Cell<Download> = const { Cell::new(compat::curl) };
+    /// Between two questions to ProtonDB when all games are looked up.
+    pub(crate) static PAUSE: Cell<std::time::Duration> =
+        const { Cell::new(std::time::Duration::from_millis(500)) };
 }
 
 /// The user allowed looking things up online.
@@ -54,6 +57,36 @@ pub(crate) fn looked_up(appids: &[u64], download: Download) -> HashMap<u64, Know
         (id, known)
     });
     found.collect()
+}
+
+/// Every game of the library, one after another with a pause in between, so that ProtonDB isn't
+/// flooded; answers less than a week old are used without asking. `progress(done, all)` after each one.
+pub(crate) fn look_up_all(
+    appids: &[u64],
+    download: Download,
+    progress: impl Fn(usize, usize),
+) -> HashMap<u64, Known> {
+    if compat::anticheat_stale() {
+        compat::update_anticheat(download);
+    }
+    let mut anticheat = compat::anticheat();
+    let mut out = HashMap::new();
+    for (i, &id) in appids.iter().enumerate() {
+        if nisse_core::util::interrupted() {
+            break;
+        }
+        let asked = !compat::protondb_fresh(id);
+        let known = Known {
+            protondb: compat::protondb(id, Some(download)),
+            anticheat: anticheat.remove(&id),
+        };
+        out.insert(id, known);
+        progress(i + 1, appids.len());
+        if asked {
+            std::thread::sleep(PAUSE.get());
+        }
+    }
+    out
 }
 
 /// The badge: a few plain words and a tone; empty when nothing is known.
