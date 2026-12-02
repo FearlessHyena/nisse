@@ -106,7 +106,7 @@ fn whole_flow() {
     assert!(asked()[1].ends_with("/summaries/1.json"));
     assert_eq!(game.get_badge(), "✓ Linux");
     assert!(game.get_badge_tone() == Tone::Good);
-    assert!(game.get_compat().contains("gold, 1536 reports"));
+    assert!(game.get_compat().contains("Gold (1536 reports)"));
     assert!(game.get_compat().contains("Easy Anti-Cheat"));
     // the library shows it right away, without loading again
     assert_eq!(badges(&data)[0].1, "✓ Linux");
@@ -121,7 +121,7 @@ fn whole_flow() {
     // the anti-cheat counts first
     game.invoke_open("3".into());
     assert_eq!(game.get_badge(), "✗ Anti-cheat");
-    assert!(game.get_compat().contains("platinum"));
+    assert!(game.get_compat().contains("Platinum"));
 
     // all games at once: only those without a fresh answer are asked for
     nisse_gui::set_compat_pause(std::time::Duration::ZERO);

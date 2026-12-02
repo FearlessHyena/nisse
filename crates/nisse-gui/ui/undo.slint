@@ -65,7 +65,7 @@ export component UndoDialog inherits Rectangle {
             }
             if !Undo.busy && Undo.error == "" && !(Undo.folders && Undo.undone > 0): Body {
                 text: Undo.done ? @tr("{n} file undone. Nothing was deleted." | "{n} files undone. Nothing was deleted." % Undo.undone)
-                    : Undo.undone > 0 ? @tr("{n} file goes back to before. Nothing is deleted." | "{n} files go back to before. Nothing is deleted." % Undo.undone)
+                    : Undo.undone > 0 ? @tr("{n} file goes back to how it was. Nothing is deleted." | "{n} files go back to how they were. Nothing is deleted." % Undo.undone)
                     : @tr("There is nothing to undo.");
             }
             if !Undo.busy && Undo.items.length > 0: Flickable {

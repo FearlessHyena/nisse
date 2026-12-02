@@ -144,9 +144,9 @@ fn whole_flow() {
     assert_eq!((g.get_hidden(), g.get_selected()), (1, 0));
     assert_eq!(items(&app).len(), 4);
     let note = |game: &str, what: &str| items(&app)[line(&app, game, what) as usize].note.clone();
-    assert!(note("Alpha", "fresh start").contains("was started since"));
+    assert!(note("Alpha", "fresh start").contains("started since then"));
     assert!(note("Beta", "Windows-style").contains("not started since"));
-    assert!(note("Alpha", "Older save").contains("started since · needed by Undo"));
+    assert!(note("Alpha", "Older save").contains("started since then · needed by Undo"));
     assert!(note("Gamma", "fresh start").contains("only copy"));
     g.invoke_open_folder(line(&app, "Alpha", "Older save"));
     assert!(OPENED.lock().unwrap()[0].ends_with("compatdata/1/pfx/drive_c"));

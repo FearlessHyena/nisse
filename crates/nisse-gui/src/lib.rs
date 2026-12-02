@@ -307,7 +307,7 @@ fn show(app: &App, loaded: Loaded) -> Overview {
     let gone = o.missing_libraries.iter().map(|l| {
         let place = util::tilde(l);
         crate::tf(
-            "Steam lists the library %0, but it isn't there (drive not mounted?)",
+            "Steam lists the library %0, but it isn't there. Is its drive mounted?",
             &[&place],
         )
     });

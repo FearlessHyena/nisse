@@ -101,10 +101,7 @@ fn whole_flow() {
             .map(|t| (t.place.to_string(), t.chosen))
             .collect::<Vec<_>>()
     };
-    assert_eq!(
-        protons()[0],
-        ("Steam's default (Nisse can't see which)".into(), true)
-    );
+    assert_eq!(protons()[0], ("Steam's default".into(), true));
     // (Protons installed system-wide on this PC are listed, too.)
     let ge = || protons().iter().position(|p| p.0 == "GE-Proton10-1");
     assert!(!protons()[ge().unwrap()].1);
@@ -113,7 +110,7 @@ fn whole_flow() {
     assert!(
         g.get_technical()
             .iter()
-            .any(|r| r.value == "Steam's default (Nisse can't see which)")
+            .any(|r| r.value == "Steam's default")
     );
     p.invoke_select_proton(ge().unwrap() as i32);
     assert!(protons()[ge().unwrap()].1 && !protons()[0].1);
@@ -230,12 +227,12 @@ fn whole_flow() {
     let first = || protons()[0].0.clone();
     assert_eq!(langs(), [true, false, false, false]);
     p.invoke_select_language(2);
-    assert_eq!(first(), "Steamのデフォルト（Nisseからは不明）");
+    assert_eq!(first(), "Steamのデフォルト");
     assert!(p.get_error().is_empty(), "{}", p.get_error());
     // back to English: nothing stays in Japanese
     p.invoke_select_language(1);
     assert_eq!(langs(), [false, true, false, false]);
-    assert_eq!(first(), "Steam's default (Nisse can't see which)");
+    assert_eq!(first(), "Steam's default");
     p.invoke_select_language(3);
     assert_eq!(langs(), [false, false, false, true]);
     assert!(first().starts_with("[Štéåm"), "{}", first());

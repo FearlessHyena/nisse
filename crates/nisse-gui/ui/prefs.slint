@@ -121,7 +121,7 @@ export component SettingsPage inherits VerticalLayout {
         title: @tr("Restoring saves");
         TickRow {
             plain: true;
-            text: @tr("Only saves, not Windows settings (recommended)");
+            text: @tr("Save files only. Windows settings excluded (Recommended)");
             ticked: Prefs.saves-only;
             toggled => { Prefs.set-saves-only(!Prefs.saves-only); }
         }
@@ -140,7 +140,7 @@ export component SettingsPage inherits VerticalLayout {
             Text { horizontal-stretch: 1; min-width: 0px; text: Prefs.compat-age; color: Theme.text-muted; font-size: 13px; vertical-alignment: center; wrap: word-wrap; }
             Action { text: Prefs.updating ? @tr("Downloading…") : @tr("Update now"); enabled: !Shared.busy && !Prefs.updating; clicked => { Prefs.update-compat(); } }
         }
-        if Prefs.compat-online: Body { font-size: Theme.small; text: @tr("Checks your installed games one by one, so it takes a moment. Results are kept for a week."); }
+        if Prefs.compat-online: Body { font-size: Theme.small; text: @tr("Checks each of your installed games, so it might take a few seconds. Results are kept for a week."); }
         if Prefs.compat-online: HorizontalLayout {
             spacing: 12px;
             Text { horizontal-stretch: 1; min-width: 0px; text: Prefs.compat-progress; color: Theme.text-muted; font-size: 13px; vertical-alignment: center; wrap: word-wrap; }

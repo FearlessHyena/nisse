@@ -30,17 +30,17 @@ mod text {
     pub const ONLY: &str = "May be the only copy - never cleaned up";
     pub const UNDO: &str = "needed by Undo";
     pub const UNNEEDED: &str = "The original is in place";
-    pub const PLAYED: &str = "Game was started since";
-    pub const NOT_PLAYED: &str = "Game not started since";
-    pub const UNKNOWN: &str = "Not known whether the game was started since";
+    pub const PLAYED: &str = "Game started since then";
+    pub const NOT_PLAYED: &str = "Game not started since then";
+    pub const UNKNOWN: &str = "Unknown whether the game was started since then";
     pub const CHANGED: &str = "The selection changed. Nothing was moved.";
-    pub const CANT_REMEMBER: &str = "Keep could not be saved";
+    pub const CANT_REMEMBER: &str = "Couldn't remember to keep this copy";
 
     pub fn reason(r: nisse_core::copies::Reason) -> &'static str {
         use nisse_core::copies::Reason;
         match r {
             Reason::OldFolder => "Windows folder before a fresh start",
-            Reason::OldFileNames => "Windows folder before Windows-style names",
+            Reason::OldFileNames => "Windows folder before Windows-style file names",
             Reason::UndoneFolder => "Windows folder set aside by an undo",
             Reason::Unneeded => "Failed or unfinished attempt",
             Reason::OldSave => "Older save",

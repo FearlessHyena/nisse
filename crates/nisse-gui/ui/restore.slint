@@ -123,7 +123,7 @@ component Summary inherits Card {
             alignment: start;
             TickRow {
                 plain: true;
-                text: @tr("Only saves, not Windows settings (recommended)");
+                text: @tr("Save files only. Windows settings excluded (Recommended)");
                 enabled: !Shared.busy;
                 ticked: Restore.saves-only;
                 toggled => {
@@ -224,7 +224,7 @@ export component RestorePage inherits VerticalLayout {
             }
             TickRow {
                 plain: true;
-                text: @tr("Only saves, not Windows settings (recommended)");
+                text: @tr("Save files only. Windows settings excluded (Recommended)");
                 enabled: !Shared.busy;
                 ticked: Restore.saves-only;
                 toggled => {
@@ -242,7 +242,7 @@ export component RestorePage inherits VerticalLayout {
                     Restore.options-changed();
                 }
             }
-            Body { font-size: Theme.small; text: @tr("Needs umu-launcher; a few minutes per game."); }
+            Body { font-size: Theme.small; text: @tr("Needs umu-launcher. Takes a few minutes per game."); }
         }
     }
     if Restore.error != "": Warning { text: Restore.error; }

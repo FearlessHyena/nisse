@@ -64,7 +64,7 @@ thread_local! {
 mod text {
     pub const DIALOG: &str = "Select your Windows drive";
     pub const CAN_COPY: &str = "can be copied";
-    pub const UNFINISHED: &str = "copy not finished - continues";
+    pub const UNFINISHED: &str = "unfinished copy, will continue";
     pub const FOLDER_HERE: &str = "already here, not in Steam yet";
     pub const UPDATE: &str = "Windows update was pending";
     pub const READING: &str = "Reading the Windows drive…";
@@ -877,7 +877,7 @@ fn start(
                 match t {
                     Trouble::NoSpace { needed, free } => {
                         let line = crate::tf(
-                            "Needs %0 (+1G spare), %1 is free. Untick a game or pick another library.",
+                            "Needs %0 plus 1G to spare, but only %1 is free. Untick a game or choose another library.",
                             &[&util::human(*needed), &util::human(*free)],
                         );
                         m.set_no_space(line.into());

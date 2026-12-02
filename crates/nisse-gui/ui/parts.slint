@@ -151,7 +151,7 @@ export component Banner inherits Rectangle {
     }
     VerticalLayout {
         // the scene's drawing sits on the right: the text keeps to the left part (the design: 520px)
-        width: root.has-scene ? max(min(480px, root.width * 0.5), min(root.width, 380px)) : root.width;
+        width: root.has-scene ? max(min(540px, root.width * 0.55), min(root.width, 380px)) : root.width;
         x: 0px;
         padding: root.compact ? 14px : 24px;
         padding-left: 24px;
@@ -417,7 +417,7 @@ export component SteamDialog inherits Rectangle {
             if Shared.steam-closing: HorizontalLayout { alignment: center; MotionArt { which: "waiting"; width: 110px; height: 110px; } }
             Body { text: root.text; }
             if Shared.steam-note != "": Warning { text: Shared.steam-note; }
-            if Shared.steam-closing: Body { text: @tr("This can take half a minute. Nisse goes on by itself."); }
+            if Shared.steam-closing: Body { text: @tr("This can take half a minute. Nisse continues on its own."); }
             HorizontalLayout {
                 spacing: 12px;
                 alignment: end;

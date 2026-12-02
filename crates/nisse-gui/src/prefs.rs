@@ -112,7 +112,7 @@ fn update_compat(app: &App) {
             if !worked {
                 p.set_error(
                     crate::t(
-                        "Couldn't download the anti-cheat list (offline?). The old one stays.",
+                        "Couldn't download the anti-cheat list. Are you offline? The old one is kept.",
                     )
                     .into(),
                 );
@@ -320,7 +320,7 @@ fn proton_rows(found: Protons) -> Vec<(String, Option<PathBuf>)> {
     let default = match default {
         Some(name) => crate::tf("Same as Steam (%0)", &[&name]),
         // Steam keeps its default where Nisse can't read it, unless it was changed in Steam's settings
-        None => crate::t("Steam's default (Nisse can't see which)"),
+        None => crate::t("Steam's default"),
     };
     let all = all.into_iter().map(|(name, dir)| (name, Some(dir)));
     std::iter::once((default, None)).chain(all).collect()

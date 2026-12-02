@@ -81,10 +81,10 @@ component Notices inherits VerticalLayout {
 component Home inherits PageFrame {
     callback go(Page);
     Banner {
-        eyebrow: @tr("Nisse · the house spirit for your games");
+        eyebrow: "";
         title: @tr("Welcome home");
         scene: Scene.home;
-        line: @tr("Nisse moves your Windows games and saves to Linux. Every change is previewed first.");
+        line: @tr("Nisse helps you migrate your Windows games and saves to Linux");
     }
     Notices { }
     Heading { text: @tr("Getting started"); }
@@ -114,7 +114,7 @@ component Home inherits PageFrame {
             padding: 20px;
             spacing: 10px;
             Text { color: Theme.on-accent.transparentize(0.25); font-size: 13px; font-italic: true; wrap: word-wrap; text: @tr("nisse (n.) · plural nisser · Norwegian and Danish"); }
-            Text { color: Theme.on-accent; font-size: Theme.body; wrap: word-wrap; text: @tr("In Nordic folklore, a nisse is a small house spirit in a red cap and grey clothes. He quietly looks after the farm and keeps its people and animals safe."); }
+            Text { color: Theme.on-accent; font-size: Theme.body; wrap: word-wrap; text: @tr("In Nordic folklore, a nisse is a small house spirit in a red cap. He quietly looks after the farm and keeps its people and animals safe."); }
             Text { color: Theme.on-accent; font-size: Theme.body; wrap: word-wrap; text: @tr("Treat him well - a bowl of porridge with butter on Christmas Eve - and the home does well."); }
         }
     }

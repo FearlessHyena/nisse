@@ -181,7 +181,7 @@ export component MigratePage inherits VerticalLayout {
             eyebrow: "";
             title: @tr("Migrate Games");
             scene: Scene.migrate;
-            line: @tr("Copy installed games from Windows to Linux - no re-download");
+            line: @tr("Copy installed games from Windows to Linux, no re-download needed");
         }
         Summary { }
         GamesHeader { }
@@ -194,7 +194,7 @@ export component MigratePage inherits VerticalLayout {
         eyebrow: "";
         title: @tr("Migrate Games");
         scene: Scene.migrate;
-        line: @tr("Copy installed games from Windows to Linux - no re-download");
+        line: @tr("Copy installed games from Windows to Linux, no re-download needed");
     }
     if !Migrate.done && !root.folded: Card {
         VerticalLayout {
@@ -231,7 +231,7 @@ export component MigratePage inherits VerticalLayout {
                 Action { text: @tr("Another folder…"); icon: @image-url("images/icons/ui-folder.svg"); enabled: !Shared.busy && !Migrate.choosing; clicked => { Migrate.select-drive(); } }
                 Action { text: @tr("Look for drives again"); icon: @image-url("images/icons/ui-drive.svg"); enabled: !Shared.busy && !Migrate.looking; clicked => { Migrate.find-disks(); } }
             }
-            Body { font-size: Theme.small; text: @tr("Only read, never changed. Mounting may ask for your password."); }
+            Body { font-size: Theme.small; text: @tr("Drives are only read, never changed. Mounting may ask for your password."); }
             if Migrate.targets.length > 0: Text { text: @tr("Copy to: Steam library"); color: Theme.text-muted; font-size: 13px; }
             if Migrate.targets.length > 0: VerticalLayout {
                 spacing: 8px;

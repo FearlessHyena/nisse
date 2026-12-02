@@ -68,7 +68,7 @@ mod text {
     pub const CHECKING: &str = "Reading…";
     pub const PREVIEWING: &str = "Checking…";
     pub const RESTORING: &str = "Restoring…";
-    pub const NEWER_WARNING: &str = "The save on this PC is newer. It's kept as a safety copy, but compare first: newer isn't always further.";
+    pub const NEWER_WARNING: &str = "The save on this PC is newer. It's kept as a safety copy, but check first: a newer save isn't always further in the game.";
     pub const CRASHED: &str =
         "Something went wrong. Nothing was deleted; Activity shows what was done.";
     pub const CHANGED: &str = "The selection changed. Run the preview again.";

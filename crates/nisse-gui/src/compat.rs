@@ -114,11 +114,11 @@ pub(crate) fn details(k: &Known) -> String {
     let mut parts = Vec::new();
     if let Some(p) = &k.protondb {
         let tier = match p.tier {
-            Tier::Platinum => "platinum",
-            Tier::Gold => "gold",
-            Tier::Silver => "silver",
-            Tier::Bronze => "bronze",
-            Tier::Borked => "borked",
+            Tier::Platinum => "Platinum",
+            Tier::Gold => "Gold",
+            Tier::Silver => "Silver",
+            Tier::Bronze => "Bronze",
+            Tier::Borked => "Borked",
         };
         let meaning = match p.tier {
             Tier::Platinum | Tier::Gold => crate::t("Runs well"),
@@ -126,7 +126,7 @@ pub(crate) fn details(k: &Known) -> String {
             Tier::Borked => crate::t("Doesn't run"),
         };
         let line = crate::tf(
-            "%0 (ProtonDB: %1, %2 reports)",
+            "%0 · ProtonDB: %1 (%2 reports)",
             &[&meaning, &tier, &p.reports],
         );
         parts.push(line);
@@ -176,7 +176,7 @@ mod tests {
         });
         assert_eq!(
             d,
-            "Runs well (ProtonDB: gold, 3 reports) · Anti-cheat (EAC): works"
+            "Runs well · ProtonDB: Gold (3 reports) · Anti-cheat (EAC): works"
         );
     }
 }

@@ -118,7 +118,7 @@ export component CopiesPage inherits VerticalLayout {
     }
     frame := PageFrame {
     vertical-stretch: 1;
-    Body { text: @tr("Tick what you no longer need. Keep protects a copy for good. \"Started since\" doesn't mean the saves are fine."); }
+    Body { text: @tr("Tick what you no longer need. Keep protects a copy for good. \"Started since then\" doesn't mean the saves are fine."); }
     if Copies.loading: HorizontalLayout { alignment: center; Lantern { } }
     if Copies.error != "": Warning { text: Copies.error; }
     if Copies.done != "": Body { color: Theme.good-text; text: Copies.done; }
