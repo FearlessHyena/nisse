@@ -187,6 +187,8 @@ fn select(app: &App) {
 fn opened(app: &App) {
     let r = app.global::<Restore>();
     let chosen = STATE.with_borrow(|s| s.backup.clone());
+    // the list again, in the language chosen now
+    STATE.with_borrow(|s| show_games(app, s));
     if busy(app) || r.get_checked() || r.get_done() {
         return;
     }

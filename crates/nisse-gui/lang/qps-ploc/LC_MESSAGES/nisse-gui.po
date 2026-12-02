@@ -88,6 +88,9 @@ msgstr "[Chéçkïñg whåt çåñ bé üñdöñé…]"
 msgid "Checking…"
 msgstr "[Chéçkïñg…]"
 
+msgid "Checks your installed games one by one, so it takes a moment. Results are kept for a week."
+msgstr "[Chéçkš yöür ïñštålléd gåméš öñé by öñé, šö ït tåkéš å möméñt. Réšültš åré képt för å wéék.]"
+
 msgid "Choose a mounted drive, or a folder"
 msgstr "[Chööšé å möüñtéd drïvé, ör å földér]"
 
@@ -324,9 +327,6 @@ msgstr "[Löökïñg üp…]"
 
 msgid "Looking…"
 msgstr "[Löökïñg…]"
-
-msgid "Looks up every installed game, one every half second. Answers are kept for a week."
-msgstr "[Löökš üp évéry ïñštålléd gåmé, öñé évéry hålf šéçöñd. Åñšwérš åré képt för å wéék.]"
 
 msgid "Ludusavi backup"
 msgstr "[Lüdüšåvï båçküp]"
@@ -653,6 +653,9 @@ msgstr "[Šåféty çöpïéš]"
 msgid "Safety copy"
 msgstr "[Šåféty çöpy]"
 
+msgid "Same as Steam (%0)"
+msgstr "[Šåmé åš Štéåm (%0)]"
+
 msgid "Saves from the newer folder are in the set-aside copy."
 msgstr "[Šåvéš fröm thé ñéwér földér åré ïñ thé šét-åšïdé çöpy.]"
 
@@ -805,9 +808,6 @@ msgstr "[Thé šéléçtïöñ çhåñgéd. Rüñ thé prévïéw ågåïñ.]"
 
 msgid "The setting could not be saved: %0"
 msgstr "[Thé šéttïñg çöüld ñöt bé šåvéd: %0]"
-
-msgid "The system language is used from the next start."
-msgstr "[Thé šyštém låñgüågé ïš üšéd fröm thé ñéxt štårt.]"
 
 msgid "Theme"
 msgstr "[Thémé]"

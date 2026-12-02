@@ -200,6 +200,14 @@ fn whole_flow() {
     assert!(status("Newer Here").contains("Linux save is newer"));
     assert!(status("Newer Backup").contains("backup is newer"));
     assert!(status("Same").contains("same"));
+    // another language: the list follows when the screen is shown again, and back
+    let prefs = app.global::<nisse_gui::Prefs>();
+    prefs.invoke_select_language(2);
+    r.invoke_opened();
+    assert_eq!(status("Same"), "= バックアップと同じ");
+    prefs.invoke_select_language(1);
+    r.invoke_opened();
+    assert_eq!(status("Same"), "= same as backup");
     untouched();
 
     // another backup: its games are listed instead, and it is the one remembered

@@ -201,21 +201,43 @@ pub(crate) fn use_language() {
     }
 }
 
+/// The bundled language for the system's, as Slint picks it when Nisse starts: the first of
+/// LANGUAGE, LC_ALL, LC_MESSAGES and LANG that is set, matched by its first part ("ja_JP.UTF-8"
+/// is "ja"); English when none matches.
+pub(crate) fn system_language(var: impl Fn(&str) -> Option<String>) -> &'static str {
+    let locale = ["LANGUAGE", "LC_ALL", "LC_MESSAGES", "LANG"]
+        .iter()
+        .filter_map(|v| var(v))
+        .find_map(|v| v.split(':').map(str::to_string).find(|l| !l.is_empty()))
+        .unwrap_or_default();
+    let base = locale
+        .split(['_', '-', '.', '@'])
+        .next()
+        .unwrap_or_default();
+    LANGUAGES
+        .iter()
+        .map(|(code, _)| *code)
+        .filter(|code| !code.is_empty() && *code != "qps-ploc")
+        .find(|code| *code == base)
+        .unwrap_or("en")
+}
+
 fn set_language(app: &App, index: i32) {
     let Some(&(code, _)) = usize::try_from(index).ok().and_then(|i| LANGUAGES.get(i)) else {
         return;
     };
     said(app, settings::set_text(settings::LANGUAGE, code));
-    if code.is_empty() {
-        // back to the system's: takes effect the next time Nisse starts
-        let p = app.global::<Prefs>();
-        p.set_error(crate::t("The system language is used from the next start.").into());
-    } else if let Err(e) = slint::select_bundled_translation(code) {
+    let code = match code {
+        "" => system_language(|v| std::env::var(v).ok()),
+        code => code,
+    };
+    if let Err(e) = slint::select_bundled_translation(code) {
         let p = app.global::<Prefs>();
         p.set_error(crate::tf("This language can't be shown (%0).", &[&format!("{e:?}")]).into());
     }
     show_languages(app);
-    // texts that come from Rust are translated when they are shown
+    // texts that come from Rust are translated when they are made: make them again
+    load(app);
     app.global::<Data>().invoke_reload();
 }
 
@@ -253,6 +275,7 @@ pub(crate) fn load(app: &App) {
         |app, ((targets, chosen), which, protons, own)| {
             let p = app.global::<Prefs>();
             let database = database_line(which);
+            let protons = proton_rows(protons);
             p.set_can_update(own);
             let now = settings::proton();
             let rows = protons.iter().map(|(name, dir)| TargetChoice {
@@ -274,23 +297,32 @@ pub(crate) fn load(app: &App) {
     );
 }
 
+/// Every Proton that is installed, and the name of Steam's default if Nisse can see it. (Read away
+/// from the window; the texts are made on the window's thread, where they are translated.)
+type Protons = Option<(Option<String>, Vec<(String, PathBuf)>)>;
+
+fn protons() -> Protons {
+    let steam = nisse_core::steam::Steam::locate().ok()?;
+    let default = steam.proton_for(0, None).ok().map(|(dir, _)| {
+        dir.file_name()
+            .unwrap_or_default()
+            .to_string_lossy()
+            .into_owned()
+    });
+    Some((default, steam.protons()))
+}
+
 /// "Same as Steam" first, then every Proton that is installed.
-fn protons() -> Vec<(String, Option<PathBuf>)> {
-    let Ok(steam) = nisse_core::steam::Steam::locate() else {
+fn proton_rows(found: Protons) -> Vec<(String, Option<PathBuf>)> {
+    let Some((default, all)) = found else {
         return Vec::new();
     };
-    let default = match steam.proton_for(0, None) {
-        Ok((dir, _)) => {
-            let name = dir.file_name().unwrap_or_default().to_string_lossy();
-            format!("Same as Steam ({name})")
-        }
+    let default = match default {
+        Some(name) => crate::tf("Same as Steam (%0)", &[&name]),
         // Steam keeps its default where Nisse can't read it, unless it was changed in Steam's settings
-        Err(_) => crate::t("Steam's default (Nisse can't see which)"),
+        None => crate::t("Steam's default (Nisse can't see which)"),
     };
-    let all = steam
-        .protons()
-        .into_iter()
-        .map(|(name, dir)| (name, Some(dir)));
+    let all = all.into_iter().map(|(name, dir)| (name, Some(dir)));
     std::iter::once((default, None)).chain(all).collect()
 }
 
@@ -442,4 +474,39 @@ pub(crate) fn connect(app: &App) {
         }
     });
     load(app);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::system_language;
+
+    fn with(vars: &[(&str, &str)]) -> &'static str {
+        system_language(|v| {
+            vars.iter()
+                .find(|(k, _)| *k == v)
+                .map(|(_, x)| x.to_string())
+        })
+    }
+
+    #[test]
+    fn system_language_like_slint() {
+        assert_eq!(with(&[]), "en");
+        assert_eq!(with(&[("LANG", "ja_JP.UTF-8")]), "ja");
+        assert_eq!(with(&[("LANG", "de_DE.UTF-8")]), "en");
+        // LANGUAGE first, then LC_ALL, LC_MESSAGES, LANG; empty ones don't count
+        assert_eq!(
+            with(&[("LANGUAGE", "ja:en"), ("LANG", "en_US.UTF-8")]),
+            "ja"
+        );
+        assert_eq!(
+            with(&[("LANGUAGE", ""), ("LC_ALL", "ja_JP"), ("LANG", "en_US")]),
+            "ja"
+        );
+        assert_eq!(with(&[("LC_MESSAGES", "en_GB"), ("LANG", "ja_JP")]), "en");
+        assert_eq!(
+            with(&[("LANG", "qps-ploc")]),
+            "en",
+            "never the test language"
+        );
+    }
 }

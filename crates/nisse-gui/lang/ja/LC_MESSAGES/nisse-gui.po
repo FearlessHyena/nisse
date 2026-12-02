@@ -90,6 +90,9 @@ msgstr "元に戻せる内容を確認中…"
 msgid "Checking…"
 msgstr "確認中…"
 
+msgid "Checks your installed games one by one, so it takes a moment. Results are kept for a week."
+msgstr "インストール済みのゲームを1本ずつ調べるため、少し時間がかかります。結果は1週間保存されます。"
+
 msgid "Choose a mounted drive, or a folder"
 msgstr "マウント済みのドライブかフォルダーを選択"
 
@@ -326,9 +329,6 @@ msgstr "調べています…"
 
 msgid "Looking…"
 msgstr "探しています…"
-
-msgid "Looks up every installed game, one every half second. Answers are kept for a week."
-msgstr "インストール済みの全ゲームを0.5秒ごとに1本ずつ調べます。結果は1週間保存されます。"
 
 msgid "Ludusavi backup"
 msgstr "Ludusaviのバックアップ"
@@ -653,6 +653,9 @@ msgstr "セーフティコピー"
 msgid "Safety copy"
 msgstr "セーフティコピー"
 
+msgid "Same as Steam (%0)"
+msgstr "Steamと同じ（%0）"
+
 msgid "Saves from the newer folder are in the set-aside copy."
 msgstr "新しいフォルダーのセーブは脇に置いたコピーにあります。"
 
@@ -805,9 +808,6 @@ msgstr "選択が変わりました。もう一度プレビューしてくださ
 
 msgid "The setting could not be saved: %0"
 msgstr "設定を保存できませんでした：%0"
-
-msgid "The system language is used from the next start."
-msgstr "次回の起動からシステムの言語を使います。"
 
 msgid "Theme"
 msgstr "テーマ"

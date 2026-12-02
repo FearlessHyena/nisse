@@ -222,37 +222,30 @@ fn whole_flow() {
     assert!(read(&root.join("home/.config/nisse/settings.json")).contains("\"system\""));
     p.invoke_select_theme(0);
 
-    // languages: the test language is used and remembered; the system's from the next start
+    // languages: used right away and remembered; texts from Rust (the Proton list) change too
     let langs = || {
         let l = p.get_languages();
         l.iter().map(|l| l.chosen).collect::<Vec<_>>()
     };
+    let first = || protons()[0].0.clone();
     assert_eq!(langs(), [true, false, false, false]);
-    // Japanese: a text from Rust in it
     p.invoke_select_language(2);
-    p.invoke_select_language(0);
-    assert!(
-        p.get_error().starts_with("次回の起動から"),
-        "{}",
-        p.get_error()
-    );
+    assert_eq!(first(), "Steamのデフォルト（Nisseからは不明）");
+    assert!(p.get_error().is_empty(), "{}", p.get_error());
+    // back to English: nothing stays in Japanese
+    p.invoke_select_language(1);
+    assert_eq!(langs(), [false, true, false, false]);
+    assert_eq!(first(), "Steam's default (Nisse can't see which)");
     p.invoke_select_language(3);
     assert_eq!(langs(), [false, false, false, true]);
-    assert!(p.get_error().is_empty(), "{}", p.get_error());
+    assert!(first().starts_with("[Štéåm"), "{}", first());
     assert!(read(&root.join("home/.config/nisse/settings.json")).contains("qps-ploc"));
     p.invoke_select_language(9);
     assert_eq!(langs(), [false, false, false, true]);
-    // a text from Rust in the test language
+    // the system's language right away (never the test language: no system has it)
     p.invoke_select_language(0);
-    assert!(
-        langs()[0] && p.get_error().starts_with("[Thé šyštém"),
-        "{}",
-        p.get_error()
-    );
-    p.invoke_select_language(1);
-    assert_eq!(langs(), [false, true, false, false]);
-    p.invoke_select_language(0);
-    assert!(p.get_error().contains("next start"));
+    assert!(langs()[0] && p.get_error().is_empty(), "{}", p.get_error());
+    assert!(!first().starts_with('['), "{}", first());
     p.invoke_select_language(1);
 
     // a settings file that can't be written: says so
