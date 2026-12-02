@@ -5,11 +5,12 @@ import { Heading, Body, Card, Chip, Tone, Banner, Tile, Pill, Action, NavItem, P
 import { Restore, RestoreGame, PreviewItem, RestorePage } from "restore.slint";
 import { Migrate, MigrateGame, MigrateResult, DriveChoice, TargetChoice, MigratePage } from "migrate.slint";
 import { Shared } from "shared.slint";
+import { Prefs, SettingsPage, HelperItem } from "prefs.slint";
 import { Copies, CopyItem, CopiesPage, CleanUpDialog } from "copies.slint";
 import { Undo, UndoItem, UndoDialog } from "undo.slint";
 import { Game, DetailRow, GameRun, FixLine, FileNamesState, FixKind, FixOutcome, Fix, GamePage, FixDialog } from "game.slint";
 
-export { Tone, Shared, Copies, CopyItem, Undo, UndoItem, Game, DetailRow, GameRun, FixLine, FileNamesState, FixKind, FixOutcome, Fix, Restore, RestoreGame, PreviewItem, Migrate, MigrateGame, MigrateResult, DriveChoice, TargetChoice }
+export { Tone, Shared, Prefs, HelperItem, Copies, CopyItem, Undo, UndoItem, Game, DetailRow, GameRun, FixLine, FileNamesState, FixKind, FixOutcome, Fix, Restore, RestoreGame, PreviewItem, Migrate, MigrateGame, MigrateResult, DriveChoice, TargetChoice }
 
 export struct GameItem {
     name: string,
@@ -28,13 +29,9 @@ export struct RunItem {
     when: string,
     id: string,
     can-undo: bool,
-}
-
-export struct HelperItem {
-    name: string,
-    why: string,
-    status: string,
-    tone: Tone,
+    // migrate, restore or fix
+    kind: string,
+    letter: string,
 }
 
 export enum Page { home, library, game, copies, migrate, restore, activity, settings }
@@ -57,7 +54,10 @@ export global Data {
     in property <string> version;
     in-out property <Filter> filter: Filter.all;
     in-out property <string> search;
+    in-out property <string> run-filter: "all";
+    in property <string> last-run;
     callback refilter();
+    callback refilter-runs();
     callback reload();
 }
 
@@ -196,63 +196,45 @@ component Library inherits PageFrame {
 
 component Activity inherits PageFrame {
     Banner {
-        eyebrow: "";
+        eyebrow: Data.last-run == "" ? "" : @tr("Last run {0}", Data.last-run);
         title: @tr("Activity");
         line: @tr("Everything Nisse has changed, newest first");
     }
+    HorizontalLayout {
+        spacing: 10px;
+        alignment: start;
+        Pill { text: @tr("All"); selected: Data.run-filter == "all"; clicked => { Data.run-filter = "all"; Data.refilter-runs(); } }
+        Pill { text: @tr("Migrations"); selected: Data.run-filter == "migrate"; clicked => { Data.run-filter = "migrate"; Data.refilter-runs(); } }
+        Pill { text: @tr("Restores"); selected: Data.run-filter == "restore"; clicked => { Data.run-filter = "restore"; Data.refilter-runs(); } }
+        Pill { text: @tr("Fixes"); selected: Data.run-filter == "fix"; clicked => { Data.run-filter = "fix"; Data.refilter-runs(); } }
+    }
     if Data.runs-error != "": Body { color: Theme.warn-text; text: Data.runs-error; }
-    if Data.runs-error == "" && Data.runs.length == 0: Body { text: @tr("Nothing yet. Runs that change something are listed here."); }
+    if Data.runs-error == "" && Data.runs.length == 0: Body { text: Data.run-filter == "all" ? @tr("Nothing yet. Runs that change something are listed here.") : @tr("None of these yet."); }
     for r in Data.runs: Card {
         HorizontalLayout {
             padding: 16px;
             padding-left: 20px;
             spacing: 14px;
             VerticalLayout {
+                alignment: center;
+                Rectangle {
+                    width: 36px;
+                    height: 36px;
+                    border-radius: 18px;
+                    background: Theme.hills;
+                    Text { text: r.letter; color: Theme.text; font-size: 15px; font-weight: 700; }
+                }
+            }
+            VerticalLayout {
                 horizontal-stretch: 1;
                 spacing: 2px;
                 Text { text: r.title; color: Theme.text; font-size: 15px; font-weight: 600; overflow: elide; }
                 Text { text: r.detail; color: Theme.text-muted; font-size: 13px; wrap: word-wrap; }
+                if Shared.technical: Text { text: r.id; color: Theme.text-hint; font-size: Theme.small; wrap: char-wrap; }
             }
             VerticalLayout { alignment: center; Chip { text: r.result; tone: r.tone; } }
             Text { text: r.when; color: Theme.text-hint; font-size: 13px; vertical-alignment: center; }
             if r.can-undo: VerticalLayout { alignment: center; Action { text: @tr("Undo…"); enabled: !Shared.busy; clicked => { Undo.ask(r.id); } } }
-        }
-    }
-}
-
-component Settings inherits PageFrame {
-    Banner {
-        eyebrow: Data.helpers-missing == 0 ? "" : @tr("{n} helper missing" | "{n} helpers missing" % Data.helpers-missing);
-        title: @tr("Settings");
-        line: @tr("Helpers and about");
-    }
-    HorizontalLayout {
-        alignment: space-between;
-        Heading { text: @tr("Helpers"); }
-        Pill { text: @tr("Check again"); clicked => { Data.reload(); } }
-    }
-    for h in Data.helpers: Card {
-        HorizontalLayout {
-            padding: 16px;
-            padding-left: 20px;
-            VerticalLayout {
-                horizontal-stretch: 1;
-                spacing: 2px;
-                Text { text: h.name; color: Theme.text; font-size: 15px; font-weight: 600; }
-                Text { text: h.why; color: Theme.text-muted; font-size: 13px; wrap: word-wrap; }
-            }
-            VerticalLayout { alignment: center; Chip { text: h.status; tone: h.tone; } }
-        }
-    }
-    Heading { text: @tr("About"); }
-    Card {
-        VerticalLayout {
-            padding: 20px;
-            spacing: 4px;
-            Text { text: @tr("Nisse {0}", Data.version); color: Theme.text; font-size: 15px; font-weight: 600; }
-            Body { text: @tr("Migrate games and restore saves on Linux · GPL-3.0"); }
-            Body { text: @tr("Made with Slint"); }
-            Body { text: @tr("Created with woofs by {0}", "Cosmic Husky"); }
         }
     }
 }
@@ -263,6 +245,7 @@ export component App inherits Window {
         if (root.page == Page.restore) { Restore.opened(); }
         if (root.page == Page.migrate) { Migrate.opened(); }
         if (root.page == Page.copies) { Copies.opened(); }
+        if (root.page == Page.settings) { Prefs.opened(); }
     }
     title: "Nisse";
     background: Theme.bg;
@@ -301,7 +284,7 @@ export component App inherits Window {
             if root.page == Page.migrate: MigratePage { width: 100%; height: 100%; }
             if root.page == Page.restore: RestorePage { width: 100%; height: 100%; go-activity => { root.page = Page.activity; } }
             if root.page == Page.activity: Activity { width: 100%; height: 100%; }
-            if root.page == Page.settings: Settings { width: 100%; height: 100%; }
+            if root.page == Page.settings: SettingsPage { width: 100%; height: 100%; helpers: Data.helpers; missing: Data.helpers-missing; version: Data.version; check-again => { Data.reload(); } }
         }
     }
     if Undo.open: UndoDialog {

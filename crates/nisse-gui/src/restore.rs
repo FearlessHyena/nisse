@@ -690,6 +690,7 @@ pub(crate) fn connect(app: &App) {
     if let Some(folder) = start {
         STATE.with_borrow_mut(|s| set_backup(app, s, &folder));
     }
+    r.set_saves_only(settings::flag(settings::SAVES_ONLY).unwrap_or(true));
     macro_rules! on {
         ($on:ident, $f:expr) => {{
             let weak = app.as_weak();

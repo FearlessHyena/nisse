@@ -141,6 +141,28 @@ fn refresh(file: &Path, download: impl Fn(&Path) -> bool) -> bool {
     done || age.is_some()
 }
 
+/// Which game save database would be used, without downloading one: where it is, how old, and whether
+/// it is Nisse's own copy (which Nisse downloads again when it is older than a week).
+pub fn which() -> Option<(PathBuf, Duration, bool)> {
+    let home = crate::util::home()?;
+    let theirs = [
+        home.join(".config/ludusavi/manifest.yaml"),
+        home.join(".var/app/com.github.mtkennerly.ludusavi/config/ludusavi/manifest.yaml"),
+    ];
+    let own = cache_file().ok();
+    let found = theirs.into_iter().map(|p| (p, false));
+    let mut found = found.chain(own.map(|p| (p, true)));
+    found.find_map(|(p, own)| {
+        let age = std::fs::metadata(&p)
+            .ok()?
+            .modified()
+            .ok()?
+            .elapsed()
+            .unwrap_or_default();
+        Some((p, age, own))
+    })
+}
+
 impl Manifest {
     /// The manifest to use: `explicit`, else Ludusavi's own copy, else one Nisse downloads.
     pub fn locate(explicit: Option<&Path>) -> Result<PathBuf> {

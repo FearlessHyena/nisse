@@ -1,0 +1,150 @@
+//! The Settings screen, without a window, on mock data. One test only: it sets environment variables, which
+//! count for the whole process.
+
+use nisse_gui::{App, Game, Migrate, Page, Prefs, Restore, Shared};
+use slint::platform::software_renderer::{MinimalSoftwareWindow, RepaintBufferType};
+use slint::platform::{Platform, WindowAdapter};
+use slint::{ComponentHandle, Model};
+use std::fs;
+use std::path::Path;
+use std::rc::Rc;
+
+struct Headless(Rc<MinimalSoftwareWindow>);
+
+impl Platform for Headless {
+    fn create_window_adapter(&self) -> Result<Rc<dyn WindowAdapter>, slint::PlatformError> {
+        Ok(self.0.clone())
+    }
+}
+
+fn put(p: &Path, text: &str) {
+    fs::create_dir_all(p.parent().unwrap()).unwrap();
+    fs::write(p, text).unwrap();
+}
+
+fn chosen(app: &App) -> Vec<bool> {
+    let t = app.global::<Prefs>().get_targets();
+    t.iter().map(|t| t.chosen).collect()
+}
+
+#[test]
+fn whole_flow() {
+    let t = tempfile::tempdir().unwrap();
+    let root = t.path().canonicalize().unwrap();
+    let lib2 = root.join("lib2");
+    put(
+        &root.join("steam/steamapps/libraryfolders.vdf"),
+        &format!(
+            r#""libraryfolders" {{ "1" {{ "path" "{}" }} }}"#,
+            lib2.display()
+        ),
+    );
+    fs::create_dir_all(lib2.join("steamapps")).unwrap();
+    put(
+        &root.join("steam/steamapps/appmanifest_1.acf"),
+        r#""AppState" { "appid" "1" "name" "Alpha" "installdir" "A" }"#,
+    );
+    // SAFETY: the only test of this process, and no other thread is running yet that reads them.
+    unsafe {
+        std::env::set_var("HOME", root.join("home"));
+        std::env::set_var("STEAM_ROOT", root.join("steam"));
+        for v in ["XDG_STATE_HOME", "XDG_CACHE_HOME", "XDG_CONFIG_HOME"] {
+            std::env::remove_var(v);
+        }
+    }
+    let window = MinimalSoftwareWindow::new(RepaintBufferType::NewBuffer);
+    slint::platform::set_platform(Box::new(Headless(window))).unwrap();
+    let app = nisse_gui::create().unwrap();
+    nisse_gui::load_now(&app);
+    let (p, r, m) = (
+        app.global::<Prefs>(),
+        app.global::<Restore>(),
+        app.global::<Migrate>(),
+    );
+    app.set_page(Page::Settings);
+    p.invoke_opened();
+    assert!(p.get_saves_only() && r.get_saves_only() && !p.get_technical());
+    assert_eq!(chosen(&app), [false, false]);
+    assert!(
+        p.get_database().contains("Not on this PC"),
+        "{}",
+        p.get_database()
+    );
+
+    // where migrated games go: remembered, and the Migrate screen follows
+    p.invoke_select_target(1);
+    assert_eq!(chosen(&app), [false, true]);
+    m.invoke_opened();
+    let targets = m.get_targets();
+    assert!(targets.row_data(1).unwrap().chosen);
+    p.invoke_select_target(7);
+    assert_eq!(chosen(&app), [false, true]);
+    // not while something runs
+    app.global::<Shared>().set_busy(true);
+    p.invoke_select_target(0);
+    assert_eq!(chosen(&app), [false, true]);
+    app.global::<Shared>().set_busy(false);
+
+    // "only saves" and technical terms are remembered and used
+    p.invoke_set_saves_only(false);
+    assert!(!r.get_saves_only());
+    p.invoke_set_technical(true);
+    assert!(app.global::<Shared>().get_technical());
+    app.global::<Game>().invoke_open("1".into());
+    assert!(app.global::<Game>().get_show_technical());
+    let again = nisse_gui::create().unwrap();
+    nisse_gui::load_now(&again);
+    assert!(!again.global::<Restore>().get_saves_only());
+    assert!(again.global::<Prefs>().get_technical() && again.global::<Shared>().get_technical());
+    drop(again);
+    // Activity's filters
+    let data = app.global::<nisse_gui::Data>();
+    let shown = |filter: &str| {
+        data.set_run_filter(filter.into());
+        data.invoke_refilter_runs();
+        data.get_runs().row_count()
+    };
+    let log = root.join("home/.local/state/nisse/runs");
+    for (n, command) in [(1, "migrate"), (2, "restore"), (3, "undo"), (4, "clean up")] {
+        put(
+            &log.join(format!("2026010{n}-000000-x.jsonl")),
+            &format!(
+                "{{\"version\":1,\"nisse\":\"0\",\"command\":\"{command}\",\"started\":\"2026-01-0{n}T00:00:00+00:00\"}}\n{{\"change\":\"unknown_kind\"}}\n"
+            ),
+        );
+    }
+    data.invoke_reload();
+    assert_eq!(
+        (
+            shown("all"),
+            shown("migrate"),
+            shown("restore"),
+            shown("fix")
+        ),
+        (4, 1, 1, 2)
+    );
+    data.invoke_reload();
+    assert_eq!(data.get_runs().row_count(), 2, "the filter stays");
+    assert!(data.get_last_run().starts_with("2026-01-04"));
+    shown("all");
+    // a database Nisse downloaded
+    put(&root.join("home/.cache/nisse/ludusavi-manifest.yaml"), "{}");
+    p.invoke_opened();
+    assert!(
+        p.get_database().contains("updated today") && p.get_database().contains("Nisse's copy")
+    );
+    put(&root.join("home/.config/ludusavi/manifest.yaml"), "{}");
+    p.invoke_opened();
+    assert!(p.get_database().contains("Ludusavi's copy"));
+    // a settings file that can't be written: says so
+    let config = root.join("home/.config/nisse");
+    use std::os::unix::fs::PermissionsExt;
+    fs::set_permissions(&config, fs::Permissions::from_mode(0o555)).unwrap();
+    p.invoke_set_technical(false);
+    fs::set_permissions(&config, fs::Permissions::from_mode(0o755)).unwrap();
+    assert!(
+        p.get_error().contains("could not be saved"),
+        "{}",
+        p.get_error()
+    );
+}

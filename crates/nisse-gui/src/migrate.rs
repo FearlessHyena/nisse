@@ -361,6 +361,21 @@ fn select_target(app: &App, index: i32) {
     }
 }
 
+/// The Settings screen chose where games go.
+pub(crate) fn use_target(app: &App, lib: &Path) {
+    if busy(app) {
+        return;
+    }
+    let listed = app.global::<Migrate>().get_listed();
+    STATE.with_borrow_mut(|s| {
+        s.to = Some(lib.to_path_buf());
+        changed(app, s);
+    });
+    if listed {
+        read(app);
+    }
+}
+
 fn toggle(app: &App, index: i32) {
     if busy(app) {
         return;

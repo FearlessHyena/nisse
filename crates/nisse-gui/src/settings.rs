@@ -8,6 +8,10 @@ use std::path::{Path, PathBuf};
 pub const BACKUP: &str = "backup_folder";
 pub const DRIVE: &str = "windows_drive";
 pub const MIGRATE_TO: &str = "migrate_to";
+/// Restore Saves starts with "Only saves" like this.
+pub const SAVES_ONLY: &str = "saves_only";
+/// Technical names are shown.
+pub const TECHNICAL: &str = "technical_terms";
 /// Safety copies that are never cleaned up.
 pub const KEPT: &str = "kept_copies";
 
@@ -29,6 +33,16 @@ pub fn path(key: &str) -> Option<PathBuf> {
 pub fn set_path(key: &str, folder: &Path) -> Result<(), String> {
     let file = file().ok_or("HOME is not set")?;
     set(&file, key, Value::from(folder.to_string_lossy()))
+}
+
+pub fn flag(key: &str) -> Option<bool> {
+    read(&file()?)?.get(key)?.as_bool()
+}
+
+/// Err = why it could not be remembered.
+pub fn set_flag(key: &str, on: bool) -> Result<(), String> {
+    let file = file().ok_or("HOME is not set")?;
+    set(&file, key, Value::from(on))
 }
 
 pub fn paths(key: &str) -> Vec<PathBuf> {

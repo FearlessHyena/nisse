@@ -11,6 +11,7 @@ mod copies;
 mod folder_dialog;
 mod game;
 pub mod migrate;
+mod prefs;
 mod restore;
 mod settings;
 mod steam;
@@ -64,9 +65,15 @@ fn load() -> Loaded {
         // an error shows up in the overview already
         safety_copies: nisse_core::copies::list(false).map_or(0, |c| c.len()),
         helpers: vec![
-            helper("umu-launcher", text::UMU, util::which("umu-run").is_some()),
+            helper(
+                "umu-launcher",
+                "umu-launcher",
+                text::UMU,
+                util::which("umu-run").is_some(),
+            ),
             helper(
                 text::FILE_TOOLS_NAME,
+                "e2fsprogs",
                 text::FILE_TOOLS,
                 util::which("chattr").is_some() && util::which("lsattr").is_some(),
             ),
@@ -74,8 +81,13 @@ fn load() -> Loaded {
     }
 }
 
-fn helper(name: &str, why: &str, found: bool) -> HelperItem {
+fn helper(name: &str, package: &str, why: &str, found: bool) -> HelperItem {
+    let install = match prefs::install_command(package) {
+        Some(c) => c,
+        None => format!("Install the package \"{package}\" with your system's package manager."),
+    };
     HelperItem {
+        install: if found { String::new() } else { install }.into(),
         name: name.into(),
         why: why.into(),
         status: if found { text::FOUND } else { text::MISSING }.into(),
@@ -83,7 +95,19 @@ fn helper(name: &str, why: &str, found: bool) -> HelperItem {
     }
 }
 
+/// For the filters: migrate, restore or fix.
+fn kind(command: &str) -> (&'static str, &'static str) {
+    match command {
+        "migrate" => ("migrate", "M"),
+        "restore" | "restore-drive" => ("restore", "R"),
+        "clean up" => ("fix", "C"),
+        "undo" => ("fix", "U"),
+        _ => ("fix", "F"),
+    }
+}
+
 fn run_item(runs: &[runlog::Run], r: &runlog::Run) -> RunItem {
+    let (kind, letter) = kind(&r.header.command);
     let done = r.end.as_ref().is_some_and(|e| e.exit_code == 0);
     RunItem {
         title: text::command(&r.header.command).into(),
@@ -93,6 +117,8 @@ fn run_item(runs: &[runlog::Run], r: &runlog::Run) -> RunItem {
         when: runlog::short_time(&r.header.started).into(),
         id: r.id.as_str().into(),
         can_undo: can_undo(runs, r, None),
+        kind: kind.into(),
+        letter: letter.into(),
     }
 }
 
@@ -192,7 +218,9 @@ fn show(app: &App, loaded: Loaded) -> Overview {
         Ok(r) => (r, String::new()),
         Err(e) => (Vec::new(), e),
     };
-    data.set_runs(model(runs));
+    data.set_last_run(runs.first().map(|r| r.when.clone()).unwrap_or_default());
+    RUNS.set(runs);
+    show_runs(app);
     data.set_runs_error(runs_error.into());
     let missing = loaded.helpers.iter().filter(|h| h.tone != Tone::Good);
     data.set_helpers_missing(missing.count() as i32);
@@ -200,6 +228,16 @@ fn show(app: &App, loaded: Loaded) -> Overview {
     data.set_loading(false);
     show_games(app, &o);
     o
+}
+
+fn show_runs(app: &App) {
+    let data = app.global::<Data>();
+    let filter = data.get_run_filter();
+    let shown = RUNS.with_borrow(|runs| {
+        let wanted = |r: &&RunItem| filter == "all" || r.kind == filter;
+        runs.iter().filter(wanted).cloned().collect()
+    });
+    data.set_runs(model(shown));
 }
 
 /// The window, not loaded yet.
@@ -216,6 +254,8 @@ thread_local! {
     static CLOSING: Cell<bool> = const { Cell::new(false) };
     /// Run jobs right here instead of in the background (pictures and tests have no event loop).
     static INLINE: Cell<bool> = const { Cell::new(false) };
+    /// All runs; the filter of Activity shows some of them.
+    static RUNS: RefCell<Vec<RunItem>> = const { RefCell::new(Vec::new()) };
     /// What was loaded last, for filtering. (Only the user interface's thread uses it.)
     static CURRENT: Rc<RefCell<Overview>> = Rc::default();
 }
@@ -244,6 +284,7 @@ fn connect(app: &App) {
     undo::connect(app);
     game::connect(app);
     copies::connect(app);
+    prefs::connect(app);
     steam::connect(app);
     // Don't disappear in the middle of a copy: stop safely first, then close.
     let weak = app.as_weak();
@@ -263,6 +304,12 @@ fn connect(app: &App) {
     app.global::<Data>().on_refilter(move || {
         if let Some(app) = weak.upgrade() {
             CURRENT.with(|c| show_games(&app, &c.borrow()));
+        }
+    });
+    let weak = app.as_weak();
+    app.global::<Data>().on_refilter_runs(move || {
+        if let Some(app) = weak.upgrade() {
+            show_runs(&app);
         }
     });
     let weak = app.as_weak();
@@ -373,6 +420,21 @@ mod tests {
         assert!(!can(run("prefix create", None)), "nothing was there before");
         assert!(!can(run("restore", kept)), "keeps what it prepared");
         assert!(!undoes_folders(&run("restore", kept)));
+    }
+
+    #[test]
+    fn kinds_for_the_filters() {
+        assert_eq!(kind("migrate").0, "migrate");
+        assert_eq!(kind("restore-drive").0, "restore");
+        for c in [
+            "prefix create",
+            "prefix casefold",
+            "undo",
+            "clean up",
+            "new",
+        ] {
+            assert_eq!(kind(c).0, "fix", "{c}");
+        }
     }
 
     #[test]

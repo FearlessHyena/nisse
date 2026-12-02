@@ -1,0 +1,115 @@
+import { Theme } from "theme.slint";
+import { Shared } from "shared.slint";
+import { Heading, Body, Card, Chip, Tone, Banner, Action, ActionKind, PageFrame, Warning, TickRow, Choice } from "parts.slint";
+import { Restore } from "restore.slint";
+import { TargetChoice } from "migrate.slint";
+
+export struct HelperItem {
+    name: string,
+    why: string,
+    status: string,
+    tone: Tone,
+    install: string,
+}
+
+export global Prefs {
+    in property <string> error;
+    in property <string> database;
+    in property <[TargetChoice]> targets;
+    in property <bool> technical;
+    in property <bool> saves-only: true;
+    callback opened();
+    callback select-target(int);
+    callback set-technical(bool);
+    callback set-saves-only(bool);
+}
+
+component Group inherits Card {
+    in property <string> title;
+    in property <string> line;
+    VerticalLayout {
+        padding: 18px;
+        spacing: 10px;
+        Text { text: root.title; color: Theme.text; font-size: 15px; font-weight: 600; wrap: word-wrap; }
+        if root.line != "": Text { text: root.line; color: Theme.text-muted; font-size: 13px; wrap: word-wrap; }
+        @children
+    }
+}
+
+export component SettingsPage inherits PageFrame {
+    in property <[HelperItem]> helpers;
+    in property <int> missing;
+    in property <string> version;
+    callback check-again;
+    Banner {
+        eyebrow: root.missing == 0 ? "" : @tr("{n} helper missing" | "{n} helpers missing" % root.missing);
+        title: @tr("Settings");
+        line: @tr("Helpers, defaults, look and about");
+    }
+    if Prefs.error != "": Warning { text: Prefs.error; }
+    HorizontalLayout {
+        alignment: space-between;
+        Heading { text: @tr("Helpers"); }
+        Action { text: @tr("Check again"); clicked => { root.check-again(); } }
+    }
+    for h in root.helpers: Card {
+        VerticalLayout {
+            padding: 16px;
+            padding-left: 20px;
+            spacing: 8px;
+            HorizontalLayout {
+                spacing: 12px;
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    spacing: 2px;
+                    Text { text: h.name; color: Theme.text; font-size: 15px; font-weight: 600; }
+                    Text { text: h.why; color: Theme.text-muted; font-size: 13px; wrap: word-wrap; }
+                }
+                VerticalLayout { alignment: center; Chip { text: h.status; tone: h.tone; } }
+            }
+            // can be selected and copied into a terminal
+            if h.install != "": TextInput { read-only: true; text: h.install; color: Theme.text; font-size: 13px; wrap: char-wrap; }
+        }
+    }
+    Group {
+        title: @tr("Game save database");
+        line: Prefs.database;
+    }
+    Heading { text: @tr("Defaults"); }
+    Group {
+        title: @tr("Install migrated games to");
+        line: Prefs.targets.length == 0 ? @tr("No Steam library found.") : "";
+        for t[i] in Prefs.targets: Choice { text: t.place; right: @tr("{0} free", t.free); chosen: t.chosen; enabled: !Shared.busy; clicked => { Prefs.select-target(i); } }
+    }
+    Group {
+        title: @tr("Restoring saves");
+        TickRow {
+            plain: true;
+            text: @tr("Only saves, not Windows settings (recommended)");
+            ticked: Prefs.saves-only;
+            toggled => { Prefs.set-saves-only(!Prefs.saves-only); }
+        }
+    }
+    Heading { text: @tr("Look & language"); }
+    Group {
+        title: @tr("Show technical terms");
+        line: Prefs.technical ? @tr("On: e.g. run numbers in Activity, technical details opened on a game's page.") : @tr("Off: plain words like \"Windows folder\" and \"Windows-style file names\".");
+        TickRow {
+            plain: true;
+            text: @tr("Show technical terms");
+            ticked: Prefs.technical;
+            toggled => { Prefs.set-technical(!Prefs.technical); }
+        }
+    }
+    Heading { text: @tr("About"); }
+    Card {
+        VerticalLayout {
+            padding: 20px;
+            spacing: 4px;
+            Text { text: @tr("Nisse {0}", root.version); color: Theme.text; font-size: 15px; font-weight: 600; }
+            Body { text: @tr("Migrate games and restore saves on Linux · GPL-3.0"); }
+            Body { text: @tr("Made with Slint"); }
+            Body { text: @tr("Created with woofs by {0}", "Cosmic Husky"); }
+        }
+    }
+}

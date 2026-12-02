@@ -241,7 +241,7 @@ fn open(app: &App, appid: &str) {
     clear(app);
     let g = app.global::<Game>();
     g.set_appid(appid.to_string().into());
-    g.set_show_technical(false);
+    g.set_show_technical(app.global::<Shared>().get_technical());
     app.set_page(Page::Game);
     reload(app);
 }
