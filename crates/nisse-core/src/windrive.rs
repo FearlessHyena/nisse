@@ -42,11 +42,22 @@ const STEAM_DIRS: &[&str] = &[
 
 /// Where Windows drives are mounted now.
 pub fn mounted() -> Vec<PathBuf> {
-    parse_mounts(&fs::read_to_string("/proc/self/mounts").unwrap_or_default())
+    parse_mounts(
+        &fs::read_to_string("/proc/self/mounts").unwrap_or_default(),
+        false,
+    )
+}
+
+/// Where Windows drives are mounted read-only now.
+pub fn mounted_read_only() -> Vec<PathBuf> {
+    parse_mounts(
+        &fs::read_to_string("/proc/self/mounts").unwrap_or_default(),
+        true,
+    )
 }
 
 /// Lines like "/dev/sda1 /run/media/alex/My\\040Games ntfs3 ro 0 0" (spaces etc. as octal numbers).
-fn parse_mounts(text: &str) -> Vec<PathBuf> {
+fn parse_mounts(text: &str, only_read_only: bool) -> Vec<PathBuf> {
     use std::os::unix::ffi::OsStringExt;
     let mut out: Vec<PathBuf> = text
         .lines()
@@ -55,6 +66,10 @@ fn parse_mounts(text: &str) -> Vec<PathBuf> {
             let (device, place, kind) = (parts.next()?, parts.next()?, parts.next()?);
             // ntfs-3g and others that run as a program show up as fuseblk
             if !["ntfs", "ntfs3", "fuseblk"].contains(&kind) || !device.starts_with("/dev/") {
+                return None;
+            }
+            let options = parts.next().unwrap_or_default();
+            if only_read_only && !options.split(',').any(|o| o == "ro") {
                 return None;
             }
             let mut bytes = Vec::new();
@@ -374,8 +389,12 @@ mod tests {
             portal /run/user/1000/doc fuse.portal rw 0 0\n\
             broken\n";
         let want = ["/mnt/win", "/run/media/alex/My Games"].map(PathBuf::from);
-        assert_eq!(parse_mounts(text), want);
-        assert!(parse_mounts("").is_empty());
+        assert_eq!(parse_mounts(text, false), want);
+        assert!(parse_mounts("", false).is_empty());
+        // read-only ones only: "ro" as an option of its own, not part of another
+        let want = ["/run/media/alex/My Games"].map(PathBuf::from);
+        assert_eq!(parse_mounts(text, true), want);
+        assert!(parse_mounts("/dev/sdc1 /media/x ntfs3 rw,errors=ro 0 0", true).is_empty());
     }
 
     #[test]
