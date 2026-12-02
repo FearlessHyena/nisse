@@ -137,7 +137,7 @@ component Summary inherits Card {
             spacing: 8px;
             HorizontalLayout {
                 spacing: 12px;
-                Text { width: 40px; text: @tr("From"); color: Theme.text-muted; font-size: 13px; vertical-alignment: center; }
+                Text { min-width: 40px; horizontal-stretch: 0; text: @tr("From"); color: Theme.text-muted; font-size: 13px; vertical-alignment: center; }
                 Text {
                     horizontal-stretch: 1;
                     min-width: 0px;
@@ -149,7 +149,7 @@ component Summary inherits Card {
             }
             HorizontalLayout {
                 spacing: 12px;
-                Text { width: 40px; text: @tr("To"); color: Theme.text-muted; font-size: 13px; vertical-alignment: center; }
+                Text { min-width: 40px; horizontal-stretch: 0; text: @tr("To"); color: Theme.text-muted; font-size: 13px; vertical-alignment: center; }
                 Text { horizontal-stretch: 1; min-width: 0px; text: Migrate.target-line; color: Theme.text; font-size: 15px; wrap: char-wrap; }
             }
         }

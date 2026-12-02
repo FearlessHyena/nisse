@@ -430,6 +430,9 @@ msgstr "[Lüdüšåvï båçküp]"
 msgid "Ludusavi's copy"
 msgstr "[Lüdüšåvï'š çöpy]"
 
+msgid "Made by a newer Nisse"
+msgstr "[Mådé by å ñéwér Nïššé]"
+
 msgid "Made with Slint"
 msgstr "[Mådé wïth Šlïñt]"
 
@@ -557,6 +560,9 @@ msgstr "[Nöt döwñlöådéd yét; Nïššé gétš ït whéñ ñéédéd.]"
 
 msgid "Not enough space"
 msgstr "[Nöt éñöügh špåçé]"
+
+msgid "Not finished"
+msgstr "[Nöt fïñïšhéd]"
 
 msgid "Not installed"
 msgstr "[Nöt ïñštålléd]"
@@ -1011,6 +1017,9 @@ msgstr "[Wïñdöwš üpdåté wåš péñdïñg]"
 
 msgid "Windows-style file names"
 msgstr "[Wïñdöwš-štylé fïlé ñåméš]"
+
+msgid "With problems"
+msgstr "[Wïth pröblémš]"
 
 msgid "Working… Stopping waits until the current step is done."
 msgstr "[Wörkïñg… Štöppïñg wåïtš üñtïl thé çürréñt štép ïš döñé.]"

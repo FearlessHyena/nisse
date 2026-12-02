@@ -324,14 +324,15 @@ fn run_detail(c: &runlog::Counts) -> String {
     parts.join(" · ")
 }
 
+// (each text in its own crate::t call, where tests/translations.rs finds it)
 fn run_result(r: &runlog::Run) -> String {
-    t(match runlog::outcome(r) {
-        runlog::Outcome::Done => "Done",
-        runlog::Outcome::Interrupted => "Stopped",
-        runlog::Outcome::Problems => "With problems",
-        runlog::Outcome::NotFinished => "Not finished",
-        runlog::Outcome::Newer => "Made by a newer Nisse",
-    })
+    match runlog::outcome(r) {
+        runlog::Outcome::Done => crate::t("Done"),
+        runlog::Outcome::Interrupted => crate::t("Stopped"),
+        runlog::Outcome::Problems => crate::t("With problems"),
+        runlog::Outcome::NotFinished => crate::t("Not finished"),
+        runlog::Outcome::Newer => crate::t("Made by a newer Nisse"),
+    }
 }
 
 /// `t` for a text with values: "%0", "%1"… are replaced after it was translated.

@@ -432,6 +432,9 @@ msgstr "Ludusaviのバックアップ"
 msgid "Ludusavi's copy"
 msgstr "Ludusaviのコピー"
 
+msgid "Made by a newer Nisse"
+msgstr "新しいNisseによる記録"
+
 msgid "Made with Slint"
 msgstr "Slintで作成"
 
@@ -558,6 +561,9 @@ msgstr "未ダウンロード。必要なときにNisseが取得します。"
 
 msgid "Not enough space"
 msgstr "空き容量が足りません"
+
+msgid "Not finished"
+msgstr "未完了"
 
 msgid "Not installed"
 msgstr "未インストール"
@@ -1010,6 +1016,9 @@ msgstr "Windowsの更新が保留中でした"
 
 msgid "Windows-style file names"
 msgstr "Windows式のファイル名"
+
+msgid "With problems"
+msgstr "問題あり"
 
 msgid "Working… Stopping waits until the current step is done."
 msgstr "処理中… 中止は今の手順が終わるまで待ちます。"

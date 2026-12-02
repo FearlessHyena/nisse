@@ -102,7 +102,7 @@ fn item(s: &State, c: &Copy) -> CopyItem {
     let (note, tone) = note(s, c);
     CopyItem {
         game: copies::title(c).into(),
-        what: text::reason(c.reason).into(),
+        what: crate::t(text::reason(c.reason)).into(),
         note: note.into(),
         tone,
         date: date(c).into(),
@@ -253,7 +253,7 @@ fn ask(app: &App) {
         }
         let undo = list.iter().filter(|c| c.for_undo).count();
         let line = |c: &&Copy| {
-            let what = text::reason(c.reason);
+            let what = crate::t(text::reason(c.reason));
             SharedString::from(format!("{} · {what} · {}", copies::title(c), date(c)))
         };
         g.set_asked_lines(model(list.iter().map(line).collect()));

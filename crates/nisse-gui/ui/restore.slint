@@ -114,7 +114,7 @@ component Summary inherits Card {
         spacing: 6px;
         HorizontalLayout {
             spacing: 12px;
-            Text { width: 60px; text: @tr("Backup"); color: Theme.text-muted; font-size: 13px; vertical-alignment: center; }
+            Text { min-width: 60px; horizontal-stretch: 0; text: @tr("Backup"); color: Theme.text-muted; font-size: 13px; vertical-alignment: center; }
             Text { horizontal-stretch: 1; min-width: 0px; text: Restore.backup; color: Theme.text; font-size: 15px; vertical-alignment: center; wrap: char-wrap; }
             Action { text: @tr("Change"); enabled: !Shared.busy; clicked => { Restore.editing = true; } }
         }
