@@ -924,6 +924,12 @@ msgstr "このドライブではWindows形式のファイル名を使えませ�
 msgid "This drive is writable. Nisse only reads it, but read-only is safer."
 msgstr "このドライブは書き込み可能です。Nisseは読むだけですが、読み取り専用のほうが安全です。"
 
+msgid "This game isn't set up on Linux yet. Install umu-launcher (see Settings) so Nisse can set it up, or start the game once in Steam."
+msgstr "このゲームはまだLinuxで準備されていません。umu-launcherをインストールする（設定を参照）か、Steamで一度ゲームを起動してください。"
+
+msgid "This game isn't set up on Linux yet. Tick \"Prepare games you haven't started yet\" and Nisse sets it up for you."
+msgstr "このゲームはまだLinuxで準備されていません。「まだ起動していないゲームを準備する」にチェックを入れると、Nisseが準備します。"
+
 msgid "This language can't be shown (%0)."
 msgstr "この言語は表示できません（%0）。"
 

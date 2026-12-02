@@ -72,6 +72,8 @@ mod text {
     pub const CRASHED: &str =
         "Something went wrong. Nothing was deleted; Activity shows what was done.";
     pub const CHANGED: &str = "The selection changed. Run the preview again.";
+    pub const NOT_SET_UP: &str = "This game isn't set up on Linux yet. Tick \"Prepare games you haven't started yet\" and Nisse sets it up for you.";
+    pub const NOT_SET_UP_NO_UMU: &str = "This game isn't set up on Linux yet. Install umu-launcher (see Settings) so Nisse can set it up, or start the game once in Steam.";
 }
 
 fn plan(app: &App, s: &State, only: Vec<String>) -> Option<Plan> {
@@ -313,6 +315,19 @@ fn item(g: &GameReport, done: bool) -> PreviewItem {
         lines.push(format!("✗ {} failed", files(g.failed)));
     }
     let mut notes: Vec<String> = g.todo.iter().map(|t| t.to_string()).collect();
+    // The library's hint is for the command line ("--create-prefix"); here the tick box does that.
+    if g.state == GameState::NoPrefix {
+        let cli = Msg::TodoStartOnce {
+            game: g.name.clone(),
+        }
+        .to_string();
+        notes.retain(|n| *n != cli);
+        notes.push(if util::which("umu-run").is_some() {
+            crate::t(text::NOT_SET_UP)
+        } else {
+            crate::t(text::NOT_SET_UP_NO_UMU)
+        });
+    }
     if g.newer_here > 0 && !done {
         notes.insert(0, crate::t(text::NEWER_WARNING));
     }
@@ -728,6 +743,8 @@ pub(crate) fn connect(app: &App) {
         STATE.with_borrow_mut(|s| set_backup(app, s, &folder));
     }
     r.set_saves_only(settings::flag(settings::SAVES_ONLY).unwrap_or(true));
+    // Games that were never started get their Windows folder made first, when umu-launcher is there.
+    r.set_prepare(util::which("umu-run").is_some());
     macro_rules! on {
         ($on:ident, $f:expr) => {{
             let weak = app.as_weak();

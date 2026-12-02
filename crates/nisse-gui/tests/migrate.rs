@@ -428,6 +428,9 @@ fn whole_flow() {
 
     // to the saves: a preview of the copied games only, prepared first; nothing is changed by it
     assert!(!r.get_checked(), "that list was from before");
+    // umu-run is there: games are prepared unless the user unticks it, as here
+    assert!(r.get_prepare(), "on by itself with umu-run");
+    r.set_prepare(false);
     let now = here();
     app.global::<Shared>().set_busy(true);
     m.invoke_restore_saves();

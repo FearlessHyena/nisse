@@ -925,6 +925,12 @@ msgstr "[Thïš drïvé çåñ't üšé Wïñdöwš-štylé fïlé ñåméš. M�
 msgid "This drive is writable. Nisse only reads it, but read-only is safer."
 msgstr "[Thïš drïvé ïš wrïtåblé. Nïššé öñly réådš ït, büt réåd-öñly ïš šåfér.]"
 
+msgid "This game isn't set up on Linux yet. Install umu-launcher (see Settings) so Nisse can set it up, or start the game once in Steam."
+msgstr "[Thïš gåmé ïšñ't šét üp öñ Lïñüx yét. Iñštåll ümü-låüñçhér (šéé Šéttïñgš) šö Nïššé çåñ šét ït üp, ör štårt thé gåmé öñçé ïñ Štéåm.]"
+
+msgid "This game isn't set up on Linux yet. Tick \"Prepare games you haven't started yet\" and Nisse sets it up for you."
+msgstr "[Thïš gåmé ïšñ't šét üp öñ Lïñüx yét. Tïçk \"Prépåré gåméš yöü håvéñ't štårtéd yét\" åñd Nïššé šétš ït üp för yöü.]"
+
 msgid "This language can't be shown (%0)."
 msgstr "[Thïš låñgüågé çåñ't bé šhöwñ (%0).]"
 
