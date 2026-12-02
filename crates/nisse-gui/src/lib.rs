@@ -15,6 +15,7 @@ mod prefs;
 mod restore;
 mod settings;
 mod steam;
+mod udisks;
 mod undo;
 
 pub use steam::Steam;
@@ -351,6 +352,16 @@ pub fn set_folder_chooser(choose: FolderChooser) {
 pub fn set_steam(steam: Steam) {
     steam::STEAM.set(steam);
 }
+
+/// Another way to find and mount Windows drives (tests: never the real system).
+pub fn set_disks(list: DiskLister, mount: DiskMounter) {
+    migrate::DISKS.set((list, mount));
+}
+
+/// Unmounted Windows drives: what UDisks calls it, a name to show, the size.
+pub type DiskLister = fn() -> Result<Vec<(String, String, u64)>, String>;
+/// Mount this one read-only; where it is now.
+pub type DiskMounter = fn(&str) -> Result<PathBuf, String>;
 
 /// Use another way to open links and folders (tests: no Steam, no file manager).
 pub fn set_link_opener(open: migrate::LinkOpener) {

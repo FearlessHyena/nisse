@@ -40,7 +40,19 @@ struct State {
 /// Opens a link; Err = why not.
 pub type LinkOpener = fn(&str) -> Result<(), String>;
 
+fn list_disks() -> Result<Vec<(String, String, u64)>, String> {
+    let disks = crate::udisks::list()?;
+    Ok(disks
+        .into_iter()
+        .map(|d| (d.object, d.name, d.size))
+        .collect())
+}
+
 thread_local! {
+    pub(crate) static DISKS: Cell<(crate::DiskLister, crate::DiskMounter)> =
+        const { Cell::new((list_disks, crate::udisks::mount)) };
+    /// The unmounted drives that were found, as UDisks calls them.
+    static FOUND: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
     static STATE: RefCell<State> = RefCell::default();
     pub(crate) static OPENER: Cell<LinkOpener> = const { Cell::new(open_link) };
 }
@@ -359,6 +371,74 @@ fn select_target(app: &App, index: i32) {
         read(app);
         remember(app, settings::MIGRATE_TO, &lib);
     }
+}
+
+/// Look for Windows drives that aren't mounted.
+fn find_disks(app: &App) {
+    if busy(app) {
+        return;
+    }
+    let m = app.global::<Migrate>();
+    m.set_looking(true);
+    m.set_error(SharedString::new());
+    let list = DISKS.get().0;
+    job(app, list, |app, found| {
+        let m = app.global::<Migrate>();
+        m.set_looking(false);
+        m.set_looked(true);
+        match found {
+            Ok(disks) => {
+                let rows = disks.iter().map(|(_, name, size)| DriveChoice {
+                    place: format!("{name} · {}", util::human(*size)).into(),
+                    path: SharedString::new(),
+                    chosen: false,
+                });
+                m.set_unmounted(model(rows.collect()));
+                FOUND.set(disks.into_iter().map(|d| d.0).collect());
+            }
+            Err(e) => {
+                let line = format!(
+                    "Nisse could not ask the system for drives ({e}). Mount the drive in your file manager instead."
+                );
+                m.set_error(line.into());
+            }
+        }
+    });
+}
+
+/// Mount one read-only and use it.
+fn mount_disk(app: &App, index: i32) {
+    let m = app.global::<Migrate>();
+    if busy(app) || m.get_looking() {
+        return;
+    }
+    let object = FOUND.with_borrow(|f| usize::try_from(index).ok().and_then(|i| f.get(i).cloned()));
+    let Some(object) = object else { return };
+    m.set_looking(true);
+    m.set_error(SharedString::new());
+    let mount = DISKS.get().1;
+    job(
+        app,
+        move || mount(&object),
+        |app, result| {
+            let m = app.global::<Migrate>();
+            m.set_looking(false);
+            m.set_unmounted(model(Vec::new()));
+            m.set_looked(false);
+            FOUND.set(Vec::new());
+            match result {
+                Ok(place) => {
+                    refresh_drives(app);
+                    use_drive(app, &place);
+                }
+                Err(e) => {
+                    let line =
+                        format!("The drive could not be mounted ({e}). Nothing was changed.");
+                    m.set_error(line.into());
+                }
+            }
+        },
+    );
 }
 
 /// The Settings screen chose where games go.
@@ -731,6 +811,13 @@ pub(crate) fn connect(app: &App) {
         path
     );
     on!(on_restore_saves, restore_saves);
+    on!(on_find_disks, find_disks);
+    let weak = app.as_weak();
+    m.on_mount_disk(move |i| {
+        if let Some(app) = weak.upgrade() {
+            mount_disk(&app, i);
+        }
+    });
     m.on_cancel(util::cancel);
 }
 

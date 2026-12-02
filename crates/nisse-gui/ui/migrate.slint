@@ -48,6 +48,11 @@ export global Migrate {
     callback start-now();
     callback cancel();
     callback verify(int);
+    in property <bool> looking;
+    in property <bool> looked;
+    in property <[DriveChoice]> unmounted;
+    callback find-disks();
+    callback mount-disk(int);
     callback again();
     callback restore-saves();
     callback go-library();
@@ -116,12 +121,24 @@ export component MigratePage inherits PageFrame {
                     color: Migrate.drive != "" ? Theme.text : Theme.text-hint;
                     font-size: 15px;
                     vertical-alignment: center;
-                    wrap: char-wrap;
+                    // a path breaks anywhere, a sentence between words
+                    wrap: Migrate.drive != "" ? TextWrap.char-wrap : TextWrap.word-wrap;
                 }
                 Action { text: @tr("Read again"); enabled: !Shared.busy && !Migrate.choosing; clicked => { Migrate.read-again(); } }
                 Action { text: @tr("Select drive"); kind: ActionKind.primary; enabled: !Shared.busy && !Migrate.choosing; clicked => { Migrate.select-drive(); } }
             }
             Body { font-size: Theme.small; text: @tr("The Windows drive is only read. Nothing on it changes."); }
+            if !Migrate.looked: HorizontalLayout {
+                alignment: start;
+                Action { text: Migrate.looking ? @tr("Looking…") : @tr("Find Windows drives that aren't mounted"); enabled: !Shared.busy && !Migrate.looking; clicked => { Migrate.find-disks(); } }
+            }
+            if Migrate.looked && Migrate.unmounted.length == 0: Body { font-size: Theme.small; text: @tr("No other Windows drive found."); }
+            if Migrate.unmounted.length > 0: Body { font-size: Theme.small; text: @tr("Mounted read-only, so nothing on it can change. For a drive inside the PC your system may ask for your password."); }
+            for d[i] in Migrate.unmounted: HorizontalLayout {
+                spacing: 12px;
+                Text { horizontal-stretch: 1; min-width: 0px; text: d.place; color: Theme.text; font-size: Theme.body; vertical-alignment: center; wrap: char-wrap; }
+                Action { text: @tr("Mount read-only"); kind: ActionKind.primary; enabled: !Shared.busy && !Migrate.looking; clicked => { Migrate.mount-disk(i); } }
+            }
             if Migrate.targets.length > 1: Text { text: @tr("Copy to"); color: Theme.text-muted; font-size: 13px; }
             if Migrate.targets.length > 1: VerticalLayout {
                 spacing: 8px;

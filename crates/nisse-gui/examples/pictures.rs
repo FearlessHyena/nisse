@@ -30,6 +30,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let window = MinimalSoftwareWindow::new(RepaintBufferType::NewBuffer);
     slint::platform::set_platform(Box::new(Headless(window.clone())))?;
     let app: App = nisse_gui::create()?;
+    // never the real system's drives
+    nisse_gui::set_disks(
+        || Ok(vec![("/x".into(), "Windows".into(), 500_000_000_000)]),
+        |_| Err("only a picture".into()),
+    );
     nisse_gui::load_now(&app);
     app.show()?;
     window.set_size(PhysicalSize::new(w, h));
@@ -134,6 +139,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let m = app.global::<Migrate>();
         m.invoke_opened();
         draw("migrate-0-start")?;
+        m.invoke_find_disks();
+        draw("migrate-0-unmounted")?;
         m.invoke_use_drive(drive.to_string_lossy().as_ref().into());
         m.invoke_select_target(0);
         draw("migrate-1-games")?;
