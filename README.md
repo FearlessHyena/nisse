@@ -9,8 +9,8 @@
 </p>
 
 > [!NOTE]
-> Nisse is a work in progress. Everything is tested with mock data, but it has seen few real drives and
-> Steam libraries so far. Keep your backups until each game has started once on Linux.
+> Nisse is a work in progress. It is tested thoroughly with test data, but not yet on many real drives and
+> Steam libraries. Keep your backups until each game has been started once on Linux.
 
 <p align="center">
   <img src="docs/screenshots/library.png" alt="The library: every Steam game, which ones were started on Linux, and their compatibility" width="800">
@@ -19,16 +19,16 @@
 ## What it does
 
 - **Migrate games** from a Windows drive into a Steam library on Linux. Nisse copies them, compares every
-  byte, and adds a game to Steam only when everything matches. No download, and it continues where it
-  stopped.
+  byte, and adds a game to Steam only when everything matches. Nothing is downloaded again, and an
+  interrupted copy continues where it left off.
 - **Restore saves** from a [Ludusavi](https://github.com/mtkennerly/ludusavi) backup, or straight from a
   Windows drive, into each game's Proton folder. Steam Cloud sometimes keeps only part of a game's saves;
-  this brings all of them.
-- **Prepare games** you haven't started yet, so their saves have somewhere to go
-  (with [umu-launcher](https://github.com/Open-Wine-Components/umu-launcher)).
-- **Fix a game** that won't start: start its Windows folder fresh, or switch it to Windows-style file names
-  ("Save.dat" and "save.dat" count as one file, as Steam does).
-- **Show what's going on**: which games were started on Linux, which need attention, and
+  Nisse restores all of them.
+- **Prepare games** you haven't started yet, so their saves can be restored before the first launch. This
+  uses [umu-launcher](https://github.com/Open-Wine-Components/umu-launcher).
+- **Fix a game** that won't start: start its Windows folder fresh, or switch it to Windows-style file
+  names, where "Save.dat" and "save.dat" are the same file, the way Steam sets it up.
+- **See where things stand**: which games have been started on Linux, which need attention, and
   everything Nisse has changed.
 
 ## Safe by design
@@ -39,7 +39,7 @@
 - **Undo.** Restores and folder changes can be undone from Activity.
 - **Windows drives are only read.** Nisse can mount one read-only for you and unmounts it again when it
   closes.
-- **Steam stays out of the way.** Nisse asks to close Steam before it changes anything Steam uses.
+- **Steam is closed first.** Nisse asks to close Steam before it changes anything Steam uses.
 
 ## Screenshots
 
@@ -67,8 +67,6 @@
 <p align="center"><img src="docs/screenshots/home-light.png" alt="The home screen in the light theme" width="800"></p>
 </details>
 
-The screenshots show made-up example data.
-
 ## Install
 
 There are no packages yet. Build it from this repository with Rust 1.100 or newer:
@@ -80,35 +78,37 @@ install -Dm755 target/release/nisse-gui ~/.local/bin/nisse-gui
 install -Dm755 target/release/nisse ~/.local/bin/nisse
 ```
 
-Nisse also uses, when needed:
+Some features need extra tools:
 
-| Tool | For |
+| Tool | Needed for |
 |---|---|
 | [umu-launcher](https://github.com/Open-Wine-Components/umu-launcher) | preparing games you haven't started yet |
 | e2fsprogs (`chattr`, `lsattr`) | Windows-style file names |
 | curl | downloading Ludusavi's list of save locations, if it isn't on your PC yet |
 
-Settings shows which of them are missing and how to install them.
+The Settings screen shows which ones are missing and how to install them.
 
 ## Using the app
 
-1. **Migrate Games**: pick your Windows drive (Nisse can mount it read-only), tick the games, preview,
-   start. Afterwards let Steam verify each game once.
-2. **Restore Saves**: pick your Ludusavi backup, tick the games, preview, restore.
-3. Start each game once and check your progress. Then you can let go of the backup and the safety copies.
+1. **Migrate Games**: pick your Windows drive (Nisse can mount it read-only), tick the games, run the
+   preview, then start. Afterwards, let Steam verify each game once.
+2. **Restore Saves**: pick your Ludusavi backup, tick the games, run the preview, then restore.
+3. Start each game once and check your progress. Once everything works, you no longer need the backup or
+   the safety copies.
 
 ## Privacy
 
-Nisse works offline. It goes online only for:
+Nisse works offline. It only connects to the internet for:
 
-- **Ludusavi's list of save locations**, from GitHub, when it isn't on your PC yet (or from Settings).
+- **Ludusavi's list of save locations**, downloaded from GitHub if it isn't on your PC yet, or when you
+  update it in Settings.
 - **Compatibility badges**, only if you turn them on in Settings. Then each game you look up sends its
   Steam number to [ProtonDB](https://www.protondb.com), and the anti-cheat list comes from
   [AreWeAntiCheatYet](https://areweanticheatyet.com).
 
 ## Command line
 
-Everything the app does also works from the terminal, for scripts or a closer look.
+Everything the app does can also be done from the terminal.
 
 ```sh
 nisse doctor
@@ -126,20 +126,20 @@ nisse prefix casefold (APPID... | --all) [--apply]
 <summary>What each command does</summary>
 
 `BACKUP` is a Ludusavi backup folder in the default "simple" format. `doctor` lists every prefix
-with its Proton version, casefold status and leftover folders, and says which of them may be the only
-copy.
+with its Proton version, casefold status and leftover folders, and points out any folder that may be the
+only copy of your saves.
 
 `restore-drive` copies saves straight from a mounted Windows drive: from the places in Ludusavi's
-manifest (for installed games) and from every `--path`. It only reads the drive; mount it read-only
-anyway. It doesn't read the Windows registry or Steam Auto-Cloud settings.
+manifest (for installed games) and from every `--path`. It only reads from the drive, but mounting it
+read-only is still the safest choice. It doesn't read the Windows registry or Steam Auto-Cloud settings.
 
 `migrate` copies installed games from a mounted Windows drive into a Steam library, without downloading
 them again. It compares every byte, adds a game to Steam only when everything matches, never overwrites
-anything, and continues after a stop. Without App IDs it lists the games it finds. Afterwards let Steam
+anything, and continues where it left off if interrupted. Without App IDs it lists the games it finds. Afterwards let Steam
 verify each game once. Workshop content isn't copied.
 
-`cloud-check` only reads: it compares a backup with the list of cloud files Steam kept from its last
-sync on this PC, so a matching game probably needs no restore. Valve doesn't document that list.
+`cloud-check` changes nothing. It compares a backup with the list of cloud files Steam kept from its last
+sync on this PC. If they match, the game probably doesn't need a restore. Valve doesn't document that list.
 
 `restore`, `restore-drive`, `migrate`, `undo` and `prefix casefold` are dry runs unless you pass
 `--apply`. Nothing gets deleted: replaced files are renamed to `*.before-ludusavi`, replaced prefixes to
@@ -151,13 +151,13 @@ Every run that changes something is noted in `~/.local/state/nisse/runs/` (one f
 by you); `history` lists them with the kept copies. `undo` puts back the saves a restore replaced, but only
 files that are unchanged since; the restored ones are set aside as `*.undone-<time>`. With `--folders` it
 also puts back a prefix or drive_c that a run set aside; the current one is set aside with everything in
-it, so saves made since are in there.
+it, so any saves made since then are kept there.
 
 Keep the Ludusavi backup until you've started each game once and seen its saves. Zip backups and
-Ludusavi's differential backups are not supported (the latest full backup is used).
+Ludusavi's differential backups are not supported; Nisse uses the latest full backup.
 
 If different files belong in the same place (for example an old save in Documents and a newer one in
-OneDrive), none of them is copied; they are listed so you can decide.
+OneDrive), none of them is copied. Nisse lists them so you can decide which one to keep.
 
 Exit codes: 0 all done, 1 something failed, 2 prefix created but not case-insensitive like Steam's,
 130 interrupted.
