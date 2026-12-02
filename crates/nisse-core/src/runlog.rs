@@ -386,19 +386,54 @@ pub fn short_time(t: &str) -> String {
 }
 
 /// "3 saves · 1 prefix"
-pub fn summary(changes: &[Change]) -> Text {
+/// How many changes of each kind a run made (for a summary).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct Counts {
+    pub saves: u64,
+    /// Of the saves: an older one was kept as a safety copy.
+    pub kept: u64,
+    pub prefixes: u64,
+    pub casefold: u64,
+    pub games: u64,
+    /// Folders left from failed prefix creation, or set aside.
+    pub failed: u64,
+    pub undone: u64,
+    pub folders: u64,
+    pub trashed: u64,
+    /// Written by a newer Nisse.
+    pub unknown: u64,
+}
+
+pub fn counts(changes: &[Change]) -> Counts {
     let count = |f: fn(&Change) -> bool| changes.iter().filter(|c| f(c)).count() as u64;
+    Counts {
+        saves: count(|c| matches!(c, Change::SaveCopied { .. })),
+        kept: count(|c| matches!(c, Change::SaveCopied { kept: Some(_), .. })),
+        prefixes: count(|c| matches!(c, Change::PrefixCreated { .. })),
+        casefold: count(|c| matches!(c, Change::CasefoldFixed { .. })),
+        games: count(|c| matches!(c, Change::GameCopied { .. })),
+        failed: count(|c| matches!(c, Change::PrefixFailed { .. } | Change::LeftAside { .. })),
+        undone: count(|c| matches!(c, Change::SaveUndone { .. })),
+        folders: count(|c| matches!(c, Change::FolderUndone { .. })),
+        trashed: count(|c| matches!(c, Change::Trashed { .. })),
+        unknown: count(|c| matches!(c, Change::Unknown)),
+    }
+}
+
+pub fn summary(changes: &[Change]) -> Text {
+    let Counts {
+        saves,
+        kept,
+        prefixes,
+        casefold,
+        games,
+        failed,
+        undone,
+        folders,
+        trashed,
+        unknown,
+    } = counts(changes);
     let mut parts: Vec<Text> = Vec::new();
-    let saves = count(|c| matches!(c, Change::SaveCopied { .. }));
-    let kept = count(|c| matches!(c, Change::SaveCopied { kept: Some(_), .. }));
-    let prefixes = count(|c| matches!(c, Change::PrefixCreated { .. }));
-    let casefold = count(|c| matches!(c, Change::CasefoldFixed { .. }));
-    let games = count(|c| matches!(c, Change::GameCopied { .. }));
-    let failed = count(|c| matches!(c, Change::PrefixFailed { .. } | Change::LeftAside { .. }));
-    let undone = count(|c| matches!(c, Change::SaveUndone { .. }));
-    let folders = count(|c| matches!(c, Change::FolderUndone { .. }));
-    let trashed = count(|c| matches!(c, Change::Trashed { .. }));
-    let unknown = count(|c| matches!(c, Change::Unknown));
     for (n, msg) in [
         (saves, Msg::HistorySaves { saves, kept }),
         (prefixes, Msg::HistoryPrefixes { prefixes }),
@@ -418,13 +453,34 @@ pub fn summary(changes: &[Change]) -> Text {
 }
 
 /// How a run ended.
-pub fn result(run: &Run) -> Text {
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Outcome {
+    Done,
+    Interrupted,
+    Problems,
+    NotFinished,
+    /// Written by a newer Nisse, which may end runs differently.
+    Newer,
+}
+
+pub fn outcome(run: &Run) -> Outcome {
     match &run.end {
-        None if run.is_newer() => ui::yellow_cell(Msg::HistoryNewerNisse),
-        None => ui::yellow_cell(Msg::HistoryNotFinished),
-        Some(End { exit_code: 0, .. }) => ui::green_cell(Msg::HistoryDone),
-        Some(End { exit_code: 130, .. }) => ui::yellow_cell(Msg::HistoryInterrupted),
-        Some(_) => ui::yellow_cell(Msg::HistoryProblems),
+        None if run.is_newer() => Outcome::Newer,
+        None => Outcome::NotFinished,
+        Some(End { exit_code: 0, .. }) => Outcome::Done,
+        Some(End { exit_code: 130, .. }) => Outcome::Interrupted,
+        Some(_) => Outcome::Problems,
+    }
+}
+
+/// How a run ended, for the history table.
+pub fn result(run: &Run) -> Text {
+    match outcome(run) {
+        Outcome::Newer => ui::yellow_cell(Msg::HistoryNewerNisse),
+        Outcome::NotFinished => ui::yellow_cell(Msg::HistoryNotFinished),
+        Outcome::Done => ui::green_cell(Msg::HistoryDone),
+        Outcome::Interrupted => ui::yellow_cell(Msg::HistoryInterrupted),
+        Outcome::Problems => ui::yellow_cell(Msg::HistoryProblems),
     }
 }
 
