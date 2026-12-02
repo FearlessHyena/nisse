@@ -8,6 +8,9 @@ use std::path::{Path, PathBuf};
 pub const BACKUP: &str = "backup_folder";
 pub const DRIVE: &str = "windows_drive";
 pub const MIGRATE_TO: &str = "migrate_to";
+/// The drives Nisse mounted and hasn't unmounted yet ("UDisks object\nwhere"), so that they are
+/// still known as Nisse's after a crash.
+pub const MOUNTED: &str = "mounted_by_nisse";
 /// Restore Saves starts with "Only saves" like this.
 pub const SAVES_ONLY: &str = "saves_only";
 /// Proton for games without their own setting; none = as Steam's default.

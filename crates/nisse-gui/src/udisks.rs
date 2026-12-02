@@ -1,6 +1,6 @@
 //! Windows drives that aren't mounted yet, and mounting one read-only, through UDisks2 on the system bus
-//! (<https://storaged.org/doc/udisks2-api/latest/>). Only when the user asks for it; never when a screen
-//! opens.
+//! (<https://storaged.org/doc/udisks2-api/latest/>). Listing only reads (Migrate Games does it when it
+//! opens); mounting and unmounting happen only on the user's button, or when Nisse closes (its own).
 
 use std::collections::HashMap;
 use std::ffi::OsString;

@@ -215,6 +215,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         draw("migrate-5-done")?;
         m.invoke_restore_saves();
         draw("migrate-6-saves")?;
+        // closing while a drive Nisse mounted is in use
+        m.set_exit_busy("/run/media/alex/Games".into());
+        draw("migrate-7-closing")?;
+        m.set_exit_busy("".into());
     }
     Ok(())
 }

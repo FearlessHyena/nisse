@@ -366,6 +366,18 @@ pub(crate) fn compat_found(app: &App, found: std::collections::HashMap<u64, comp
     CURRENT.with(|o| show_games(app, &o.borrow()));
 }
 
+/// Close now: everything that had to happen first has happened.
+pub(crate) fn close_now(app: &App) {
+    CLOSED.set(true);
+    let _ = app.hide();
+    let _ = slint::quit_event_loop();
+}
+
+/// The window was closed by Nisse itself, after unmounting its drives (tests).
+pub fn closed() -> bool {
+    CLOSED.get()
+}
+
 /// The window, not loaded yet.
 pub fn create() -> Result<App, slint::PlatformError> {
     let app = App::new()?;
@@ -385,6 +397,7 @@ thread_local! {
     static CHOOSER: Cell<FolderChooser> = const { Cell::new(folder_dialog::choose) };
     /// Close the window as soon as the running copy has stopped.
     static CLOSING: Cell<bool> = const { Cell::new(false) };
+    static CLOSED: Cell<bool> = const { Cell::new(false) };
     /// Run jobs right here instead of in the background (pictures and tests have no event loop).
     static INLINE: Cell<bool> = const { Cell::new(false) };
     /// All runs; the filter of Activity shows some of them.
@@ -419,15 +432,20 @@ fn connect(app: &App) {
     copies::connect(app);
     prefs::connect(app);
     steam::connect(app);
-    // Don't disappear in the middle of a copy: stop safely first, then close.
+    // Don't disappear in the middle of a copy: stop safely first, then close. Drives Nisse mounted are
+    // unmounted before it closes.
     let weak = app.as_weak();
     app.window().on_close_requested(move || {
-        let changing = weak
-            .upgrade()
-            .is_some_and(|app| app.global::<Shared>().get_changing());
-        if changing {
+        let Some(app) = weak.upgrade() else {
+            return slint::CloseRequestResponse::HideWindow;
+        };
+        if app.global::<Shared>().get_changing() {
             util::cancel();
             CLOSING.set(true);
+            slint::CloseRequestResponse::KeepWindowShown
+        } else if migrate::ours_left() {
+            CLOSING.set(true);
+            migrate::unmount_on_exit(&app);
             slint::CloseRequestResponse::KeepWindowShown
         } else {
             slint::CloseRequestResponse::HideWindow
@@ -539,7 +557,12 @@ pub fn run() -> Result<(), slint::PlatformError> {
             let Some(app) = weak.upgrade() else { return };
             let busy = app.global::<Shared>().get_busy();
             if !busy && (CLOSING.get() || util::interrupted()) {
-                let _ = slint::quit_event_loop();
+                if migrate::ours_left() {
+                    // once; the window asks if a drive is in use
+                    migrate::unmount_on_exit(&app);
+                } else {
+                    let _ = slint::quit_event_loop();
+                }
             }
         },
     );

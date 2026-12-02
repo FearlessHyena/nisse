@@ -3,7 +3,8 @@ import { Shared } from "shared.slint";
 import { Scene, Lantern, MotionArt } from "art.slint";
 import { Heading, Body, Card, Tone, Banner, Tile, Action, ActionKind, PageFrame, Warning, TickRow, Choice, Progress, RideProgress } from "parts.slint";
 
-export struct DriveChoice { place: string, path: string, chosen: bool }
+// A drive to copy from: mounted (Nisse's own can be unmounted), or not yet (index: to mount it)
+export struct DriveChoice { place: string, path: string, chosen: bool, mounted: bool, ours: bool, index: int }
 export struct TargetChoice { place: string, free: string, chosen: bool }
 export struct MigrateGame { name: string, size: string, status: string, tone: Tone, ticked: bool, badge: string, badge-tone: Tone }
 export struct MigrateResult { name: string, line: string, note: string, tone: Tone, can-verify: bool }
@@ -50,12 +51,18 @@ export global Migrate {
     callback cancel();
     callback verify(int);
     in property <bool> looking;
-    in property <bool> looked;
-    in property <[DriveChoice]> unmounted;
-    in property <bool> can-unmount;
+    // why the games can't be listed yet
+    in property <string> need;
+    // looking for unmounted drives didn't work
+    in property <string> disks-note;
     callback find-disks();
-    callback unmount-disk();
+    callback unmount-disk(string);
     callback mount-disk(int);
+    // closing: Nisse's drives are being unmounted; these are still in use
+    in property <bool> exiting;
+    in property <string> exit-busy;
+    callback exit-try-again();
+    callback exit-leave();
     callback again();
     callback restore-saves();
     callback go-library();
@@ -120,48 +127,46 @@ export component MigratePage inherits PageFrame {
         VerticalLayout {
             padding: 18px;
             spacing: 12px;
-            Text { text: @tr("Windows drive"); color: Theme.text-muted; font-size: 13px; }
-            for d in Migrate.drives: Choice { text: d.place; chosen: d.chosen; enabled: !Shared.busy; clicked => { Migrate.use-drive(d.path); } }
-            HorizontalLayout {
-                spacing: 12px;
-                Text {
+            Text { text: @tr("Copy from: Windows drive"); color: Theme.text-muted; font-size: 13px; }
+            for d in Migrate.drives: HorizontalLayout {
+                spacing: 10px;
+                Choice {
                     horizontal-stretch: 1;
-                    min-width: 0px;
-                    text: Migrate.drive != "" ? Migrate.drive : Migrate.drives.length > 0 ? @tr("Choose a mounted drive, or a folder") : @tr("No Windows drive mounted. Find it below, or select its folder.");
-                    color: Migrate.drive != "" ? Theme.text : Theme.text-hint;
-                    font-size: 15px;
-                    vertical-alignment: center;
-                    // a path breaks anywhere, a sentence between words
-                    wrap: Migrate.drive != "" ? TextWrap.char-wrap : TextWrap.word-wrap;
+                    text: d.place;
+                    right: d.mounted ? "" : @tr("not mounted");
+                    chosen: d.chosen;
+                    enabled: d.mounted && !Shared.busy && !Migrate.looking;
+                    clicked => { Migrate.use-drive(d.path); }
                 }
-                Action { text: @tr("Read again"); enabled: !Shared.busy && !Migrate.choosing; clicked => { Migrate.read-again(); } }
-                Action { text: @tr("Select drive"); kind: ActionKind.primary; enabled: !Shared.busy && !Migrate.choosing; clicked => { Migrate.select-drive(); } }
+                if d.ours: Action { text: @tr("Unmount"); icon: @image-url("images/icons/ui-eject.svg"); enabled: !Shared.busy && !Migrate.looking; clicked => { Migrate.unmount-disk(d.path); } }
+                if !d.mounted: Action { text: @tr("Mount read-only"); kind: ActionKind.primary; enabled: !Shared.busy && !Migrate.looking; clicked => { Migrate.mount-disk(d.index); } }
             }
-            Body { font-size: Theme.small; text: @tr("The Windows drive is only read. Nothing on it changes."); }
-            if !Migrate.looked: HorizontalLayout {
+            if Migrate.drives.length == 0 && !Migrate.looking: Body { text: @tr("No Windows drive found. Connect it, or choose its folder."); }
+            if Migrate.looking: Body { font-size: Theme.small; text: @tr("Looking for drives…"); }
+            if Migrate.disks-note != "": Body { font-size: Theme.small; text: Migrate.disks-note; }
+            HorizontalLayout {
                 alignment: start;
                 spacing: 12px;
-                if Migrate.can-unmount: Action { text: @tr("Unmount the drives Nisse mounted"); enabled: !Shared.busy && !Migrate.looking; clicked => { Migrate.unmount-disk(); } }
-                Action { text: Migrate.looking ? @tr("Looking…") : @tr("Find Windows drives that aren't mounted"); enabled: !Shared.busy && !Migrate.looking; clicked => { Migrate.find-disks(); } }
+                Action { text: @tr("Another folder…"); icon: @image-url("images/icons/ui-folder.svg"); enabled: !Shared.busy && !Migrate.choosing; clicked => { Migrate.select-drive(); } }
+                Action { text: @tr("Look for drives again"); icon: @image-url("images/icons/ui-drive.svg"); enabled: !Shared.busy && !Migrate.looking; clicked => { Migrate.find-disks(); } }
             }
-            if Migrate.looked && Migrate.unmounted.length == 0: Body { font-size: Theme.small; text: @tr("No other Windows drive found."); }
-            if Migrate.unmounted.length > 0: Body { font-size: Theme.small; text: @tr("Mounted read-only. Your system may ask for your password."); }
-            for d[i] in Migrate.unmounted: HorizontalLayout {
-                spacing: 12px;
-                Text { horizontal-stretch: 1; min-width: 0px; text: d.place; color: Theme.text; font-size: Theme.body; vertical-alignment: center; wrap: char-wrap; }
-                Action { text: @tr("Mount read-only"); kind: ActionKind.primary; enabled: !Shared.busy && !Migrate.looking; clicked => { Migrate.mount-disk(i); } }
-            }
-            if Migrate.targets.length > 1: Text { text: @tr("Copy to"); color: Theme.text-muted; font-size: 13px; }
-            if Migrate.targets.length > 1: VerticalLayout {
+            Body { font-size: Theme.small; text: @tr("Only read, never changed. Mounting may ask for your password."); }
+            if Migrate.targets.length > 0: Text { text: @tr("Copy to: Steam library"); color: Theme.text-muted; font-size: 13px; }
+            if Migrate.targets.length > 0: VerticalLayout {
                 spacing: 8px;
                 for t[i] in Migrate.targets: Choice { text: t.place; right: @tr("{0} free", t.free); chosen: t.chosen; enabled: !Shared.busy; clicked => { Migrate.select-target(i); } }
             }
         }
     }
+    if !Migrate.done && Migrate.need != "": Body { text: Migrate.need; }
     if Migrate.error != "": Warning { text: Migrate.error; }
     if !Migrate.done && Migrate.warning != "": Warning { text: Migrate.warning; }
     if Migrate.busy: Busy { }
-    if !Migrate.done && Migrate.listed: Heading { text: Migrate.selected == 0 ? @tr("Games") : @tr("Games · {0} selected, {1}", Migrate.selected, Migrate.selected-size); }
+    if !Migrate.done && Migrate.listed: HorizontalLayout {
+        spacing: 12px;
+        Heading { horizontal-stretch: 1; text: Migrate.selected == 0 ? @tr("Games") : @tr("Games · {0} selected, {1}", Migrate.selected, Migrate.selected-size); }
+        VerticalLayout { alignment: center; Action { text: @tr("Read again"); icon: @image-url("images/icons/ui-refresh.svg"); enabled: !Shared.busy && !Migrate.choosing; clicked => { Migrate.read-again(); } } }
+    }
     if !Migrate.done && Migrate.listed && Migrate.games.length == 0: Body { text: @tr("Nothing left to copy from this drive."); }
     if !Migrate.done && Migrate.listed: VerticalLayout {
         spacing: 8px;
@@ -182,7 +187,7 @@ export component MigratePage inherits PageFrame {
         Body {
             horizontal-stretch: 1;
             vertical-alignment: center;
-            text: Migrate.hint != "" ? Migrate.hint : Migrate.targets.length > 1 && Migrate.selected == 0 ? @tr("Choose where to copy to, and tick the games.") : Migrate.selected == 0 ? @tr("Tick the games to copy.") : Migrate.previewed ? @tr("You can stop at any time.") : @tr("Run a preview to enable Start migration.");
+            text: Migrate.hint != "" ? Migrate.hint : Migrate.selected == 0 ? @tr("Tick the games to copy.") : Migrate.previewed ? @tr("You can stop at any time.") : @tr("Run a preview to enable Start migration.");
         }
         Action { text: @tr("Preview"); enabled: !Shared.busy && Migrate.selected > 0; clicked => { Migrate.preview-now(); } }
         Action { text: @tr("Start migration"); kind: ActionKind.go; enabled: !Shared.busy && Migrate.previewed && Migrate.can-start; clicked => { Migrate.start-now(); } }
@@ -219,9 +224,13 @@ export component MigratePage inherits PageFrame {
             VerticalLayout { alignment: center; Action { text: @tr("Restore their saves…"); kind: ActionKind.primary; enabled: !Shared.busy; clicked => { Migrate.restore-saves(); } } }
         }
     }
-    if Migrate.done && Migrate.can-unmount: HorizontalLayout {
-        alignment: start;
-        Action { text: @tr("Unmount the drives Nisse mounted"); enabled: !Shared.busy && !Migrate.looking; clicked => { Migrate.unmount-disk(); } }
+    // done with the drive: Nisse's own can be unmounted here (closing Nisse does it, too)
+    if Migrate.done: VerticalLayout {
+        spacing: 8px;
+        for d in Migrate.drives: HorizontalLayout {
+            alignment: start;
+            if d.ours: Action { text: @tr("Unmount {0}", d.place); icon: @image-url("images/icons/ui-eject.svg"); enabled: !Shared.busy && !Migrate.looking; clicked => { Migrate.unmount-disk(d.path); } }
+        }
     }
     if Migrate.done: Body { text: @tr("Keep the Windows copy until each game has started once."); }
     if Migrate.done: HorizontalLayout {

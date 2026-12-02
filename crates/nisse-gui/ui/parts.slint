@@ -519,3 +519,39 @@ export component RideProgress inherits VerticalLayout {
     }
     Progress { progress: root.progress; }
 }
+
+// Closing: the drives Nisse mounted are unmounted first; one that is in use can't be (never by force).
+export component ExitDialog inherits Rectangle {
+    in property <string> busy;
+    callback try-again;
+    callback leave;
+    background: #000000a0;
+    TouchArea { }
+    FocusScope {
+        init => { self.focus(); }
+        key-pressed(e) => { accept }
+    }
+    Rectangle {
+        width: min(520px, parent.width - 40px);
+        height: box.preferred-height;
+        background: Theme.surface;
+        border-color: Theme.accent;
+        border-width: 1px;
+        border-radius: 16px;
+        accessible-role: groupbox;
+        accessible-label: @tr("A drive is still in use");
+        box := VerticalLayout {
+            padding: 24px;
+            spacing: 14px;
+            Heading { text: @tr("A drive is still in use"); }
+            Body { text: @tr("Nisse mounted {0} and wants to unmount it before closing, but something still uses it - maybe a file manager window. Close that, then try again.", root.busy); }
+            Body { font-size: Theme.small; text: @tr("It's read-only: nothing on it changes either way."); }
+            HorizontalLayout {
+                spacing: 12px;
+                alignment: end;
+                Action { text: @tr("Leave it mounted and close"); clicked => { root.leave(); } }
+                Action { text: @tr("Try again"); kind: ActionKind.primary; clicked => { root.try-again(); } }
+            }
+        }
+    }
+}

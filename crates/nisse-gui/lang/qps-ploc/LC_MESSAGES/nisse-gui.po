@@ -40,6 +40,9 @@ msgstr "[1 šåféty çöpy]"
 msgid "= same as backup"
 msgstr "[= šåmé åš båçküp]"
 
+msgid "A drive is still in use"
+msgstr "[Å drïvé ïš štïll ïñ üšé]"
+
 msgid "A game is running. Quit it, then try again."
 msgstr "[Å gåmé ïš rüññïñg. Qüït ït, théñ try ågåïñ.]"
 
@@ -57,6 +60,9 @@ msgstr "[Åll]"
 
 msgid "All {0}"
 msgstr "[Åll {0}]"
+
+msgid "Another folder…"
+msgstr "[Åñöthér földér…]"
 
 msgid "Anti-cheat (%0): %1"
 msgstr "[Åñtï-çhéåt (%0): %1]"
@@ -91,11 +97,8 @@ msgstr "[Chéçkïñg…]"
 msgid "Checks your installed games one by one, so it takes a moment. Results are kept for a week."
 msgstr "[Chéçkš yöür ïñštålléd gåméš öñé by öñé, šö ït tåkéš å möméñt. Réšültš åré képt för å wéék.]"
 
-msgid "Choose a mounted drive, or a folder"
-msgstr "[Chööšé å möüñtéd drïvé, ör å földér]"
-
-msgid "Choose where to copy to, and tick the games."
-msgstr "[Chööšé whéré tö çöpy tö, åñd tïçk thé gåméš.]"
+msgid "Choose a Windows drive above."
+msgstr "[Chööšé å Wïñdöwš drïvé åbövé.]"
 
 msgid "Clean up…"
 msgstr "[Cléåñ üp…]"
@@ -127,11 +130,14 @@ msgstr "[Cömpåtïbïlïty dåtå: PrötöñDB, ÅréWéÅñtïChéåtYét]"
 msgid "Copied and checked"
 msgstr "[Cöpïéd åñd çhéçkéd]"
 
+msgid "Copy from: Windows drive"
+msgstr "[Cöpy fröm: Wïñdöwš drïvé]"
+
 msgid "Copy installed games from Windows to Linux - no re-download"
 msgstr "[Cöpy ïñštålléd gåméš fröm Wïñdöwš tö Lïñüx - ñö ré-döwñlöåd]"
 
-msgid "Copy to"
-msgstr "[Cöpy tö]"
+msgid "Copy to: Steam library"
+msgstr "[Cöpy tö: Štéåm lïbråry]"
 
 msgid "Copying"
 msgstr "[Cöpyïñg]"
@@ -142,8 +148,8 @@ msgstr "[Cöüldñ't çlöšé Štéåm (%0). Qüït ït yöüršélf, théñ pr
 msgid "Couldn't download the anti-cheat list (offline?). The old one stays."
 msgstr "[Cöüldñ't döwñlöåd thé åñtï-çhéåt lïšt (öfflïñé?). Thé öld öñé štåyš.]"
 
-msgid "Couldn't list drives (%0). Mount the drive in your file manager."
-msgstr "[Cöüldñ't lïšt drïvéš (%0). Möüñt thé drïvé ïñ yöür fïlé måñågér.]"
+msgid "Couldn't look for other drives (%0). Mount the drive in your file manager."
+msgstr "[Cöüldñ't löök för öthér drïvéš (%0). Möüñt thé drïvé ïñ yöür fïlé måñågér.]"
 
 msgid "Couldn't mount (%0)."
 msgstr "[Cöüldñ't möüñt (%0).]"
@@ -192,9 +198,6 @@ msgstr "[Fïlé-ñåmé töölš (é2fšprögš)]"
 
 msgid "Files restored"
 msgstr "[Fïléš réštöréd]"
-
-msgid "Find Windows drives that aren't mounted"
-msgstr "[Fïñd Wïñdöwš drïvéš thåt åréñ't möüñtéd]"
 
 msgid "Finished games are ready. Migrate again for the rest."
 msgstr "[Fïñïšhéd gåméš åré réådy. Mïgråté ågåïñ för thé réšt.]"
@@ -274,6 +277,9 @@ msgstr "[Iñštåll mïgråtéd gåméš tö]"
 msgid "Install the package \"%0\"."
 msgstr "[Iñštåll thé påçkågé \"%0\".]"
 
+msgid "It's read-only: nothing on it changes either way."
+msgstr "[It'š réåd-öñly: ñöthïñg öñ ït çhåñgéš éïthér wåy.]"
+
 msgid "Keep"
 msgstr "[Kéép]"
 
@@ -298,6 +304,9 @@ msgstr "[Låñgüågé]"
 msgid "Last run {0}"
 msgstr "[Låšt rüñ {0}]"
 
+msgid "Leave it mounted and close"
+msgstr "[Léåvé ït möüñtéd åñd çlöšé]"
+
 msgid "Let Steam verify each game once. It fixes damaged files without a full download."
 msgstr "[Lét Štéåm vérïfy éåçh gåmé öñçé. It fïxéš dåmågéd fïléš wïthöüt å füll döwñlöåd.]"
 
@@ -310,6 +319,9 @@ msgstr "[Lïñüx çömpåtïbïlïty]"
 msgid "Look & language"
 msgstr "[Löök & låñgüågé]"
 
+msgid "Look for drives again"
+msgstr "[Löök för drïvéš ågåïñ]"
+
 msgid "Look up all my games"
 msgstr "[Löök üp åll my gåméš]"
 
@@ -318,6 +330,9 @@ msgstr "[Löök üp çömpåtïbïlïty öñlïñé]"
 
 msgid "Looked up %0 of %1 games…"
 msgstr "[Löökéd üp %0 öf %1 gåméš…]"
+
+msgid "Looking for drives…"
+msgstr "[Löökïñg för drïvéš…]"
 
 msgid "Looking for your games…"
 msgstr "[Löökïñg för yöür gåméš…]"
@@ -370,9 +385,6 @@ msgstr "[Möré låñgüågéš tö çömé.]"
 msgid "Mount read-only"
 msgstr "[Möüñt réåd-öñly]"
 
-msgid "Mounted read-only. Your system may ask for your password."
-msgstr "[Möüñtéd réåd-öñly. Yöür šyštém måy åšk för yöür påššwörd.]"
-
 msgid "Move to the Trash"
 msgstr "[Mövé tö thé Tråšh]"
 
@@ -417,6 +429,9 @@ msgstr "[Nïššé çöpïéš thé Wïñdöwš földér, çhéçkš évéry fï
 msgid "Nisse hasn't changed anything for this game yet."
 msgstr "[Nïššé håšñ't çhåñgéd åñythïñg för thïš gåmé yét.]"
 
+msgid "Nisse mounted {0} and wants to unmount it before closing, but something still uses it - maybe a file manager window. Close that, then try again."
+msgstr "[Nïššé möüñtéd {0} åñd wåñtš tö üñmöüñt ït béföré çlöšïñg, büt šöméthïñg štïll üšéš ït - måybé å fïlé måñågér wïñdöw. Clöšé thåt, théñ try ågåïñ.]"
+
 msgid "Nisse moves your Windows games and saves to Linux. Every change is previewed first."
 msgstr "[Nïššé mövéš yöür Wïñdöwš gåméš åñd šåvéš tö Lïñüx. Évéry çhåñgé ïš prévïéwéd fïršt.]"
 
@@ -432,11 +447,14 @@ msgstr "[Nïššé'š çöpy, réñéwéd wéékly]"
 msgid "No Proton chosen. Pick one in Settings, or for the game in Steam (Properties > Compatibility)."
 msgstr "[Nö Prötöñ çhöšéñ. Pïçk öñé ïñ Šéttïñgš, ör för thé gåmé ïñ Štéåm (Pröpértïéš > Cömpåtïbïlïty).]"
 
+msgid "No Steam library found on Linux. Start Steam once, then read again."
+msgstr "[Nö Štéåm lïbråry föüñd öñ Lïñüx. Štårt Štéåm öñçé, théñ réåd ågåïñ.]"
+
 msgid "No Steam library found."
 msgstr "[Nö Štéåm lïbråry föüñd.]"
 
-msgid "No Windows drive mounted. Find it below, or select its folder."
-msgstr "[Nö Wïñdöwš drïvé möüñtéd. Fïñd ït bélöw, ör šéléçt ïtš földér.]"
+msgid "No Windows drive found. Connect it, or choose its folder."
+msgstr "[Nö Wïñdöwš drïvé föüñd. Cöññéçt ït, ör çhööšé ïtš földér.]"
 
 msgid "No backup selected yet"
 msgstr "[Nö båçküp šéléçtéd yét]"
@@ -452,9 +470,6 @@ msgstr "[Nö gåmé måtçhéš.]"
 
 msgid "No games found."
 msgstr "[Nö gåméš föüñd.]"
-
-msgid "No other Windows drive found."
-msgstr "[Nö öthér Wïñdöwš drïvé föüñd.]"
 
 msgid "None of these yet."
 msgstr "[Nöñé öf théšé yét.]"
@@ -512,6 +527,9 @@ msgstr "[Öldér fïléš képt]"
 
 msgid "Older save"
 msgstr "[Öldér šåvé]"
+
+msgid "Only read, never changed. Mounting may ask for your password."
+msgstr "[Öñly réåd, ñévér çhåñgéd. Möüñtïñg måy åšk för yöür påššwörd.]"
 
 msgid "Only saves, not Windows settings (recommended)"
 msgstr "[Öñly šåvéš, ñöt Wïñdöwš šéttïñgš (réçömméñdéd)]"
@@ -671,9 +689,6 @@ msgstr "[Šéléçt Båçküp]"
 msgid "Select another backup"
 msgstr "[Šéléçt åñöthér båçküp]"
 
-msgid "Select drive"
-msgstr "[Šéléçt drïvé]"
-
 msgid "Select your Ludusavi backup"
 msgstr "[Šéléçt yöür Lüdüšåvï båçküp]"
 
@@ -779,9 +794,6 @@ msgstr "[Tåkéš å féw mïñütéš. Thé fïršt tïmé, ümü-låüñçhér
 msgid "That didn't work"
 msgstr "[Thåt dïdñ't wörk]"
 
-msgid "The Windows drive is only read. Nothing on it changes."
-msgstr "[Thé Wïñdöwš drïvé ïš öñly réåd. Nöthïñg öñ ït çhåñgéš.]"
-
 msgid "The choice changed. Run the preview again."
 msgstr "[Thé çhöïçé çhåñgéd. Rüñ thé prévïéw ågåïñ.]"
 
@@ -884,8 +896,11 @@ msgstr "[Uñdöñé, éxçépt šömé fïléš]"
 msgid "Undo…"
 msgstr "[Uñdö…]"
 
-msgid "Unmount the drives Nisse mounted"
-msgstr "[Uñmöüñt thé drïvéš Nïššé möüñtéd]"
+msgid "Unmount"
+msgstr "[Uñmöüñt]"
+
+msgid "Unmount {0}"
+msgstr "[Uñmöüñt {0}]"
 
 msgid "Update now"
 msgstr "[Updåté ñöw]"
@@ -904,9 +919,6 @@ msgstr "[Whåt wåš döñé]"
 
 msgid "What's a nisse?"
 msgstr "[Whåt'š å ñïššé?]"
-
-msgid "Windows drive"
-msgstr "[Wïñdöwš drïvé]"
 
 msgid "Windows folder before Windows-style names"
 msgstr "[Wïñdöwš földér béföré Wïñdöwš-štylé ñåméš]"
@@ -988,6 +1000,9 @@ msgstr "[ñïššé (ñ.) · plürål ñïššér · Nörwégïåñ åñd Dåñ�
 
 msgid "no Windows folder yet"
 msgstr "[ñö Wïñdöwš földér yét]"
+
+msgid "not mounted"
+msgstr "[ñöt möüñtéd]"
 
 msgid "not on Linux yet"
 msgstr "[ñöt öñ Lïñüx yét]"

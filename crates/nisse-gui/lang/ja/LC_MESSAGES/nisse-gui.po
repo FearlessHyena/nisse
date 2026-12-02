@@ -42,6 +42,9 @@ msgstr "セーフティコピー1個"
 msgid "= same as backup"
 msgstr "= バックアップと同じ"
 
+msgid "A drive is still in use"
+msgstr "ドライブがまだ使用中です"
+
 msgid "A game is running. Quit it, then try again."
 msgstr "ゲームが起動中です。終了してから再試行してください。"
 
@@ -59,6 +62,9 @@ msgstr "すべて"
 
 msgid "All {0}"
 msgstr "すべて {0}"
+
+msgid "Another folder…"
+msgstr "別のフォルダー…"
 
 msgid "Anti-cheat (%0): %1"
 msgstr "アンチチート（%0）：%1"
@@ -93,11 +99,8 @@ msgstr "確認中…"
 msgid "Checks your installed games one by one, so it takes a moment. Results are kept for a week."
 msgstr "インストール済みのゲームを1本ずつ調べるため、少し時間がかかります。結果は1週間保存されます。"
 
-msgid "Choose a mounted drive, or a folder"
-msgstr "マウント済みのドライブかフォルダーを選択"
-
-msgid "Choose where to copy to, and tick the games."
-msgstr "コピー先を選び、ゲームにチェックを入れてください。"
+msgid "Choose a Windows drive above."
+msgstr "上でWindowsドライブを選んでください。"
 
 msgid "Clean up…"
 msgstr "片付ける…"
@@ -129,11 +132,14 @@ msgstr "互換性データ：ProtonDB、AreWeAntiCheatYet"
 msgid "Copied and checked"
 msgstr "コピー・確認済み"
 
+msgid "Copy from: Windows drive"
+msgstr "コピー元: Windowsドライブ"
+
 msgid "Copy installed games from Windows to Linux - no re-download"
 msgstr "インストール済みのゲームをWindowsからLinuxへコピー（再ダウンロード不要）"
 
-msgid "Copy to"
-msgstr "コピー先"
+msgid "Copy to: Steam library"
+msgstr "コピー先: Steamライブラリ"
 
 msgid "Copying"
 msgstr "コピー中"
@@ -144,8 +150,8 @@ msgstr "Steamを閉じられませんでした（%0）。手動で終了して�
 msgid "Couldn't download the anti-cheat list (offline?). The old one stays."
 msgstr "アンチチートリストをダウンロードできませんでした（オフライン？）。古いリストを使います。"
 
-msgid "Couldn't list drives (%0). Mount the drive in your file manager."
-msgstr "ドライブを一覧できませんでした（%0）。ファイルマネージャーでマウントしてください。"
+msgid "Couldn't look for other drives (%0). Mount the drive in your file manager."
+msgstr "他のドライブを探せませんでした（%0）。ファイルマネージャーでドライブをマウントしてください。"
 
 msgid "Couldn't mount (%0)."
 msgstr "マウントできませんでした（%0）。"
@@ -194,9 +200,6 @@ msgstr "ファイル名ツール（e2fsprogs）"
 
 msgid "Files restored"
 msgstr "復元したファイル"
-
-msgid "Find Windows drives that aren't mounted"
-msgstr "マウントされていないWindowsドライブを探す"
 
 msgid "Finished games are ready. Migrate again for the rest."
 msgstr "完了したゲームは使えます。残りはもう一度移行してください。"
@@ -276,6 +279,9 @@ msgstr "移行したゲームのインストール先"
 msgid "Install the package \"%0\"."
 msgstr "パッケージ「%0」をインストールしてください。"
 
+msgid "It's read-only: nothing on it changes either way."
+msgstr "読み取り専用なので、どちらを選んでも中身は変わりません。"
+
 msgid "Keep"
 msgstr "保持"
 
@@ -300,6 +306,9 @@ msgstr "言語"
 msgid "Last run {0}"
 msgstr "最終実行 {0}"
 
+msgid "Leave it mounted and close"
+msgstr "マウントしたまま閉じる"
+
 msgid "Let Steam verify each game once. It fixes damaged files without a full download."
 msgstr "各ゲームをSteamで一度確認してください。破損したファイルを全部ダウンロードせずに直します。"
 
@@ -312,6 +321,9 @@ msgstr "Linux互換性"
 msgid "Look & language"
 msgstr "外観と言語"
 
+msgid "Look for drives again"
+msgstr "ドライブを再検索"
+
 msgid "Look up all my games"
 msgstr "すべてのゲームを調べる"
 
@@ -320,6 +332,9 @@ msgstr "互換性をオンラインで調べる"
 
 msgid "Looked up %0 of %1 games…"
 msgstr "%1本中%0本を調べました…"
+
+msgid "Looking for drives…"
+msgstr "ドライブを探しています…"
 
 msgid "Looking for your games…"
 msgstr "ゲームを探しています…"
@@ -372,9 +387,6 @@ msgstr "ほかの言語も追加予定です。"
 msgid "Mount read-only"
 msgstr "読み取り専用でマウント"
 
-msgid "Mounted read-only. Your system may ask for your password."
-msgstr "読み取り専用でマウントしました。パスワードを求められることがあります。"
-
 msgid "Move to the Trash"
 msgstr "ゴミ箱に移す"
 
@@ -418,6 +430,9 @@ msgstr "NisseがWindowsフォルダーをコピーし、全ファイルを確認
 msgid "Nisse hasn't changed anything for this game yet."
 msgstr "このゲームはまだ何も変更していません。"
 
+msgid "Nisse mounted {0} and wants to unmount it before closing, but something still uses it - maybe a file manager window. Close that, then try again."
+msgstr "Nisseは閉じる前に{0}のマウントを解除しようとしましたが、まだ何か（ファイルマネージャーのウィンドウなど）が使っています。それを閉じてから、もう一度お試しください。"
+
 msgid "Nisse moves your Windows games and saves to Linux. Every change is previewed first."
 msgstr "NisseはWindowsのゲームとセーブをLinuxへ移します。変更はすべて事前にプレビューします。"
 
@@ -433,11 +448,14 @@ msgstr "Nisseのコピー、毎週更新"
 msgid "No Proton chosen. Pick one in Settings, or for the game in Steam (Properties > Compatibility)."
 msgstr "Protonが選ばれていません。設定で選ぶか、Steamでゲームごとに選んでください（プロパティ > 互換性）。"
 
+msgid "No Steam library found on Linux. Start Steam once, then read again."
+msgstr "LinuxにSteamライブラリが見つかりません。一度Steamを起動してから、再読み込みしてください。"
+
 msgid "No Steam library found."
 msgstr "Steamライブラリが見つかりません。"
 
-msgid "No Windows drive mounted. Find it below, or select its folder."
-msgstr "Windowsドライブがマウントされていません。下で探すか、フォルダーを選んでください。"
+msgid "No Windows drive found. Connect it, or choose its folder."
+msgstr "Windowsドライブが見つかりません。接続するか、そのフォルダーを選んでください。"
 
 msgid "No backup selected yet"
 msgstr "バックアップ未選択"
@@ -453,9 +471,6 @@ msgstr "一致するゲームはありません。"
 
 msgid "No games found."
 msgstr "ゲームが見つかりません。"
-
-msgid "No other Windows drive found."
-msgstr "ほかのWindowsドライブは見つかりません。"
 
 msgid "None of these yet."
 msgstr "まだありません。"
@@ -513,6 +528,9 @@ msgstr "保管した古いファイル"
 
 msgid "Older save"
 msgstr "古いセーブ"
+
+msgid "Only read, never changed. Mounting may ask for your password."
+msgstr "読み取りのみで、変更はしません。マウント時にパスワードを求められることがあります。"
 
 msgid "Only saves, not Windows settings (recommended)"
 msgstr "セーブのみ、Windowsの設定は除く（推奨）"
@@ -671,9 +689,6 @@ msgstr "バックアップを選択"
 msgid "Select another backup"
 msgstr "別のバックアップを選択"
 
-msgid "Select drive"
-msgstr "ドライブを選択"
-
 msgid "Select your Ludusavi backup"
 msgstr "Ludusaviのバックアップを選択"
 
@@ -779,9 +794,6 @@ msgstr "数分かかります。初回はumu-launcherが必要なものをダウ
 msgid "That didn't work"
 msgstr "うまくいきませんでした"
 
-msgid "The Windows drive is only read. Nothing on it changes."
-msgstr "Windowsドライブは読み取るだけです。何も変わりません。"
-
 msgid "The choice changed. Run the preview again."
 msgstr "選択が変わりました。もう一度プレビューしてください。"
 
@@ -884,8 +896,11 @@ msgstr "元に戻しました（一部のファイルを除く）"
 msgid "Undo…"
 msgstr "元に戻す…"
 
-msgid "Unmount the drives Nisse mounted"
-msgstr "Nisseがマウントしたドライブをアンマウント"
+msgid "Unmount"
+msgstr "マウント解除"
+
+msgid "Unmount {0}"
+msgstr "{0}のマウントを解除"
 
 msgid "Update now"
 msgstr "今すぐ更新"
@@ -904,9 +919,6 @@ msgstr "実行した内容"
 
 msgid "What's a nisse?"
 msgstr "ニッセとは？"
-
-msgid "Windows drive"
-msgstr "Windowsドライブ"
 
 msgid "Windows folder before Windows-style names"
 msgstr "Windows式ファイル名にする前のWindowsフォルダー"
@@ -988,6 +1000,9 @@ msgstr "nisse（名詞）· 複数形 nisser · ノルウェー語・デンマ�
 
 msgid "no Windows folder yet"
 msgstr "Windowsフォルダーなし"
+
+msgid "not mounted"
+msgstr "未マウント"
 
 msgid "not on Linux yet"
 msgstr "まだLinux非対応"

@@ -53,10 +53,10 @@ fn list_disks() -> Result<Vec<(String, String, u64)>, String> {
 thread_local! {
     pub(crate) static DISKS: Cell<(crate::DiskLister, crate::DiskMounter, crate::DiskUnmounter)> =
         const { Cell::new((list_disks, crate::udisks::mount, crate::udisks::unmount)) };
-    /// The drive Nisse mounted: what UDisks calls it, and where it is.
+    /// The drives Nisse mounted: what UDisks calls them, and where they are.
     static OURS: RefCell<Vec<(String, PathBuf)>> = const { RefCell::new(Vec::new()) };
-    /// The unmounted drives that were found, as UDisks calls them.
-    static FOUND: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
+    /// The unmounted drives that were found: what UDisks calls them, and what to show.
+    static FOUND: RefCell<Vec<(String, String)>> = const { RefCell::new(Vec::new()) };
     static STATE: RefCell<State> = RefCell::default();
     pub(crate) static OPENER: Cell<LinkOpener> = const { Cell::new(open_link) };
 }
@@ -76,6 +76,100 @@ mod text {
     pub const CHANGED: &str = "The choice changed. Run the preview again.";
     pub const WRITABLE: &str =
         "This drive is writable. Nisse only reads it, but read-only is safer.";
+    pub const NO_DRIVE: &str = "Choose a Windows drive above.";
+    pub const NO_LIBRARY: &str =
+        "No Steam library found on Linux. Start Steam once, then read again.";
+}
+
+/// Remember which drives Nisse mounted (a crash must not make them anyone's).
+fn save_ours() {
+    let list: Vec<PathBuf> = OURS.with_borrow(|o| {
+        o.iter()
+            .map(|(object, place)| format!("{object}\n{}", place.display()).into())
+            .collect()
+    });
+    let _ = settings::set_paths(settings::MOUNTED, &list);
+}
+
+/// The drives Nisse mounted before (it closed with them still mounted, or crashed): still Nisse's if they
+/// are still mounted there read-only, as Nisse mounts them. Others are forgotten, never unmounted.
+fn recover_ours() {
+    let read_only = windrive::mounted_read_only();
+    let stored = settings::paths(settings::MOUNTED);
+    let kept: Vec<(String, PathBuf)> = stored
+        .iter()
+        .filter_map(|p| {
+            let (object, place) = p.to_str()?.split_once('\n')?;
+            Some((object.to_string(), PathBuf::from(place)))
+        })
+        .filter(|(_, place)| read_only.contains(place))
+        .collect();
+    let changed = kept.len() != stored.len();
+    OURS.set(kept);
+    // (no settings file just for an empty list)
+    if changed {
+        save_ours();
+    }
+}
+
+/// Drives that Nisse mounted are still mounted.
+pub(crate) fn ours_left() -> bool {
+    OURS.with_borrow(|o| !o.is_empty())
+}
+
+/// Closing: unmount the drives Nisse mounted, never by force. All done: the window closes. One in use (a
+/// file manager window there): the window asks to try again or to leave it mounted.
+pub(crate) fn unmount_on_exit(app: &App) {
+    let m = app.global::<Migrate>();
+    if m.get_exiting() {
+        return;
+    }
+    m.set_exiting(true);
+    m.set_exit_busy(SharedString::new());
+    let ours = OURS.with_borrow(Clone::clone);
+    let unmount = DISKS.get().2;
+    job(
+        app,
+        move || {
+            let tried = ours.into_iter().map(|(object, place)| {
+                let result = unmount(&object);
+                (object, place, result)
+            });
+            tried.collect::<Vec<_>>()
+        },
+        |app, tried| {
+            let mut left = Vec::new();
+            for (object, place, result) in tried {
+                match result {
+                    Ok(()) => OURS.with_borrow_mut(|o| o.retain(|(ob, _)| *ob != object)),
+                    Err(_) => left.push(util::tilde(&place)),
+                }
+            }
+            save_ours();
+            let m = app.global::<Migrate>();
+            if left.is_empty() {
+                m.set_exiting(false);
+                crate::close_now(app);
+            } else {
+                m.set_exit_busy(left.join(", ").into());
+            }
+        },
+    );
+}
+
+fn exit_try_again(app: &App) {
+    app.global::<Migrate>().set_exiting(false);
+    unmount_on_exit(app);
+}
+
+/// The user leaves them mounted: they aren't Nisse's to unmount any more.
+fn exit_leave(app: &App) {
+    OURS.with_borrow_mut(Vec::clear);
+    save_ours();
+    let m = app.global::<Migrate>();
+    m.set_exiting(false);
+    m.set_exit_busy(SharedString::new());
+    crate::close_now(app);
 }
 
 fn open_link(link: &str) -> Result<(), String> {
@@ -228,35 +322,79 @@ fn opened(app: &App) {
         return;
     }
     refresh_drives(app);
+    // only listed; mounting is the user's choice, on its own button
+    if !m.get_looking() {
+        find_disks(app);
+    }
     let found = migrate::targets();
     STATE.with_borrow_mut(|s| {
         match found {
             Ok(t) => s.targets = t,
             Err(e) => m.set_error(format!("{e:#}").into()),
         }
-        let there = |p: &PathBuf| s.targets.iter().any(|(l, _)| l == p);
-        let to = s.to.clone().filter(there);
-        let to = to.or_else(|| settings::path(settings::MIGRATE_TO).filter(there));
-        // Only one library: nothing to choose.
-        s.to = to.or_else(|| (s.targets.len() == 1).then(|| s.targets[0].0.clone()));
+        s.to = default_target(s);
         if s.drive.is_none() {
             s.drive = settings::path(settings::DRIVE).filter(|d| d.is_dir());
         }
         show(app, s);
     });
-    if !m.get_listed() && STATE.with_borrow(|s| s.drive.is_some() && s.to.is_some()) {
+    if !m.get_listed() && STATE.with_borrow(|s| s.drive.is_some()) {
         read(app);
+    } else if STATE.with_borrow(|s| s.drive.is_none()) {
+        m.set_need(crate::t(text::NO_DRIVE).into());
     }
 }
 
+/// Always a library to copy to, so that the games can be listed: the one chosen before, else the one in
+/// Settings, else the one with the most free space.
+fn default_target(s: &State) -> Option<PathBuf> {
+    let there = |p: &PathBuf| s.targets.iter().any(|(l, _)| l == p);
+    let roomiest = || {
+        let most = s.targets.iter().map(|(_, free)| *free).max()?;
+        let first = s.targets.iter().find(|(_, free)| *free == most)?;
+        Some(first.0.clone())
+    };
+    s.to.clone()
+        .filter(there)
+        .or_else(|| settings::path(settings::MIGRATE_TO).filter(there))
+        .or_else(roomiest)
+}
+
+/// The drives to choose from: mounted ones (Nisse's own can be unmounted), then the ones that aren't
+/// mounted yet (they can be mounted read-only).
 fn refresh_drives(app: &App) {
     let current = STATE.with_borrow(|s| s.drive.clone());
-    let drives = windrive::mounted().into_iter().map(|d| DriveChoice {
+    let ours = OURS.with_borrow(Clone::clone);
+    let mut places = windrive::mounted();
+    // Nisse's own, and a folder chosen with "Another folder…": shown, so that it's clear what is used
+    let extra = ours.iter().map(|(_, p)| p.clone()).chain(current.clone());
+    for place in extra {
+        if !places.contains(&place) {
+            places.push(place);
+        }
+    }
+    let mounted = places.into_iter().map(|d| DriveChoice {
         place: util::tilde(&d).into(),
         path: d.to_string_lossy().as_ref().into(),
         chosen: current.as_ref() == Some(&d),
+        mounted: true,
+        ours: ours.iter().any(|(_, p)| *p == d),
+        index: -1,
     });
-    app.global::<Migrate>().set_drives(model(drives.collect()));
+    let found = FOUND.with_borrow(Clone::clone);
+    let unmounted = found
+        .into_iter()
+        .enumerate()
+        .map(|(i, (_, label))| DriveChoice {
+            place: label.into(),
+            path: SharedString::new(),
+            chosen: false,
+            mounted: false,
+            ours: false,
+            index: i as i32,
+        });
+    let rows: Vec<DriveChoice> = mounted.chain(unmounted).collect();
+    app.global::<Migrate>().set_drives(model(rows));
 }
 
 /// Read the games on the chosen drive.
@@ -273,6 +411,20 @@ fn read(app: &App) {
     });
     m.set_listed(false);
     m.set_error(SharedString::new());
+    let missing = STATE.with_borrow(|s| {
+        if s.drive.is_none() {
+            text::NO_DRIVE
+        } else if s.to.is_none() {
+            text::NO_LIBRARY
+        } else {
+            ""
+        }
+    });
+    m.set_need(if missing.is_empty() {
+        SharedString::new()
+    } else {
+        crate::t(missing).into()
+    });
     let Some((drive, to)) = chosen else { return };
     set_busy(app, &crate::t(text::READING), false);
     job(
@@ -329,11 +481,11 @@ fn use_drive(app: &App, folder: &Path) {
         return;
     }
     let folder = std::path::absolute(folder).unwrap_or_else(|_| folder.to_path_buf());
-    let to = STATE.with_borrow(|s| {
-        s.to.clone()
-            .or_else(|| s.targets.first().map(|t| t.0.clone()))
-    });
-    let Some(to) = to else { return };
+    let to = STATE.with_borrow(default_target);
+    let Some(to) = to else {
+        m.set_need(crate::t(text::NO_LIBRARY).into());
+        return;
+    };
     set_busy(app, &crate::t(text::READING), false);
     let place = folder.clone();
     job(
@@ -420,30 +572,28 @@ fn find_disks(app: &App) {
     }
     let m = app.global::<Migrate>();
     m.set_looking(true);
-    m.set_error(SharedString::new());
+    m.set_disks_note(SharedString::new());
     let list = DISKS.get().0;
     job(app, list, |app, found| {
         let m = app.global::<Migrate>();
         m.set_looking(false);
-        m.set_looked(true);
         match found {
             Ok(disks) => {
-                let rows = disks.iter().map(|(_, name, size)| DriveChoice {
-                    place: format!("{name} · {}", util::human(*size)).into(),
-                    path: SharedString::new(),
-                    chosen: false,
+                let rows = disks.into_iter().map(|(object, name, size)| {
+                    (object, format!("{name} · {}", util::human(size)))
                 });
-                m.set_unmounted(model(rows.collect()));
-                FOUND.set(disks.into_iter().map(|d| d.0).collect());
+                FOUND.set(rows.collect());
             }
             Err(e) => {
+                FOUND.set(Vec::new());
                 let line = crate::tf(
-                    "Couldn't list drives (%0). Mount the drive in your file manager.",
+                    "Couldn't look for other drives (%0). Mount the drive in your file manager.",
                     &[&e],
                 );
-                m.set_error(line.into());
+                m.set_disks_note(line.into());
             }
         }
+        refresh_drives(app);
     });
 }
 
@@ -453,7 +603,10 @@ fn mount_disk(app: &App, index: i32) {
     if busy(app) || m.get_looking() {
         return;
     }
-    let object = FOUND.with_borrow(|f| usize::try_from(index).ok().and_then(|i| f.get(i).cloned()));
+    let object = FOUND.with_borrow(|f| {
+        let i = usize::try_from(index).ok()?;
+        f.get(i).map(|(object, _)| object.clone())
+    });
     let Some(object) = object else { return };
     m.set_looking(true);
     m.set_error(SharedString::new());
@@ -464,13 +617,11 @@ fn mount_disk(app: &App, index: i32) {
         |app, result| {
             let m = app.global::<Migrate>();
             m.set_looking(false);
-            m.set_unmounted(model(Vec::new()));
-            m.set_looked(false);
-            FOUND.set(Vec::new());
             match result {
                 Ok((object, place)) => {
+                    FOUND.with_borrow_mut(|f| f.retain(|(ob, _)| *ob != object));
                     OURS.with_borrow_mut(|o| o.push((object, place.clone())));
-                    m.set_can_unmount(true);
+                    save_ours();
                     refresh_drives(app);
                     use_drive(app, &place);
                 }
@@ -483,13 +634,14 @@ fn mount_disk(app: &App, index: i32) {
     );
 }
 
-/// Unmount the drives Nisse mounted, when nothing uses them.
-fn unmount_disk(app: &App) {
+/// Unmount a drive Nisse mounted, when nothing uses it.
+fn unmount_disk(app: &App, place: &Path) {
     let m = app.global::<Migrate>();
     if busy(app) || m.get_looking() {
         return;
     }
-    let ours = OURS.with_borrow(Clone::clone);
+    let ours: Vec<(String, PathBuf)> =
+        OURS.with_borrow(|o| o.iter().filter(|(_, p)| p == place).cloned().collect());
     if ours.is_empty() {
         return;
     }
@@ -518,8 +670,10 @@ fn unmount_disk(app: &App) {
                     Err(e) => problems.push(e),
                 }
             }
-            m.set_can_unmount(OURS.with_borrow(|o| !o.is_empty()));
+            save_ours();
             refresh_drives(app);
+            // it is one to mount again now
+            find_disks(app);
             if !problems.is_empty() {
                 let line = crate::tf(
                     "Couldn't unmount (%0). Close what uses the drive, then try again.",
@@ -882,6 +1036,8 @@ fn again(app: &App) {
 
 pub(crate) fn connect(app: &App) {
     STATE.set(State::default());
+    FOUND.set(Vec::new());
+    recover_ours();
     let m = app.global::<Migrate>();
     macro_rules! on {
         ($on:ident, $f:expr) => {{
@@ -907,6 +1063,8 @@ pub(crate) fn connect(app: &App) {
         refresh_drives(app);
         read(app);
     });
+    on!(on_exit_try_again, exit_try_again);
+    on!(on_exit_leave, exit_leave);
     on!(on_preview_now, preview);
     on!(on_start_now, apply);
     on!(on_again, again);
@@ -921,7 +1079,11 @@ pub(crate) fn connect(app: &App) {
     );
     on!(on_restore_saves, restore_saves);
     on!(on_find_disks, find_disks);
-    on!(on_unmount_disk, unmount_disk);
+    on!(
+        on_unmount_disk,
+        |app: &App, path: SharedString| unmount_disk(app, Path::new(path.as_str())),
+        path
+    );
     let weak = app.as_weak();
     m.on_mount_disk(move |i| {
         if let Some(app) = weak.upgrade() {

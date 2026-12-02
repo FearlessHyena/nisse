@@ -68,6 +68,24 @@ fn names(app: &App) -> Vec<String> {
     g.iter().map(|g| g.name.to_string()).collect()
 }
 
+/// The drives that aren't mounted yet, as shown.
+fn unmounted(m: &Migrate) -> Vec<String> {
+    let d = m.get_drives();
+    d.iter()
+        .filter(|d| !d.mounted)
+        .map(|d| d.place.to_string())
+        .collect()
+}
+
+/// Nisse's own mounted drives, as shown.
+fn ours(m: &Migrate) -> Vec<String> {
+    let d = m.get_drives();
+    d.iter()
+        .filter(|d| d.ours)
+        .map(|d| d.path.to_string())
+        .collect()
+}
+
 fn toggle(app: &App, name: &str) {
     let i = names(app).iter().position(|n| n == name).unwrap();
     app.global::<Migrate>().invoke_toggle(i as i32);
@@ -162,6 +180,12 @@ fn whole_flow() {
         std::env::remove_var("XDG_CONFIG_HOME");
     }
     fs::create_dir_all(root.join("home")).unwrap();
+    // never the real system's drives
+    nisse_gui::set_disks(
+        || Ok(Vec::new()),
+        |_| Err("nothing to mount".into()),
+        |_| panic!("nothing was mounted"),
+    );
     let window = MinimalSoftwareWindow::new(RepaintBufferType::NewBuffer);
     slint::platform::set_platform(Box::new(Headless(window))).unwrap();
     let app = nisse_gui::create().unwrap();
@@ -187,7 +211,11 @@ fn whole_flow() {
     // nothing chosen, canceled, no dialog, wrong folder
     m.invoke_opened();
     assert_eq!(m.get_targets().row_count(), 2);
-    assert!(!m.get_listed());
+    assert!(!m.get_listed() && m.get_need().contains("Windows drive"));
+    assert!(
+        m.get_targets().iter().filter(|t| t.chosen).count() == 1,
+        "a library is always chosen"
+    );
     m.invoke_preview_now();
     m.invoke_start_now();
     assert!(!m.get_previewed() && !m.get_done());
@@ -207,7 +235,7 @@ fn whole_flow() {
     assert!(m.get_error().contains("same place"));
     assert!(m.get_drive().is_empty() && !settings().unwrap().contains("windows_drive"));
 
-    // drives that aren't mounted: only looked for on the button, mounted read-only on the next one
+    // drives that aren't mounted: listed with the others, mounted read-only on their own button
     CHOICE.set(win.clone()).unwrap();
     nisse_gui::set_disks(
         || Ok(vec![("/disk/a".into(), "Games".into(), 2_000_000_000)]),
@@ -217,32 +245,26 @@ fn whole_flow() {
         },
         |_| panic!("nothing was mounted"),
     );
-    assert!(m.get_unmounted().row_count() == 0 && !m.get_looked());
+    assert!(unmounted(&m).is_empty());
     m.invoke_mount_disk(0);
     assert!(MOUNTED.lock().unwrap().is_empty(), "nothing found yet");
     m.invoke_find_disks();
-    assert!(m.get_looked() && m.get_unmounted().row_count() == 1);
-    assert!(
-        m.get_unmounted()
-            .row_data(0)
-            .unwrap()
-            .place
-            .starts_with("Games")
-    );
+    assert_eq!(unmounted(&m).len(), 1);
+    assert!(unmounted(&m)[0].starts_with("Games"));
     m.invoke_mount_disk(5);
     assert!(MOUNTED.lock().unwrap().is_empty());
     m.invoke_mount_disk(0);
     assert_eq!(*MOUNTED.lock().unwrap(), ["/disk/a"]);
     assert!(m.get_error().contains("not authorized") && m.get_drive().is_empty());
+    assert!(ours(&m).is_empty());
     untouched();
-    m.invoke_unmount_disk();
     nisse_gui::set_disks(
         || Err("no system bus".into()),
         |_| Err("x".into()),
         |_| panic!("nothing was mounted"),
     );
     m.invoke_find_disks();
-    assert!(m.get_error().contains("no system bus") && m.get_unmounted().row_count() == 0);
+    assert!(m.get_disks_note().contains("no system bus") && unmounted(&m).is_empty());
     nisse_gui::set_disks(
         || Ok(vec![("/disk/a".into(), "Games".into(), 1)]),
         |_| Ok(CHOICE.get().unwrap().clone()),
@@ -258,15 +280,21 @@ fn whole_flow() {
         "{}",
         m.get_error()
     );
-    assert!(!m.get_looked() && m.get_unmounted().row_count() == 0);
-    assert!(m.get_can_unmount());
+    assert!(m.get_listed(), "read right away: {}", m.get_need());
+    assert!(unmounted(&m).is_empty());
+    assert_eq!(ours(&m), [win.to_str().unwrap()]);
+    assert!(
+        settings().unwrap().contains("mounted_by_nisse"),
+        "remembered as Nisse's"
+    );
     untouched();
-    // a second drive: both are unmounted together
+    // the same one again: unmounted together, as they are one place
     m.invoke_find_disks();
     m.invoke_mount_disk(0);
     assert!(settings().unwrap().contains("windows_drive"));
     // unmounting: busy, then it works, and the drive is neither chosen nor remembered
-    m.invoke_unmount_disk();
+    let place = win.to_str().unwrap();
+    m.invoke_unmount_disk(place.into());
     assert!(m.get_error().contains("target is busy") && m.get_drive().ends_with("win"));
     nisse_gui::set_disks(
         || Ok(Vec::new()),
@@ -276,19 +304,19 @@ fn whole_flow() {
             Ok(())
         },
     );
-    assert!(m.get_can_unmount(), "still mounted");
-    m.invoke_unmount_disk();
-    assert!(m.get_drive().is_empty() && !m.get_listed() && !m.get_can_unmount());
-    assert_eq!(MOUNTED.lock().unwrap().len(), 5, "both drives, twice");
+    assert_eq!(ours(&m).len(), 1, "still mounted");
+    m.invoke_unmount_disk(place.into());
+    assert!(m.get_drive().is_empty() && !m.get_listed() && ours(&m).is_empty());
+    assert_eq!(MOUNTED.lock().unwrap().len(), 5, "both, twice");
     assert!(!settings().unwrap().contains("win\""), "not remembered");
-    m.invoke_unmount_disk();
+    m.invoke_unmount_disk(place.into());
     assert_eq!(MOUNTED.lock().unwrap().len(), 5, "only once");
 
     // the drive: what can be copied, what is hidden
     nisse_gui::set_folder_chooser(|_, _| Ok(CHOICE.get().cloned()));
     m.invoke_select_drive();
     assert!(m.get_drive().ends_with("win"), "{}", m.get_error());
-    assert!(!m.get_listed(), "where to is not chosen yet");
+    assert!(m.get_listed(), "a library was chosen by itself");
     m.invoke_select_target(1);
     assert!(m.get_listed(), "{}", m.get_error());
     assert_eq!(names(&app), ["Alpha", "Beta", "Huge"]);
@@ -462,4 +490,28 @@ fn whole_flow() {
         everything(&win) == drive_before,
         "the Windows drive was changed"
     );
+
+    // closing: Nisse's drives are unmounted first; one in use keeps the window open and asks
+    nisse_gui::set_disks(
+        || Ok(vec![("/disk/b".into(), "Games".into(), 1)]),
+        |_| Ok(CHOICE.get().unwrap().clone()),
+        |_| Err("target is busy".into()),
+    );
+    m2.invoke_find_disks();
+    m2.invoke_mount_disk(0);
+    assert_eq!(ours(&m2).len(), 1);
+    // (the test's two windows share one window adapter: the newer one gets the event)
+    next.window()
+        .dispatch_event_with_result(slint::platform::WindowEvent::CloseRequested)
+        .unwrap();
+    assert!(!nisse_gui::closed() && m2.get_exit_busy().ends_with("win"));
+    m2.invoke_exit_try_again();
+    assert!(
+        !nisse_gui::closed() && !m2.get_exit_busy().is_empty(),
+        "still in use"
+    );
+    // left mounted: no longer Nisse's, also not after the next start
+    m2.invoke_exit_leave();
+    assert!(nisse_gui::closed() && m2.get_exit_busy().is_empty());
+    assert!(settings().unwrap().contains("\"mounted_by_nisse\": []"));
 }

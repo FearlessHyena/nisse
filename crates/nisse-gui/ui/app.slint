@@ -1,6 +1,6 @@
 import { LineEdit, Palette } from "std-widgets.slint";
 import { Theme } from "theme.slint";
-import { Heading, Body, Card, Chip, Tone, Banner, Tile, Pill, Action, NavItem, PageFrame, Warning, SteamDialog } from "parts.slint";
+import { Heading, Body, Card, Chip, Tone, Banner, Tile, Pill, Action, NavItem, PageFrame, Warning, SteamDialog, ExitDialog } from "parts.slint";
 
 import { Restore, RestoreGame, PreviewItem, RestorePage } from "restore.slint";
 import { Migrate, MigrateGame, MigrateResult, DriveChoice, TargetChoice, MigratePage } from "migrate.slint";
@@ -382,5 +382,14 @@ export component App inherits Window {
         text: @tr("Steam must be closed while something is undone, or it may overwrite the saves.");
         go-on: @tr("Close Steam and undo");
         retry => { Undo.undo-now(); }
+    }
+    if Migrate.exit-busy != "": ExitDialog {
+        x: 0px;
+        y: 0px;
+        width: 100%;
+        height: 100%;
+        busy: Migrate.exit-busy;
+        try-again => { Migrate.exit-try-again(); }
+        leave => { Migrate.exit-leave(); }
     }
 }
