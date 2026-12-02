@@ -782,6 +782,9 @@ msgstr "[Šéttïñgš]"
 msgid "Show all"
 msgstr "[Šhöw åll]"
 
+msgid "Show all games"
+msgstr "[Šhöw åll gåméš]"
+
 msgid "Show technical terms"
 msgstr "[Šhöw téçhñïçål térmš]"
 
@@ -1193,6 +1196,11 @@ msgid "{n} game selected. Run a preview to enable Restore."
 msgid_plural "{n} games selected. Run a preview to enable Restore."
 msgstr[0] "[{n} gåmé šéléçtéd. Rüñ å prévïéw tö éñåblé Réštöré.]"
 msgstr[1] "[{n} gåméš šéléçtéd. Rüñ å prévïéw tö éñåblé Réštöré.]"
+
+msgid "{n} game that isn't selected is hidden while the preview is shown."
+msgid_plural "{n} games that aren't selected are hidden while the preview is shown."
+msgstr[0] "[{n} gåmé thåt ïšñ't šéléçtéd ïš hïddéñ whïlé thé prévïéw ïš šhöwñ.]"
+msgstr[1] "[{n} gåméš thåt åréñ't šéléçtéd åré hïddéñ whïlé thé prévïéw ïš šhöwñ.]"
 
 msgid "{n} game without its folder is hidden."
 msgid_plural "{n} games without their folders are hidden."

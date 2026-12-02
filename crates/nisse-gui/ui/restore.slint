@@ -3,7 +3,7 @@ import { Theme } from "theme.slint";
 import { Shared } from "shared.slint";
 import { Scene, Lantern, MotionArt } from "art.slint";
 import { Undo } from "undo.slint";
-import { Heading, Body, Card, Tone, Banner, Tile, Action, ActionKind, PageFrame, Warning, TickRow, Progress, RideProgress, ActionBar, PinnedHead, ListHeader } from "parts.slint";
+import { Heading, Body, Card, Tone, Banner, Tile, Action, ActionKind, PageFrame, Warning, TickRow, Progress, RideProgress, ActionBar, PinnedHead, ListHeader, TickedOnly } from "parts.slint";
 
 export struct RestoreGame {
     name: string,
@@ -174,8 +174,8 @@ export component RestorePage inherits VerticalLayout {
     }
     frame := PageFrame {
     vertical-stretch: 1;
-    // after a preview: scroll to it (it is at the end)
-    to-end: Restore.previewed;
+    // after a preview: the ticked games from the top, the preview under them
+    to-top: Restore.previewed;
     if !Restore.done && !root.pinned: Banner {
         eyebrow: "";
         title: @tr("Restore Saves");
@@ -251,10 +251,17 @@ export component RestorePage inherits VerticalLayout {
     if !Restore.done && Restore.checked && !root.pinned: GamesHeader { }
     if !Restore.done && Restore.checked && Restore.games.length == 0: Body { text: @tr("This backup has no games that are installed here."); }
     if !Restore.done && Restore.checked: VerticalLayout {
-        spacing: 8px;
-        for g[i] in Restore.games: TickRow { text: g.name; chip: g.status; tone: g.tone; ticked: g.ticked; enabled: !Shared.busy; toggled => { Restore.toggle(i); } }
-        if Restore.hidden > 0: Body { font-size: Theme.small; text: @tr("{n} game not on this PC is hidden." | "{n} games not on this PC are hidden." % Restore.hidden); }
-        Body { font-size: Theme.small; text: @tr("Games with \"Linux save is newer\" start unticked."); }
+        // no spacing: a hidden row would still get it; each shown row brings its own
+        for g[i] in Restore.games: VerticalLayout {
+            padding-bottom: !fold.only || g.ticked ? 8px : 0px;
+            if !fold.only || g.ticked: TickRow { text: g.name; chip: g.status; tone: g.tone; ticked: g.ticked; enabled: !Shared.busy; toggled => { Restore.toggle(i); } }
+        }
+        VerticalLayout {
+            spacing: 8px;
+            fold := TickedOnly { previewed: Restore.previewed; others: Restore.games.length - Restore.selected; }
+            if Restore.hidden > 0: Body { font-size: Theme.small; text: @tr("{n} game not on this PC is hidden." | "{n} games not on this PC are hidden." % Restore.hidden); }
+            Body { font-size: Theme.small; text: @tr("Games with \"Linux save is newer\" start unticked."); }
+        }
     }
     if !Restore.done && Restore.previewed: Heading {
         text: Restore.preview-files == 0 ? @tr("Preview · nothing to restore") : @tr("Preview · {n} file to restore" | "Preview · {n} files to restore" % Restore.preview-files);

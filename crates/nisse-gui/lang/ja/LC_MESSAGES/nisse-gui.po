@@ -782,6 +782,9 @@ msgstr "設定"
 msgid "Show all"
 msgstr "すべて表示"
 
+msgid "Show all games"
+msgstr "すべてのゲームを表示"
+
 msgid "Show technical terms"
 msgstr "技術用語を表示"
 
@@ -1182,6 +1185,10 @@ msgstr[0] "{n}本を選択。「復元」を押すまで何も変わりません
 msgid "{n} game selected. Run a preview to enable Restore."
 msgid_plural "{n} games selected. Run a preview to enable Restore."
 msgstr[0] "{n}本を選択。プレビューを実行すると復元できます。"
+
+msgid "{n} game that isn't selected is hidden while the preview is shown."
+msgid_plural "{n} games that aren't selected are hidden while the preview is shown."
+msgstr[0] "プレビュー中は、選択されていない {n} 本のゲームを隠しています。"
 
 msgid "{n} game without its folder is hidden."
 msgid_plural "{n} games without their folders are hidden."

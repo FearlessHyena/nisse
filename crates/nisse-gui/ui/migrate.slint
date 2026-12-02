@@ -1,7 +1,7 @@
 import { Theme } from "theme.slint";
 import { Shared } from "shared.slint";
 import { Scene, Lantern, MotionArt } from "art.slint";
-import { Heading, Body, Card, Tone, Banner, Tile, Action, ActionKind, PageFrame, Warning, TickRow, Choice, Progress, RideProgress, ActionBar, PinnedHead, ListHeader } from "parts.slint";
+import { Heading, Body, Card, Tone, Banner, Tile, Action, ActionKind, PageFrame, Warning, TickRow, Choice, Progress, RideProgress, ActionBar, PinnedHead, ListHeader, TickedOnly } from "parts.slint";
 
 // A drive to copy from: mounted (Nisse's own can be unmounted), or not yet (index: to mount it)
 export struct DriveChoice { place: string, path: string, chosen: bool, mounted: bool, ours: bool, index: int }
@@ -188,8 +188,8 @@ export component MigratePage inherits VerticalLayout {
     }
     frame := PageFrame {
     vertical-stretch: 1;
-    // after a preview: scroll to it (it is at the end)
-    to-end: Migrate.previewed;
+    // after a preview: the ticked games from the top, the preview under them
+    to-top: Migrate.previewed;
     if !Migrate.done && !root.pinned: Banner {
         eyebrow: "";
         title: @tr("Migrate Games");
@@ -250,10 +250,17 @@ export component MigratePage inherits VerticalLayout {
     if !Migrate.done && Migrate.listed && !root.folded: GamesHeader { }
     if !Migrate.done && Migrate.listed && Migrate.games.length == 0: Body { text: @tr("Nothing left to copy from this drive."); }
     if !Migrate.done && Migrate.listed: VerticalLayout {
-        spacing: 8px;
-        for g[i] in Migrate.games: TickRow { text: g.name; chip: g.status; tone: g.tone; badge: g.badge; badge-tone: g.badge-tone; badge-tip: g.badge-tip; right: g.size; ticked: g.ticked; enabled: !Shared.busy; toggled => { Migrate.toggle(i); } }
-        if Migrate.on-linux > 0: Body { font-size: Theme.small; text: @tr("{n} game is already on Linux and hidden." | "{n} games are already on Linux and hidden." % Migrate.on-linux); }
-        if Migrate.missing > 0: Body { font-size: Theme.small; text: @tr("{n} game without its folder is hidden." | "{n} games without their folders are hidden." % Migrate.missing); }
+        // no spacing: a hidden row would still get it; each shown row brings its own
+        for g[i] in Migrate.games: VerticalLayout {
+            padding-bottom: !fold.only || g.ticked ? 8px : 0px;
+            if !fold.only || g.ticked: TickRow { text: g.name; chip: g.status; tone: g.tone; badge: g.badge; badge-tone: g.badge-tone; badge-tip: g.badge-tip; right: g.size; ticked: g.ticked; enabled: !Shared.busy; toggled => { Migrate.toggle(i); } }
+        }
+        VerticalLayout {
+            spacing: 8px;
+            fold := TickedOnly { previewed: Migrate.previewed; others: Migrate.games.length - Migrate.selected; }
+            if Migrate.on-linux > 0: Body { font-size: Theme.small; text: @tr("{n} game is already on Linux and hidden." | "{n} games are already on Linux and hidden." % Migrate.on-linux); }
+            if Migrate.missing > 0: Body { font-size: Theme.small; text: @tr("{n} game without its folder is hidden." | "{n} games without their folders are hidden." % Migrate.missing); }
+        }
     }
     if !Migrate.done && Migrate.no-space != "": Heading { text: @tr("Not enough space"); }
     if !Migrate.done && Migrate.no-space != "": HorizontalLayout {

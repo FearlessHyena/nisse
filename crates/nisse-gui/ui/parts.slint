@@ -276,23 +276,12 @@ export component NavItem inherits Rectangle {
 }
 
 export component PageFrame inherits ScrollView {
-    // Set to true to scroll to the end (where a preview appears). What is new is laid out only when the
-    // window draws again, so this tries a few times.
-    in property <bool> to-end;
-    property <int> tries;
-    changed to-end => {
-        if (self.to-end) {
-            self.tries = 0;
-            end-timer.running = true;
-        }
-    }
-    end-timer := Timer {
-        interval: 60ms;
-        running: false;
-        triggered => {
-            root.content-y = min(0px, root.visible-height - root.content-height);
-            root.tries += 1;
-            if (root.tries >= 5) { self.running = false; }
+    // Set to true to go back to the top. After a preview, the list shows only the ticked games (see
+    // TickedOnly), so they are in view at the top and the preview follows right under them.
+    in property <bool> to-top;
+    changed to-top => {
+        if (self.to-top) {
+            self.content-y = 0px;
         }
     }
     VerticalLayout {
@@ -660,6 +649,26 @@ export component ExitDialog inherits Rectangle {
 }
 
 // A list's heading: how many are selected, and what acts on the whole list.
+// While a preview is shown, a list of games shows only the ticked ones, so they are next to the preview
+// instead of a long scroll away. Put it under the rows and show a row only if `!only || ticked`.
+export component TickedOnly inherits HorizontalLayout {
+    in property <bool> previewed;
+    // the games that aren't ticked
+    in property <int> others;
+    out property <bool> only: root.previewed && !root.all-shown && root.others > 0;
+    property <bool> all-shown;
+    // every new preview shows only the ticked games again
+    changed previewed => { root.all-shown = false; }
+    spacing: 12px;
+    if root.only: Body {
+        horizontal-stretch: 1;
+        vertical-alignment: center;
+        font-size: Theme.small;
+        text: @tr("{n} game that isn't selected is hidden while the preview is shown." | "{n} games that aren't selected are hidden while the preview is shown." % root.others);
+    }
+    if root.only: VerticalLayout { alignment: center; Action { text: @tr("Show all games"); clicked => { root.all-shown = true; } } }
+}
+
 export component ListHeader inherits HorizontalLayout {
     in property <string> title;
     in property <int> selected;
