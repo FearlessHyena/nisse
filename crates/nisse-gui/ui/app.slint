@@ -15,6 +15,8 @@ export { Tone, Shared, Prefs, HelperItem, Copies, CopyItem, Undo, UndoItem, Game
 export struct GameItem {
     name: string,
     initials: string,
+    // empty: none, the initials are shown
+    cover: image,
     detail: string,
     status: string,
     tone: Tone,
@@ -127,7 +129,9 @@ component GameCard inherits Card {
             background: Theme.hills;
             border-width: 1px;
             border-color: Theme.accent.with-alpha(0.3);
-            Text { text: root.game.initials; color: Theme.text; font-size: 18px; font-weight: 700; }
+            clip: true;
+            if root.game.cover.width == 0: Text { text: root.game.initials; color: Theme.text; font-size: 18px; font-weight: 700; }
+            if root.game.cover.width > 0: Image { width: 100%; height: 100%; source: root.game.cover; image-fit: cover; accessible-role: none; }
         }
         VerticalLayout {
             horizontal-stretch: 1;

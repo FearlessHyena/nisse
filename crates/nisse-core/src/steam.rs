@@ -205,6 +205,24 @@ impl Steam {
         }
     }
 
+    /// The game's cover picture as Steam keeps it for its own library, if it is there. Steam has put
+    /// them in `appcache/librarycache/<appid>/` (sometimes one folder deeper) and, in older versions,
+    /// directly in `librarycache` as `<appid>_library_600x900.jpg`.
+    pub fn cover(&self, appid: u64) -> Option<PathBuf> {
+        let cache = self.root.join("appcache/librarycache");
+        let dir = cache.join(appid.to_string());
+        let names = ["library_600x900.jpg", "library_capsule.jpg", "header.jpg"];
+        for name in names {
+            let mut places = vec![dir.join(name)];
+            places.extend(sorted_dirs(&dir).into_iter().map(|d| d.join(name)));
+            places.push(cache.join(format!("{appid}_{name}")));
+            if let Some(p) = places.into_iter().find(|p| p.is_file()) {
+                return Some(p);
+            }
+        }
+        None
+    }
+
     /// Every Proton that is installed: Valve's own (installed like games) and custom ones, by name.
     pub fn protons(&self) -> Vec<(String, PathBuf)> {
         let mut out: Vec<(String, PathBuf)> = Vec::new();
@@ -655,6 +673,36 @@ mod tests {
         fs::write(root.join("steamapps/libraryfolders.vdf"), "").unwrap();
         let names: Vec<String> = Steam::at(root).protons().into_iter().map(|p| p.0).collect();
         assert_eq!(names, ["Proton 9.0", "GE-Proton10-1"]);
+    }
+
+    #[test]
+    fn covers() {
+        let t = tempfile::tempdir().unwrap();
+        let root = t.path();
+        fs::create_dir_all(root.join("steamapps")).unwrap();
+        fs::write(root.join("steamapps/libraryfolders.vdf"), "").unwrap();
+        let cache = root.join("appcache/librarycache");
+        let put = |p: &str| {
+            let p = cache.join(p);
+            fs::create_dir_all(p.parent().unwrap()).unwrap();
+            fs::write(p, "x").unwrap();
+        };
+        put("1/library_600x900.jpg");
+        put("1/header.jpg");
+        put("2/abc/library_600x900.jpg");
+        put("3/header.jpg");
+        put("4_library_600x900.jpg");
+        let steam = Steam::at(root);
+        let cover = |id| {
+            steam
+                .cover(id)
+                .map(|p| p.strip_prefix(&cache).unwrap().to_owned())
+        };
+        assert_eq!(cover(1).unwrap(), Path::new("1/library_600x900.jpg"));
+        assert_eq!(cover(2).unwrap(), Path::new("2/abc/library_600x900.jpg"));
+        assert_eq!(cover(3).unwrap(), Path::new("3/header.jpg"));
+        assert_eq!(cover(4).unwrap(), Path::new("4_library_600x900.jpg"));
+        assert_eq!(cover(5), None);
     }
 
     #[test]

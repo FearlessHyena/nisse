@@ -134,6 +134,12 @@ fn can_undo(runs: &[runlog::Run], r: &runlog::Run, only: Option<u64>) -> bool {
             || undoes_folders(r) && nisse_core::undo::open_folders(runs, r, only) > 0)
 }
 
+/// A picture that can't be read is no picture.
+fn cover(p: Option<&Path>) -> slint::Image {
+    p.and_then(|p| slint::Image::load_from_path(p).ok())
+        .unwrap_or_default()
+}
+
 /// Up to two letters for a game without a picture.
 fn initials(name: &str) -> SharedString {
     let mut words = name
@@ -161,6 +167,7 @@ fn game_item(g: &overview::GameInfo) -> GameItem {
     GameItem {
         name: g.name.as_str().into(),
         initials: initials(&g.name),
+        cover: cover(g.cover.as_deref()),
         detail: detail.into(),
         status: status.into(),
         tone,
@@ -444,6 +451,7 @@ mod tests {
             name: name.into(),
             state,
             safety_copies: 0,
+            cover: None,
         };
         let ready = g("Hades", GameState::Ready);
         let new = g("Sekiro", GameState::NotStarted);

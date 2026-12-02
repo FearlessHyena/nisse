@@ -24,6 +24,8 @@ pub struct GameInfo {
     pub state: GameState,
     /// Kept copies that belong to this game.
     pub safety_copies: usize,
+    /// Steam's own picture of it.
+    pub cover: Option<PathBuf>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -143,6 +145,7 @@ pub fn of(steam: &Steam) -> Overview {
             },
             state,
             safety_copies: mine.len(),
+            cover: steam.cover(appid),
         });
     }
     out.games.sort_by_key(|g| g.name.to_lowercase());

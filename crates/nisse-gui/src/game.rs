@@ -172,6 +172,7 @@ fn clear(app: &App) {
     ] {
         set(&g, SharedString::new());
     }
+    g.set_cover(slint::Image::default());
     g.set_has_folder(false);
     g.set_knows_saves(false);
     g.set_file_names(FileNamesState::Unknown);
@@ -199,6 +200,7 @@ fn show(app: &App, appid: u64, loaded: Loaded) {
             let item = game_item(&d.info);
             g.set_name(item.name);
             g.set_initials(initials(&d.info.name));
+            g.set_cover(item.cover);
             g.set_status(item.status);
             g.set_tone(item.tone);
             g.set_note(item.detail);

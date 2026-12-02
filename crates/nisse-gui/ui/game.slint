@@ -30,6 +30,7 @@ export global Game {
     in property <string> appid;
     in property <string> name;
     in property <string> initials;
+    in property <image> cover;
     in property <string> status;
     in property <Tone> tone;
     in property <string> summary;
@@ -100,12 +101,15 @@ export component GamePage inherits PageFrame {
                 alignment: start;
                 Rectangle {
                     width: 72px;
-                    height: 72px;
+                    // Steam's pictures are upright
+                    height: Game.cover.width > 0 ? 108px : 72px;
                     border-radius: 14px;
                     background: Theme.hills;
                     border-width: 1px;
                     border-color: Theme.accent.with-alpha(0.3);
-                    Text { text: Game.initials; color: Theme.text; font-size: 26px; font-weight: 700; }
+                    clip: true;
+                    if Game.cover.width == 0: Text { text: Game.initials; color: Theme.text; font-size: 26px; font-weight: 700; }
+                    if Game.cover.width > 0: Image { width: 100%; height: 100%; source: Game.cover; image-fit: cover; accessible-role: none; }
                 }
             }
             VerticalLayout {
@@ -128,8 +132,8 @@ export component GamePage inherits PageFrame {
     }
     if Game.has-folder: Heading { text: @tr("If something's wrong"); }
     if Game.has-folder: Body { text: @tr("Each game has its own Windows folder, a private set of Windows files. Your saves live inside it."); }
-    if Game.has-folder: HorizontalLayout {
-        spacing: 14px;
+    if Game.has-folder: VerticalLayout {
+        spacing: 10px;
         FixCard {
             title: @tr("Start the Windows folder fresh");
             line: @tr("If the game won't start. The old folder is kept, with the saves in it, and can be put back.");
