@@ -84,6 +84,9 @@ msgstr "アンチチートリスト：今日更新。"
 msgid "Back to library"
 msgstr "ライブラリに戻る"
 
+msgid "Backup"
+msgstr "バックアップ"
+
 msgid "Cancel"
 msgstr "キャンセル"
 

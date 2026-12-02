@@ -127,6 +127,45 @@ component Results inherits Rectangle {
     }
 }
 
+// Where from and where to, in one line each (the games are listed).
+component Summary inherits Card {
+    HorizontalLayout {
+        padding: 18px;
+        spacing: 12px;
+        VerticalLayout {
+            horizontal-stretch: 1;
+            spacing: 8px;
+            HorizontalLayout {
+                spacing: 12px;
+                Text { width: 40px; text: @tr("From"); color: Theme.text-muted; font-size: 13px; vertical-alignment: center; }
+                Text {
+                    horizontal-stretch: 1;
+                    min-width: 0px;
+                    text: Migrate.drive-ours ? @tr("{0} · mounted by Nisse", Migrate.drive) : Migrate.drive;
+                    color: Theme.text;
+                    font-size: 15px;
+                    wrap: char-wrap;
+                }
+            }
+            HorizontalLayout {
+                spacing: 12px;
+                Text { width: 40px; text: @tr("To"); color: Theme.text-muted; font-size: 13px; vertical-alignment: center; }
+                Text { horizontal-stretch: 1; min-width: 0px; text: Migrate.target-line; color: Theme.text; font-size: 15px; wrap: char-wrap; }
+            }
+        }
+        VerticalLayout { alignment: center; Action { text: @tr("Change"); enabled: !Shared.busy; clicked => { Migrate.editing = true; } } }
+    }
+}
+
+// The games heading with what acts on the whole list.
+component GamesHeader inherits HorizontalLayout {
+    spacing: 12px;
+    Heading { horizontal-stretch: 1; vertical-alignment: center; text: Migrate.selected == 0 ? @tr("Games") : @tr("Games · {0} of {1} selected", Migrate.selected, Migrate.games.length); }
+    if Migrate.games.length > 1: VerticalLayout { alignment: center; Action { text: @tr("Select all"); enabled: !Shared.busy && Migrate.selected < Migrate.games.length; clicked => { Migrate.select-all(); } } }
+    if Migrate.games.length > 1: VerticalLayout { alignment: center; Action { text: @tr("Select none"); enabled: !Shared.busy && Migrate.selected > 0; clicked => { Migrate.select-none(); } } }
+    VerticalLayout { alignment: center; Action { text: @tr("Read again"); icon: @image-url("images/icons/ui-refresh.svg"); enabled: !Shared.busy && !Migrate.choosing; clicked => { Migrate.read-again(); } } }
+}
+
 export component MigratePage inherits VerticalLayout {
     // after a preview: scroll to it (it is at the end). It is laid out only when the window draws again,
     // so this tries a few times.
@@ -148,41 +187,38 @@ export component MigratePage inherits VerticalLayout {
         }
     }
     property <bool> folded: Migrate.listed && Migrate.drive != "" && !Migrate.editing;
+    // While the games are listed, banner, From/To and the games heading stay on top; scrolled down, the
+    // banner is a thin strip. It grows again only at the very top (no back and forth when the strip makes
+    // everything fit).
+    property <bool> pinned: !Migrate.done && root.folded;
+    property <length> scrolled: frame.content-y;
+    property <bool> compact;
+    changed scrolled => {
+        if (self.scrolled < -8px) { self.compact = true; } else if (self.scrolled >= 0px) { self.compact = false; }
+    }
+    if root.pinned: VerticalLayout {
+        // only as tall as needed: the list below gets the rest
+        vertical-stretch: 0;
+        padding: 24px;
+        padding-bottom: 0px;
+        spacing: 16px;
+        Banner {
+            compact: root.compact;
+            eyebrow: "";
+            title: @tr("Migrate Games");
+            scene: Scene.migrate;
+            line: @tr("Copy installed games from Windows to Linux - no re-download");
+        }
+        Summary { }
+        GamesHeader { }
+    }
     frame := PageFrame {
     vertical-stretch: 1;
-    if !Migrate.done: Banner {
+    if !Migrate.done && !root.pinned: Banner {
         eyebrow: "";
         title: @tr("Migrate Games");
         scene: Scene.migrate;
         line: @tr("Copy installed games from Windows to Linux - no re-download");
-    }
-    if !Migrate.done && root.folded: Card {
-        HorizontalLayout {
-            padding: 18px;
-            spacing: 12px;
-            VerticalLayout {
-                horizontal-stretch: 1;
-                spacing: 8px;
-                HorizontalLayout {
-                    spacing: 12px;
-                    Text { width: 40px; text: @tr("From"); color: Theme.text-muted; font-size: 13px; vertical-alignment: center; }
-                    Text {
-                        horizontal-stretch: 1;
-                        min-width: 0px;
-                        text: Migrate.drive-ours ? @tr("{0} · mounted by Nisse", Migrate.drive) : Migrate.drive;
-                        color: Theme.text;
-                        font-size: 15px;
-                        wrap: char-wrap;
-                    }
-                }
-                HorizontalLayout {
-                    spacing: 12px;
-                    Text { width: 40px; text: @tr("To"); color: Theme.text-muted; font-size: 13px; vertical-alignment: center; }
-                    Text { horizontal-stretch: 1; min-width: 0px; text: Migrate.target-line; color: Theme.text; font-size: 15px; wrap: char-wrap; }
-                }
-            }
-            VerticalLayout { alignment: center; Action { text: @tr("Change"); enabled: !Shared.busy; clicked => { Migrate.editing = true; } } }
-        }
     }
     if !Migrate.done && !root.folded: Card {
         VerticalLayout {
@@ -235,13 +271,7 @@ export component MigratePage inherits VerticalLayout {
     if Migrate.error != "": Warning { text: Migrate.error; }
     if !Migrate.done && Migrate.warning != "": Warning { text: Migrate.warning; }
     if Migrate.busy: Busy { }
-    if !Migrate.done && Migrate.listed: HorizontalLayout {
-        spacing: 12px;
-        Heading { horizontal-stretch: 1; text: Migrate.selected == 0 ? @tr("Games") : @tr("Games · {0} of {1} selected", Migrate.selected, Migrate.games.length); }
-        if Migrate.games.length > 1: VerticalLayout { alignment: center; Action { text: @tr("Select all"); enabled: !Shared.busy && Migrate.selected < Migrate.games.length; clicked => { Migrate.select-all(); } } }
-        if Migrate.games.length > 1: VerticalLayout { alignment: center; Action { text: @tr("Select none"); enabled: !Shared.busy && Migrate.selected > 0; clicked => { Migrate.select-none(); } } }
-        VerticalLayout { alignment: center; Action { text: @tr("Read again"); icon: @image-url("images/icons/ui-refresh.svg"); enabled: !Shared.busy && !Migrate.choosing; clicked => { Migrate.read-again(); } } }
-    }
+    if !Migrate.done && Migrate.listed && !root.folded: GamesHeader { }
     if !Migrate.done && Migrate.listed && Migrate.games.length == 0: Body { text: @tr("Nothing left to copy from this drive."); }
     if !Migrate.done && Migrate.listed: VerticalLayout {
         spacing: 8px;

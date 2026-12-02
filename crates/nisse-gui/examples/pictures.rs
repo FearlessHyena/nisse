@@ -196,6 +196,22 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         m.invoke_use_drive(drive.to_string_lossy().as_ref().into());
         m.invoke_select_target(0);
         draw("migrate-1-games")?;
+        // scrolled down the list: the banner is a thin strip, From/To and the heading stay
+        let scroll = |dy: f32| {
+            let at = slint::LogicalPosition::new(w as f32 * 0.6, h as f32 * 0.75);
+            let _ = window.dispatch_event_with_result(slint::platform::WindowEvent::PointerMoved {
+                position: at,
+            });
+            let _ =
+                window.dispatch_event_with_result(slint::platform::WindowEvent::PointerScrolled {
+                    position: at,
+                    delta_x: 0.0,
+                    delta_y: dy,
+                });
+        };
+        scroll(-400.0);
+        draw("migrate-1-scrolled")?;
+        scroll(800.0);
         m.invoke_toggle(0);
         m.invoke_toggle(1);
         m.invoke_preview_now();

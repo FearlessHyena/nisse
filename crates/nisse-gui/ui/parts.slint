@@ -65,8 +65,11 @@ export component Banner inherits Rectangle {
     // the design's scene for this page; without one, simple hills and a moon
     in property <Scene> scene;
     in property <bool> has-scene: true;
-    height: 180px;
-    border-radius: 18px;
+    // a thin strip with the title only (a page scrolled down under it)
+    in property <bool> compact;
+    height: compact ? 64px : 180px;
+    animate height { duration: Shared.reduce-motion ? 0ms : 200ms; easing: ease-out; }
+    border-radius: compact ? 14px : 18px;
     clip: true;
     background: @linear-gradient(180deg, Theme.sky 0%, Theme.hills 100%);
     if root.has-scene: SceneArt { width: 100%; height: 100%; scene: root.scene; }
@@ -116,18 +119,19 @@ export component Banner inherits Rectangle {
         // the scene's drawing sits on the right: the text keeps to the left part (the design: 520px)
         width: root.has-scene ? max(min(480px, root.width * 0.5), min(root.width, 380px)) : root.width;
         x: 0px;
-        padding: 24px;
+        padding: root.compact ? 14px : 24px;
+        padding-left: 24px;
         spacing: 4px;
-        alignment: start;
-        Text { text: root.eyebrow; color: Theme.banner-muted; font-size: 13px; }
+        alignment: root.compact ? center : start;
+        if !root.compact: Text { text: root.eyebrow; color: Theme.banner-muted; font-size: 13px; }
         Text {
             text: root.title;
             color: Theme.banner-text;
-            font-size: Theme.title;
+            font-size: root.compact ? Theme.section : Theme.title;
             font-weight: 700;
             accessible-role: text;
         }
-        Text { text: root.line; color: Theme.banner-muted; font-size: Theme.body; wrap: word-wrap; }
+        if !root.compact: Text { text: root.line; color: Theme.banner-muted; font-size: Theme.body; wrap: word-wrap; }
     }
 }
 

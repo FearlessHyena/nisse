@@ -82,6 +82,9 @@ msgstr "[Åñtï-çhéåt lïšt: üpdåtéd tödåy.]"
 msgid "Back to library"
 msgstr "[Båçk tö lïbråry]"
 
+msgid "Backup"
+msgstr "[Båçküp]"
+
 msgid "Cancel"
 msgstr "[Cåñçél]"
 
