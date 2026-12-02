@@ -93,6 +93,9 @@ export component Banner inherits Rectangle {
     // the design's scene for this page; without one, simple hills and a moon
     in property <Scene> scene;
     in property <bool> has-scene: true;
+    // the scenes are night pictures in both themes: their text stays light
+    property <color> ink: root.has-scene ? Theme.night-text : Theme.banner-text;
+    property <color> ink-muted: root.has-scene ? Theme.night-muted : Theme.banner-muted;
     // A thin strip with the title only, once the page under it is scrolled down (give it the scroll
     // view's content-y). It grows again only at the very top: no back and forth when the strip makes
     // everything fit.
@@ -161,18 +164,18 @@ export component Banner inherits Rectangle {
         // that all three start in one line by eye.
         if !root.compact && root.eyebrow != "": HorizontalLayout {
             padding-left: 1px;
-            Text { text: root.eyebrow; color: Theme.banner-muted; font-size: 13px; }
+            Text { text: root.eyebrow; color: root.ink-muted; font-size: 13px; }
         }
         Text {
             text: root.title;
-            color: Theme.banner-text;
+            color: root.ink;
             font-size: root.compact ? Theme.section : Theme.title;
             font-weight: 700;
             accessible-role: text;
         }
         if !root.compact && root.line != "": HorizontalLayout {
             padding-left: 1px;
-            Text { horizontal-stretch: 1; text: root.line; color: Theme.banner-muted; font-size: Theme.body; wrap: word-wrap; }
+            Text { horizontal-stretch: 1; text: root.line; color: root.ink-muted; font-size: Theme.body; wrap: word-wrap; }
         }
     }
 }
