@@ -100,6 +100,7 @@ fn texts() -> Texts {
         .unwrap()
         .flatten()
         .map(|e| e.path())
+        .filter(|p| p.extension().is_some_and(|x| x == "slint"))
         .collect();
     files.sort();
     for f in files {

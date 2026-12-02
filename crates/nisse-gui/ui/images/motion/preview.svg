@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="250" height="150" viewBox="0 0 250 150">
+            <g transform="translate(176 -2)">
+              <path d="M22 0 C27 10 31 20 33 30 H11 C13 20 17 10 22 0 Z" fill="#c8553d"></path><circle cx="22" cy="1" r="3" fill="#efe6d2"></circle>
+              <path d="M12 30 H32 C32 36 30 38 22 38 C14 38 12 36 12 30 Z" fill="#e9dfc8"></path>
+              
+            </g>
+            <rect x="30" y="36" width="190" height="104" rx="4" fill="#efe4c8"></rect>
+            <rect x="34" y="40" width="182" height="96" rx="2" fill="none" stroke="#d4c29a" stroke-width="1"></rect>
+            <circle cx="186" cy="40" r="3" fill="#e9dfc8"></circle><circle cx="204" cy="40" r="3" fill="#e9dfc8"></circle>
+            <rect x="46" y="55" width="120" height="6" rx="3" fill="#cdbb93"></rect>
+            <rect x="46" y="79" width="100" height="6" rx="3" fill="#cdbb93"></rect>
+            <rect x="46" y="103" width="112" height="6" rx="3" fill="#cdbb93"></rect>
+            <g style="transform-box: fill-box; transform-origin: 50% 50%; animation: nzTick 3.6s 0.9s ease-out infinite;"><circle cx="196" cy="58" r="7" fill="#3f6a2c"></circle><path d="M192.5 58 L195 60.5 L199.5 55.5" fill="none" stroke="#efe4c8" stroke-width="1.8" stroke-linecap="round"></path></g><g style="transform-box: fill-box; transform-origin: 50% 50%; animation: nzTick 3.6s 2.1s ease-out infinite;"><circle cx="196" cy="82" r="7" fill="#3f6a2c"></circle><path d="M192.5 82 L195 84.5 L199.5 79.5" fill="none" stroke="#efe4c8" stroke-width="1.8" stroke-linecap="round"></path></g><g style="transform-box: fill-box; transform-origin: 50% 50%; animation: nzTick 3.6s 3.3s ease-out infinite;"><circle cx="196" cy="106" r="7" fill="#3f6a2c"></circle><path d="M192.5 106 L195 108.5 L199.5 103.5" fill="none" stroke="#efe4c8" stroke-width="1.8" stroke-linecap="round"></path></g>
+            <g style="animation: nzScan 3.6s ease-in-out infinite;">
+              <circle cx="52" cy="58" r="10" fill="#f6eedb" stroke="#6b4428" stroke-width="3"></circle><path d="M59 65 L68 74" stroke="#6b4428" stroke-width="4" stroke-linecap="round"></path>
+            </g>
+          </svg>

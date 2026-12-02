@@ -1,0 +1,103 @@
+// The design's artwork (ui/images, from the design canvas "Nisse UI Mockups v2"), ready for the screens.
+
+import { Theme } from "theme.slint";
+import { Shared } from "shared.slint";
+
+export enum Scene { home, library, migrate, migrate-done, restore, restore-done, safety-copies, activity, settings }
+
+// A screen's banner picture (900 x 210, drawn for the dark theme). It keeps the banner's height and
+// sits on the right; on a wide window the sky and the snow go on to the left (never cut off top and
+// bottom), on a narrow one its left part is cut, as in the design (xMaxYMid slice).
+export component SceneArt inherits Rectangle {
+    in property <Scene> scene;
+    // where the drawing's back hill and snow start at its left edge (out of 210)
+    property <float> hill: scene == Scene.migrate-done ? 0 : 148;
+    property <float> snow: scene == Scene.migrate-done ? 176 : 156;
+    background: #14243a;
+    accessible-role: none;
+    if picture.x > 0: Rectangle {
+        x: 0;
+        width: picture.x;
+        if root.hill > 0: Rectangle { y: root.height * root.hill / 210; height: root.height - self.y; background: #1d3247; }
+        Rectangle { y: root.height * root.snow / 210; height: root.height - self.y; background: #e9eef0; opacity: 0.92; }
+        for star in [{ x: 0.1, y: 0.15 }, { x: 0.3, y: 0.32 }, { x: 0.5, y: 0.1 }, { x: 0.72, y: 0.26 }, { x: 0.9, y: 0.12 }]: Rectangle {
+            x: parent.width * star.x;
+            y: root.height * star.y;
+            width: 2.5px;
+            height: 2.5px;
+            border-radius: 1.25px;
+            background: #efe6d2;
+            opacity: 0.8;
+        }
+    }
+    picture := Image {
+        height: root.height;
+        width: self.height * 900 / 210;
+        x: root.width - self.width;
+        image-fit: fill;
+        source: root.scene == Scene.home ? @image-url("images/banners/home.svg")
+        : root.scene == Scene.library ? @image-url("images/banners/library.svg")
+        : root.scene == Scene.migrate ? @image-url("images/banners/migrate.svg")
+        : root.scene == Scene.migrate-done ? @image-url("images/banners/migrate-done.svg")
+        : root.scene == Scene.restore ? @image-url("images/banners/restore.svg")
+        : root.scene == Scene.restore-done ? @image-url("images/banners/restore-done.svg")
+        : root.scene == Scene.safety-copies ? @image-url("images/banners/safety-copies.svg")
+        : root.scene == Scene.activity ? @image-url("images/banners/activity.svg")
+        : @image-url("images/banners/settings.svg");
+    }
+}
+
+export component Logo inherits Image {
+    width: 34px;
+    height: 34px;
+    source: @image-url("images/icons/logo.svg");
+    accessible-role: none;
+}
+
+export enum NavIconKind { home, library, migrate, restore, activity, settings }
+
+// Line icons drawn in "currentColor": colorized here to the text colour.
+export component NavIcon inherits Image {
+    in property <NavIconKind> kind;
+    in property <color> tint: Theme.text;
+    width: 18px;
+    height: 18px;
+    colorize: tint;
+    accessible-role: none;
+    source: kind == NavIconKind.home ? @image-url("images/icons/nav-home.svg")
+        : kind == NavIconKind.library ? @image-url("images/icons/nav-library.svg")
+        : kind == NavIconKind.migrate ? @image-url("images/icons/nav-migrate.svg")
+        : kind == NavIconKind.restore ? @image-url("images/icons/nav-restore.svg")
+        : kind == NavIconKind.activity ? @image-url("images/icons/nav-activity.svg")
+        : @image-url("images/icons/nav-settings.svg");
+}
+
+// The design's motion notes, 2: "Loading - swinging lantern": sways ±8° every 1.8 s around its hook; still with Reduce
+// motion. The first of the design's animations rebuilt in Slint; the others follow the same way
+// (images/motion/keyframes-from-design.css has the design's timings).
+export component Lantern inherits Rectangle {
+    in property <bool> running: true;
+    property <bool> moving: running && !Shared.reduce-motion;
+    width: 80px;
+    height: 96px;
+    Image {
+        width: 100%;
+        height: 100%;
+        source: @image-url("images/motion/loading.svg");
+        accessible-role: none;
+        transform-origin: { x: self.width / 2, y: 0px };
+        transform-rotation: root.moving ? sin(animation-tick() / 1.8s * 360deg) * 8deg : 0deg;
+    }
+}
+
+// The other moving pictures, still for now (the design's motion notes 1, 3-6).
+export component MotionArt inherits Image {
+    in property <string> which;
+    accessible-role: none;
+    source: which == "progress" ? @image-url("images/motion/progress-bar.svg")
+        : which == "waiting" ? @image-url("images/motion/waiting.svg")
+        : which == "success" ? @image-url("images/motion/success.svg")
+        : which == "problem" ? @image-url("images/motion/problem.svg")
+        : which == "preview" ? @image-url("images/motion/preview.svg")
+        : @image-url("images/motion/ambient-banner-life.svg");
+}

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="130" height="110" viewBox="0 0 130 110">
+              <rect x="0" y="102" width="130" height="6" fill="#263a35"></rect>
+              <g style="animation: nzPaper 4s ease-out infinite;"><rect x="76" y="60" width="16" height="20" rx="1" fill="#efe4c8" transform="rotate(-8 84 70)"></rect><path d="M79 66 H89 M79 70 H87" stroke="#c8553d" stroke-width="1.4" transform="rotate(-8 84 70)"></path></g>
+              <rect x="66" y="70" width="46" height="32" rx="2" fill="#8a5a32"></rect><path d="M66 70 L112 102 M112 70 L66 102" stroke="#5a3a20" stroke-width="2.5"></path>
+              <path d="M84 70 L88 80 L84 88 L90 102" fill="none" stroke="#1d1410" stroke-width="2"></path>
+              <g transform="translate(14 30)">
+                <rect x="15" y="62" width="6" height="10" fill="#5b4632"></rect><rect x="24" y="62" width="6" height="10" fill="#5b4632"></rect>
+                <rect x="12" y="44" width="20" height="18" rx="4" fill="#3e7a55"></rect>
+                <path d="M12 30 H32 C32 40 28 46 22 46 C16 46 12 40 12 30 Z" fill="#e9dfc8"></path>
+                
+                
+                <path d="M22 0 C27 10 31 20 33 30 H11 C13 20 17 10 22 0 Z" fill="#c8553d"></path><circle cx="22" cy="1" r="3" fill="#efe6d2"></circle>
+                <path d="M13 48 L10 60" stroke="#3e7a55" stroke-width="5" stroke-linecap="round"></path><circle cx="10" cy="60" r="2.6" fill="#e9dfc8"></circle>
+                <g style="transform-box: view-box; transform-origin: 31px 48px; animation: nzScratch 1.2s ease-in-out infinite;"><path d="M31 48 L39 40 L33 31" fill="none" stroke="#3e7a55" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="33" cy="31" r="2.6" fill="#e9dfc8"></circle></g>
+              </g>
+              <g style="transform-box: fill-box; transform-origin: 50% 100%; animation: nzQ 4s ease-out infinite;">
+                <rect x="52" y="6" width="22" height="22" rx="11" fill="#efe6d2"></rect><path d="M56 26 L54 32 L61 27 Z" fill="#efe6d2"></path>
+                <text x="63" y="23" text-anchor="middle" font-family="Fraunces, serif" font-size="16" font-weight="700" fill="#c8553d">?</text>
+              </g>
+            </svg>

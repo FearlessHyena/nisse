@@ -1,0 +1,43 @@
+/* The design's CSS animations (the design canvas "Nisse UI Mockups v2", board Motion, 2 Dec 2026), kept as the reference
+   for rebuilding them with Slint animations. */
+
+body{margin:0;background:#0f1a1b}
+a{color:#f0b95c}a:hover{color:#ffd38a}
+code{font-family:'JetBrains Mono',monospace;font-size:11px;color:#f6dcae}
+@keyframes nzFill{0%{width:6%}75%,100%{width:100%}}
+@keyframes nzShimmer{0%{transform:translateX(-120%)}100%{transform:translateX(420%)}}
+@keyframes nzSway{0%{transform:rotate(-8deg)}100%{transform:rotate(8deg)}}
+@keyframes nzFlicker{0%,100%{transform:scaleY(1)}30%{transform:scaleY(.82)}60%{transform:scaleY(1.08)}}
+@keyframes nzDot{0%,80%,100%{opacity:.25}40%{opacity:1}}
+@keyframes nzTap{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes nzNod{0%,80%,100%{transform:rotate(0)}88%{transform:rotate(-6deg)}}
+@keyframes nzLid{0%,12%{transform:rotate(-28deg)}30%,100%{transform:rotate(0)}}
+@keyframes nzBurst{0%,30%{transform:scale(0);opacity:0}42%{transform:scale(1.25);opacity:1}70%,100%{transform:scale(.5);opacity:0}}
+@keyframes nzShake{0%,40%,100%{transform:translateX(0)}44%{transform:translateX(-3px)}48%{transform:translateX(3px)}52%{transform:translateX(-2px)}56%{transform:translateX(2px)}60%{transform:translateX(0)}}
+@keyframes nzOut{0%,40%{opacity:1}46%{opacity:.3}50%{opacity:.9}58%,100%{opacity:.15}}
+@keyframes nzScan{0%{transform:translate(0,0)}28%{transform:translate(110px,0)}33%{transform:translate(0,24px)}61%{transform:translate(90px,24px)}66%{transform:translate(0,48px)}94%{transform:translate(102px,48px)}100%{transform:translate(0,0)}}
+@keyframes nzSnow{0%{transform:translate(0,-12px)}50%{transform:translate(6px,70px)}100%{transform:translate(0,150px)}}
+@keyframes nzSmoke{0%{transform:translate(0,0) scale(.6);opacity:.8}100%{transform:translate(10px,-34px) scale(1.5);opacity:0}}
+@keyframes nzTrot{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
+@keyframes nzSip{0%,55%,100%{transform:translate(0,0) rotate(0)}65%,85%{transform:translate(-3px,-9px) rotate(-18deg)}}
+@keyframes nzSteam{0%{transform:translateY(0);opacity:0}25%{opacity:.8}100%{transform:translateY(-14px);opacity:0}}
+@keyframes nzSipU{0%,62%,100%{transform:rotate(0)}70%,86%{transform:rotate(-45deg)}}
+@keyframes nzSipF{0%,62%,100%{transform:rotate(0)}70%,86%{transform:rotate(-5deg)}}
+@keyframes nzSipC{0%,62%,100%{transform:rotate(0)}70%,86%{transform:rotate(30deg)}}
+@keyframes nzScratch{0%,100%{transform:rotate(0)}25%{transform:rotate(-14deg)}50%{transform:rotate(4deg)}75%{transform:rotate(-14deg)}}
+@keyframes nzQ{0%,15%{transform:translateY(6px) scale(0);opacity:0}25%{transform:translateY(0) scale(1.15);opacity:1}35%,85%{transform:translateY(0) scale(1);opacity:1}100%{transform:translateY(-4px) scale(1);opacity:0}}
+@keyframes nzPaper{0%,20%{transform:translate(0,0) rotate(0)}35%,100%{transform:translate(14px,-14px) rotate(24deg)}}
+@keyframes nzEyes{0%,100%{transform:translateX(-2px)}50%{transform:translateX(2px)}}
+@keyframes nzTick{0%,8%{transform:scale(0)}14%{transform:scale(1.3)}20%,92%{transform:scale(1)}100%{transform:scale(0)}}
+@keyframes nzLidOpen{0%,10%{opacity:1}14%,92%{opacity:0}100%{opacity:1}}
+@keyframes nzLidUp{0%,10%{opacity:0}14%,92%{opacity:1}100%{opacity:0}}
+@keyframes nzRays{0%,12%{transform:scale(0)}26%,88%{transform:scale(1)}96%,100%{transform:scale(0)}}
+@keyframes nzRise{0%,18%{transform:translateY(58px) scale(.6);opacity:0}22%{opacity:1}44%,90%{transform:translateY(0) scale(1);opacity:1}97%,100%{transform:translateY(0) scale(1);opacity:0}}
+@keyframes nzArmL{0%,38%{transform:rotate(-137deg)}46%,90%{transform:rotate(0)}98%,100%{transform:rotate(-137deg)}}
+@keyframes nzArmR{0%,38%{transform:rotate(137deg)}46%,90%{transform:rotate(0)}98%,100%{transform:rotate(137deg)}}
+@keyframes nzTwinkle{0%,46%{transform:scale(0)}52%{transform:scale(1.3)}60%{transform:scale(.7)}68%{transform:scale(1.2)}78%{transform:scale(.6)}88%,100%{transform:scale(0)}}
+@keyframes nzCaption{0%,48%{opacity:0;transform:translateY(4px)}54%,88%{opacity:1;transform:translateY(0)}96%,100%{opacity:0}}
+@keyframes nzBlink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.nz-btn{transition:background-color 150ms ease-out,transform 150ms ease-out}.nz-btn:hover{background:#b9dca9}.nz-btn:active{transform:scale(.97)}
+.nz-card{transition:transform 250ms ease-out,box-shadow 250ms ease-out}.nz-card:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(0,0,0,.35)}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
