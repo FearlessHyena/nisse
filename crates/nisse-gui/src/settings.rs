@@ -12,6 +12,8 @@ pub const MIGRATE_TO: &str = "migrate_to";
 pub const SAVES_ONLY: &str = "saves_only";
 /// Proton for games without their own setting; none = as Steam's default.
 pub const PROTON: &str = "proton";
+/// No loops, changes at once.
+pub const REDUCE_MOTION: &str = "reduce_motion";
 /// Technical names are shown.
 pub const TECHNICAL: &str = "technical_terms";
 /// Safety copies that are never cleaned up.

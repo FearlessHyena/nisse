@@ -177,7 +177,7 @@ export component NavItem inherits Rectangle {
     border-width: focus.has-focus ? 2px : 0px;
     border-color: Theme.text;
     background: current ? Theme.accent : area.has-hover ? Theme.surface : transparent;
-    animate background { duration: 150ms; }
+    animate background { duration: Shared.reduce-motion ? 0ms : 150ms; }
     accessible-role: tab;
     accessible-label: text;
     accessible-item-selected: current;
@@ -236,7 +236,7 @@ export component Action inherits Rectangle {
     border-width: focus.has-focus ? 2px : kind == ActionKind.secondary ? 1px : 0px;
     border-color: focus.has-focus ? Theme.text : enabled ? Theme.border-strong : Theme.border;
     background: !enabled ? Theme.disabled : kind == ActionKind.go ? (area.has-hover ? Theme.good-hover : Theme.good) : kind == ActionKind.primary ? (area.has-hover ? Theme.accent-hover : Theme.accent) : area.has-hover ? Theme.surface : transparent;
-    animate background { duration: 150ms; }
+    animate background { duration: Shared.reduce-motion ? 0ms : 150ms; }
     accessible-role: button;
     accessible-label: text;
     accessible-enabled: enabled;
@@ -433,9 +433,12 @@ export component Choice inherits Rectangle {
     }
 }
 
-// progress < 0: not known, shown without a number.
+// progress < 0: not known. Moves only while it is shown, and not with Reduce motion (MOTION.md).
 export component Progress inherits Rectangle {
     in property <float> progress;
+    property <bool> moving: !Shared.reduce-motion;
+    // 0..1, once every 1.6 s
+    property <float> phase: root.moving ? mod(animation-tick() / 1ms, 1600) / 1600 : 0;
     height: 14px;
     border-radius: 7px;
     border-width: 1px;
@@ -446,12 +449,28 @@ export component Progress inherits Rectangle {
     accessible-value-minimum: 0;
     accessible-value-maximum: 1;
     accessible-value: progress < 0 ? 0 : progress;
-    Rectangle {
+    if root.progress >= 0: Rectangle {
         x: 0px;
-        width: root.progress < 0 ? parent.width * 0.15 : max(14px, parent.width * root.progress);
+        width: max(14px, parent.width * root.progress);
         height: 100%;
         border-radius: 7px;
-        background: root.progress < 0 ? Theme.on-disabled : #4f8a43;
-        animate width { duration: 400ms; easing: ease-out; }
+        clip: true;
+        background: #4f8a43;
+        animate width { duration: Shared.reduce-motion ? 0ms : 400ms; easing: ease-out; }
+        // a lighter band running along while it works
+        if root.moving: Rectangle {
+            x: (parent.width * 1.28) * root.phase - parent.width * 0.28;
+            width: parent.width * 0.28;
+            height: 100%;
+            background: @linear-gradient(90deg, #4f8a4300 0%, #9cc98a80 50%, #4f8a4300 100%);
+        }
+    }
+    // not known: a piece going back and forth, or standing still with Reduce motion
+    if root.progress < 0: Rectangle {
+        width: parent.width * 0.25;
+        x: root.moving ? (parent.width - self.width) * (0.5 - 0.5 * Math.cos(root.phase * 360deg)) : (parent.width - self.width) / 2;
+        height: 100%;
+        border-radius: 7px;
+        background: Theme.on-disabled;
     }
 }

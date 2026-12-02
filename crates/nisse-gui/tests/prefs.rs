@@ -138,10 +138,14 @@ fn whole_flow() {
     assert!(app.global::<Shared>().get_technical());
     app.global::<Game>().invoke_open("1".into());
     assert!(app.global::<Game>().get_show_technical());
+    assert!(!app.global::<Shared>().get_reduce_motion());
+    p.invoke_set_reduce_motion(true);
+    assert!(app.global::<Shared>().get_reduce_motion());
     let again = nisse_gui::create().unwrap();
     nisse_gui::load_now(&again);
     assert!(!again.global::<Restore>().get_saves_only());
     assert!(again.global::<Prefs>().get_technical() && again.global::<Shared>().get_technical());
+    assert!(again.global::<Shared>().get_reduce_motion());
     drop(again);
     // Activity's filters
     let data = app.global::<nisse_gui::Data>();

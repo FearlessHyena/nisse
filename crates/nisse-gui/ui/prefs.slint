@@ -18,11 +18,13 @@ export global Prefs {
     in property <[TargetChoice]> targets;
     in property <[TargetChoice]> protons;
     in property <bool> technical;
+    in property <bool> reduce-motion;
     in property <bool> saves-only: true;
     callback opened();
     callback select-target(int);
     callback select-proton(int);
     callback set-technical(bool);
+    callback set-reduce-motion(bool);
     callback set-saves-only(bool);
 }
 
@@ -106,6 +108,16 @@ export component SettingsPage inherits PageFrame {
             text: @tr("Show technical terms");
             ticked: Prefs.technical;
             toggled => { Prefs.set-technical(!Prefs.technical); }
+        }
+    }
+    Group {
+        title: @tr("Reduce motion");
+        line: @tr("Stops moving parts such as the band on progress bars. Progress still shows.");
+        TickRow {
+            plain: true;
+            text: @tr("Reduce motion");
+            ticked: Prefs.reduce-motion;
+            toggled => { Prefs.set-reduce-motion(!Prefs.reduce-motion); }
         }
     }
     Heading { text: @tr("About"); }

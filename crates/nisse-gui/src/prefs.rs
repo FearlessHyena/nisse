@@ -50,6 +50,9 @@ pub(crate) fn load(app: &App) {
     let p = app.global::<Prefs>();
     p.set_technical(settings::flag(settings::TECHNICAL).unwrap_or(false));
     app.global::<Shared>().set_technical(p.get_technical());
+    p.set_reduce_motion(settings::flag(settings::REDUCE_MOTION).unwrap_or(false));
+    app.global::<Shared>()
+        .set_reduce_motion(p.get_reduce_motion());
     p.set_saves_only(settings::flag(settings::SAVES_ONLY).unwrap_or(true));
     job(
         app,
@@ -163,6 +166,14 @@ pub(crate) fn connect(app: &App) {
             said(&app, settings::set_flag(settings::TECHNICAL, on));
             app.global::<Prefs>().set_technical(on);
             app.global::<Shared>().set_technical(on);
+        }
+    });
+    let weak = app.as_weak();
+    p.on_set_reduce_motion(move |on| {
+        if let Some(app) = weak.upgrade() {
+            said(&app, settings::set_flag(settings::REDUCE_MOTION, on));
+            app.global::<Prefs>().set_reduce_motion(on);
+            app.global::<Shared>().set_reduce_motion(on);
         }
     });
     let weak = app.as_weak();
