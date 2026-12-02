@@ -193,6 +193,7 @@ fn game_item(g: &overview::GameInfo) -> GameItem {
         appid: g.appid.to_string().into(),
         badge: SharedString::new(),
         badge_tone: Tone::Neutral,
+        badge_tip: SharedString::new(),
     }
 }
 
@@ -226,6 +227,7 @@ fn show_games(app: &App, o: &Overview) {
             status: crate::t(&item.status).into(),
             badge: badge.into(),
             badge_tone,
+            badge_tip: compat::details(&known).into(),
             ..item
         }
     };

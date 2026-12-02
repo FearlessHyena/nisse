@@ -6,7 +6,7 @@ import { Heading, Body, Card, Tone, Banner, Tile, Action, ActionKind, PageFrame,
 // A drive to copy from: mounted (Nisse's own can be unmounted), or not yet (index: to mount it)
 export struct DriveChoice { place: string, path: string, chosen: bool, mounted: bool, ours: bool, index: int }
 export struct TargetChoice { place: string, free: string, chosen: bool }
-export struct MigrateGame { name: string, size: string, status: string, tone: Tone, ticked: bool, badge: string, badge-tone: Tone }
+export struct MigrateGame { name: string, size: string, status: string, tone: Tone, ticked: bool, badge: string, badge-tone: Tone, badge-tip: string }
 export struct MigrateResult { name: string, line: string, note: string, tone: Tone, can-verify: bool }
 
 export global Migrate {
@@ -251,7 +251,7 @@ export component MigratePage inherits VerticalLayout {
     if !Migrate.done && Migrate.listed && Migrate.games.length == 0: Body { text: @tr("Nothing left to copy from this drive."); }
     if !Migrate.done && Migrate.listed: VerticalLayout {
         spacing: 8px;
-        for g[i] in Migrate.games: TickRow { text: g.name; chip: g.status; tone: g.tone; badge: g.badge; badge-tone: g.badge-tone; right: g.size; ticked: g.ticked; enabled: !Shared.busy; toggled => { Migrate.toggle(i); } }
+        for g[i] in Migrate.games: TickRow { text: g.name; chip: g.status; tone: g.tone; badge: g.badge; badge-tone: g.badge-tone; badge-tip: g.badge-tip; right: g.size; ticked: g.ticked; enabled: !Shared.busy; toggled => { Migrate.toggle(i); } }
         if Migrate.on-linux > 0: Body { font-size: Theme.small; text: @tr("{n} game is already on Linux and hidden." | "{n} games are already on Linux and hidden." % Migrate.on-linux); }
         if Migrate.missing > 0: Body { font-size: Theme.small; text: @tr("{n} game without its folder is hidden." | "{n} games without their folders are hidden." % Migrate.missing); }
     }

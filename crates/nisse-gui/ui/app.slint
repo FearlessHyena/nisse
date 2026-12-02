@@ -26,6 +26,8 @@ export struct GameItem {
     // compatibility (empty: not known or not looked up)
     badge: string,
     badge-tone: Tone,
+    // what the badge stands for, shown on hover
+    badge-tip: string,
 }
 
 export struct RunItem {
@@ -158,7 +160,7 @@ component GameCard inherits Card {
                 alignment: start;
                 spacing: 6px;
                 if root.game.status != "": Chip { text: root.game.status; tone: root.game.tone; }
-                if root.game.badge != "": Chip { text: root.game.badge; tone: root.game.badge-tone; }
+                if root.game.badge != "": Chip { text: root.game.badge; tone: root.game.badge-tone; tip: root.game.badge-tip; clicked => { Game.open(root.game.appid); } }
             }
         }
     }

@@ -39,6 +39,10 @@ export enum Tone { good, warning, neutral }
 export component Chip inherits Rectangle {
     in property <string> text;
     in property <Tone> tone: Tone.neutral;
+    // more words, shown while the pointer is over it (e.g. what ProtonDB says)
+    in property <string> tip;
+    // the chip catches clicks for its tip: passed on, so the card or row under it still works
+    callback clicked;
     border-radius: self.height / 2;
     border-width: 1px;
     height: 26px;
@@ -53,6 +57,30 @@ export component Chip inherits Rectangle {
             vertical-alignment: center;
             overflow: elide;
             color: root.tone == Tone.warning ? Theme.warn-text : root.tone == Tone.good ? Theme.good-text : Theme.text-muted;
+        }
+    }
+    if root.tip != "": area := TouchArea {
+        clicked => { root.clicked(); }
+        changed has-hover => {
+            if (self.has-hover) { tip-popup.show(); } else { tip-popup.close(); }
+        }
+    }
+    tip-popup := PopupWindow {
+        x: 0px;
+        y: root.height + 6px;
+        width: min(360px, tip-text.preferred-width + 24px);
+        close-policy: no-auto-close;
+        Rectangle {
+            background: Theme.surface;
+            border-color: Theme.border-strong;
+            border-width: 1px;
+            border-radius: 10px;
+            HorizontalLayout {
+                padding: 10px;
+                padding-left: 12px;
+                padding-right: 12px;
+                tip-text := Text { text: root.tip; color: Theme.text; font-size: Theme.small; wrap: word-wrap; }
+            }
         }
     }
 }
@@ -410,6 +438,7 @@ export component TickRow inherits Rectangle {
     // a second chip, e.g. compatibility
     in property <string> badge;
     in property <Tone> badge-tone: Tone.neutral;
+    in property <string> badge-tip;
     in property <bool> ticked;
     in property <bool> enabled: true;
     // without a frame, for options
@@ -461,7 +490,7 @@ export component TickRow inherits Rectangle {
             vertical-alignment: center;
             wrap: word-wrap;
         }
-        if root.badge != "": VerticalLayout { alignment: center; Chip { text: root.badge; tone: root.badge-tone; } }
+        if root.badge != "": VerticalLayout { alignment: center; Chip { text: root.badge; tone: root.badge-tone; tip: root.badge-tip; clicked => { if (root.enabled) { root.toggled(); } } } }
         if root.chip != "": VerticalLayout { alignment: center; Chip { text: root.chip; tone: root.tone; } }
         if root.right != "": Text { text: root.right; color: Theme.text-muted; font-size: 13px; vertical-alignment: center; horizontal-alignment: TextHorizontalAlignment.right; min-width: 48px; }
     }

@@ -124,7 +124,7 @@ export component GamePage inherits PageFrame {
                     alignment: start;
                     spacing: 6px;
                     if Game.status != "": Chip { text: Game.status; tone: Game.tone; }
-                    if Game.badge != "": Chip { text: Game.badge; tone: Game.badge-tone; }
+                    if Game.badge != "": Chip { text: Game.badge; tone: Game.badge-tone; tip: Game.compat; }
                 }
                 if Game.summary != "": Body { text: Game.summary; }
                 if Game.compat != "": Body { font-size: Theme.small; text: Game.compat; }

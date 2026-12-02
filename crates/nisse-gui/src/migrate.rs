@@ -263,6 +263,7 @@ fn show(app: &App, s: &State) {
             ticked: s.ticked.contains(&g.appid),
             badge: badge.into(),
             badge_tone,
+            badge_tip: crate::compat::details(&known).into(),
         }
     });
     m.set_games(model(rows.collect()));
