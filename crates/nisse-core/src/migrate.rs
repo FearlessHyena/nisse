@@ -33,6 +33,11 @@ pub struct Options {
 const SPARE: u64 = 1 << 30;
 const UNFINISHED: &str = ".nisse-copying";
 const PART: &str = ".nisse-part";
+
+/// The temporary name of a file while it is copied; shortened if the name is very long.
+fn part_of(p: &Path) -> PathBuf {
+    util::with_suffix_short(p, PART)
+}
 /// Steam's "fully installed".
 const INSTALLED: &str = "4";
 /// Folders of Windows that hold no Steam library.
@@ -385,7 +390,7 @@ enum Outcome {
 /// Copy one file to a temporary name next to it, then put it in place (both inside the unfinished
 /// copy, which is Nisse's own).
 fn copy_file(src: &Path, dst: &Path, progress: &mut dyn FnMut(u64)) -> Result<Outcome> {
-    let part = util::with_suffix(dst, PART);
+    let part = part_of(dst);
     let mut from = fs::File::open(src).with_context(|| Msg::Reading { file: src.into() })?;
     let mut to = fs::File::create(&part).with_context(|| Msg::Writing {
         file: part.as_path().into(),
@@ -505,8 +510,8 @@ fn copy_folder(src: &Path, list: &Listing, unfinished: &Path) -> Result<Outcome>
     }
     // own temporary files from a stop at a bad moment (e.g. power cut)
     for rel in list.files.keys() {
-        let part = util::with_suffix(&unfinished.join(rel), PART);
-        if !list.files.contains_key(&util::with_suffix(rel, PART)) {
+        let part = part_of(&unfinished.join(rel));
+        if !list.files.contains_key(&part_of(rel)) {
             let _ = fs::remove_file(part);
         }
     }
@@ -542,7 +547,7 @@ fn copy_folder(src: &Path, list: &Listing, unfinished: &Path) -> Result<Outcome>
 
 /// Copy the manifest last; never over an existing one.
 fn add_manifest(g: &WinGame, target: &Path) -> Result<()> {
-    let part = util::unique(util::with_suffix(target, PART));
+    let part = util::unique(part_of(target));
     let text = fs::read(&g.manifest).with_context(|| Msg::Reading {
         file: g.manifest.as_path().into(),
     })?;
@@ -1079,6 +1084,21 @@ mod tests {
             fs::read_dir(t.path()).unwrap().count(),
             2,
             "nothing left behind"
+        );
+    }
+
+    #[test]
+    fn very_long_names_can_be_copied() {
+        let t = tempfile::tempdir().unwrap();
+        let name = "é".repeat(126); // 252 bytes, the longest that fits with an ending
+        let (src, dst) = (t.path().join("a"), t.path().join(&name));
+        fs::write(&src, "data").unwrap();
+        assert_eq!(copy_file(&src, &dst, &mut |_| {}).unwrap(), Outcome::Done);
+        assert_eq!(fs::read_to_string(&dst).unwrap(), "data");
+        assert_eq!(
+            fs::read_dir(t.path()).unwrap().count(),
+            2,
+            "no temporary file left"
         );
     }
 

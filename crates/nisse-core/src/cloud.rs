@@ -175,6 +175,12 @@ pub fn run(o: &Options) -> Result<i32> {
             .flat_map(|p| cloud_files(&vdf_load(&p), appid))
             .collect();
         ui::section(&name, appid.to_string());
+        // Its files would all look missing.
+        if let Some(why) = restore::unusable(&restore::backup_name(&mapping)) {
+            ui::fail(why);
+            failed = true;
+            continue;
+        }
         if cloud.is_empty() {
             ui::info(Msg::CloudNoList);
             continue;

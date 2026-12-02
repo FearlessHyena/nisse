@@ -213,6 +213,23 @@ fn plain_name(n: &str) -> bool {
     n == "." || (!n.is_empty() && n != ".." && !n.contains(['/', '\\', '\0']))
 }
 
+/// Why a backup of this name (Ludusavi's "name" of a backup) can't be read; None = it can.
+pub(crate) fn unusable(bname: &str) -> Option<Msg> {
+    if !plain_name(bname) {
+        Some(Msg::UnsafeBackupName)
+    } else if bname.to_lowercase().ends_with(".zip") {
+        Some(Msg::ZipBackup)
+    } else {
+        None
+    }
+}
+
+/// The name of the backup that `backed_up_files` reads.
+pub(crate) fn backup_name(m: &Mapping) -> String {
+    let full = m.backups.last().and_then(|b| b.name.clone());
+    full.unwrap_or_else(|| ".".into())
+}
+
 /// Where a backed-up Windows file is in the backup; None if its path is unsafe.
 fn source_of(
     gdir: &Path,
@@ -674,12 +691,8 @@ fn run_logged(o: Options) -> Result<Report> {
             ui::warn(Msg::DifferentialBackups);
             todo.push(Msg::TodoDifferential { game: name.clone() }.into());
         }
-        if bname.to_lowercase().ends_with(".zip") || !plain_name(&bname) {
-            ui::fail(if plain_name(&bname) {
-                Msg::ZipBackup
-            } else {
-                Msg::UnsafeBackupName
-            });
+        if let Some(why) = unusable(&bname) {
+            ui::fail(why);
             totals.failed += 1;
             totals.skipped += files.len();
             games[here].state = GameState::Unusable;

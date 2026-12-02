@@ -401,6 +401,9 @@ rc_list 1111111111111111111111111111111111111111; CC --only "of orcs and men"
 check "cloud-check: different file - reported, sync first" "grep -q 'differs' $W/out && grep -q 'steam://nav/games/details/216910' $W/out && ! grep -q 'probably not needed' $W/out"
 rc_list 0000000000000000000000000000000000000000; CC --only "Of Orcs And Men"
 check "cloud-check: no hash in the list - not called the same" "grep -q 'not comparable' $W/out && ! grep -q 'probably not needed' $W/out"
+rsetup; rc_list "$(sha1sum "$W/bk/Of Orcs And Men/drive-C/Users/alex/AppData/Roaming/OOAM/s.sav" | cut -c1-40)"
+sed -i 's/  - name: "."/  - name: "backup-1.zip"/' "$W/bk/Of Orcs And Men/mapping.yaml"; CC --only "Of Orcs And Men"; rc=$?
+check "cloud-check: zip backup says so once, not file by file" "[[ $rc == 1 ]] && grep -q 'zip backups are not supported' $W/out && ! grep -q 'missing or unsafe' $W/out"
 
 # ================= migrate =================
 section "migrate"
