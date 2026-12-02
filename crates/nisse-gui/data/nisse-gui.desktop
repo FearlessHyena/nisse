@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Nisse
+GenericName=Game save helper
+Comment=Moves Windows games and saves to Linux
+Exec=nisse-gui
+Icon=nisse-gui
+Terminal=false
+Categories=Game;Utility;
+StartupWMClass=nisse-gui

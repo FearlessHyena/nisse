@@ -277,6 +277,8 @@ export component App inherits Window {
         if (root.page == Page.settings) { Prefs.opened(); }
     }
     title: "Nisse";
+    // the window's icon on X11; on Wayland the desktop finds it by the app's id (data/nisse-gui.desktop)
+    icon: @image-url("images/icons/logo.svg");
     // Slint's own widgets (search box) in the same light or dark
     init => { Palette.color-scheme = Theme.light ? ColorScheme.light : ColorScheme.dark; }
     changed light-theme => { Palette.color-scheme = Theme.light ? ColorScheme.light : ColorScheme.dark; }

@@ -369,6 +369,8 @@ pub(crate) fn compat_found(app: &App, found: std::collections::HashMap<u64, comp
 /// The window, not loaded yet.
 pub fn create() -> Result<App, slint::PlatformError> {
     let app = App::new()?;
+    // the desktop matches the window to data/nisse-gui.desktop by this name (its icon, its title)
+    slint::set_xdg_app_id("nisse-gui")?;
     WINDOWS.with_borrow_mut(|w| {
         w.retain(|w| w.upgrade().is_some());
         w.push(app.as_weak());
