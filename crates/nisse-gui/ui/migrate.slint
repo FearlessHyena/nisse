@@ -70,7 +70,7 @@ component Busy inherits Card {
             if Migrate.changing: Action { text: @tr("Stop safely"); clicked => { Migrate.cancel(); } }
         }
         Progress { progress: Migrate.progress; }
-        if Migrate.changing: Body { font-size: Theme.small; text: @tr("You can stop at any time; migrating again continues where it stopped."); }
+        if Migrate.changing: Body { font-size: Theme.small; text: @tr("Stop any time; migrating again picks up where it stopped."); }
     }
 }
 
@@ -119,7 +119,7 @@ export component MigratePage inherits PageFrame {
                 Text {
                     horizontal-stretch: 1;
                     min-width: 0px;
-                    text: Migrate.drive != "" ? Migrate.drive : Migrate.drives.length > 0 ? @tr("Choose a mounted drive, or a folder") : @tr("No mounted Windows drive found. Mount it (read-only is best), or select its folder.");
+                    text: Migrate.drive != "" ? Migrate.drive : Migrate.drives.length > 0 ? @tr("Choose a mounted drive, or a folder") : @tr("No Windows drive mounted. Find it below, or select its folder.");
                     color: Migrate.drive != "" ? Theme.text : Theme.text-hint;
                     font-size: 15px;
                     vertical-alignment: center;
@@ -137,7 +137,7 @@ export component MigratePage inherits PageFrame {
                 Action { text: Migrate.looking ? @tr("Looking…") : @tr("Find Windows drives that aren't mounted"); enabled: !Shared.busy && !Migrate.looking; clicked => { Migrate.find-disks(); } }
             }
             if Migrate.looked && Migrate.unmounted.length == 0: Body { font-size: Theme.small; text: @tr("No other Windows drive found."); }
-            if Migrate.unmounted.length > 0: Body { font-size: Theme.small; text: @tr("Mounted read-only, so nothing on it can change. For a drive inside the PC your system may ask for your password."); }
+            if Migrate.unmounted.length > 0: Body { font-size: Theme.small; text: @tr("Mounted read-only. Your system may ask for your password."); }
             for d[i] in Migrate.unmounted: HorizontalLayout {
                 spacing: 12px;
                 Text { horizontal-stretch: 1; min-width: 0px; text: d.place; color: Theme.text; font-size: Theme.body; vertical-alignment: center; wrap: char-wrap; }
@@ -159,12 +159,12 @@ export component MigratePage inherits PageFrame {
         spacing: 8px;
         for g[i] in Migrate.games: TickRow { text: g.name; chip: g.status; tone: g.tone; badge: g.badge; badge-tone: g.badge-tone; right: g.size; ticked: g.ticked; enabled: !Shared.busy; toggled => { Migrate.toggle(i); } }
         if Migrate.on-linux > 0: Body { font-size: Theme.small; text: @tr("{n} game is already on Linux and hidden." | "{n} games are already on Linux and hidden." % Migrate.on-linux); }
-        if Migrate.missing > 0: Body { font-size: Theme.small; text: @tr("{n} game is listed by Windows Steam, but its folder is missing; it is hidden." | "{n} games are listed by Windows Steam, but their folders are missing; they are hidden." % Migrate.missing); }
+        if Migrate.missing > 0: Body { font-size: Theme.small; text: @tr("{n} game without its folder is hidden." | "{n} games without their folders are hidden." % Migrate.missing); }
     }
     if !Migrate.done && Migrate.no-space != "": Heading { text: @tr("Not enough space"); }
     if !Migrate.done && Migrate.no-space != "": Warning { text: Migrate.no-space; }
     if !Migrate.done && Migrate.previewed: Heading { text: @tr("Preview · {0} to copy, {1} free after", Migrate.preview-need, Migrate.preview-left); }
-    if !Migrate.done && Migrate.previewed: Results { items: Migrate.preview; top: @tr("Preview only - nothing copied yet. Every byte is compared after copying."); }
+    if !Migrate.done && Migrate.previewed: Results { items: Migrate.preview; top: @tr("Preview only. Every file is checked after copying."); }
     if !Migrate.done && Migrate.listed && Migrate.games.length > 0: HorizontalLayout {
         spacing: 12px;
         Body {
@@ -179,7 +179,7 @@ export component MigratePage inherits PageFrame {
     if Migrate.done: Banner {
         eyebrow: "";
         title: Migrate.result-stopped ? @tr("Stopped safely") : Migrate.result-failed > 0 ? @tr("Migrated with problems") : @tr("Migration complete");
-        line: Migrate.result-stopped ? @tr("Finished games are ready. Migrate again to continue with the rest.") : @tr("Your Windows drive was not changed.");
+        line: Migrate.result-stopped ? @tr("Finished games are ready. Migrate again for the rest.") : @tr("Your Windows drive was not changed.");
     }
     if Migrate.done: HorizontalLayout {
         spacing: 14px;
@@ -187,7 +187,7 @@ export component MigratePage inherits PageFrame {
         Tile { horizontal-stretch: 1; preferred-width: 0px; min-width: 0px; label: @tr("Copied and checked"); value: Migrate.result-size; }
         Tile { horizontal-stretch: 1; preferred-width: 0px; min-width: 0px; label: @tr("Problems"); value: Migrate.result-failed; value-color: Migrate.result-failed > 0 ? Theme.accent : Theme.text; }
     }
-    if Migrate.done: Results { items: Migrate.result; finished: true; top: @tr("Start Steam and let it check each copied game once. Some games copied from Windows had damaged files; Steam fixes them without a full download."); }
+    if Migrate.done: Results { items: Migrate.result; finished: true; top: @tr("Let Steam verify each game once. It fixes damaged files without a full download."); }
     if Migrate.done && Migrate.result-copied > 0: Card {
         HorizontalLayout {
             padding: 18px;
@@ -196,7 +196,7 @@ export component MigratePage inherits PageFrame {
                 horizontal-stretch: 1;
                 spacing: 3px;
                 Text { text: @tr("Next: their saves"); color: Theme.text; font-size: 15px; font-weight: 600; wrap: word-wrap; }
-                Text { text: @tr("Restores these games' saves from your Ludusavi backup. You see a preview first. The games' Windows folders are prepared for it with umu-launcher, which can take a few minutes and may download what it needs the first time."); color: Theme.text-muted; font-size: 13px; wrap: word-wrap; }
+                Text { text: @tr("From your Ludusavi backup, with a preview first. Their Windows folders are prepared with umu-launcher."); color: Theme.text-muted; font-size: 13px; wrap: word-wrap; }
             }
             VerticalLayout { alignment: center; Action { text: @tr("Restore their saves…"); kind: ActionKind.primary; enabled: !Shared.busy; clicked => { Migrate.restore-saves(); } } }
         }
@@ -205,7 +205,7 @@ export component MigratePage inherits PageFrame {
         alignment: start;
         Action { text: @tr("Unmount the drives Nisse mounted"); enabled: !Shared.busy && !Migrate.looking; clicked => { Migrate.unmount-disk(); } }
     }
-    if Migrate.done: Body { text: @tr("Keep the Windows copy until each game has started once here."); }
+    if Migrate.done: Body { text: @tr("Keep the Windows copy until each game has started once."); }
     if Migrate.done: HorizontalLayout {
         spacing: 12px;
         alignment: start;

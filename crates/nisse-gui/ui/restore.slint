@@ -153,7 +153,7 @@ export component RestorePage inherits PageFrame {
                     Restore.options-changed();
                 }
             }
-            Body { font-size: Theme.small; text: @tr("Preparing needs umu-launcher and can take a few minutes per game."); }
+            Body { font-size: Theme.small; text: @tr("Needs umu-launcher; a few minutes per game."); }
         }
     }
     if Restore.error != "": Warning { text: Restore.error; }
@@ -164,15 +164,15 @@ export component RestorePage inherits PageFrame {
     if !Restore.done && Restore.checked: VerticalLayout {
         spacing: 8px;
         for g[i] in Restore.games: TickRow { text: g.name; chip: g.status; tone: g.tone; ticked: g.ticked; enabled: !Shared.busy; toggled => { Restore.toggle(i); } }
-        if Restore.hidden > 0: Body { font-size: Theme.small; text: @tr("{n} game of the backup is not on this PC or can't be used; it is hidden." | "{n} games of the backup are not on this PC or can't be used; they are hidden." % Restore.hidden); }
-        Body { font-size: Theme.small; text: @tr("\"Linux save is newer\" means the save here has a newer date. Those games start unticked."); }
+        if Restore.hidden > 0: Body { font-size: Theme.small; text: @tr("{n} game not on this PC is hidden." | "{n} games not on this PC are hidden." % Restore.hidden); }
+        Body { font-size: Theme.small; text: @tr("Games with \"Linux save is newer\" start unticked."); }
     }
     if !Restore.done && Restore.previewed: Heading {
         text: Restore.preview-files == 0 ? @tr("Preview · nothing to restore") : @tr("Preview · {n} file to restore" | "Preview · {n} files to restore" % Restore.preview-files);
     }
     if !Restore.done && Restore.previewed: Parchment {
         items: Restore.preview;
-        top: @tr("Preview only - no changes made. Files that get replaced are kept as safety copies.");
+        top: @tr("Preview only. Replaced files are kept as safety copies.");
     }
     if !Restore.done && Restore.checked && Restore.games.length > 0: HorizontalLayout {
         spacing: 12px;
@@ -198,7 +198,7 @@ export component RestorePage inherits PageFrame {
     }
     if Restore.done: Parchment { items: Restore.result; top: @tr("What was done"); }
     if Restore.done: Warning { text: Restore.cloud-hint; }
-    if Restore.done: Body { text: @tr("Keep your Ludusavi backup until you've started each game once and seen its saves."); }
+    if Restore.done: Body { text: @tr("Keep your backup until each game has started once."); }
     if Restore.done: HorizontalLayout {
         spacing: 12px;
         alignment: start;

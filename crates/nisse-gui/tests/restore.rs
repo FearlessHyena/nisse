@@ -265,7 +265,7 @@ fn whole_flow() {
     untouched();
     r.invoke_preview_now();
     let p = r.get_preview().iter().find(|p| p.name == "Newer Here");
-    assert!(p.unwrap().note.contains("newer date"));
+    assert!(p.unwrap().note.contains("is newer"));
     r.set_saves_only(false); // changed behind the screen's back
     r.invoke_restore_now();
     assert!(!r.get_done() && !r.get_previewed());
@@ -359,7 +359,7 @@ fn whole_flow() {
     u.invoke_undo_now();
     assert!(u.get_steam_ask() && QUITS.load(Relaxed) == 0);
     shared.invoke_close_steam();
-    assert!(shared.get_steam_note().contains("game seems") && QUITS.load(Relaxed) == 0);
+    assert!(shared.get_steam_note().contains("game is running") && QUITS.load(Relaxed) == 0);
     steam(|| false, || Err("no steam command found".into()), 30);
     shared.invoke_close_steam();
     assert!(shared.get_steam_note().contains("no steam command"));

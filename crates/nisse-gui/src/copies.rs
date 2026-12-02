@@ -25,7 +25,7 @@ thread_local! {
 
 mod text {
     pub const CRASHED: &str =
-        "Something went wrong inside Nisse. Check Activity for what was done; nothing was deleted.";
+        "Something went wrong. Nothing was deleted; Activity shows what was done.";
     pub const KEPT: &str = "Kept - never cleaned up";
     pub const ONLY: &str = "May be the only copy - never cleaned up";
     pub const UNDO: &str = "needed by Undo";

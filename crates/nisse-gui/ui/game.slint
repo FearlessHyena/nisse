@@ -140,18 +140,18 @@ export component GamePage inherits PageFrame {
         }
     }
     if Game.has-folder: Heading { text: @tr("If something's wrong"); }
-    if Game.has-folder: Body { text: @tr("Each game has its own Windows folder, a private set of Windows files. Your saves live inside it."); }
+    if Game.has-folder: Body { text: @tr("Each game has its own Windows folder, where its saves live."); }
     if Game.has-folder: VerticalLayout {
         spacing: 10px;
         FixCard {
             title: @tr("Start the Windows folder fresh");
-            line: @tr("If the game won't start. The old folder is kept, with the saves in it, and can be put back.");
+            line: @tr("If the game won't start. The old folder is kept and can be put back.");
             button: @tr("Start fresh…");
             clicked => { Fix.ask(FixKind.fresh); }
         }
         if Game.file-names != FileNamesState.unknown: FixCard {
             title: @tr("Windows-style file names");
-            line: Game.file-names == FileNamesState.not-here ? @tr("Not available on this drive, as far as Nisse can tell. Most games don't need it.") : @tr("\"Save.dat\" and \"save.dat\" count as one file, like on Windows.");
+            line: Game.file-names == FileNamesState.not-here ? @tr("Not available on this drive. Most games don't need it.") : @tr("\"Save.dat\" and \"save.dat\" count as one file, like on Windows.");
             state: Game.file-names == FileNamesState.on ? @tr("✓ On") : "";
             button: Game.file-names == FileNamesState.off ? @tr("Turn on…") : "";
             clicked => { Fix.ask(FixKind.file-names); }
@@ -221,17 +221,17 @@ export component FixDialog inherits Rectangle {
                     : Fix.outcome == FixOutcome.failed ? @tr("That didn't work")
                     : root.fresh ? @tr("Start the Windows folder fresh?") : @tr("Turn on Windows-style file names?");
             }
-            if Fix.outcome == FixOutcome.none && root.fresh: Body { text: @tr("Nisse makes a new, empty Windows folder for this game. The current one is kept as a safety copy."); }
-            if Fix.outcome == FixOutcome.none && root.fresh: Warning { text: @tr("Saves in the old folder are not in the new one. Have a backup or Steam Cloud ready, or the game starts from zero until you put them back."); }
-            if Fix.outcome == FixOutcome.none && root.fresh: Body { font-size: Theme.small; text: @tr("This can take a few minutes. The first time, umu-launcher may download what it needs to run Windows programs."); }
-            if Fix.outcome == FixOutcome.none && !root.fresh: Body { text: @tr("Nisse copies the Windows folder into one with Windows-style file names, compares every file and then swaps them. The old one is kept as a safety copy."); }
-            if Fix.outcome == FixOutcome.done && root.fresh: Body { text: @tr("The game has a new Windows folder. Its saves are still in the old one: restore them from your backup, or let Steam Cloud bring them back."); }
+            if Fix.outcome == FixOutcome.none && root.fresh: Body { text: @tr("A new, empty Windows folder is made. The current one is kept."); }
+            if Fix.outcome == FixOutcome.none && root.fresh: Warning { text: @tr("The saves stay in the old folder. Restore them afterwards, or the game starts from zero."); }
+            if Fix.outcome == FixOutcome.none && root.fresh: Body { font-size: Theme.small; text: @tr("Takes a few minutes. The first time, umu-launcher may download what it needs."); }
+            if Fix.outcome == FixOutcome.none && !root.fresh: Body { text: @tr("Nisse copies the Windows folder, checks every file and swaps it in. The old one is kept."); }
+            if Fix.outcome == FixOutcome.done && root.fresh: Body { text: @tr("New Windows folder made. Restore the saves from your backup, or let Steam Cloud bring them back."); }
             if Fix.outcome == FixOutcome.done && !root.fresh: Body { text: @tr("Start the game once to check it. The old folder is kept."); }
-            if Fix.outcome == FixOutcome.warning: Warning { text: @tr("Don't start the game yet: the new Windows folder doesn't have Windows-style file names. The old folder is kept; Undo in the history below puts it back."); }
+            if Fix.outcome == FixOutcome.warning: Warning { text: @tr("Don't start the game yet: Windows-style file names are missing. Undo in the history puts the old folder back."); }
             if Fix.busy: HorizontalLayout {
                 spacing: 14px;
                 VerticalLayout { alignment: center; Progress { width: 110px; progress: -1; } }
-                Body { horizontal-stretch: 1; min-width: 0px; text: Shared.changing ? @tr("Working… Stopping waits until the current step is finished.") : @tr("Checking…"); }
+                Body { horizontal-stretch: 1; min-width: 0px; text: Shared.changing ? @tr("Working… Stop waits for the current step.") : @tr("Checking…"); }
             }
             if Fix.error != "": Warning { text: Fix.error; }
             if !Fix.busy && Fix.lines.length > 0: Flickable {

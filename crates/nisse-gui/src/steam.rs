@@ -27,9 +27,9 @@ thread_local! {
 }
 
 mod text {
-    pub const GAME: &str = "A game seems to be running. Save, quit it, and then try again.";
-    pub const STILL: &str = "Steam is still running. It may be finishing a download or asking something: check its window, then try again.";
-    pub const CANT: &str = "Nisse could not close Steam (%0). Quit it yourself (Steam menu > Exit), then press Try again.";
+    pub const GAME: &str = "A game is running. Quit it, then try again.";
+    pub const STILL: &str = "Steam is still running. Check its window, then try again.";
+    pub const CANT: &str = "Couldn't close Steam (%0). Quit it yourself, then press Try again.";
 }
 
 /// A running Steam inside a Flatpak sandbox: one of its processes sees /.flatpak-info.

@@ -110,7 +110,12 @@ fn update_compat(app: &App) {
             p.set_updating(false);
             p.set_compat_age(compat_age().into());
             if !worked {
-                p.set_error(crate::t("The anti-cheat list could not be downloaded (offline?); the one there is stays.").into());
+                p.set_error(
+                    crate::t(
+                        "Couldn't download the anti-cheat list (offline?). The old one stays.",
+                    )
+                    .into(),
+                );
             }
             app.global::<Data>().invoke_reload();
         },
@@ -119,7 +124,7 @@ fn update_compat(app: &App) {
 
 fn database_line(which: Option<(PathBuf, std::time::Duration, bool)>) -> String {
     match which {
-        None => crate::t("Not on this PC yet. Nisse downloads it the first time it needs it."),
+        None => crate::t("Not downloaded yet; Nisse gets it when needed."),
         Some((place, age, own)) => {
             let days = age.as_secs() / 86_400;
             let age = match days {
@@ -128,9 +133,9 @@ fn database_line(which: Option<(PathBuf, std::time::Duration, bool)>) -> String 
                 n => crate::tf("%0 days old", &[&n]),
             };
             let whose = if own {
-                crate::t("Nisse's copy; downloaded again when it is older than a week")
+                crate::t("Nisse's copy, renewed weekly")
             } else {
-                crate::t("Ludusavi's copy; Ludusavi keeps it up to date")
+                crate::t("Ludusavi's copy")
             };
             format!("{age} · {whose} · {}", util::tilde(&place))
         }

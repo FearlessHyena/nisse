@@ -105,7 +105,7 @@ export component SettingsPage inherits PageFrame {
     }
     Group {
         title: @tr("Proton for games without their own setting");
-        line: @tr("Used when Nisse prepares a game's Windows folder. A game's own choice in Steam always comes first.");
+        line: @tr("For preparing games. A game's own choice in Steam comes first.");
         for t[i] in Prefs.protons: Choice { text: t.place; chosen: t.chosen; enabled: !Shared.busy; clicked => { Prefs.select-proton(i); } }
     }
     Group {
@@ -119,7 +119,7 @@ export component SettingsPage inherits PageFrame {
     }
     Group {
         title: @tr("Linux compatibility");
-        line: @tr("Badges like \"✓ Linux\" or \"✗ Anti-cheat\"; a game's page says what they mean. From ProtonDB (players' reports) and AreWeAntiCheatYet (MIT license). When a game's page or the Migrate list is shown, its Steam number is sent to ProtonDB; the anti-cheat list is one download for all games.");
+        line: @tr("From ProtonDB and AreWeAntiCheatYet. Each game you look up sends its Steam number to ProtonDB.");
         TickRow {
             plain: true;
             text: @tr("Look up compatibility online");
@@ -131,7 +131,7 @@ export component SettingsPage inherits PageFrame {
             Text { horizontal-stretch: 1; min-width: 0px; text: Prefs.compat-age; color: Theme.text-muted; font-size: 13px; vertical-alignment: center; wrap: word-wrap; }
             Action { text: Prefs.updating ? @tr("Downloading…") : @tr("Update now"); enabled: !Shared.busy && !Prefs.updating; clicked => { Prefs.update-compat(); } }
         }
-        if Prefs.compat-online: Body { font-size: Theme.small; text: @tr("The library shows a game's badge once it was looked up: when its page was opened, or for all games at once here. That sends ProtonDB the Steam numbers of all your installed games, one every half second; answers are kept for a week."); }
+        if Prefs.compat-online: Body { font-size: Theme.small; text: @tr("Looks up every installed game, one every half second. Answers are kept for a week."); }
         if Prefs.compat-online: HorizontalLayout {
             spacing: 12px;
             Text { horizontal-stretch: 1; min-width: 0px; text: Prefs.compat-progress; color: Theme.text-muted; font-size: 13px; vertical-alignment: center; wrap: word-wrap; }
@@ -146,7 +146,7 @@ export component SettingsPage inherits PageFrame {
     }
     Group {
         title: @tr("Language");
-        line: @tr("More languages will come. Some texts are still English in every language.");
+        line: @tr("More languages to come.");
         // the test language is for checking how translations fit
         for l[i] in Prefs.languages: Choice {
             visible: i < 2 || Shared.technical;
@@ -158,7 +158,7 @@ export component SettingsPage inherits PageFrame {
     }
     Group {
         title: @tr("Show technical terms");
-        line: Prefs.technical ? @tr("On: e.g. run numbers in Activity, technical details opened on a game's page.") : @tr("Off: plain words like \"Windows folder\" and \"Windows-style file names\".");
+        line: Prefs.technical ? @tr("Shows App IDs, run numbers and folder paths.") : @tr("Plain words only.");
         TickRow {
             plain: true;
             text: @tr("Show technical terms");
@@ -168,7 +168,7 @@ export component SettingsPage inherits PageFrame {
     }
     Group {
         title: @tr("Reduce motion");
-        line: @tr("Stops moving parts such as the band on progress bars. Progress still shows.");
+        line: @tr("Stops animations. Progress still shows.");
         TickRow {
             plain: true;
             text: @tr("Reduce motion");

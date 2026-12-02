@@ -11,8 +11,7 @@ thread_local! {
     static PREVIEWED: RefCell<Option<(String, Option<u64>)>> = const { RefCell::new(None) };
 }
 
-const CRASHED: &str =
-    "Something went wrong inside Nisse. Check Activity for what was done; nothing was deleted.";
+const CRASHED: &str = "Something went wrong. Nothing was deleted; Activity shows what was done.";
 
 /// One entry per game and kind of outcome, in the order of the files.
 fn items(files: &[FileReport]) -> Vec<UndoItem> {

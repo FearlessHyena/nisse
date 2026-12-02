@@ -222,7 +222,7 @@ component Activity inherits PageFrame {
         Pill { text: @tr("Fixes"); selected: Data.run-filter == "fix"; clicked => { Data.run-filter = "fix"; Data.refilter-runs(); } }
     }
     if Data.runs-error != "": Body { color: Theme.warn-text; text: Data.runs-error; }
-    if Data.runs-error == "" && Data.runs.length == 0: Body { text: Data.run-filter == "all" ? @tr("Nothing yet. Runs that change something are listed here.") : @tr("None of these yet."); }
+    if Data.runs-error == "" && Data.runs.length == 0: Body { text: Data.run-filter == "all" ? @tr("Nothing yet.") : @tr("None of these yet."); }
     for r in Data.runs: Card {
         HorizontalLayout {
             padding: 16px;
@@ -327,7 +327,7 @@ export component App inherits Window {
         y: 0px;
         width: 100%;
         height: 100%;
-        text: @tr("Steam needs to be closed while a Windows folder is changed. Nisse can close it, or you quit it yourself (Steam menu > Exit) and press Try again.");
+        text: @tr("Steam must be closed while a Windows folder is changed.");
         go-on: @tr("Close Steam and go on");
         retry => { Fix.run-now(); }
     }
@@ -336,7 +336,7 @@ export component App inherits Window {
         y: 0px;
         width: 100%;
         height: 100%;
-        text: @tr("Steam needs to be closed while saves are restored, or it may overwrite them. Nisse can close it, or you quit it yourself (Steam menu > Exit) and press Try again.");
+        text: @tr("Steam must be closed while saves are restored, or it may overwrite them.");
         go-on: @tr("Close Steam and restore");
         retry => { Restore.restore-now(); }
     }
@@ -345,7 +345,7 @@ export component App inherits Window {
         y: 0px;
         width: 100%;
         height: 100%;
-        text: @tr("Steam needs to be closed during migration, so it doesn't see half-copied games. Nisse can close it, or you quit it yourself (Steam menu > Exit) and press Try again.");
+        text: @tr("Steam must be closed during migration, so it doesn't see half-copied games.");
         go-on: @tr("Close Steam and migrate");
         retry => { Migrate.start-now(); }
     }
@@ -354,7 +354,7 @@ export component App inherits Window {
         y: 0px;
         width: 100%;
         height: 100%;
-        text: @tr("Steam needs to be closed while something is undone, or it may overwrite the saves. Nisse can close it, or you quit it yourself (Steam menu > Exit) and press Try again.");
+        text: @tr("Steam must be closed while something is undone, or it may overwrite the saves.");
         go-on: @tr("Close Steam and undo");
         retry => { Undo.undo-now(); }
     }

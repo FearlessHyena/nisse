@@ -40,15 +40,12 @@ thread_local! {
 
 mod text {
     pub const CRASHED: &str =
-        "Something went wrong inside Nisse. Check Activity for what was done; nothing was deleted.";
-    pub const CHANGED: &str =
-        "Something changed since the preview. Nothing was done; close this and try again.";
-    pub const UMU: &str =
-        "This needs umu-launcher, which isn't installed. See Settings for the helpers.";
-    pub const TOOLS: &str =
-        "This needs the file-name tools (e2fsprogs), which aren't installed. See Settings.";
-    pub const NO_PROTON: &str = "Nisse can't tell which Proton to use. In Steam, choose one for the game (Properties > Compatibility) and try again.";
-    pub const GAME_RUNNING: &str = "A game seems to be running. Save, quit it, and then try again.";
+        "Something went wrong. Nothing was deleted; Activity shows what was done.";
+    pub const CHANGED: &str = "Something changed since the preview. Nothing was done; try again.";
+    pub const UMU: &str = "Needs umu-launcher; see Settings.";
+    pub const TOOLS: &str = "Needs the file-name tools (e2fsprogs); see Settings.";
+    pub const NO_PROTON: &str = "No Proton chosen. Pick one in Settings, or for the game in Steam (Properties > Compatibility).";
+    pub const GAME_RUNNING: &str = "A game is running. Quit it, then try again.";
 }
 
 struct Loaded {

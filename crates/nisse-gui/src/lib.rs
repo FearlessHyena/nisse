@@ -98,10 +98,7 @@ fn load() -> Loaded {
 fn helper(name: &str, package: &str, why: &str, found: bool) -> HelperItem {
     let install = match prefs::install_command(package) {
         Some(c) => c,
-        None => crate::tf(
-            "Install the package \"%0\" with your system's package manager.",
-            &[&package],
-        ),
+        None => crate::tf("Install the package \"%0\".", &[&package]),
     };
     HelperItem {
         install: if found { String::new() } else { install }.into(),

@@ -337,7 +337,7 @@ fn whole_flow() {
     // none is chosen
     m.proton("");
     x.invoke_ask(FixKind::Fresh);
-    assert!(!x.get_can_run() && x.get_error().contains("which Proton"));
+    assert!(!x.get_can_run() && x.get_error().contains("No Proton chosen"));
     x.invoke_run_now();
     x.invoke_close();
     m.proton("GE-A");
@@ -353,7 +353,7 @@ fn whole_flow() {
     shared.invoke_keep_steam();
     STEAM_ON.store(false, Relaxed);
     x.invoke_run_now();
-    assert!(x.get_error().contains("game seems"));
+    assert!(x.get_error().contains("game is running"));
     same("game running");
     GAME_ON.store(false, Relaxed);
     x.invoke_close();

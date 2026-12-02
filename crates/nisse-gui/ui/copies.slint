@@ -110,7 +110,7 @@ export component CopiesPage inherits PageFrame {
         title: @tr("Safety copies");
         line: @tr("Old saves and Windows folders Nisse kept for you");
     }
-    Body { text: @tr("Tick what you don't need any more. Pin a copy with Keep and it is never cleaned up. \"Started since\" only means the game was opened; check yourself that your saves are right."); }
+    Body { text: @tr("Tick what you no longer need. Keep protects a copy for good. \"Started since\" doesn't mean the saves are fine."); }
     if Copies.error != "": Warning { text: Copies.error; }
     if Copies.done != "": Body { color: Theme.good-text; text: Copies.done; }
     if !Copies.loading && Copies.total == 0 && Copies.error == "": Body { text: @tr("There are none."); }
@@ -138,7 +138,7 @@ export component CopiesPage inherits PageFrame {
         Body {
             horizontal-stretch: 1;
             vertical-alignment: center;
-            text: Copies.selected == 0 ? @tr("Nothing selected.") : @tr("{0} selected · {1}. Moved to the Trash, not deleted. The space is free once you empty it.", Copies.selected, Copies.selected-size);
+            text: Copies.selected == 0 ? @tr("Nothing selected.") : @tr("{0} selected · {1}. They go to the Trash.", Copies.selected, Copies.selected-size);
         }
         Action { text: @tr("Clean up…"); kind: ActionKind.primary; enabled: !Shared.busy && !Copies.loading && Copies.selected > 0; clicked => { Copies.ask(); } }
     }
@@ -168,7 +168,7 @@ export component CleanUpDialog inherits Rectangle {
             spacing: 14px;
             title := Heading { text: @tr("Move {n} copy to the Trash?" | "Move {n} copies to the Trash?" % Copies.selected); }
             Body { text: @tr("You can put them back from the Trash until you empty it."); }
-            if Copies.asked-for-undo > 0: Warning { text: @tr("{n} of them is needed by Undo. Without it, that change can't be undone." | "{n} of them are needed by Undo. Without them, those changes can't be undone." % Copies.asked-for-undo); }
+            if Copies.asked-for-undo > 0: Warning { text: @tr("{n} of them is needed by Undo." | "{n} of them are needed by Undo." % Copies.asked-for-undo); }
             Flickable {
                 min-height: 40px;
                 preferred-height: min(list.preferred-height, 240px);

@@ -61,11 +61,11 @@ export component UndoDialog inherits Rectangle {
             if Undo.error != "": Warning { text: Undo.error; }
             if !Undo.busy && Undo.error == "" && Undo.folders && Undo.undone > 0: Body { text: Undo.done ? @tr("Nothing was deleted.") : @tr("Nothing is deleted: the current folder is set aside.") ; }
             if !Undo.busy && Undo.error == "" && Undo.folders && Undo.undone > 0: Warning {
-                text: Undo.done ? @tr("Saves made or restored in the newer folder are in the one that was set aside.") : @tr("Saves made or restored since then are in the current folder, so the game goes back to the older ones.");
+                text: Undo.done ? @tr("Saves from the newer folder are in the set-aside copy.") : @tr("Saves made since then stay in the current folder, which is set aside.");
             }
             if !Undo.busy && Undo.error == "" && !(Undo.folders && Undo.undone > 0): Body {
                 text: Undo.done ? @tr("{n} file undone. Nothing was deleted." | "{n} files undone. Nothing was deleted." % Undo.undone)
-                    : Undo.undone > 0 ? @tr("{n} file would be undone. The restored saves are set aside, the older ones go back. Nothing is deleted." | "{n} files would be undone. The restored saves are set aside, the older ones go back. Nothing is deleted." % Undo.undone)
+                    : Undo.undone > 0 ? @tr("{n} file goes back to before. Nothing is deleted." | "{n} files go back to before. Nothing is deleted." % Undo.undone)
                     : @tr("There is nothing to undo.");
             }
             if !Undo.busy && Undo.items.length > 0: Flickable {
@@ -82,7 +82,7 @@ export component UndoDialog inherits Rectangle {
                     }
                 }
             }
-            if !Undo.busy && Undo.others > 0 && !Undo.folders: Body { font-size: Theme.small; text: @tr("Windows folders prepared and games copied by this run stay."); }
+            if !Undo.busy && Undo.others > 0 && !Undo.folders: Body { font-size: Theme.small; text: @tr("Other changes of this run stay."); }
             HorizontalLayout {
                 spacing: 12px;
                 alignment: end;

@@ -70,7 +70,7 @@ fn whole_flow() {
     assert!(p.get_saves_only() && r.get_saves_only() && !p.get_technical());
     assert_eq!(chosen(&app), [false, false]);
     assert!(
-        p.get_database().contains("Not on this PC"),
+        p.get_database().contains("Not downloaded yet"),
         "{}",
         p.get_database()
     );

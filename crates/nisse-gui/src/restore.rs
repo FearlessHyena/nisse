@@ -61,15 +61,16 @@ mod text {
     pub const NOTHING: &str = "nothing to restore";
     pub const CHOOSE: &str = "Select your Ludusavi backup first.";
     pub const DIALOG: &str = "Select your Ludusavi backup";
-    pub const NOT_A_BACKUP: &str = "isn't a Ludusavi backup (no game folders with a mapping.yaml in it). Choose the folder Ludusavi writes its backups to.";
+    pub const NOT_A_BACKUP: &str =
+        "isn't a Ludusavi backup. Choose the folder Ludusavi saves its backups to.";
     pub const ONE_GAME: &str = "is the folder of one game. Choose the folder above it.";
-    pub const GONE: &str = "isn't there (drive not mounted?). Select another backup, or mount the drive and press Read again.";
+    pub const GONE: &str = "isn't there. Mount its drive, or select another backup.";
     pub const CHECKING: &str = "Reading…";
     pub const PREVIEWING: &str = "Checking…";
     pub const RESTORING: &str = "Restoring…";
-    pub const NEWER_WARNING: &str = "A save on this PC has a newer date. It would be replaced; it is kept as a safety copy. A newer date can also hold less progress, so compare first.";
+    pub const NEWER_WARNING: &str = "The save on this PC is newer. It's kept as a safety copy, but compare first: newer isn't always further.";
     pub const CRASHED: &str =
-        "Something went wrong inside Nisse. Check Activity for what was done; nothing was deleted.";
+        "Something went wrong. Nothing was deleted; Activity shows what was done.";
     pub const CHANGED: &str = "The selection changed. Run the preview again.";
 
     pub fn count(n: usize, one: &str, many: &str) -> String {
@@ -148,7 +149,7 @@ fn use_backup(app: &App, folder: &Path) {
     let remembered = settings::set_path(settings::BACKUP, &folder);
     check(app);
     if let Err(e) = remembered {
-        r.set_hint(crate::tf("The choice could not be saved for next time: %0", &[&e]).into());
+        r.set_hint(crate::tf("Couldn't remember this for next time: %0", &[&e]).into());
     }
 }
 
@@ -173,7 +174,9 @@ fn select(app: &App) {
                 Ok(None) => {}
                 Err(e) => {
                     r.set_no_dialog(true);
-                    r.set_error(crate::tf("The desktop's folder dialog isn't available (%0). You can type the folder instead.", &[&e]).into());
+                    r.set_error(
+                        crate::tf("No folder dialog (%0). Type the folder instead.", &[&e]).into(),
+                    );
                 }
             }
         },

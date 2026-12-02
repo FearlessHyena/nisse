@@ -71,10 +71,11 @@ mod text {
     pub const PREVIEWING: &str = "Checking sizes and free space…";
     pub const COPYING: &str = "Copying";
     pub const CHECKING: &str = "Comparing every byte";
-    pub const CRASHED: &str = "Something went wrong inside Nisse. Check Activity for what was done; nothing on the Windows drive was changed.";
+    pub const CRASHED: &str =
+        "Something went wrong. The Windows drive wasn't changed; Activity shows what was done.";
     pub const CHANGED: &str = "The choice changed. Run the preview again.";
     pub const WRITABLE: &str =
-        "This drive is mounted writable. Nisse only reads it, but mounting it read-only is safer.";
+        "This drive is writable. Nisse only reads it, but read-only is safer.";
 }
 
 fn open_link(link: &str) -> Result<(), String> {
@@ -361,7 +362,7 @@ fn use_drive(app: &App, folder: &Path) {
 
 fn remember(app: &App, key: &str, value: &Path) {
     if let Err(e) = settings::set_path(key, value) {
-        let hint = crate::tf("The choice could not be saved for next time: %0", &[&e]);
+        let hint = crate::tf("Couldn't remember this for next time: %0", &[&e]);
         app.global::<Migrate>().set_hint(hint.into());
     }
 }
@@ -386,7 +387,9 @@ fn select_drive(app: &App) {
             match result {
                 Ok(Some(folder)) => use_drive(app, &folder),
                 Ok(None) => {}
-                Err(e) => m.set_error(crate::tf("The desktop's folder dialog isn't available (%0). Mounted Windows drives are listed above.", &[&e]).into()),
+                Err(e) => m.set_error(
+                    crate::tf("No folder dialog (%0). Pick a mounted drive above.", &[&e]).into(),
+                ),
             }
         },
     );
@@ -435,7 +438,7 @@ fn find_disks(app: &App) {
             }
             Err(e) => {
                 let line = crate::tf(
-                    "Nisse could not ask the system for drives (%0). Mount the drive in your file manager instead.",
+                    "Couldn't list drives (%0). Mount the drive in your file manager.",
                     &[&e],
                 );
                 m.set_error(line.into());
@@ -472,10 +475,7 @@ fn mount_disk(app: &App, index: i32) {
                     use_drive(app, &place);
                 }
                 Err(e) => {
-                    let line = crate::tf(
-                        "The drive could not be mounted (%0). Nothing was changed.",
-                        &[&e],
-                    );
+                    let line = crate::tf("Couldn't mount (%0).", &[&e]);
                     m.set_error(line.into());
                 }
             }
@@ -522,7 +522,7 @@ fn unmount_disk(app: &App) {
             refresh_drives(app);
             if !problems.is_empty() {
                 let line = crate::tf(
-                    "The drive could not be unmounted (%0). Close what uses it (e.g. a file manager window) and try again.",
+                    "Couldn't unmount (%0). Close what uses the drive, then try again.",
                     &[&problems.join("; ")],
                 );
                 m.set_error(line.into());
@@ -684,7 +684,7 @@ fn start(
                 match t {
                     Trouble::NoSpace { needed, free } => {
                         let line = crate::tf(
-                            "Needs %0 plus 1G to spare, but %1 is free. Untick a game or choose another library.",
+                            "Needs %0 (+1G spare), %1 is free. Untick a game or pick another library.",
                             &[&util::human(*needed), &util::human(*free)],
                         );
                         m.set_no_space(line.into());
@@ -868,7 +868,7 @@ fn verify(app: &App, index: i32) {
     let Some(id) = id else { return };
     if let Err(e) = OPENER.get()(&format!("steam://validate/{id}")) {
         let line = crate::tf(
-            "Steam could not be opened (%0). In Steam: game > Properties > Installed Files > Verify integrity.",
+            "Couldn't open Steam (%0). In Steam: Properties > Installed Files > Verify integrity.",
             &[&e],
         );
         app.global::<Migrate>().set_error(line.into());
