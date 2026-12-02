@@ -26,25 +26,27 @@ thread_local! {
 mod text {
     pub const CRASHED: &str =
         "Something went wrong. Nothing was deleted; Activity shows what was done.";
-    pub const KEPT: &str = "Kept - never cleaned up";
-    pub const ONLY: &str = "May be the only copy - never cleaned up";
+    pub const KEPT: &str = "Kept by you. Never cleaned up.";
+    pub const ONLY: &str = "Might be the only copy. Never cleaned up.";
     pub const UNDO: &str = "needed by Undo";
-    pub const UNNEEDED: &str = "The original is in place";
+    pub const UNNEEDED: &str = "The original is still in place";
     pub const PLAYED: &str = "Game started since then";
     pub const NOT_PLAYED: &str = "Game not started since then";
     pub const UNKNOWN: &str = "Unknown whether the game was started since then";
     pub const CHANGED: &str = "The selection changed. Nothing was moved.";
-    pub const CANT_REMEMBER: &str = "Couldn't remember to keep this copy";
+    pub const CANT_REMEMBER: &str = "Couldn't save your choice to keep this copy.";
 
     pub fn reason(r: nisse_core::copies::Reason) -> &'static str {
         use nisse_core::copies::Reason;
         match r {
-            Reason::OldFolder => "Windows folder before a fresh start",
-            Reason::OldFileNames => "Windows folder before Windows-style file names",
-            Reason::UndoneFolder => "Windows folder set aside by an undo",
-            Reason::Unneeded => "Failed or unfinished attempt",
-            Reason::OldSave => "Older save",
-            Reason::UndoneSave => "Restored save set aside by an undo",
+            Reason::OldFolder => "Old Windows folder, replaced when you started fresh",
+            Reason::OldFileNames => {
+                "Old Windows folder, from before switching to Windows-style file names"
+            }
+            Reason::UndoneFolder => "Windows folder replaced by an undo",
+            Reason::Unneeded => "Leftover from a failed or stopped attempt",
+            Reason::OldSave => "Older save, replaced by a restore",
+            Reason::UndoneSave => "Restored save, removed by an undo",
             _ => "Safety copy",
         }
     }

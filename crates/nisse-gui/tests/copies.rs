@@ -144,11 +144,14 @@ fn whole_flow() {
     assert_eq!((g.get_hidden(), g.get_selected()), (1, 0));
     assert_eq!(items(&app).len(), 4);
     let note = |game: &str, what: &str| items(&app)[line(&app, game, what) as usize].note.clone();
-    assert!(note("Alpha", "fresh start").contains("started since then"));
+    assert!(note("Alpha", "started fresh").contains("started since then"));
     assert!(note("Beta", "Windows-style").contains("not started since"));
-    assert!(note("Alpha", "Older save").contains("started since then · needed by Undo"));
-    assert!(note("Gamma", "fresh start").contains("only copy"));
-    g.invoke_open_folder(line(&app, "Alpha", "Older save"));
+    assert!(
+        note("Alpha", "Older save, replaced by a restore")
+            .contains("started since then · needed by Undo")
+    );
+    assert!(note("Gamma", "started fresh").contains("only copy"));
+    g.invoke_open_folder(line(&app, "Alpha", "Older save, replaced by a restore"));
     assert!(OPENED.lock().unwrap()[0].ends_with("compatdata/1/pfx/drive_c"));
     g.invoke_ask();
     assert!(!g.get_asking());
@@ -163,7 +166,7 @@ fn whole_flow() {
     let toggle = |game: &str, what: &str| g.invoke_toggle(line(&app, game, what));
     toggle("Alpha", "fresh");
     toggle("Beta", "Windows-style");
-    toggle("Alpha", "Older save");
+    toggle("Alpha", "Older save, replaced by a restore");
     assert_eq!(g.get_selected(), 3);
     g.invoke_clean_up();
     g.invoke_ask();
@@ -174,7 +177,7 @@ fn whole_flow() {
     same("never mind");
     // the question is forgotten when the selection changes
     g.invoke_ask();
-    toggle("Alpha", "Older save");
+    toggle("Alpha", "Older save, replaced by a restore");
     assert!(!g.get_asking());
     g.set_asking(true); // behind the screen's back
     g.invoke_clean_up();
@@ -183,7 +186,7 @@ fn whole_flow() {
     // hidden ones are never moved, even if ticked before
     g.set_show_all(true);
     g.invoke_show_all_changed();
-    toggle("99", "Failed");
+    toggle("99", "failed or stopped");
     assert_eq!(g.get_selected(), 3);
     g.set_show_all(false);
     g.invoke_show_all_changed();
@@ -201,7 +204,7 @@ fn whole_flow() {
     assert_eq!(g.get_selected(), 1);
     toggle("Beta", "Windows-style");
     assert_eq!(g.get_selected(), 1);
-    assert!(note("Beta", "Windows-style").contains("never cleaned up"));
+    assert!(note("Beta", "Windows-style").contains("Never cleaned up"));
     let settings = read(&root.join("home/.config/nisse/settings.json"));
     assert!(settings.contains("drive_c.no-casefold"));
     // what counts is what was saved
@@ -222,9 +225,12 @@ fn whole_flow() {
         &trash.join("files").join(format!("1.before-umu-{T}")),
         "other",
     );
-    toggle("Alpha", "Older save");
+    toggle("Alpha", "Older save, replaced by a restore");
     toggle("Alpha", "fresh"); // ticked again below
-    for (game, what) in [("Alpha", "fresh"), ("Alpha", "Older save")] {
+    for (game, what) in [
+        ("Alpha", "fresh"),
+        ("Alpha", "Older save, replaced by a restore"),
+    ] {
         let i = line(&app, game, what);
         if !items(&app)[i as usize].ticked {
             g.invoke_toggle(i);

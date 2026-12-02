@@ -21,7 +21,7 @@ const LITERAL: &str = r#""((?:[^"\\]|\\.)*)""#;
 fn rust_texts() -> Vec<String> {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
     let calls = Regex::new(&format!(r"crate::tf?\(\s*{LITERAL}")).unwrap();
-    let count = Regex::new(&format!(r"text::count\([^,]+,\s*{LITERAL},\s*{LITERAL}")).unwrap();
+    let count = Regex::new(&format!(r"plural\([^,]+,\s*{LITERAL},\s*{LITERAL}")).unwrap();
     let literal = Regex::new(&format!(r"{LITERAL}(\s*=>)?")).unwrap();
     let mut out = std::collections::BTreeSet::new();
     for e in fs::read_dir(dir).unwrap().flatten() {
@@ -78,10 +78,11 @@ fn rust_texts_are_found() {
         "Needs attention",
         "✓ Linux",
         "Restored saves",
-        "file",
-        "files",
+        "%0 file",
+        "%0 files",
+        "%0 games copied",
         "last changed %0",
-        "Kept - never cleaned up",
+        "Kept by you. Never cleaned up.",
     ] {
         assert!(all.iter().any(|x| x == t), "{t}");
     }

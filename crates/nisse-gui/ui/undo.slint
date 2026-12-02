@@ -82,7 +82,7 @@ export component UndoDialog inherits Rectangle {
                     }
                 }
             }
-            if !Undo.busy && Undo.others > 0 && !Undo.folders: Body { font-size: Theme.small; text: @tr("Other changes of this run stay."); }
+            if !Undo.busy && Undo.others > 0 && !Undo.folders: Body { font-size: Theme.small; text: @tr("The other changes of this run stay as they are."); }
             HorizontalLayout {
                 spacing: 12px;
                 alignment: end;

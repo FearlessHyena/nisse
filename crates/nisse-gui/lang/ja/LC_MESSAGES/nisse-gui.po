@@ -6,6 +6,18 @@ msgstr ""
 "Language: ja\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
+msgid "%0 Windows folder made"
+msgstr "Windowsフォルダー%0個を作成"
+
+msgid "%0 Windows folders made"
+msgstr "Windowsフォルダー%0個を作成"
+
+msgid "%0 change by a newer Nisse"
+msgstr "新しいNisseによる変更%0件"
+
+msgid "%0 changes by a newer Nisse"
+msgstr "新しいNisseによる変更%0件"
+
 msgid "%0 copies are in the Trash now."
 msgstr "%0個のコピーをゴミ箱に移しました。"
 
@@ -15,14 +27,68 @@ msgstr "%0を開けませんでした：%1"
 msgid "%0 days old"
 msgstr "%0日前"
 
+msgid "%0 file"
+msgstr "%0個のファイル"
+
+msgid "%0 files"
+msgstr "%0個のファイル"
+
 msgid "%0 files: %1"
 msgstr "%0ファイル：%1"
+
+msgid "%0 folder got Windows-style file names"
+msgstr "%0個のフォルダーをWindows形式のファイル名に"
+
+msgid "%0 folder put back"
+msgstr "フォルダー%0個を元に戻しました"
+
+msgid "%0 folder set aside"
+msgstr "フォルダー%0個を退避"
+
+msgid "%0 folders got Windows-style file names"
+msgstr "%0個のフォルダーをWindows形式のファイル名に"
+
+msgid "%0 folders put back"
+msgstr "フォルダー%0個を元に戻しました"
+
+msgid "%0 folders set aside"
+msgstr "フォルダー%0個を退避"
+
+msgid "%0 game copied"
+msgstr "ゲーム%0本をコピー"
+
+msgid "%0 games copied"
+msgstr "ゲーム%0本をコピー"
 
 msgid "%0 games looked up."
 msgstr "%0本のゲームを調べました。"
 
+msgid "%0 older save kept"
+msgstr "古いセーブ%0件を保管"
+
+msgid "%0 older saves kept"
+msgstr "古いセーブ%0件を保管"
+
 msgid "%0 safety copies"
 msgstr "セーフティコピー%0個"
+
+msgid "%0 safety copies moved to the Trash"
+msgstr "セーフティコピー%0個をゴミ箱へ"
+
+msgid "%0 safety copy moved to the Trash"
+msgstr "セーフティコピー%0個をゴミ箱へ"
+
+msgid "%0 save restored"
+msgstr "セーブ%0件を復元"
+
+msgid "%0 save undone"
+msgstr "セーブ%0件を元に戻しました"
+
+msgid "%0 saves restored"
+msgstr "セーブ%0件を復元"
+
+msgid "%0 saves undone"
+msgstr "セーブ%0件を元に戻しました"
 
 msgid "%0 · %1 free"
 msgstr "%0 · 空き%1"
@@ -156,8 +222,8 @@ msgstr "コピー中"
 msgid "Couldn't close Steam (%0). Quit it yourself, then press Try again."
 msgstr "Steamを閉じられませんでした（%0）。手動で終了してから「再試行」を押してください。"
 
-msgid "Couldn't download the anti-cheat list. Are you offline? The old one is kept."
-msgstr "アンチチートの一覧をダウンロードできませんでした。オフラインですか？以前の一覧はそのまま使います。"
+msgid "Couldn't download the anti-cheat list. Check your internet connection. Nisse keeps using the list it already has."
+msgstr "アンチチートの一覧をダウンロードできませんでした。インターネット接続を確認してください。Nisseは手元にある一覧を使い続けます。"
 
 msgid "Couldn't look for other drives (%0). Mount the drive in your file manager."
 msgstr "他のドライブを探せませんでした（%0）。ファイルマネージャーでドライブをマウントしてください。"
@@ -171,8 +237,8 @@ msgstr "Steamを開けませんでした（%0）。Steamで：プロパティ > 
 msgid "Couldn't remember this for next time: %0"
 msgstr "次回のために記憶できませんでした：%0"
 
-msgid "Couldn't remember to keep this copy"
-msgstr "このコピーを残す設定を保存できませんでした"
+msgid "Couldn't save your choice to keep this copy."
+msgstr "このコピーを残す設定を保存できませんでした。"
 
 msgid "Couldn't unmount (%0). Close what uses the drive, then try again."
 msgstr "アンマウントできませんでした（%0）。ドライブを使っているものを閉じてから再試行してください。"
@@ -198,17 +264,14 @@ msgstr "完了しましたが、一部足りません"
 msgid "Downloading…"
 msgstr "ダウンロード中…"
 
-msgid "Drives are only read, never changed. Mounting may ask for your password."
-msgstr "ドライブは読み取るだけで、変更しません。マウント時にパスワードを求められることがあります。"
+msgid "Drives will only be read from and never written to. Mounting may ask for your password."
+msgstr "ドライブは読み取るだけで、書き込むことはありません。マウント時にパスワードを求められることがあります。"
 
 msgid "Each game has its own Windows folder, where its saves live."
 msgstr "ゲームごとに専用のWindowsフォルダーがあり、セーブはそこにあります。"
 
 msgid "Everything Nisse has changed, newest first"
 msgstr "Nisseが変更したすべて（新しい順）"
-
-msgid "Failed or unfinished attempt"
-msgstr "失敗または未完了の作業"
 
 msgid "File-name tools (e2fsprogs)"
 msgstr "ファイル名ツール（e2fsprogs）"
@@ -312,8 +375,8 @@ msgstr "各ゲームを一度起動するまで、バックアップは残して
 msgid "Kept"
 msgstr "保持中"
 
-msgid "Kept - never cleaned up"
-msgstr "保持中 - 片付けません"
+msgid "Kept by you. Never cleaned up."
+msgstr "残すよう設定済み。片付けの対象外です。"
 
 msgid "Language"
 msgstr "言語"
@@ -323,6 +386,9 @@ msgstr "最終実行 {0}"
 
 msgid "Leave it mounted and close"
 msgstr "マウントしたまま閉じる"
+
+msgid "Leftover from a failed or stopped attempt"
+msgstr "失敗または中止した作業の残り"
 
 msgid "Let Steam verify each game once. It fixes damaged files without a full download."
 msgstr "各ゲームをSteamで一度確認してください。破損したファイルを全部ダウンロードせずに直します。"
@@ -369,11 +435,11 @@ msgstr "Ludusaviのコピー"
 msgid "Made with Slint"
 msgstr "Slintで作成"
 
-msgid "May be the only copy - never cleaned up"
-msgstr "唯一のコピーかもしれません - 片付けません"
-
 msgid "May need tweaks"
 msgstr "調整が必要かも"
+
+msgid "Might be the only copy. Never cleaned up."
+msgstr "唯一のコピーかもしれません。片付けの対象外です。"
 
 msgid "Migrate Games"
 msgstr "ゲームの移行"
@@ -454,8 +520,8 @@ msgstr "Nisseは閉じる前に{0}のマウントを解除しようとしまし�
 msgid "Nisse {0}"
 msgstr "Nisse {0}"
 
-msgid "Nisse's copy, renewed weekly"
-msgstr "Nisseのコピー、毎週更新"
+msgid "Nisse's own copy, updated weekly"
+msgstr "Nisse専用のコピー、毎週更新"
 
 msgid "No Proton chosen. Pick one in Settings, or for the game in Steam (Properties > Compatibility)."
 msgstr "Protonが選ばれていません。設定で選ぶか、Steamでゲームごとに選んでください（プロパティ > 互換性）。"
@@ -486,9 +552,6 @@ msgstr "ゲームが見つかりません。"
 
 msgid "None of these yet."
 msgstr "まだありません。"
-
-msgid "Not available on this drive. Most games don't need it."
-msgstr "このドライブでは使えません。たいていのゲームには不要です。"
 
 msgid "Not downloaded yet; Nisse gets it when needed."
 msgstr "未ダウンロード。必要なときにNisseが取得します。"
@@ -526,14 +589,20 @@ msgstr "何も移していません。"
 msgid "Nothing yet."
 msgstr "まだありません。"
 
+msgid "Old Windows folder, from before switching to Windows-style file names"
+msgstr "Windows形式のファイル名に切り替える前の古いWindowsフォルダー"
+
+msgid "Old Windows folder, replaced when you started fresh"
+msgstr "「新しく作り直す」で置き換えた古いWindowsフォルダー"
+
 msgid "Old saves and Windows folders Nisse kept for you"
 msgstr "Nisseが保管した古いセーブとWindowsフォルダー"
 
 msgid "Older files kept"
 msgstr "保管した古いファイル"
 
-msgid "Older save"
-msgstr "古いセーブ"
+msgid "Older save, replaced by a restore"
+msgstr "復元で置き換えた古いセーブ"
 
 msgid "Open"
 msgstr "開く"
@@ -549,9 +618,6 @@ msgstr "ライブラリを開く"
 
 msgid "Open save folder"
 msgstr "セーブフォルダーを開く"
-
-msgid "Other changes of this run stay."
-msgstr "この実行のほかの変更はそのままです。"
 
 msgid "Plain words only."
 msgstr "わかりやすい言葉のみ。"
@@ -632,8 +698,8 @@ msgstr "セーブを復元…"
 msgid "Restore undone"
 msgstr "復元を元に戻しました"
 
-msgid "Restored save set aside by an undo"
-msgstr "元に戻す操作で脇に置いた復元済みセーブ"
+msgid "Restored save, removed by an undo"
+msgstr "元に戻す操作で外した、復元したセーブ"
 
 msgid "Restored saves"
 msgstr "セーブを復元しました"
@@ -777,9 +843,6 @@ msgstr "Steamのデフォルト"
 msgid "Stop"
 msgstr "停止"
 
-msgid "Stop any time; migrating again picks up where it stopped."
-msgstr "いつでも停止できます。もう一度移行すると続きから再開します。"
-
 msgid "Stop safely"
 msgstr "安全に停止"
 
@@ -810,8 +873,11 @@ msgstr "ライブラリ%0を読み込めませんでした"
 msgid "The old Windows folder is back"
 msgstr "古いWindowsフォルダーに戻しました"
 
-msgid "The original is in place"
-msgstr "元のものはそのままあります"
+msgid "The original is still in place"
+msgstr "元のものはそのまま残っています"
+
+msgid "The other changes of this run stay as they are."
+msgstr "この実行のほかの変更はそのまま残ります。"
 
 msgid "The save on this PC is newer. It's kept as a safety copy, but check first: a newer save isn't always further in the game."
 msgstr "このPCのセーブの方が新しいです。セーフティコピーとして残りますが、先に確認してください。新しいセーブが先まで進んでいるとは限りません。"
@@ -845,6 +911,9 @@ msgstr "このバックアップには%0のセーブがありません。"
 
 msgid "This can take half a minute. Nisse continues on its own."
 msgstr "30秒ほどかかることがあります。Nisseは自動で続けます。"
+
+msgid "This drive can't use Windows-style file names. Most games don't need them."
+msgstr "このドライブではWindows形式のファイル名を使えません。ほとんどのゲームでは不要です。"
 
 msgid "This drive is writable. Nisse only reads it, but read-only is safer."
 msgstr "このドライブは書き込み可能です。Nisseは読むだけですが、読み取り専用のほうが安全です。"
@@ -933,14 +1002,8 @@ msgstr "実行した内容"
 msgid "What's a nisse?"
 msgstr "ニッセとは？"
 
-msgid "Windows folder before Windows-style file names"
-msgstr "Windows形式のファイル名にする前のWindowsフォルダー"
-
-msgid "Windows folder before a fresh start"
-msgstr "作り直す前のWindowsフォルダー"
-
-msgid "Windows folder set aside by an undo"
-msgstr "元に戻す操作で脇に置いたWindowsフォルダー"
+msgid "Windows folder replaced by an undo"
+msgstr "元に戻す操作で置き換えたWindowsフォルダー"
 
 msgid "Windows update was pending"
 msgstr "Windowsの更新が保留中でした"
@@ -948,11 +1011,14 @@ msgstr "Windowsの更新が保留中でした"
 msgid "Windows-style file names"
 msgstr "Windows式のファイル名"
 
-msgid "Working… Stop waits for the current step."
-msgstr "作業中… 停止は今の手順の完了を待ちます。"
+msgid "Working… Stopping waits until the current step is done."
+msgstr "処理中… 中止は今の手順が終わるまで待ちます。"
 
 msgid "You can put them back from the Trash until you empty it."
 msgstr "ゴミ箱を空にするまでは元に戻せます。"
+
+msgid "You can stop at any time. Migrating again continues where it stopped."
+msgstr "いつでも中止できます。もう一度移行すると、止めたところから続けます。"
 
 msgid "Your Windows drive was not changed."
 msgstr "Windowsドライブは変更していません。"
@@ -977,12 +1043,6 @@ msgstr "設定で選択"
 
 msgid "differs from backup"
 msgstr "バックアップと異なる"
-
-msgid "file"
-msgstr "ファイル"
-
-msgid "files"
-msgstr "ファイル"
 
 msgid "is the folder of one game. Choose the folder above it."
 msgstr "は1本のゲームのフォルダーです。1つ上のフォルダーを選んでください。"
@@ -1046,9 +1106,6 @@ msgstr "{0}本を選択 · {1}。プレビューを実行すると移行を開�
 
 msgid "{0} selected · {1}. They go to the Trash."
 msgstr "{0}個選択 · {1}。ゴミ箱に移します。"
-
-msgid "{0} started on Linux · {1} not yet"
-msgstr "Linuxで起動済み{0}本 · 未起動{1}本"
 
 msgid "{0} · mounted by Nisse"
 msgstr "{0} · Nisseがマウント"

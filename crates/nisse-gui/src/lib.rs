@@ -131,8 +131,8 @@ fn run_item(runs: &[runlog::Run], r: &runlog::Run) -> RunItem {
     let done = r.end.as_ref().is_some_and(|e| e.exit_code == 0);
     RunItem {
         title: text::command(&r.header.command).into(),
-        detail: runlog::summary(&r.changes).to_string().into(),
-        result: runlog::result(r).to_string().into(),
+        detail: run_detail(&runlog::counts(&r.changes)).into(),
+        result: run_result(r).into(),
         tone: if done { Tone::Good } else { Tone::Warning },
         when: runlog::short_time(&r.header.started).into(),
         id: r.id.as_str().into(),
@@ -249,6 +249,89 @@ pub(crate) fn t(english: &str) -> String {
         Some(app) => app.global::<Words>().invoke_text(english.into()).into(),
         None => english.to_string(),
     }
+}
+
+/// A count in a whole sentence, singular or plural: plural(2, "%0 game copied", "%0 games copied").
+pub(crate) fn plural(n: impl Into<u64>, one: &str, many: &str) -> String {
+    let n = n.into();
+    tf(if n == 1 { one } else { many }, &[&n])
+}
+
+/// What a run changed, in sentences ("2 saves restored · 1 older save kept").
+fn run_detail(c: &runlog::Counts) -> String {
+    let mut parts = Vec::new();
+    let mut add = |n: u64, text: String| {
+        if n > 0 {
+            parts.push(text);
+        }
+    };
+    add(
+        c.saves,
+        plural(c.saves, "%0 save restored", "%0 saves restored"),
+    );
+    add(
+        c.kept,
+        plural(c.kept, "%0 older save kept", "%0 older saves kept"),
+    );
+    add(
+        c.prefixes,
+        plural(
+            c.prefixes,
+            "%0 Windows folder made",
+            "%0 Windows folders made",
+        ),
+    );
+    add(
+        c.casefold,
+        plural(
+            c.casefold,
+            "%0 folder got Windows-style file names",
+            "%0 folders got Windows-style file names",
+        ),
+    );
+    add(
+        c.games,
+        plural(c.games, "%0 game copied", "%0 games copied"),
+    );
+    add(
+        c.failed,
+        plural(c.failed, "%0 folder set aside", "%0 folders set aside"),
+    );
+    add(
+        c.undone,
+        plural(c.undone, "%0 save undone", "%0 saves undone"),
+    );
+    add(
+        c.folders,
+        plural(c.folders, "%0 folder put back", "%0 folders put back"),
+    );
+    add(
+        c.trashed,
+        plural(
+            c.trashed,
+            "%0 safety copy moved to the Trash",
+            "%0 safety copies moved to the Trash",
+        ),
+    );
+    add(
+        c.unknown,
+        plural(
+            c.unknown,
+            "%0 change by a newer Nisse",
+            "%0 changes by a newer Nisse",
+        ),
+    );
+    parts.join(" · ")
+}
+
+fn run_result(r: &runlog::Run) -> String {
+    t(match runlog::outcome(r) {
+        runlog::Outcome::Done => "Done",
+        runlog::Outcome::Interrupted => "Stopped",
+        runlog::Outcome::Problems => "With problems",
+        runlog::Outcome::NotFinished => "Not finished",
+        runlog::Outcome::Newer => "Made by a newer Nisse",
+    })
 }
 
 /// `t` for a text with values: "%0", "%1"… are replaced after it was translated.

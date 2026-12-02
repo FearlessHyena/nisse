@@ -196,7 +196,7 @@ fn whole_flow() {
     put(&root.join("home/.cache/nisse/ludusavi-manifest.yaml"), "{}");
     p.invoke_opened();
     assert!(
-        p.get_database().contains("updated today") && p.get_database().contains("Nisse's copy")
+        p.get_database().contains("updated today") && p.get_database().contains("Nisse's own copy")
     );
     put(&root.join("home/.config/ludusavi/manifest.yaml"), "{}");
     p.invoke_opened();

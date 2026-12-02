@@ -151,7 +151,7 @@ export component GamePage inherits PageFrame {
         }
         if Game.file-names != FileNamesState.unknown: FixCard {
             title: @tr("Windows-style file names");
-            line: Game.file-names == FileNamesState.not-here ? @tr("Not available on this drive. Most games don't need it.") : @tr("\"Save.dat\" and \"save.dat\" count as one file, like on Windows.");
+            line: Game.file-names == FileNamesState.not-here ? @tr("This drive can't use Windows-style file names. Most games don't need them.") : @tr("\"Save.dat\" and \"save.dat\" count as one file, like on Windows.");
             state: Game.file-names == FileNamesState.on ? @tr("✓ On") : "";
             button: Game.file-names == FileNamesState.off ? @tr("Turn on…") : "";
             clicked => { Fix.ask(FixKind.file-names); }
@@ -231,7 +231,7 @@ export component FixDialog inherits Rectangle {
             if Fix.busy: HorizontalLayout {
                 spacing: 14px;
                 VerticalLayout { alignment: center; Progress { width: 110px; progress: -1; } }
-                Body { horizontal-stretch: 1; min-width: 0px; text: Shared.changing ? @tr("Working… Stop waits for the current step.") : @tr("Checking…"); }
+                Body { horizontal-stretch: 1; min-width: 0px; text: Shared.changing ? @tr("Working… Stopping waits until the current step is done.") : @tr("Checking…"); }
             }
             if Fix.error != "": Warning { text: Fix.error; }
             if !Fix.busy && Fix.lines.length > 0: Flickable {

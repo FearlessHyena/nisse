@@ -72,13 +72,6 @@ mod text {
     pub const CRASHED: &str =
         "Something went wrong. Nothing was deleted; Activity shows what was done.";
     pub const CHANGED: &str = "The selection changed. Run the preview again.";
-
-    pub fn count(n: usize, one: &str, many: &str) -> String {
-        match n {
-            1 => format!("1 {}", crate::t(one)),
-            n => format!("{n} {}", crate::t(many)),
-        }
-    }
 }
 
 fn plan(app: &App, s: &State, only: Vec<String>) -> Option<Plan> {
@@ -283,7 +276,7 @@ fn forget_preview(app: &App, s: &mut State) {
 
 fn item(g: &GameReport, done: bool) -> PreviewItem {
     let mut lines = Vec::new();
-    let files = |n| text::count(n, "file", "files");
+    let files = |n: usize| crate::plural(n as u64, "%0 file", "%0 files");
     if g.state == GameState::Prepare {
         lines.push(
             if done {
@@ -386,7 +379,7 @@ impl Progress {
             parts.push(format!("game {} of {}", self.started, self.chosen.len()));
         }
         if self.files > 0 {
-            parts.push(text::count(self.files, "file", "files"));
+            parts.push(crate::plural(self.files as u64, "%0 file", "%0 files"));
         }
         parts.join(" · ")
     }

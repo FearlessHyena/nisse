@@ -4,6 +4,18 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "%0 Windows folder made"
+msgstr "[%0 Wïñdöwš földér mådé]"
+
+msgid "%0 Windows folders made"
+msgstr "[%0 Wïñdöwš földérš mådé]"
+
+msgid "%0 change by a newer Nisse"
+msgstr "[%0 çhåñgé by å ñéwér Nïššé]"
+
+msgid "%0 changes by a newer Nisse"
+msgstr "[%0 çhåñgéš by å ñéwér Nïššé]"
+
 msgid "%0 copies are in the Trash now."
 msgstr "[%0 çöpïéš åré ïñ thé Tråšh ñöw.]"
 
@@ -13,14 +25,68 @@ msgstr "[%0 çöüld ñöt bé öpéñéd: %1]"
 msgid "%0 days old"
 msgstr "[%0 dåyš öld]"
 
+msgid "%0 file"
+msgstr "[%0 fïlé]"
+
+msgid "%0 files"
+msgstr "[%0 fïléš]"
+
 msgid "%0 files: %1"
 msgstr "[%0 fïléš: %1]"
+
+msgid "%0 folder got Windows-style file names"
+msgstr "[%0 földér göt Wïñdöwš-štylé fïlé ñåméš]"
+
+msgid "%0 folder put back"
+msgstr "[%0 földér püt båçk]"
+
+msgid "%0 folder set aside"
+msgstr "[%0 földér šét åšïdé]"
+
+msgid "%0 folders got Windows-style file names"
+msgstr "[%0 földérš göt Wïñdöwš-štylé fïlé ñåméš]"
+
+msgid "%0 folders put back"
+msgstr "[%0 földérš püt båçk]"
+
+msgid "%0 folders set aside"
+msgstr "[%0 földérš šét åšïdé]"
+
+msgid "%0 game copied"
+msgstr "[%0 gåmé çöpïéd]"
+
+msgid "%0 games copied"
+msgstr "[%0 gåméš çöpïéd]"
 
 msgid "%0 games looked up."
 msgstr "[%0 gåméš löökéd üp.]"
 
+msgid "%0 older save kept"
+msgstr "[%0 öldér šåvé képt]"
+
+msgid "%0 older saves kept"
+msgstr "[%0 öldér šåvéš képt]"
+
 msgid "%0 safety copies"
 msgstr "[%0 šåféty çöpïéš]"
+
+msgid "%0 safety copies moved to the Trash"
+msgstr "[%0 šåféty çöpïéš mövéd tö thé Tråšh]"
+
+msgid "%0 safety copy moved to the Trash"
+msgstr "[%0 šåféty çöpy mövéd tö thé Tråšh]"
+
+msgid "%0 save restored"
+msgstr "[%0 šåvé réštöréd]"
+
+msgid "%0 save undone"
+msgstr "[%0 šåvé üñdöñé]"
+
+msgid "%0 saves restored"
+msgstr "[%0 šåvéš réštöréd]"
+
+msgid "%0 saves undone"
+msgstr "[%0 šåvéš üñdöñé]"
 
 msgid "%0 · %1 free"
 msgstr "[%0 · %1 fréé]"
@@ -154,8 +220,8 @@ msgstr "[Cöpyïñg]"
 msgid "Couldn't close Steam (%0). Quit it yourself, then press Try again."
 msgstr "[Cöüldñ't çlöšé Štéåm (%0). Qüït ït yöüršélf, théñ préšš Try ågåïñ.]"
 
-msgid "Couldn't download the anti-cheat list. Are you offline? The old one is kept."
-msgstr "[Cöüldñ't döwñlöåd thé åñtï-çhéåt lïšt. Åré yöü öfflïñé? Thé öld öñé ïš képt.]"
+msgid "Couldn't download the anti-cheat list. Check your internet connection. Nisse keeps using the list it already has."
+msgstr "[Cöüldñ't döwñlöåd thé åñtï-çhéåt lïšt. Chéçk yöür ïñtérñét çöññéçtïöñ. Nïššé kéépš üšïñg thé lïšt ït ålréådy håš.]"
 
 msgid "Couldn't look for other drives (%0). Mount the drive in your file manager."
 msgstr "[Cöüldñ't löök för öthér drïvéš (%0). Möüñt thé drïvé ïñ yöür fïlé måñågér.]"
@@ -169,8 +235,8 @@ msgstr "[Cöüldñ't öpéñ Štéåm (%0). Iñ Štéåm: Pröpértïéš > Iñ�
 msgid "Couldn't remember this for next time: %0"
 msgstr "[Cöüldñ't rémémbér thïš för ñéxt tïmé: %0]"
 
-msgid "Couldn't remember to keep this copy"
-msgstr "[Cöüldñ't rémémbér tö kéép thïš çöpy]"
+msgid "Couldn't save your choice to keep this copy."
+msgstr "[Cöüldñ't šåvé yöür çhöïçé tö kéép thïš çöpy.]"
 
 msgid "Couldn't unmount (%0). Close what uses the drive, then try again."
 msgstr "[Cöüldñ't üñmöüñt (%0). Clöšé whåt üšéš thé drïvé, théñ try ågåïñ.]"
@@ -196,17 +262,14 @@ msgstr "[Döñé, büt šöméthïñg ïš mïššïñg]"
 msgid "Downloading…"
 msgstr "[Döwñlöådïñg…]"
 
-msgid "Drives are only read, never changed. Mounting may ask for your password."
-msgstr "[Drïvéš åré öñly réåd, ñévér çhåñgéd. Möüñtïñg måy åšk för yöür påššwörd.]"
+msgid "Drives will only be read from and never written to. Mounting may ask for your password."
+msgstr "[Drïvéš wïll öñly bé réåd fröm åñd ñévér wrïttéñ tö. Möüñtïñg måy åšk för yöür påššwörd.]"
 
 msgid "Each game has its own Windows folder, where its saves live."
 msgstr "[Éåçh gåmé håš ïtš öwñ Wïñdöwš földér, whéré ïtš šåvéš lïvé.]"
 
 msgid "Everything Nisse has changed, newest first"
 msgstr "[Évérythïñg Nïššé håš çhåñgéd, ñéwéšt fïršt]"
-
-msgid "Failed or unfinished attempt"
-msgstr "[Fåïléd ör üñfïñïšhéd åttémpt]"
 
 msgid "File-name tools (e2fsprogs)"
 msgstr "[Fïlé-ñåmé töölš (é2fšprögš)]"
@@ -310,8 +373,8 @@ msgstr "[Kéép yöür båçküp üñtïl éåçh gåmé håš štårtéd öñç
 msgid "Kept"
 msgstr "[Képt]"
 
-msgid "Kept - never cleaned up"
-msgstr "[Képt - ñévér çléåñéd üp]"
+msgid "Kept by you. Never cleaned up."
+msgstr "[Képt by yöü. Névér çléåñéd üp.]"
 
 msgid "Language"
 msgstr "[Låñgüågé]"
@@ -321,6 +384,9 @@ msgstr "[Låšt rüñ {0}]"
 
 msgid "Leave it mounted and close"
 msgstr "[Léåvé ït möüñtéd åñd çlöšé]"
+
+msgid "Leftover from a failed or stopped attempt"
+msgstr "[Léftövér fröm å fåïléd ör štöppéd åttémpt]"
 
 msgid "Let Steam verify each game once. It fixes damaged files without a full download."
 msgstr "[Lét Štéåm vérïfy éåçh gåmé öñçé. It fïxéš dåmågéd fïléš wïthöüt å füll döwñlöåd.]"
@@ -367,11 +433,11 @@ msgstr "[Lüdüšåvï'š çöpy]"
 msgid "Made with Slint"
 msgstr "[Mådé wïth Šlïñt]"
 
-msgid "May be the only copy - never cleaned up"
-msgstr "[Måy bé thé öñly çöpy - ñévér çléåñéd üp]"
-
 msgid "May need tweaks"
 msgstr "[Måy ñééd twéåkš]"
+
+msgid "Might be the only copy. Never cleaned up."
+msgstr "[Mïght bé thé öñly çöpy. Névér çléåñéd üp.]"
 
 msgid "Migrate Games"
 msgstr "[Mïgråté Gåméš]"
@@ -453,8 +519,8 @@ msgstr "[Nïššé möüñtéd {0} åñd wåñtš tö üñmöüñt ït béföré
 msgid "Nisse {0}"
 msgstr "[Nïššé {0}]"
 
-msgid "Nisse's copy, renewed weekly"
-msgstr "[Nïššé'š çöpy, réñéwéd wéékly]"
+msgid "Nisse's own copy, updated weekly"
+msgstr "[Nïššé'š öwñ çöpy, üpdåtéd wéékly]"
 
 msgid "No Proton chosen. Pick one in Settings, or for the game in Steam (Properties > Compatibility)."
 msgstr "[Nö Prötöñ çhöšéñ. Pïçk öñé ïñ Šéttïñgš, ör för thé gåmé ïñ Štéåm (Pröpértïéš > Cömpåtïbïlïty).]"
@@ -485,9 +551,6 @@ msgstr "[Nö gåméš föüñd.]"
 
 msgid "None of these yet."
 msgstr "[Nöñé öf théšé yét.]"
-
-msgid "Not available on this drive. Most games don't need it."
-msgstr "[Nöt åvåïlåblé öñ thïš drïvé. Möšt gåméš döñ't ñééd ït.]"
 
 msgid "Not downloaded yet; Nisse gets it when needed."
 msgstr "[Nöt döwñlöådéd yét; Nïššé gétš ït whéñ ñéédéd.]"
@@ -525,14 +588,20 @@ msgstr "[Nöthïñg wåš mövéd.]"
 msgid "Nothing yet."
 msgstr "[Nöthïñg yét.]"
 
+msgid "Old Windows folder, from before switching to Windows-style file names"
+msgstr "[Öld Wïñdöwš földér, fröm béföré šwïtçhïñg tö Wïñdöwš-štylé fïlé ñåméš]"
+
+msgid "Old Windows folder, replaced when you started fresh"
+msgstr "[Öld Wïñdöwš földér, réplåçéd whéñ yöü štårtéd fréšh]"
+
 msgid "Old saves and Windows folders Nisse kept for you"
 msgstr "[Öld šåvéš åñd Wïñdöwš földérš Nïššé képt för yöü]"
 
 msgid "Older files kept"
 msgstr "[Öldér fïléš képt]"
 
-msgid "Older save"
-msgstr "[Öldér šåvé]"
+msgid "Older save, replaced by a restore"
+msgstr "[Öldér šåvé, réplåçéd by å réštöré]"
 
 msgid "Open"
 msgstr "[Öpéñ]"
@@ -548,9 +617,6 @@ msgstr "[Öpéñ lïbråry]"
 
 msgid "Open save folder"
 msgstr "[Öpéñ šåvé földér]"
-
-msgid "Other changes of this run stay."
-msgstr "[Öthér çhåñgéš öf thïš rüñ štåy.]"
 
 msgid "Plain words only."
 msgstr "[Plåïñ wördš öñly.]"
@@ -632,8 +698,8 @@ msgstr "[Réštöré théïr šåvéš…]"
 msgid "Restore undone"
 msgstr "[Réštöré üñdöñé]"
 
-msgid "Restored save set aside by an undo"
-msgstr "[Réštöréd šåvé šét åšïdé by åñ üñdö]"
+msgid "Restored save, removed by an undo"
+msgstr "[Réštöréd šåvé, rémövéd by åñ üñdö]"
 
 msgid "Restored saves"
 msgstr "[Réštöréd šåvéš]"
@@ -778,9 +844,6 @@ msgstr "[Štéåm'š défåült]"
 msgid "Stop"
 msgstr "[Štöp]"
 
-msgid "Stop any time; migrating again picks up where it stopped."
-msgstr "[Štöp åñy tïmé; mïgråtïñg ågåïñ pïçkš üp whéré ït štöppéd.]"
-
 msgid "Stop safely"
 msgstr "[Štöp šåfély]"
 
@@ -811,8 +874,11 @@ msgstr "[Thé lïbråry %0 çöüld ñöt bé réåd]"
 msgid "The old Windows folder is back"
 msgstr "[Thé öld Wïñdöwš földér ïš båçk]"
 
-msgid "The original is in place"
-msgstr "[Thé örïgïñål ïš ïñ plåçé]"
+msgid "The original is still in place"
+msgstr "[Thé örïgïñål ïš štïll ïñ plåçé]"
+
+msgid "The other changes of this run stay as they are."
+msgstr "[Thé öthér çhåñgéš öf thïš rüñ štåy åš théy åré.]"
 
 msgid "The save on this PC is newer. It's kept as a safety copy, but check first: a newer save isn't always further in the game."
 msgstr "[Thé šåvé öñ thïš PC ïš ñéwér. It'š képt åš å šåféty çöpy, büt çhéçk fïršt: å ñéwér šåvé ïšñ't ålwåyš fürthér ïñ thé gåmé.]"
@@ -846,6 +912,9 @@ msgstr "[Thïš båçküp håš ñö šåvéš för %0.]"
 
 msgid "This can take half a minute. Nisse continues on its own."
 msgstr "[Thïš çåñ tåké hålf å mïñüté. Nïššé çöñtïñüéš öñ ïtš öwñ.]"
+
+msgid "This drive can't use Windows-style file names. Most games don't need them."
+msgstr "[Thïš drïvé çåñ't üšé Wïñdöwš-štylé fïlé ñåméš. Möšt gåméš döñ't ñééd thém.]"
 
 msgid "This drive is writable. Nisse only reads it, but read-only is safer."
 msgstr "[Thïš drïvé ïš wrïtåblé. Nïššé öñly réådš ït, büt réåd-öñly ïš šåfér.]"
@@ -934,14 +1003,8 @@ msgstr "[Whåt wåš döñé]"
 msgid "What's a nisse?"
 msgstr "[Whåt'š å ñïššé?]"
 
-msgid "Windows folder before Windows-style file names"
-msgstr "[Wïñdöwš földér béföré Wïñdöwš-štylé fïlé ñåméš]"
-
-msgid "Windows folder before a fresh start"
-msgstr "[Wïñdöwš földér béföré å fréšh štårt]"
-
-msgid "Windows folder set aside by an undo"
-msgstr "[Wïñdöwš földér šét åšïdé by åñ üñdö]"
+msgid "Windows folder replaced by an undo"
+msgstr "[Wïñdöwš földér réplåçéd by åñ üñdö]"
 
 msgid "Windows update was pending"
 msgstr "[Wïñdöwš üpdåté wåš péñdïñg]"
@@ -949,11 +1012,14 @@ msgstr "[Wïñdöwš üpdåté wåš péñdïñg]"
 msgid "Windows-style file names"
 msgstr "[Wïñdöwš-štylé fïlé ñåméš]"
 
-msgid "Working… Stop waits for the current step."
-msgstr "[Wörkïñg… Štöp wåïtš för thé çürréñt štép.]"
+msgid "Working… Stopping waits until the current step is done."
+msgstr "[Wörkïñg… Štöppïñg wåïtš üñtïl thé çürréñt štép ïš döñé.]"
 
 msgid "You can put them back from the Trash until you empty it."
 msgstr "[Yöü çåñ püt thém båçk fröm thé Tråšh üñtïl yöü émpty ït.]"
+
+msgid "You can stop at any time. Migrating again continues where it stopped."
+msgstr "[Yöü çåñ štöp åt åñy tïmé. Mïgråtïñg ågåïñ çöñtïñüéš whéré ït štöppéd.]"
 
 msgid "Your Windows drive was not changed."
 msgstr "[Yöür Wïñdöwš drïvé wåš ñöt çhåñgéd.]"
@@ -978,12 +1044,6 @@ msgstr "[çhöšéñ ïñ Šéttïñgš]"
 
 msgid "differs from backup"
 msgstr "[dïfférš fröm båçküp]"
-
-msgid "file"
-msgstr "[fïlé]"
-
-msgid "files"
-msgstr "[fïléš]"
 
 msgid "is the folder of one game. Choose the folder above it."
 msgstr "[ïš thé földér öf öñé gåmé. Chööšé thé földér åbövé ït.]"
@@ -1047,9 +1107,6 @@ msgstr "[{0} šéléçtéd · {1}. Rüñ å prévïéw tö éñåblé Štårt m�
 
 msgid "{0} selected · {1}. They go to the Trash."
 msgstr "[{0} šéléçtéd · {1}. Théy gö tö thé Tråšh.]"
-
-msgid "{0} started on Linux · {1} not yet"
-msgstr "[{0} štårtéd öñ Lïñüx · {1} ñöt yét]"
 
 msgid "{0} · mounted by Nisse"
 msgstr "[{0} · möüñtéd by Nïššé]"

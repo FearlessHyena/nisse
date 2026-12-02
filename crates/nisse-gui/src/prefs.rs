@@ -112,7 +112,7 @@ fn update_compat(app: &App) {
             if !worked {
                 p.set_error(
                     crate::t(
-                        "Couldn't download the anti-cheat list. Are you offline? The old one is kept.",
+                        "Couldn't download the anti-cheat list. Check your internet connection. Nisse keeps using the list it already has.",
                     )
                     .into(),
                 );
@@ -133,7 +133,7 @@ fn database_line(which: Option<(PathBuf, std::time::Duration, bool)>) -> String 
                 n => crate::tf("%0 days old", &[&n]),
             };
             let whose = if own {
-                crate::t("Nisse's copy, renewed weekly")
+                crate::t("Nisse's own copy, updated weekly")
             } else {
                 crate::t("Ludusavi's copy")
             };

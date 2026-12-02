@@ -157,7 +157,12 @@ export component Banner inherits Rectangle {
         padding-left: 24px;
         spacing: 4px;
         alignment: root.compact ? center : start;
-        if !root.compact: Text { text: root.eyebrow; color: Theme.banner-muted; font-size: 13px; }
+        // The big bold title has a little room before its first letter; the small lines get the same, so
+        // that all three start in one line by eye.
+        if !root.compact && root.eyebrow != "": HorizontalLayout {
+            padding-left: 1px;
+            Text { text: root.eyebrow; color: Theme.banner-muted; font-size: 13px; }
+        }
         Text {
             text: root.title;
             color: Theme.banner-text;
@@ -165,7 +170,10 @@ export component Banner inherits Rectangle {
             font-weight: 700;
             accessible-role: text;
         }
-        if !root.compact: Text { text: root.line; color: Theme.banner-muted; font-size: Theme.body; wrap: word-wrap; }
+        if !root.compact && root.line != "": HorizontalLayout {
+            padding-left: 1px;
+            Text { horizontal-stretch: 1; text: root.line; color: Theme.banner-muted; font-size: Theme.body; wrap: word-wrap; }
+        }
     }
 }
 
