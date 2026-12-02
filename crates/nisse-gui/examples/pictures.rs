@@ -3,7 +3,9 @@
 //! It shows the Steam that STEAM_ROOT points to; use a mock one. With BACKUP set, the Restore Saves
 //! screen is drawn at every step, up to a real restore into that (mock!) Steam; with DRIVE set, the same
 //! for Migrate Games. LANGUAGE=ja draws every picture in that language; SCALE=2 draws them twice as sharp
-//! (WIDTH and HEIGHT stay the window's size in logical pixels).
+//! (WIDTH and HEIGHT stay the window's size in logical pixels). For pictures that must look real but
+//! show mock data: SHOW_DRIVE=/run/media/shu/Windows shows the DRIVE folder under that name, and
+//! SHOW_FREE=210G shows that much free space on Migrate Games (the mock folders are in a small /tmp).
 
 use nisse_gui::{App, Copies, Data, Fix, FixKind, Game, Migrate, Page, Restore, Undo};
 use slint::platform::software_renderer::{MinimalSoftwareWindow, RepaintBufferType};
@@ -13,6 +15,50 @@ use std::io::Write;
 use std::rc::Rc;
 
 struct Headless(Rc<MinimalSoftwareWindow>);
+
+/// Only for the picture: the mock drive under a real-looking name, and more free space (SHOW_DRIVE,
+/// SHOW_FREE). Nisse itself never does this.
+fn dress(app: &App) {
+    let m = app.global::<Migrate>();
+    if let (Some(real), Ok(shown)) = (std::env::var_os("DRIVE"), std::env::var("SHOW_DRIVE")) {
+        let real = real.to_string_lossy().to_string();
+        let swap = |t: &str| t.replace(&real, &shown);
+        m.set_drive(swap(&m.get_drive()).into());
+        // a real drive like that is mounted read-only: no "writable" warning
+        m.set_warning("".into());
+        let drives = m.get_drives();
+        for i in 0..drives.row_count() {
+            let mut d = drives.row_data(i).unwrap();
+            d.place = swap(&d.place).into();
+            drives.set_row_data(i, d);
+        }
+    }
+    if let Ok(free) = std::env::var("SHOW_FREE") {
+        let line = m.get_target_line().to_string();
+        let chosen = m.get_targets().iter().find(|t| t.chosen);
+        if let Some(t) = chosen.filter(|t| !t.free.is_empty() && t.free != free.as_str()) {
+            m.set_target_line(line.replace(t.free.as_str(), &free).into());
+        }
+        let targets = m.get_targets();
+        for i in 0..targets.row_count() {
+            let mut t = targets.row_data(i).unwrap();
+            t.free = free.clone().into();
+            targets.set_row_data(i, t);
+        }
+        if !m.get_preview_left().is_empty() {
+            // what the ticked games would take, as their sizes say (the mock files are tiny), and what
+            // is left of the free space after that
+            let need = m.get_selected_size().to_string();
+            let gb = |t: &str| t.trim_end_matches('G').parse::<f64>().ok();
+            let left = match (gb(&free), gb(&need)) {
+                (Some(f), Some(n)) => format!("{:.0}G", f - n),
+                _ => free.clone(),
+            };
+            m.set_preview_need(need.into());
+            m.set_preview_left(left.into());
+        }
+    }
+}
 
 impl Platform for Headless {
     fn create_window_adapter(&self) -> Result<Rc<dyn WindowAdapter>, slint::PlatformError> {
@@ -53,6 +99,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let (pw, ph) = ((w as f32 * scale) as u32, (h as f32 * scale) as u32);
     window.set_size(PhysicalSize::new(pw, ph));
     let draw = |name: &str| -> std::io::Result<()> {
+        dress(&app);
         for _ in 0..3 {
             slint::platform::update_timers_and_animations();
             std::thread::sleep(std::time::Duration::from_millis(120));
@@ -128,7 +175,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         app.global::<nisse_gui::Prefs>().invoke_set_compat(true);
         let g = app.global::<Game>();
         app.set_page(Page::Game);
-        g.invoke_open("101".into());
+        // the first game of the library (any mock Steam)
+        let first = app
+            .global::<Data>()
+            .get_games()
+            .row_data(0)
+            .map(|g| g.appid);
+        g.invoke_open(first.unwrap_or_default());
         draw("compat-game")?;
         app.set_page(Page::Library);
         draw("compat-library")?;
@@ -241,11 +294,21 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         m.set_changing(true);
         m.set_progress(0.42);
         // (a made-up line: written here, not by Nisse, so in the picture's language by hand)
+        // the first ticked game, 42 % done
+        let games = m.get_games();
+        let first = games.iter().find(|g| g.ticked);
+        let (name, size) = first.map_or(("ELDEN RING".into(), "49G".into()), |g| {
+            (g.name.to_string(), g.size.to_string())
+        });
+        let gb: f64 = size.trim_end_matches('G').parse().unwrap_or(49.0);
+        let done = format!("{:.0}G", gb * 0.42);
         let copying = match std::env::var("LANGUAGE").as_deref() {
-            Ok("ja") => "コピー中: ELDEN RING · 49Gのうち20G",
-            _ => "Copying: ELDEN RING · 20G of 49G",
+            Ok("ja") => format!("コピー中: {name} · {size}のうち{done}"),
+            _ => format!("Copying: {name} · {done} of {size}"),
         };
         m.set_busy_text(copying.into());
+        // from the top: the progress, not the preview
+        scroll(4000.0);
         draw("migrate-4-copying")?;
         m.set_busy(false);
         m.set_changing(false);
@@ -254,7 +317,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         m.invoke_restore_saves();
         draw("migrate-6-saves")?;
         // closing while a drive Nisse mounted is in use
-        m.set_exit_busy("/run/media/alex/Games".into());
+        m.set_exit_busy("/run/media/shu/Windows".into());
         draw("migrate-7-closing")?;
         m.set_exit_busy("".into());
     }
