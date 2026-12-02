@@ -5,7 +5,7 @@
 <h1 align="center">Nisse</h1>
 
 <p align="center">
-  Move your Windows games and their saves to Steam on Linux, without downloading them again.
+  Migrate your Steam Windows games and their saves to Linux, without having to download them again.
 </p>
 
 > [!NOTE]
@@ -22,14 +22,28 @@
   byte, and adds a game to Steam only when everything matches. Nothing is downloaded again, and an
   interrupted copy continues where it left off.
 - **Restore saves** from a [Ludusavi](https://github.com/mtkennerly/ludusavi) backup, or straight from a
-  Windows drive, into each game's Proton folder. Steam Cloud sometimes keeps only part of a game's saves;
-  Nisse restores all of them.
+  Windows drive, into each game's Proton folder.
 - **Prepare games** you haven't started yet, so their saves can be restored before the first launch. This
   uses [umu-launcher](https://github.com/Open-Wine-Components/umu-launcher).
 - **Fix a game** that won't start: start its Windows folder fresh, or switch it to Windows-style file
   names, where "Save.dat" and "save.dat" are the same file, the way Steam sets it up.
 - **See where things stand**: which games have been started on Linux, which need attention, and
   everything Nisse has changed.
+
+## Why not just Steam Cloud?
+
+Steam Cloud often brings back only part of your progress, or nothing at all:
+
+- **Not every game uses it.** Many games keep their saves only on your PC.
+- **The developer decides what is synced.** Often only some folders are, so settings, extra save slots or
+  mods stay behind. Each game also has a storage limit.
+- **Some games sync differently on each system.** Saves made on Windows then never reach the game on Linux.
+- **Games without their own cloud settings** sync only a default folder, and saves kept elsewhere are left
+  out.
+
+Nisse restores everything your [Ludusavi](https://github.com/mtkennerly/ludusavi) backup has, or takes
+the saves straight from your Windows drive. On the command line, `nisse cloud-check` compares a backup
+with what Steam Cloud has, so you know which games really need a restore.
 
 ## Safe by design
 
