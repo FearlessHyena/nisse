@@ -9,8 +9,8 @@
 </p>
 
 > [!NOTE]
-> Nisse is a work in progress. He is tested thoroughly with test data, but not yet on many real drives and
-> Steam libraries. Keep your backups until each game has been started once on Linux.
+> Nisse is still a work in progress, and while he doesn't perform destructive operations, please keep your
+> backups until you verify your game works on Linux.
 
 <p align="center">
   <img src="docs/screenshots/library.png" alt="The library: every Steam game, which ones were started on Linux, and their compatibility" width="800">
