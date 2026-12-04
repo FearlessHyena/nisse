@@ -175,9 +175,6 @@ msgstr "[Chéçkš éåçh öf yöür ïñštålléd gåméš, šö ït mïght t
 msgid "Choose a Windows drive above."
 msgstr "[Chööšé å Wïñdöwš drïvé åbövé.]"
 
-msgid "Classic"
-msgstr "[Clåššïç]"
-
 msgid "Clean up…"
 msgstr "[Cléåñ üp…]"
 
@@ -271,8 +268,8 @@ msgstr "[Drïvéš wïll öñly bé réåd fröm åñd ñévér wrïttéñ tö. 
 msgid "Each game has its own Windows folder, where its saves live."
 msgstr "[Éåçh gåmé håš ïtš öwñ Wïñdöwš földér, whéré ïtš šåvéš lïvé.]"
 
-msgid "Everything Nisse has changed, newest first"
-msgstr "[Évérythïñg Nïššé håš çhåñgéd, ñéwéšt fïršt]"
+msgid "Everything Nisse has changed"
+msgstr "[Évérythïñg Nïššé håš çhåñgéd]"
 
 msgid "File-name tools (e2fsprogs)"
 msgstr "[Fïlé-ñåmé töölš (é2fšprögš)]"
@@ -349,6 +346,9 @@ msgstr "[Hömé]"
 msgid "How the banners and moving pictures look on every page. Changes at once."
 msgstr "[Höw thé båññérš åñd mövïñg pïçtüréš löök öñ évéry pågé. Chåñgéš åt öñçé.]"
 
+msgid "Hygge"
+msgstr "[Hyggé]"
+
 msgid "If something's wrong"
 msgstr "[If šöméthïñg'š wröñg]"
 
@@ -381,6 +381,9 @@ msgstr "[Képt]"
 
 msgid "Kept by you. Never cleaned up."
 msgstr "[Képt by yöü. Névér çléåñéd üp.]"
+
+msgid "Lagom"
+msgstr "[Lågöm]"
 
 msgid "Language"
 msgstr "[Låñgüågé]"
@@ -636,9 +639,6 @@ msgstr "[Öpéñ lïbråry]"
 msgid "Open save folder"
 msgstr "[Öpéñ šåvé földér]"
 
-msgid "Painted scenes with more detail, a little snow and glowing lights."
-msgstr "[Påïñtéd šçéñéš wïth möré détåïl, å lïttlé šñöw åñd glöwïñg lïghtš.]"
-
 msgid "Picture style"
 msgstr "[Pïçtüré štylé]"
 
@@ -811,6 +811,9 @@ msgstr[1] "[Šhöw {n} drïvéš thåt åréñ't möüñtéd]"
 msgid "Shows App IDs, run numbers and folder paths."
 msgstr "[Šhöwš Åpp IDš, rüñ ñümbérš åñd földér påthš.]"
 
+msgid "Simple, calm drawings. Swedish for 'just enough'."
+msgstr "[Šïmplé, çålm dråwïñgš. Šwédïšh för 'jüšt éñöügh'.]"
+
 msgid "Something changed since the preview. Nothing was done; try again."
 msgstr "[Šöméthïñg çhåñgéd šïñçé thé prévïéw. Nöthïñg wåš döñé; try ågåïñ.]"
 
@@ -889,9 +892,6 @@ msgstr "[Štöppéd šåfély]"
 msgid "Stops animations. Progress still shows."
 msgstr "[Štöpš åñïmåtïöñš. Prögréšš štïll šhöwš.]"
 
-msgid "Storybook"
-msgstr "[Štöryböök]"
-
 msgid "Takes a few minutes. The first time, umu-launcher may download what it needs."
 msgstr "[Tåkéš å féw mïñütéš. Thé fïršt tïmé, ümü-låüñçhér måy döwñlöåd whåt ït ñéédš.]"
 
@@ -906,9 +906,6 @@ msgstr "[Thé lïbråry %0 çöüld ñöt bé réåd]"
 
 msgid "The old Windows folder is back"
 msgstr "[Thé öld Wïñdöwš földér ïš båçk]"
-
-msgid "The original drawings: simple and calm."
-msgstr "[Thé örïgïñål dråwïñgš: šïmplé åñd çålm.]"
 
 msgid "The original is still in place"
 msgstr "[Thé örïgïñål ïš štïll ïñ plåçé]"
@@ -1038,6 +1035,9 @@ msgstr "[Ušé]"
 
 msgid "Verify in Steam"
 msgstr "[Vérïfy ïñ Štéåm]"
+
+msgid "Warm painted scenes with a little snow and glowing lights. Danish for 'cosy'."
+msgstr "[Wårm påïñtéd šçéñéš wïth å lïttlé šñöw åñd glöwïñg lïghtš. Dåñïšh för 'çöšy'.]"
 
 msgid "Welcome home"
 msgstr "[Wélçömé hömé]"

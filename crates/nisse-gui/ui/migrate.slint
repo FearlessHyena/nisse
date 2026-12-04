@@ -184,6 +184,10 @@ export component MigratePage inherits VerticalLayout {
             eyebrow: "";
             title: @tr("Migrate Games");
             art: Migrate.changing ? Art.migrate-progress : Art.migrate;
+            classic-free: 0.43;
+            // the snow starts high on the left of the waiting picture
+            story-snow: Migrate.changing ? 0.79 : 0.55;
+            story-top: Migrate.changing ? 0.06 : 0;
             subtitle: @tr("Copy installed games from Windows to Linux, no re-download needed");
         }
         Summary { }
@@ -197,6 +201,10 @@ export component MigratePage inherits VerticalLayout {
         eyebrow: "";
         title: @tr("Migrate Games");
         art: Migrate.changing ? Art.migrate-progress : Art.migrate;
+        classic-free: 0.43;
+        // the snow starts high on the left of the waiting picture
+        story-snow: Migrate.changing ? 0.79 : 0.55;
+        story-top: Migrate.changing ? 0.06 : 0;
         subtitle: @tr("Copy installed games from Windows to Linux, no re-download needed");
     }
     if !Migrate.done && !root.folded: Card {
@@ -278,7 +286,7 @@ export component MigratePage inherits VerticalLayout {
         eyebrow: "";
         title: Migrate.result-stopped ? @tr("Stopped safely") : Migrate.result-failed > 0 ? @tr("Migrated with problems") : @tr("Migration complete");
         art: Art.migrate-done;
-        classic-hill: 0; classic-snow: 176;
+        classic-hill: 0; classic-snow: 176; classic-free: 0.53;
         subtitle: Migrate.result-stopped ? @tr("Finished games are ready. Migrate again for the rest.") : @tr("Your Windows drive was not changed.");
     }
     if Migrate.done && !Migrate.result-stopped: HorizontalLayout {

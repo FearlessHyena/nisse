@@ -211,15 +211,15 @@ export component SettingsPage inherits VerticalLayout {
             spacing: 12px;
             StyleChoice {
                 preview: Art.home-classic;
-                name: @tr("Classic");
-                line: @tr("The original drawings: simple and calm.");
+                name: @tr("Lagom");
+                line: @tr("Simple, calm drawings. Swedish for 'just enough'.");
                 chosen: !Theme.storybook;
                 clicked => { Prefs.set-art-style(ArtStyle.classic); }
             }
             StyleChoice {
                 preview: Art.home-storybook;
-                name: @tr("Storybook");
-                line: @tr("Painted scenes with more detail, a little snow and glowing lights.");
+                name: @tr("Hygge");
+                line: @tr("Warm painted scenes with a little snow and glowing lights. Danish for 'cosy'.");
                 chosen: Theme.storybook;
                 clicked => { Prefs.set-art-style(ArtStyle.storybook); }
             }

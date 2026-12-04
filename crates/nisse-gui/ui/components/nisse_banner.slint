@@ -25,6 +25,15 @@ export component NisseBanner inherits Rectangle {
     // and the snow start at the picture's left edge (out of 210); the hill is left out with 0.
     in property <float> classic-hill: 148;
     in property <float> classic-snow: 156;
+    // Where the drawing starts in the picture (out of 1): the text stays left of it and wraps instead of running
+    // into the house. The Storybook paintings all start at 0.63 or later; most Classic drawings at 0.58.
+    in property <float> classic-free: 0.58;
+    // Storybook: how much bigger than the banner's height the painting is drawn, and how much of its top is out of
+    // view (out of 1; see zoom below)
+    in property <float> story-zoom: 1.1;
+    in property <float> story-top: 0.06;
+    // Storybook: where the snow starts at the painting's left edge (out of 1); the text stays above it
+    in property <float> story-snow: 0.79;
 
     // A thin strip with the title only, once the page under it is scrolled down (give it the scroll view's
     // content-y). It grows again only at the very top: no back and forth when the strip makes everything fit.
@@ -54,34 +63,44 @@ export component NisseBanner inherits Rectangle {
         triggered() => { root.settled = true; }
     }
 
-    // The whole picture at the banner's height on the right, the sky going on to its left: Classic always, and
-    // Storybook in the thin strip (covering a 64 px strip would show only a slice through the middle of the house).
-    property <bool> whole: !Theme.storybook || root.compact;
-    // the picture's width / height, and where the snow starts at its left edge (out of 210)
+    // 1. The whole picture (Storybook: nearly whole, see zoom) at the banner's height, on the right; its sky and snow go on to the left. Never "cover":
+    // on a wide window that scales the picture to the width and cuts its top and bottom (roofs, floors); on a
+    // narrow one only the empty sky on the picture's left is out of view.
+    // the picture's width / height
     property <float> ratio: Theme.storybook ? 2400 / 480 : 900 / 210;
-    property <float> snow-at: Theme.storybook ? 170 : root.classic-snow;
-    property <float> hill-at: Theme.storybook ? 0 : root.classic-hill;
-    // the painted sky is a little greyer than the drawn one (measured from the Storybook pictures)
-    property <color> sky: Theme.storybook ? #17242d : #14243a;
+    // The paintings have some empty sky over the roofs and snow under the floors: they are drawn a little bigger,
+    // with the top 6% (sky) and the bottom 3% (snow) out of view. The drawings start at about 5% and end at 95% at
+    // most (the Restore floor). A page can show its painting bigger where it has more snow (Home).
+    property <float> zoom: Theme.storybook ? root.story-zoom : 1;
+    property <float> top-cut: Theme.storybook ? root.story-top : 0;
 
-    // 1a. Storybook: cover the banner, anchored right so the scene is never cut
-    if !root.whole: Image {
-        width: 100%;
-        height: 100%;
+    // Storybook: the painting's own left edge (a few pixels wide), stretched over the rest, so its sky and snow
+    // carry on without a seam; each painting has its own sky colour and snow height.
+    if picture.x > 0 && Theme.storybook: Image {
+        x: 0;
+        width: picture.x + 2px;
+        y: picture.y;
+        height: picture.height;
         source: root.art;
-        image-fit: cover;
-        horizontal-alignment: right;
-        vertical-alignment: center;
+        // columns 16-17 have no star in any of the paintings (a star there would become a line)
+        source-clip-x: 16;
+        source-clip-y: 0;
+        source-clip-width: 2;
+        source-clip-height: 480;
+        image-fit: fill;
         accessible-role: none;
     }
-
-    // 1b. The whole picture, the rest of the sky to its left
-    if root.whole && picture.x > 0: Rectangle {
+    // Classic: drawn sky, back hill and snow (the drawings are flat colours)
+    if picture.x > 0 && !Theme.storybook: Rectangle {
         x: 0;
         width: picture.x;
-        background: root.sky;
-        if root.hill-at > 0: Rectangle { y: root.height * root.hill-at / 210; height: root.height - self.y; background: #1d3247; }
-        Rectangle { y: root.height * root.snow-at / 210; height: root.height - self.y; background: #e9eef0; opacity: 0.92; }
+        background: #14243a;
+        if root.classic-hill > 0: Rectangle { y: root.height * root.classic-hill / 210; height: root.height - self.y; background: #1d3247; }
+        Rectangle { y: root.height * root.classic-snow / 210; height: root.height - self.y; background: #e9eef0; opacity: 0.92; }
+    }
+    if picture.x > 0: Rectangle {
+        x: 0;
+        width: picture.x;
         for star in [{ x: 0.1, y: 0.15 }, { x: 0.3, y: 0.32 }, { x: 0.5, y: 0.1 }, { x: 0.72, y: 0.26 }, { x: 0.9, y: 0.12 }]: Rectangle {
             x: parent.width * star.x;
             y: root.height * star.y;
@@ -93,8 +112,8 @@ export component NisseBanner inherits Rectangle {
         }
     }
     picture := Image {
-        visible: root.whole;
-        height: root.height;
+        height: root.height * root.zoom;
+        y: -self.height * root.top-cut;
         width: self.height * root.ratio;
         x: root.width - self.width;
         image-fit: fill;
@@ -102,24 +121,13 @@ export component NisseBanner inherits Rectangle {
         accessible-role: none;
     }
 
-    // 2. Left scrim keeps text readable when the window is narrow. Storybook only: the Classic drawings have
-    // an empty sky on the left already, and over their snow the scrim shows as a dark band.
-    if !root.whole: Rectangle {
-        // without x, Slint centres it
-        x: 0;
-        width: 55%;
-        height: 100%;
-        background: @linear-gradient(90deg, #14243ae0 0%, #14243a80 60%, #14243a00 100%);
-    }
-
     // 3. Glow, mapped from art pixels to banner coordinates (Storybook only)
-    if root.glow && !root.whole: Rectangle {
-        // same scale the Image uses for "cover"
-        property <float> s: max(root.width / 2400px, root.height / 480px);
+    if root.glow && Theme.storybook && !root.compact: Rectangle {
+        property <float> s: picture.height / 480px;
         width: 260px * self.s;
         height: self.width;
         x: root.width - (2400 - root.glow-src-x) * self.s * 1px - self.width / 2;
-        y: root.height / 2 + (root.glow-src-y - 240) * self.s * 1px - self.height / 2;
+        y: picture.y + root.glow-src-y * self.s * 1px - self.height / 2;
         background: @radial-gradient(circle, root.glow-color.with-alpha(0.35) 0%, root.glow-color.with-alpha(0) 70%);
         opacity: root.live ? 0.75 + 0.25 * Math.sin(360deg * (root.tick / 2.6s)) : 0.85;
     }
@@ -145,13 +153,19 @@ export component NisseBanner inherits Rectangle {
         }
     }
 
-    // 5. Text, pinned to the top so headings line up across pages; centred in the strip
+    // 5. Text, centred top to bottom (in the strip too), so it doesn't hang under the top edge on a wide banner;
+    // the subtitle only over the empty sky left of the drawing (the short title may reach over it)
+    property <float> free: Theme.storybook ? 0.63 : root.classic-free;
+    property <length> free-width: picture.x + picture.width * root.free - 28px - 12px;
     VerticalLayout {
         width: min(root.width, 576px);
         x: 0px;
-        alignment: root.compact ? center : start;
-        padding-top: root.compact ? 0px : 30px;
-        padding-bottom: 0px;
+        alignment: center;
+        padding-top: 0px;
+        // centred in the sky above the snow (the Classic snow starts higher than the painted one)
+        padding-bottom: root.compact ? 0px : Theme.storybook
+            ? max(0px, root.height - picture.y - picture.height * root.story-snow + 4px)
+            : root.height * (1 - root.classic-snow / 210);
         padding-left: 28px;
         padding-right: 28px;
         spacing: 2px;
@@ -170,11 +184,15 @@ export component NisseBanner inherits Rectangle {
             wrap: word-wrap;
             accessible-role: text;
         }
-        if !root.compact && root.subtitle != "": Text {
-            text: root.subtitle;
-            font-size: 14px;
-            color: #e9eef0;
-            wrap: word-wrap;
+        if !root.compact && root.subtitle != "": HorizontalLayout {
+            alignment: start;
+            Text {
+                width: min(parent.width, max(180px, root.free-width));
+                text: root.subtitle;
+                font-size: 14px;
+                color: #e9eef0;
+                wrap: word-wrap;
+            }
         }
     }
 }

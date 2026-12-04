@@ -48,14 +48,14 @@ Nothing outside that folder is touched, so it is safe on a real gaming PC. Steam
   game starts from Steam with its restored save.
 
 ## Picture styles and motion (by hand, in a real window)
-`STORYBOOK=1` makes the picture tool draw the Storybook style. The rest needs a real window:
+`STORYBOOK=1` makes the picture tool draw the painted style (Hygge; called `storybook` in the code, Lagom is `classic`). The rest needs a real window:
 
 ```sh
 cargo run --release -p nisse-gui
 SLINT_DEBUG_PERFORMANCE=refresh_lazy,console cargo run --release -p nisse-gui
 ```
 
-- Settings > Picture style: switching Classic and Storybook changes the banner of every page at once, the goat
+- Settings > Picture style: switching Lagom and Hygge changes the banner of every page at once, the goat
   ride on Migrate's progress bar and the lantern; after closing and starting again the choice is still there.
 - With `SLINT_DEBUG_PERFORMANCE`: on a page left alone, the frames per second drop to nothing after about 20 s
   (the snow and the glow settle); with the window minimized there are no frames.

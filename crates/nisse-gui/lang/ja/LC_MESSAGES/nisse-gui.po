@@ -177,9 +177,6 @@ msgstr "インストール済みのゲームをすべて調べるため、数秒
 msgid "Choose a Windows drive above."
 msgstr "上でWindowsドライブを選んでください。"
 
-msgid "Classic"
-msgstr "クラシック"
-
 msgid "Clean up…"
 msgstr "片付ける…"
 
@@ -273,8 +270,8 @@ msgstr "ドライブは読み取るだけで、書き込むことはありませ
 msgid "Each game has its own Windows folder, where its saves live."
 msgstr "ゲームごとに専用のWindowsフォルダーがあり、セーブはそこにあります。"
 
-msgid "Everything Nisse has changed, newest first"
-msgstr "Nisseが変更したすべて（新しい順）"
+msgid "Everything Nisse has changed"
+msgstr "Nisseが変更したすべて"
 
 msgid "File-name tools (e2fsprogs)"
 msgstr "ファイル名ツール（e2fsprogs）"
@@ -351,6 +348,9 @@ msgstr "ホーム"
 msgid "How the banners and moving pictures look on every page. Changes at once."
 msgstr "すべてのページのバナーと動くイラストの見た目です。すぐに切り替わります。"
 
+msgid "Hygge"
+msgstr "ヒュッゲ"
+
 msgid "If something's wrong"
 msgstr "うまくいかないとき"
 
@@ -383,6 +383,9 @@ msgstr "保持中"
 
 msgid "Kept by you. Never cleaned up."
 msgstr "残すよう設定済み。片付けの対象外です。"
+
+msgid "Lagom"
+msgstr "ラーゴム"
 
 msgid "Language"
 msgstr "言語"
@@ -637,9 +640,6 @@ msgstr "ライブラリを開く"
 msgid "Open save folder"
 msgstr "セーブフォルダーを開く"
 
-msgid "Painted scenes with more detail, a little snow and glowing lights."
-msgstr "細かく描き込まれた絵。雪が少し舞い、明かりがほのかに光ります。"
-
 msgid "Picture style"
 msgstr "イラストのスタイル"
 
@@ -810,6 +810,9 @@ msgstr[0] "未マウントのドライブ{n}台を表示"
 msgid "Shows App IDs, run numbers and folder paths."
 msgstr "App ID、実行番号、フォルダーのパスを表示します。"
 
+msgid "Simple, calm drawings. Swedish for 'just enough'."
+msgstr "シンプルで落ち着いたイラスト。スウェーデン語で「ちょうどいい」という意味です。"
+
 msgid "Something changed since the preview. Nothing was done; try again."
 msgstr "プレビュー後に変更がありました。何もしていません。再試行してください。"
 
@@ -888,9 +891,6 @@ msgstr "安全に停止しました"
 msgid "Stops animations. Progress still shows."
 msgstr "アニメーションを止めます。進行状況は表示されます。"
 
-msgid "Storybook"
-msgstr "絵本"
-
 msgid "Takes a few minutes. The first time, umu-launcher may download what it needs."
 msgstr "数分かかります。初回はumu-launcherが必要なものをダウンロードすることがあります。"
 
@@ -905,9 +905,6 @@ msgstr "ライブラリ%0を読み込めませんでした"
 
 msgid "The old Windows folder is back"
 msgstr "古いWindowsフォルダーに戻しました"
-
-msgid "The original drawings: simple and calm."
-msgstr "元のイラスト。シンプルで落ち着いた見た目です。"
 
 msgid "The original is still in place"
 msgstr "元のものはそのまま残っています"
@@ -1037,6 +1034,9 @@ msgstr "使う"
 
 msgid "Verify in Steam"
 msgstr "Steamで確認"
+
+msgid "Warm painted scenes with a little snow and glowing lights. Danish for 'cosy'."
+msgstr "雪が少し舞い、明かりがほのかに光る温かな絵。デンマーク語で「心地よい」という意味です。"
 
 msgid "Welcome home"
 msgstr "おかえりなさい"

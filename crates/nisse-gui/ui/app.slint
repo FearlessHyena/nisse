@@ -94,6 +94,8 @@ component Home inherits PageFrame {
         title: @tr("Welcome home");
         art: Art.home;
         glow: true; glow-src-x: 2211; glow-src-y: 328;
+        // the house ends at 86% of the painting, under it is only snow
+        story-zoom: 1.15; story-top: 0.03;
         subtitle: @tr("Nisse helps you migrate your Windows games and saves to Linux");
     }
     Notices { }
@@ -254,7 +256,7 @@ component Activity inherits VerticalLayout {
             title: @tr("Activity");
             art: Art.activity;
             glow: true; glow-src-x: 2235; glow-src-y: 359;
-            subtitle: @tr("Everything Nisse has changed, newest first");
+            subtitle: @tr("Everything Nisse has changed");
         }
         HorizontalLayout {
             spacing: 10px;
