@@ -175,6 +175,9 @@ msgstr "[Chéçkš éåçh öf yöür ïñštålléd gåméš, šö ït mïght t
 msgid "Choose a Windows drive above."
 msgstr "[Chööšé å Wïñdöwš drïvé åbövé.]"
 
+msgid "Classic"
+msgstr "[Clåššïç]"
+
 msgid "Clean up…"
 msgstr "[Cléåñ üp…]"
 
@@ -343,6 +346,9 @@ msgstr "[Hïštöry]"
 msgid "Home"
 msgstr "[Hömé]"
 
+msgid "How the banners and moving pictures look on every page. Changes at once."
+msgstr "[Höw thé båññérš åñd mövïñg pïçtüréš löök öñ évéry pågé. Chåñgéš åt öñçé.]"
+
 msgid "If something's wrong"
 msgstr "[If šöméthïñg'š wröñg]"
 
@@ -414,6 +420,9 @@ msgstr "[Löökéd üp %0 öf %1 gåméš…]"
 
 msgid "Looking for drives…"
 msgstr "[Löökïñg för drïvéš…]"
+
+msgid "Looking for safety copies…"
+msgstr "[Löökïñg för šåféty çöpïéš…]"
 
 msgid "Looking for your games…"
 msgstr "[Löökïñg för yöür gåméš…]"
@@ -626,6 +635,12 @@ msgstr "[Öpéñ lïbråry]"
 
 msgid "Open save folder"
 msgstr "[Öpéñ šåvé földér]"
+
+msgid "Painted scenes with more detail, a little snow and glowing lights."
+msgstr "[Påïñtéd šçéñéš wïth möré détåïl, å lïttlé šñöw åñd glöwïñg lïghtš.]"
+
+msgid "Picture style"
+msgstr "[Pïçtüré štylé]"
 
 msgid "Plain words only."
 msgstr "[Plåïñ wördš öñly.]"
@@ -874,6 +889,9 @@ msgstr "[Štöppéd šåfély]"
 msgid "Stops animations. Progress still shows."
 msgstr "[Štöpš åñïmåtïöñš. Prögréšš štïll šhöwš.]"
 
+msgid "Storybook"
+msgstr "[Štöryböök]"
+
 msgid "Takes a few minutes. The first time, umu-launcher may download what it needs."
 msgstr "[Tåkéš å féw mïñütéš. Thé fïršt tïmé, ümü-låüñçhér måy döwñlöåd whåt ït ñéédš.]"
 
@@ -888,6 +906,9 @@ msgstr "[Thé lïbråry %0 çöüld ñöt bé réåd]"
 
 msgid "The old Windows folder is back"
 msgstr "[Thé öld Wïñdöwš földér ïš båçk]"
+
+msgid "The original drawings: simple and calm."
+msgstr "[Thé örïgïñål dråwïñgš: šïmplé åñd çålm.]"
 
 msgid "The original is still in place"
 msgstr "[Thé örïgïñål ïš štïll ïñ plåçé]"
@@ -1047,6 +1068,9 @@ msgstr "[Yöü çåñ püt thém båçk fröm thé Tråšh üñtïl yöü émpty
 
 msgid "You can stop at any time. Migrating again continues where it stopped."
 msgstr "[Yöü çåñ štöp åt åñy tïmé. Mïgråtïñg ågåïñ çöñtïñüéš whéré ït štöppéd.]"
+
+msgid "You found your saves!"
+msgstr "[Yöü föüñd yöür šåvéš!]"
 
 msgid "Your Windows drive was not changed."
 msgstr "[Yöür Wïñdöwš drïvé wåš ñöt çhåñgéd.]"

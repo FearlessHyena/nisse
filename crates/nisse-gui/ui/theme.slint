@@ -1,7 +1,19 @@
 // Colors and sizes. Two themes: "Hearth at night" (dark, default) and "Cozy cottage" (light); every pair
 // of text and background reaches WCAG AA contrast (4.5:1), except disabled text, which WCAG exempts.
+// Settings > Pictures: the original drawings, or the painted storybook scenes.
+export enum ArtStyle { classic, storybook }
+
 export global Theme {
     in-out property <bool> light;
+    // Settings > Pictures; saved in Nisse's settings by Rust. Every banner and moving picture follows it at once.
+    in-out property <ArtStyle> art-style: ArtStyle.classic;
+    out property <bool> storybook: self.art-style == ArtStyle.storybook;
+    // Settings > Reduce motion (its default comes from the desktop): no loops, changes at once.
+    in-out property <bool> reduce-motion;
+    // Set by Rust while the window is minimized or fully covered.
+    in-out property <bool> window-hidden;
+    // Decorative motion runs only when both allow it; real progress keeps updating regardless.
+    out property <bool> motion-on: !self.reduce-motion && !self.window-hidden;
     out property <color> bg: root.light ? #f3ead6 : #0f1a1b;
     out property <color> bg-sidebar: root.light ? #e9dec4 : #0a1314;
     out property <color> surface: root.light ? #fbf6ea : #152321;

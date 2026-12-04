@@ -206,5 +206,7 @@ See [docs/TESTING.md](docs/TESTING.md).
   [GPL-3.0-or-later](LICENSE).
 - The app is built with [Slint](https://slint.dev), which the app uses under Slint's GPL-3.0-only option. So
   the finished `nisse-gui` program, Slint included, is under GPL-3.0 only.
+- The banner titles use the [Fraunces](https://github.com/undercasetype/Fraunces) font, under the SIL Open Font
+  License 1.1 (`crates/nisse-gui/assets/fonts/OFL.txt`).
 - Compatibility data comes from [ProtonDB](https://www.protondb.com) and
   [AreWeAntiCheatYet](https://areweanticheatyet.com) (MIT).

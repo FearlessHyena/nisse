@@ -177,6 +177,9 @@ msgstr "インストール済みのゲームをすべて調べるため、数秒
 msgid "Choose a Windows drive above."
 msgstr "上でWindowsドライブを選んでください。"
 
+msgid "Classic"
+msgstr "クラシック"
+
 msgid "Clean up…"
 msgstr "片付ける…"
 
@@ -345,6 +348,9 @@ msgstr "履歴"
 msgid "Home"
 msgstr "ホーム"
 
+msgid "How the banners and moving pictures look on every page. Changes at once."
+msgstr "すべてのページのバナーと動くイラストの見た目です。すぐに切り替わります。"
+
 msgid "If something's wrong"
 msgstr "うまくいかないとき"
 
@@ -416,6 +422,9 @@ msgstr "%1本中%0本を調べました…"
 
 msgid "Looking for drives…"
 msgstr "ドライブを探しています…"
+
+msgid "Looking for safety copies…"
+msgstr "セーフティコピーを探しています…"
 
 msgid "Looking for your games…"
 msgstr "ゲームを探しています…"
@@ -627,6 +636,12 @@ msgstr "ライブラリを開く"
 
 msgid "Open save folder"
 msgstr "セーブフォルダーを開く"
+
+msgid "Painted scenes with more detail, a little snow and glowing lights."
+msgstr "細かく描き込まれた絵。雪が少し舞い、明かりがほのかに光ります。"
+
+msgid "Picture style"
+msgstr "イラストのスタイル"
 
 msgid "Plain words only."
 msgstr "わかりやすい言葉のみ。"
@@ -873,6 +888,9 @@ msgstr "安全に停止しました"
 msgid "Stops animations. Progress still shows."
 msgstr "アニメーションを止めます。進行状況は表示されます。"
 
+msgid "Storybook"
+msgstr "絵本"
+
 msgid "Takes a few minutes. The first time, umu-launcher may download what it needs."
 msgstr "数分かかります。初回はumu-launcherが必要なものをダウンロードすることがあります。"
 
@@ -887,6 +905,9 @@ msgstr "ライブラリ%0を読み込めませんでした"
 
 msgid "The old Windows folder is back"
 msgstr "古いWindowsフォルダーに戻しました"
+
+msgid "The original drawings: simple and calm."
+msgstr "元のイラスト。シンプルで落ち着いた見た目です。"
 
 msgid "The original is still in place"
 msgstr "元のものはそのまま残っています"
@@ -1046,6 +1067,9 @@ msgstr "ゴミ箱を空にするまでは元に戻せます。"
 
 msgid "You can stop at any time. Migrating again continues where it stopped."
 msgstr "いつでも中止できます。もう一度移行すると、止めたところから続けます。"
+
+msgid "You found your saves!"
+msgstr "セーブデータが見つかりました！"
 
 msgid "Your Windows drive was not changed."
 msgstr "Windowsドライブは変更していません。"

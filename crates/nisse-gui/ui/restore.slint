@@ -1,9 +1,12 @@
 import { LineEdit } from "std-widgets.slint";
 import { Theme } from "theme.slint";
 import { Shared } from "shared.slint";
-import { Scene, Lantern, MotionArt } from "art.slint";
+import { MotionArt } from "art.slint";
+import { NisseBanner } from "components/nisse_banner.slint";
+import { Art } from "components/nisse_theme.slint";
+import { SwingingLantern, ChestReveal } from "components/nisse_motion.slint";
 import { Undo } from "undo.slint";
-import { Heading, Body, Card, Tone, Banner, Tile, Action, ActionKind, PageFrame, Warning, TickRow, Progress, RideProgress, ActionBar, PinnedHead, ListHeader, TickedOnly } from "parts.slint";
+import { Heading, Body, Card, Tone, Tile, Action, ActionKind, PageFrame, Warning, TickRow, Progress, RideProgress, ActionBar, PinnedHead, ListHeader, TickedOnly } from "parts.slint";
 
 export struct RestoreGame {
     name: string,
@@ -74,7 +77,7 @@ component Busy inherits Card {
         spacing: 14px;
         VerticalLayout {
             alignment: center;
-            if Restore.progress < 0: Lantern { width: 40px; height: 48px; }
+            if Restore.progress < 0: SwingingLantern { lantern-height: 40px; }
             if Restore.progress >= 0: RideProgress { width: 160px; progress: Restore.progress; }
         }
         Text { text: Restore.busy-text; color: Theme.text; font-size: Theme.body; vertical-alignment: center; horizontal-stretch: 1; }
@@ -162,12 +165,13 @@ export component RestorePage inherits VerticalLayout {
     // strip. It grows again only at the very top.
     property <bool> pinned: !Restore.done && root.folded && Restore.games.length > 0;
     if root.pinned: PinnedHead {
-        Banner {
+        NisseBanner {
             scrolled: frame.content-y;
             eyebrow: "";
             title: @tr("Restore Saves");
-            scene: Scene.restore;
-            line: @tr("Restore saves from a Windows backup to Linux");
+            art: Art.restore;
+            glow: true; glow-src-x: 2035; glow-src-y: 360; glow-color: #7fe7ff;
+            subtitle: @tr("Restore saves from a Windows backup to Linux");
         }
         Summary { }
         GamesHeader { }
@@ -176,11 +180,12 @@ export component RestorePage inherits VerticalLayout {
     vertical-stretch: 1;
     // after a preview: the ticked games from the top, the preview under them
     to-top: Restore.previewed;
-    if !Restore.done && !root.pinned: Banner {
+    if !Restore.done && !root.pinned: NisseBanner {
         eyebrow: "";
         title: @tr("Restore Saves");
-        scene: Scene.restore;
-        line: @tr("Restore saves from a Windows backup to Linux");
+        art: Art.restore;
+        glow: true; glow-src-x: 2035; glow-src-y: 360; glow-color: #7fe7ff;
+        subtitle: @tr("Restore saves from a Windows backup to Linux");
     }
     if !Restore.done && !root.pinned: Card {
         VerticalLayout {
@@ -272,15 +277,21 @@ export component RestorePage inherits VerticalLayout {
         top: @tr("Preview only. Replaced files are kept as safety copies.");
     }
 
-    if Restore.done: Banner {
+    if Restore.done: NisseBanner {
         eyebrow: "";
         title: Restore.result-stopped ? @tr("Restore stopped") : Restore.result-failed > 0 ? @tr("Restored with problems") : @tr("Restore complete");
-        scene: Scene.restore-done;
-        line: @tr("Start each game once to check your progress.");
+        art: Art.restore-result;
+        glow: true; glow-src-x: 2035; glow-src-y: 360; glow-color: #7fe7ff;
+        subtitle: @tr("Start each game once to check your progress.");
     }
     if Restore.done && !Restore.result-stopped: HorizontalLayout {
         alignment: center;
-        if Restore.result-failed == 0: MotionArt { which: "success"; width: 200px; height: 150px; }
+        // Storybook: the nisse pops out of the chest and the rune lifts; Classic: its own success picture
+        if Restore.result-failed == 0 && Theme.storybook: ChestReveal {
+            message: @tr("You found your saves!");
+            init => { self.revealed = true; }
+        }
+        if Restore.result-failed == 0 && !Theme.storybook: MotionArt { which: "success"; width: 200px; height: 150px; }
         if Restore.result-failed > 0: MotionArt { which: "problem"; width: 130px; height: 110px; }
     }
     if Restore.done: HorizontalLayout {

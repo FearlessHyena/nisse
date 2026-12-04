@@ -1,0 +1,58 @@
+// One place that picks each screen's picture for the chosen style (Theme.art-style), so that switching it in
+// Settings changes every page at once. The style itself, Reduce motion and window-hidden are in Theme
+// (ui/theme.slint).
+// @image-url needs a literal path, so both sets are built into the program; the files are embedded as they are
+// (compressed) and only decoded when shown.
+
+import { Theme } from "../theme.slint";
+
+export global Art {
+    out property <image> home: Theme.storybook
+        ? @image-url("../../assets/art/storybook/home.jpg")
+        : @image-url("../../assets/art/classic/home.svg");
+    out property <image> library: Theme.storybook
+        ? @image-url("../../assets/art/storybook/library.jpg")
+        : @image-url("../../assets/art/classic/library.svg");
+    out property <image> migrate: Theme.storybook
+        ? @image-url("../../assets/art/storybook/migrate.jpg")
+        : @image-url("../../assets/art/classic/migrate.svg");
+    out property <image> migrate-progress: Theme.storybook
+        ? @image-url("../../assets/art/storybook/migrate-progress.jpg")
+        : @image-url("../../assets/art/classic/migrate-progress.svg");
+    out property <image> migrate-done: Theme.storybook
+        ? @image-url("../../assets/art/storybook/migrate-done.jpg")
+        : @image-url("../../assets/art/classic/migrate-done.svg");
+    out property <image> restore: Theme.storybook
+        ? @image-url("../../assets/art/storybook/restore.jpg")
+        : @image-url("../../assets/art/classic/restore.svg");
+    // Storybook has no separate result scene; it reuses the chest.
+    out property <image> restore-result: Theme.storybook
+        ? @image-url("../../assets/art/storybook/restore.jpg")
+        : @image-url("../../assets/art/classic/restore-result.svg");
+    out property <image> activity: Theme.storybook
+        ? @image-url("../../assets/art/storybook/activity.jpg")
+        : @image-url("../../assets/art/classic/activity.svg");
+    out property <image> settings: Theme.storybook
+        ? @image-url("../../assets/art/storybook/settings.jpg")
+        : @image-url("../../assets/art/classic/settings.svg");
+    out property <image> safety: Theme.storybook
+        ? @image-url("../../assets/art/storybook/safety.jpg")
+        : @image-url("../../assets/art/classic/safety.svg");
+
+    // Both Home pictures, whatever is chosen: the previews in Settings
+    out property <image> home-classic: @image-url("../../assets/art/classic/home.svg");
+    out property <image> home-storybook: @image-url("../../assets/art/storybook/home.jpg");
+
+    // Sprites
+    out property <image> rider: Theme.storybook
+        ? @image-url("../../assets/art/storybook/sprites/nisse-on-goat.png")
+        : @image-url("../../assets/art/classic/sprites/nisse-on-goat.svg");
+    // width / height of the rider picture
+    out property <float> rider-aspect: Theme.storybook ? 0.754 : 1.4375;
+    out property <image> lantern: Theme.storybook
+        ? @image-url("../../assets/art/storybook/sprites/lantern.png")
+        : @image-url("../../assets/art/classic/sprites/lantern.svg");
+    // Storybook only; Classic keeps its own success picture.
+    out property <image> cheer: @image-url("../../assets/art/storybook/sprites/nisse-cheer.png");
+    out property <image> rune: @image-url("../../assets/art/storybook/sprites/rune.png");
+}

@@ -1,0 +1,210 @@
+// Motion widgets for both illustration styles.
+// Rule for every loop: it only reads animation-tick() while Theme.motion-on
+// (and its own condition) is true, so nothing redraws when it is off.
+
+import { Theme } from "../theme.slint";
+import { Art } from "nisse_theme.slint";
+
+// A. Progress bar: the nisse rides the goat along a 30 px green bar.
+export component NisseProgress inherits Rectangle {
+    in property <float> progress;          // 0..1, from Rust
+    in property <bool> running: true;      // false when paused or finished
+    in property <image> rider: Art.rider;
+    in property <float> rider-aspect: Art.rider-aspect;
+    in property <length> rider-height: Theme.storybook ? 96px : 64px;
+
+    private property <float> p: max(0, min(1, root.progress));
+    private property <bool> live: Theme.motion-on && root.running;
+    private property <duration> tick: self.live ? animation-tick() : 0ms;
+
+    height: root.rider-height + 30px;
+    accessible-role: progress-indicator;
+    accessible-value-minimum: 0;
+    accessible-value-maximum: 100;
+    accessible-value: round(root.p * 100) + "%";
+
+    track := Rectangle {
+        y: parent.height - self.height;
+        height: 30px;
+        border-radius: self.height / 2;
+        background: #0c1726;
+        border-width: 1px;
+        border-color: #2a3d4f;
+
+        Rectangle {
+            x: 0px;
+            height: 100%;
+            width: max(parent.height, parent.width * root.p);
+            border-radius: self.height / 2;
+            background: root.running ? #4f8a43 : #566375;
+            clip: true;
+            animate width { duration: 350ms; easing: ease-out; }
+
+            if root.live : Rectangle {
+                width: 64px;
+                x: -64px + (parent.width + 128px) * Math.mod(root.tick / 1.8s, 1.0);
+                background: @linear-gradient(90deg, #ffffff00 0%, #ffffff47 50%, #ffffff00 100%);
+            }
+        }
+    }
+
+    // Rider stands on the bar, at the end of the fill
+    Image {
+        source: root.rider;
+        height: root.rider-height;
+        width: root.rider-height * root.rider-aspect;
+        image-fit: contain;
+        x: max(0px, min(track.width - self.width, track.width * root.p - self.width * 0.6));
+        y: track.y - self.height + 4px
+            - (root.live ? 3px * Math.abs(Math.sin(360deg * (root.tick / 500ms))) : 0px);
+        transform-rotation: root.live ? 1.5deg * Math.sin(360deg * (root.tick / 1000ms)) : 0deg;
+        transform-origin: { x: self.width / 2, y: self.height };
+        accessible-role: none;
+        animate x { duration: 350ms; easing: ease-out; }
+    }
+}
+
+// B. Loading: the lantern swings from its top ring and its glow breathes.
+export component SwingingLantern inherits VerticalLayout {
+    // shown under the lantern; none: only the lantern (callers pass a translated text)
+    in property <string> label;
+    in property <image> lantern: Art.lantern;
+    in property <length> lantern-height: 120px;
+
+    private property <duration> tick: Theme.motion-on ? animation-tick() : 0ms;
+
+    alignment: center;
+    spacing: 10px;
+
+    Rectangle {
+        height: root.lantern-height + 16px;
+        width: root.lantern-height;
+
+        Rectangle {
+            width: parent.width * 1.3;
+            height: self.width;
+            x: (parent.width - self.width) / 2;
+            y: parent.height * 0.6 - self.height / 2;
+            background: @radial-gradient(circle, #f0b95c66 0%, #f0b95c1f 45%, #f0b95c00 70%);
+            opacity: Theme.motion-on ? 0.75 + 0.2 * Math.sin(360deg * (root.tick / 2.4s)) : 0.85;
+        }
+
+        Image {
+            x: 0px;
+            y: 0px;
+            width: parent.width;
+            height: root.lantern-height;
+            source: root.lantern;
+            image-fit: contain;
+            transform-rotation: Theme.motion-on ? 6deg * Math.sin(360deg * (root.tick / 2.4s)) : 0deg;
+            transform-origin: { x: self.width / 2, y: 0px };
+            accessible-role: none;
+        }
+    }
+
+    if root.label != "": Text {
+        text: root.label;
+        // the design's colour on the dark theme; the light theme's own muted text there (#d6ccb6 is unreadable on cream)
+        color: Theme.light ? Theme.text-muted : #d6ccb6;
+        font-size: 13px;
+        horizontal-alignment: center;
+    }
+}
+
+// C. Success (Storybook): the nisse pops out of the chest, then the rune
+// stone lifts out and hovers. Plays once when `revealed` turns true.
+// Classic keeps its own chest scene from Motion spec v4.
+export component ChestReveal inherits Rectangle {
+    in property <bool> revealed: false;
+    // callers pass a translated text
+    in property <string> message;
+
+    // one-shot: instant when the user asked for reduced motion
+    private property <bool> animated: !Theme.reduce-motion;
+
+    private property <length> nisse-y: 60px;
+    private property <float> nisse-opacity: 0;
+    private property <length> rune-y: 150px;
+    private property <float> rune-opacity: 0;
+    private property <float> burst: 0;
+    private property <float> text-opacity: 0;
+
+    // gentle hover for a few seconds after the reveal, then stop
+    private property <bool> settled: false;
+    private property <bool> live: Theme.motion-on && root.revealed && !self.settled;
+    private property <duration> tick: self.live ? animation-tick() : 0ms;
+
+    width: 220px;
+    height: 270px;
+    accessible-role: none;
+
+    Timer {
+        interval: 8s;
+        running: root.revealed && !root.settled;
+        triggered() => { root.settled = true; }
+    }
+
+    states [
+        shown when root.revealed : {
+            nisse-y: 0px;
+            nisse-opacity: 1;
+            rune-y: 6px;
+            rune-opacity: 1;
+            burst: 1;
+            text-opacity: 1;
+            in {
+                animate nisse-y { duration: root.animated ? 450ms : 0ms; easing: cubic-bezier(0.34, 1.56, 0.64, 1); }
+                animate nisse-opacity { duration: root.animated ? 250ms : 0ms; }
+                animate rune-y { delay: root.animated ? 350ms : 0ms; duration: root.animated ? 750ms : 0ms; easing: cubic-bezier(0.22, 1, 0.36, 1); }
+                animate rune-opacity { delay: root.animated ? 350ms : 0ms; duration: root.animated ? 400ms : 0ms; }
+                animate burst { delay: root.animated ? 450ms : 0ms; duration: root.animated ? 650ms : 0ms; easing: ease-out; }
+                animate text-opacity { delay: root.animated ? 600ms : 0ms; duration: root.animated ? 300ms : 0ms; }
+            }
+        }
+    ]
+
+    // Cyan burst behind the rune
+    Rectangle {
+        width: 130px;
+        height: self.width;
+        x: (parent.width - self.width) / 2;
+        y: root.rune-y + 28px - self.height / 2;
+        opacity: root.burst * (root.live ? 0.82 + 0.18 * Math.sin(360deg * (root.tick / 2s)) : 1);
+        background: @radial-gradient(circle, #7fe7ff66 0%, #7fe7ff14 45%, #7fe7ff00 72%);
+    }
+
+    // Nisse + chest
+    Image {
+        source: Art.cheer;
+        height: 170px;
+        width: 100%;
+        image-fit: contain;
+        y: 60px + root.nisse-y;
+        opacity: root.nisse-opacity;
+        accessible-role: none;
+    }
+
+    // Rune stone
+    Image {
+        source: Art.rune;
+        height: 56px;
+        width: 100%;
+        image-fit: contain;
+        y: root.rune-y + (root.live ? 3px * Math.sin(360deg * (root.tick / 2.4s)) : 0px);
+        opacity: root.rune-opacity;
+        accessible-role: none;
+    }
+
+    Text {
+        y: 240px;
+        width: 100%;
+        text: root.message;
+        horizontal-alignment: center;
+        font-family: "Fraunces 72pt";
+        font-size: 18px;
+        font-weight: 600;
+        // the design's colour on the dark theme; the light theme's accent there (#ffd38a is unreadable on cream)
+        color: Theme.light ? Theme.accent : #ffd38a;
+        opacity: root.text-opacity;
+    }
+}

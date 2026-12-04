@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="80" height="96" viewBox="0 0 80 96">
               <path d="M10 6 H70" stroke="#8a5a32" stroke-width="4" stroke-linecap="round"></path>
-              <g style="transform-origin: 40px 6px; animation: nzSway 1.8s ease-in-out infinite alternate;">
+              <g>
                 <path d="M40 6 V22" stroke="#c9c2b6" stroke-width="2"></path>
                 <path d="M28 22 H52 L48 30 H32 Z" fill="#3a2a22"></path>
                 <rect x="30" y="30" width="20" height="30" rx="3" fill="#2a2114" stroke="#3a2a22" stroke-width="3"></rect>
-                <ellipse cx="40" cy="48" rx="5" ry="8" fill="#f0b95c" style="transform-box: fill-box; transform-origin: 50% 100%; animation: nzFlicker 1.1s ease-in-out infinite;"></ellipse>
+                <ellipse cx="40" cy="48" rx="5" ry="8" fill="#f0b95c"></ellipse>
                 <ellipse cx="40" cy="51" rx="2.5" ry="4" fill="#ffd38a"></ellipse>
                 <path d="M30 60 H50 L46 66 H34 Z" fill="#3a2a22"></path>
               </g>

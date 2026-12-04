@@ -1,7 +1,7 @@
 //! The Settings screen: helpers with how to install them, defaults, and how things look.
 
 use crate::{
-    App, Data, Prefs, Restore, Shared, TargetChoice, Theme, job, migrate, model, settings,
+    App, ArtStyle, Data, Prefs, Restore, Shared, TargetChoice, Theme, job, migrate, model, settings,
 };
 use nisse_core::{manifest, util};
 use slint::{ComponentHandle, SharedString};
@@ -18,6 +18,9 @@ thread_local! {
     /// Asks the desktop for light or dark (tests: not the real desktop).
     pub(crate) static DESKTOP_LIGHT: std::cell::Cell<fn() -> Option<bool>> =
         const { std::cell::Cell::new(crate::folder_dialog::prefers_light) };
+    /// Asks the desktop whether it wants less motion (tests: not the real desktop).
+    pub(crate) static DESKTOP_MOTION: std::cell::Cell<fn() -> bool> =
+        const { std::cell::Cell::new(crate::reduced_motion::system_prefers_reduced_motion) };
     /// Downloads the game save database (tests: no network).
     pub(crate) static UPDATER: std::cell::Cell<fn() -> Result<(), String>> =
         const { std::cell::Cell::new(update_database) };
@@ -161,6 +164,44 @@ pub(crate) const THEMES: &[(&str, &str)] = &[
     ("system", "Follow system"),
 ];
 
+/// Use the remembered Reduce motion; until it is set in Settings, what the desktop asks for (asked away
+/// from the window: a slow answer must not freeze it).
+pub(crate) fn use_reduce_motion(app: &App) {
+    let saved = settings::flag(settings::REDUCE_MOTION);
+    show_reduce_motion(app, saved.unwrap_or(false));
+    if saved.is_none() {
+        let ask = DESKTOP_MOTION.get();
+        job(app, ask, |app, on| {
+            if settings::flag(settings::REDUCE_MOTION).is_none() {
+                show_reduce_motion(app, on);
+            }
+        });
+    }
+}
+
+fn show_reduce_motion(app: &App, on: bool) {
+    app.global::<Prefs>().set_reduce_motion(on);
+    app.global::<Theme>().set_reduce_motion(on);
+}
+
+/// Use the remembered picture style (Classic unless Storybook was chosen).
+pub(crate) fn use_art_style(app: &App) {
+    let style = match settings::text(settings::ART_STYLE).as_deref() {
+        Some("storybook") => ArtStyle::Storybook,
+        _ => ArtStyle::Classic,
+    };
+    app.global::<Theme>().set_art_style(style);
+}
+
+fn set_art_style(app: &App, style: ArtStyle) {
+    let code = match style {
+        ArtStyle::Storybook => "storybook",
+        _ => "classic",
+    };
+    said(app, settings::set_text(settings::ART_STYLE, code));
+    use_art_style(app);
+}
+
 /// Use the remembered theme.
 pub(crate) fn use_theme(app: &App) {
     let theme = settings::text(settings::THEME).unwrap_or_else(|| "night".into());
@@ -256,9 +297,8 @@ pub(crate) fn load(app: &App) {
     let p = app.global::<Prefs>();
     p.set_technical(settings::flag(settings::TECHNICAL).unwrap_or(false));
     app.global::<Shared>().set_technical(p.get_technical());
-    p.set_reduce_motion(settings::flag(settings::REDUCE_MOTION).unwrap_or(false));
-    app.global::<Shared>()
-        .set_reduce_motion(p.get_reduce_motion());
+    use_reduce_motion(app);
+    use_art_style(app);
     p.set_saves_only(settings::flag(settings::SAVES_ONLY).unwrap_or(true));
     p.set_compat_online(crate::compat::online());
     p.set_compat_age(compat_age().into());
@@ -456,8 +496,13 @@ pub(crate) fn connect(app: &App) {
     p.on_set_reduce_motion(move |on| {
         if let Some(app) = weak.upgrade() {
             said(&app, settings::set_flag(settings::REDUCE_MOTION, on));
-            app.global::<Prefs>().set_reduce_motion(on);
-            app.global::<Shared>().set_reduce_motion(on);
+            show_reduce_motion(&app, on);
+        }
+    });
+    let weak = app.as_weak();
+    p.on_set_art_style(move |style| {
+        if let Some(app) = weak.upgrade() {
+            set_art_style(&app, style);
         }
     });
     let weak = app.as_weak();

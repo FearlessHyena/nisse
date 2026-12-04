@@ -1,7 +1,10 @@
 import { Theme } from "theme.slint";
 import { Shared } from "shared.slint";
-import { Scene, Lantern, MotionArt } from "art.slint";
-import { Heading, Body, Card, Tone, Banner, Tile, Action, ActionKind, PageFrame, Warning, TickRow, Choice, Progress, RideProgress, ActionBar, PinnedHead, ListHeader, TickedOnly } from "parts.slint";
+import { MotionArt } from "art.slint";
+import { NisseBanner } from "components/nisse_banner.slint";
+import { Art } from "components/nisse_theme.slint";
+import { NisseProgress, SwingingLantern } from "components/nisse_motion.slint";
+import { Heading, Body, Card, Tone, Tile, Action, ActionKind, PageFrame, Warning, TickRow, Choice, Progress, ActionBar, PinnedHead, ListHeader, TickedOnly } from "parts.slint";
 
 // A drive to copy from: mounted (Nisse's own can be unmounted), or not yet (index: to mount it)
 export struct DriveChoice { place: string, path: string, chosen: bool, mounted: bool, ours: bool, index: int }
@@ -88,8 +91,8 @@ component Busy inherits Card {
             Text { text: Migrate.busy-text; color: Theme.text; font-size: Theme.body; vertical-alignment: center; horizontal-stretch: 1; min-width: 0px; wrap: word-wrap; }
             if Migrate.changing: Action { text: @tr("Stop safely"); clicked => { Migrate.cancel(); } }
         }
-        if Migrate.progress < 0: HorizontalLayout { alignment: center; Lantern { } }
-        if Migrate.progress >= 0: RideProgress { progress: Migrate.progress; }
+        if Migrate.progress < 0: HorizontalLayout { alignment: center; SwingingLantern { } }
+        if Migrate.progress >= 0: NisseProgress { progress: Migrate.progress; running: Migrate.changing; }
         if Migrate.changing: Body { font-size: Theme.small; text: @tr("You can stop at any time. Migrating again continues where it stopped."); }
     }
 }
@@ -176,12 +179,12 @@ export component MigratePage inherits VerticalLayout {
     // everything fit).
     property <bool> pinned: !Migrate.done && root.folded;
     if root.pinned: PinnedHead {
-        Banner {
+        NisseBanner {
             scrolled: frame.content-y;
             eyebrow: "";
             title: @tr("Migrate Games");
-            scene: Scene.migrate;
-            line: @tr("Copy installed games from Windows to Linux, no re-download needed");
+            art: Migrate.changing ? Art.migrate-progress : Art.migrate;
+            subtitle: @tr("Copy installed games from Windows to Linux, no re-download needed");
         }
         Summary { }
         GamesHeader { }
@@ -190,11 +193,11 @@ export component MigratePage inherits VerticalLayout {
     vertical-stretch: 1;
     // after a preview: the ticked games from the top, the preview under them
     to-top: Migrate.previewed;
-    if !Migrate.done && !root.pinned: Banner {
+    if !Migrate.done && !root.pinned: NisseBanner {
         eyebrow: "";
         title: @tr("Migrate Games");
-        scene: Scene.migrate;
-        line: @tr("Copy installed games from Windows to Linux, no re-download needed");
+        art: Migrate.changing ? Art.migrate-progress : Art.migrate;
+        subtitle: @tr("Copy installed games from Windows to Linux, no re-download needed");
     }
     if !Migrate.done && !root.folded: Card {
         VerticalLayout {
@@ -271,11 +274,12 @@ export component MigratePage inherits VerticalLayout {
     if !Migrate.done && Migrate.previewed: Heading { text: @tr("Preview · {0} to copy, {1} free after", Migrate.preview-need, Migrate.preview-left); }
     if !Migrate.done && Migrate.previewed: Results { items: Migrate.preview; top: @tr("Preview only. Every file is checked after copying."); }
 
-    if Migrate.done: Banner {
+    if Migrate.done: NisseBanner {
         eyebrow: "";
         title: Migrate.result-stopped ? @tr("Stopped safely") : Migrate.result-failed > 0 ? @tr("Migrated with problems") : @tr("Migration complete");
-        scene: Scene.migrate-done;
-        line: Migrate.result-stopped ? @tr("Finished games are ready. Migrate again for the rest.") : @tr("Your Windows drive was not changed.");
+        art: Art.migrate-done;
+        classic-hill: 0; classic-snow: 176;
+        subtitle: Migrate.result-stopped ? @tr("Finished games are ready. Migrate again for the rest.") : @tr("Your Windows drive was not changed.");
     }
     if Migrate.done && !Migrate.result-stopped: HorizontalLayout {
         alignment: center;

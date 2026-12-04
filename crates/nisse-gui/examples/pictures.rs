@@ -6,6 +6,7 @@
 //! (WIDTH and HEIGHT stay the window's size in logical pixels). For pictures that must look real but
 //! show mock data: SHOW_DRIVE=/run/media/shu/Windows shows the DRIVE folder under that name, and
 //! SHOW_FREE=210G shows that much free space on Migrate Games (the mock folders are in a small /tmp).
+//! STORYBOOK=1 draws the painted Storybook pictures instead of the Classic drawings.
 
 use nisse_gui::{App, Copies, Data, Fix, FixKind, Game, Migrate, Page, Restore, Undo};
 use slint::platform::software_renderer::{MinimalSoftwareWindow, RepaintBufferType};
@@ -90,7 +91,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         |_| Err("only a picture".into()),
         |_| Err("only a picture".into()),
     );
+    // never the real desktop's wishes
+    nisse_gui::set_desktop_reduced_motion(|| false);
     nisse_gui::load_now(&app);
+    if std::env::var_os("STORYBOOK").is_some() {
+        // as the Settings button does: saved (in the mock HOME), so that loading keeps it
+        app.global::<nisse_gui::Prefs>()
+            .invoke_set_art_style(nisse_gui::ArtStyle::Storybook);
+    }
     app.show()?;
     window.dispatch_event(slint::platform::WindowEvent::ScaleFactorChanged {
         scale_factor: scale,
@@ -141,6 +149,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         draw(&format!("{name}-scrolled"))?;
         scroll(800.0);
     }
+    // Settings' Look & language: the picture style choice
+    app.set_page(Page::Settings);
+    scroll(-1500.0);
+    draw("settings-look")?;
+    scroll(4000.0);
     // the first game that has a Windows folder; only previews here
     let g = app.global::<Game>();
     let (data, x) = (app.global::<Data>(), app.global::<Fix>());

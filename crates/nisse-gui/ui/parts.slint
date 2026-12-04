@@ -1,7 +1,8 @@
 import { ScrollView } from "std-widgets.slint";
 import { Theme } from "theme.slint";
 import { Shared } from "shared.slint";
-import { SceneArt, Scene, NavIcon, NavIconKind, MotionArt, Lantern } from "art.slint";
+import { NavIcon, NavIconKind, MotionArt } from "art.slint";
+import { Art } from "components/nisse_theme.slint";
 
 export component Heading inherits Text {
     color: Theme.text;
@@ -85,101 +86,6 @@ export component Chip inherits Rectangle {
     }
 }
 
-// Night sky with hills; the text is never part of a picture, so it can be translated.
-export component Banner inherits Rectangle {
-    in property <string> eyebrow;
-    in property <string> title;
-    in property <string> line;
-    // the design's scene for this page; without one, simple hills and a moon
-    in property <Scene> scene;
-    in property <bool> has-scene: true;
-    // the scenes are night pictures in both themes: their text stays light
-    property <color> ink: root.has-scene ? Theme.night-text : Theme.banner-text;
-    property <color> ink-muted: root.has-scene ? Theme.night-muted : Theme.banner-muted;
-    // A thin strip with the title only, once the page under it is scrolled down (give it the scroll
-    // view's content-y). It grows again only at the very top: no back and forth when the strip makes
-    // everything fit.
-    in property <length> scrolled;
-    in-out property <bool> compact;
-    changed scrolled => {
-        if (self.scrolled < -8px) { self.compact = true; } else if (self.scrolled >= 0px) { self.compact = false; }
-    }
-    height: compact ? 64px : 180px;
-    animate height { duration: Shared.reduce-motion ? 0ms : 200ms; easing: ease-out; }
-    border-radius: compact ? 14px : 18px;
-    clip: true;
-    background: @linear-gradient(180deg, Theme.sky 0%, Theme.hills 100%);
-    if root.has-scene: SceneArt { width: 100%; height: 100%; scene: root.scene; }
-    if !root.has-scene: Rectangle {
-        x: -60px;
-        y: parent.height - 62px;
-        width: parent.width * 0.7;
-        height: 160px;
-        border-radius: 80px;
-        background: Theme.hill-near;
-    }
-    if !root.has-scene: Rectangle {
-        x: parent.width * 0.35;
-        y: parent.height - 38px;
-        width: parent.width;
-        height: 160px;
-        border-radius: 80px;
-        background: Theme.snow.darker(0.15);
-    }
-    if !root.has-scene: Rectangle {
-    for star in [{ x: 0.12, y: 14px }, { x: 0.31, y: 30px }, { x: 0.52, y: 18px }, { x: 0.68, y: 40px }, { x: 0.83, y: 22px }, { x: 0.93, y: 60px }]: Rectangle {
-        x: root.width * star.x;
-        y: star.y;
-        width: 3px;
-        height: 3px;
-        border-radius: 1.5px;
-        background: Theme.snow;
-    }
-    }
-    if !root.has-scene: Rectangle {
-        x: parent.width - 110px;
-        y: 26px;
-        width: 40px;
-        height: 40px;
-        border-radius: 20px;
-        background: Theme.parchment;
-        Rectangle {
-            x: 11px;
-            y: -5px;
-            width: 38px;
-            height: 38px;
-            border-radius: 19px;
-            background: Theme.moon-shadow;
-        }
-    }
-    VerticalLayout {
-        // the scene's drawing sits on the right: the text keeps to the left part (the design: 520px)
-        width: root.has-scene ? max(min(540px, root.width * 0.55), min(root.width, 380px)) : root.width;
-        x: 0px;
-        padding: root.compact ? 14px : 24px;
-        padding-left: 24px;
-        spacing: 4px;
-        alignment: root.compact ? center : start;
-        // The big bold title has a little room before its first letter; the small lines get the same, so
-        // that all three start in one line by eye.
-        if !root.compact && root.eyebrow != "": HorizontalLayout {
-            padding-left: 1px;
-            Text { text: root.eyebrow; color: root.ink-muted; font-size: 13px; }
-        }
-        Text {
-            text: root.title;
-            color: root.ink;
-            font-size: root.compact ? Theme.section : Theme.title;
-            font-weight: 700;
-            accessible-role: text;
-        }
-        if !root.compact && root.line != "": HorizontalLayout {
-            padding-left: 1px;
-            Text { horizontal-stretch: 1; text: root.line; color: root.ink-muted; font-size: Theme.body; wrap: word-wrap; }
-        }
-    }
-}
-
 export component Tile inherits Card {
     in property <string> label;
     in property <string> value;
@@ -237,7 +143,7 @@ export component NavItem inherits Rectangle {
     border-width: focus.has-focus ? 2px : 0px;
     border-color: Theme.text;
     background: current ? Theme.accent : area.has-hover ? Theme.surface : transparent;
-    animate background { duration: Shared.reduce-motion ? 0ms : 150ms; }
+    animate background { duration: Theme.reduce-motion ? 0ms : 150ms; }
     accessible-role: tab;
     accessible-label: text;
     accessible-item-selected: current;
@@ -342,7 +248,7 @@ export component Action inherits Rectangle {
     border-width: focus.has-focus ? 2px : kind == ActionKind.secondary ? 1px : 0px;
     border-color: focus.has-focus ? Theme.text : enabled ? Theme.border-strong : Theme.border;
     background: !enabled ? Theme.disabled : kind == ActionKind.go ? (area.has-hover ? Theme.good-hover : Theme.good) : kind == ActionKind.primary ? (area.has-hover ? Theme.accent-hover : Theme.accent) : area.has-hover ? Theme.button-hover : Theme.button;
-    animate background { duration: Shared.reduce-motion ? 0ms : 150ms; }
+    animate background { duration: Theme.reduce-motion ? 0ms : 150ms; }
     accessible-role: button;
     accessible-label: text;
     accessible-enabled: enabled;
@@ -556,7 +462,7 @@ export component Progress inherits Rectangle {
     in property <float> progress;
     // the nisse riding the Yule goat at the end of the bar (MOTION.md 1)
     in property <bool> rider;
-    property <bool> moving: !Shared.reduce-motion;
+    property <bool> moving: !Theme.reduce-motion;
     // 0..1, once every 1.6 s
     property <float> phase: root.moving ? mod(animation-tick() / 1ms, 1600) / 1600 : 0;
     height: 14px;
@@ -576,7 +482,7 @@ export component Progress inherits Rectangle {
         border-radius: 7px;
         clip: true;
         background: #4f8a43;
-        animate width { duration: Shared.reduce-motion ? 0ms : 400ms; easing: ease-out; }
+        animate width { duration: Theme.reduce-motion ? 0ms : 400ms; easing: ease-out; }
         // a lighter band running along while it works
         if root.moving: Rectangle {
             x: (parent.width * 1.28) * root.phase - parent.width * 0.28;
@@ -601,12 +507,15 @@ export component RideProgress inherits VerticalLayout {
     spacing: 0px;
     if root.progress >= 0: Rectangle {
         height: 32px;
-        MotionArt {
-            which: "progress";
-            width: 46px;
+        // the rider follows Settings > Pictures
+        Image {
+            source: Art.rider;
             height: 32px;
-            x: max(0px, min(parent.width - self.width, parent.width * root.progress - 40px));
-            animate x { duration: Shared.reduce-motion ? 0ms : 400ms; easing: ease-out; }
+            width: self.height * Art.rider-aspect;
+            image-fit: contain;
+            accessible-role: none;
+            x: max(0px, min(parent.width - self.width, parent.width * root.progress - self.width * 0.87));
+            animate x { duration: Theme.reduce-motion ? 0ms : 400ms; easing: ease-out; }
         }
     }
     Progress { progress: root.progress; }

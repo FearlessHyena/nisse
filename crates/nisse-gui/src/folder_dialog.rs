@@ -70,16 +70,21 @@ fn choose_on(
     Ok(uris.first().and_then(|u| from_uri(u)))
 }
 
-/// Whether the desktop asks for light colors (org.freedesktop.appearance color-scheme: 1 = dark, 2 = light,
-/// 0 = no preference). None: not known. Only reads a setting; shows nothing.
-pub fn prefers_light() -> Option<bool> {
+/// One of the desktop's appearance settings (org.freedesktop.appearance), as the Settings portal gives it.
+/// None: not known (no portal, or it doesn't have that key). Only reads a setting; shows nothing.
+pub fn appearance(key: &str) -> Option<u32> {
     let bus = Connection::session().ok()?;
     let settings = Proxy::new(&bus, SERVICE, PLACE, "org.freedesktop.portal.Settings").ok()?;
     let value: OwnedValue = settings
-        .call("ReadOne", &("org.freedesktop.appearance", "color-scheme"))
+        .call("ReadOne", &("org.freedesktop.appearance", key))
         .ok()?;
-    let scheme = u32::try_from(&value).ok()?;
-    match scheme {
+    u32::try_from(&value).ok()
+}
+
+/// Whether the desktop asks for light colors (color-scheme: 1 = dark, 2 = light, 0 = no preference).
+/// None: not known.
+pub fn prefers_light() -> Option<bool> {
+    match appearance("color-scheme")? {
         1 => Some(false),
         2 => Some(true),
         _ => None,

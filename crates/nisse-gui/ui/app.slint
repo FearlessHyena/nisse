@@ -1,18 +1,25 @@
 import { LineEdit, Palette } from "std-widgets.slint";
-import { Theme } from "theme.slint";
-import { Heading, Body, Card, Chip, Tone, Banner, Tile, Pill, Action, NavItem, PageFrame, Warning, SteamDialog, ExitDialog, PinnedHead } from "parts.slint";
+import { Theme, ArtStyle } from "theme.slint";
+// Fraunces (SIL Open Font License, assets/fonts/OFL.txt) for the banner titles: the static Bold and SemiBold,
+// because the variable font would show only its default (Black) weight.
+import "../assets/fonts/Fraunces72pt-Bold.ttf";
+import "../assets/fonts/Fraunces72pt-SemiBold.ttf";
+import { Heading, Body, Card, Chip, Tone, Tile, Pill, Action, NavItem, PageFrame, Warning, SteamDialog, ExitDialog, PinnedHead } from "parts.slint";
 
 import { Restore, RestoreGame, PreviewItem, RestorePage } from "restore.slint";
 import { Migrate, MigrateGame, MigrateResult, DriveChoice, TargetChoice, MigratePage } from "migrate.slint";
 import { Shared } from "shared.slint";
 import { Words } from "words.slint";
-import { Scene, NavIconKind, Logo, Lantern, MotionArt } from "art.slint";
+import { NavIconKind, Logo, MotionArt } from "art.slint";
+import { NisseBanner } from "components/nisse_banner.slint";
+import { Art } from "components/nisse_theme.slint";
+import { SwingingLantern } from "components/nisse_motion.slint";
 import { Prefs, SettingsPage, HelperItem } from "prefs.slint";
 import { Copies, CopyItem, CopiesPage, CleanUpDialog } from "copies.slint";
 import { Undo, UndoItem, UndoDialog } from "undo.slint";
 import { Game, DetailRow, GameRun, FixLine, FileNamesState, FixKind, FixOutcome, Fix, GamePage, FixDialog } from "game.slint";
 
-export { Words, Theme, Tone, Shared, Prefs, HelperItem, Copies, CopyItem, Undo, UndoItem, Game, DetailRow, GameRun, FixLine, FileNamesState, FixKind, FixOutcome, Fix, Restore, RestoreGame, PreviewItem, Migrate, MigrateGame, MigrateResult, DriveChoice, TargetChoice }
+export { Words, Theme, ArtStyle, Tone, Shared, Prefs, HelperItem, Copies, CopyItem, Undo, UndoItem, Game, DetailRow, GameRun, FixLine, FileNamesState, FixKind, FixOutcome, Fix, Restore, RestoreGame, PreviewItem, Migrate, MigrateGame, MigrateResult, DriveChoice, TargetChoice }
 
 export struct GameItem {
     name: string,
@@ -82,11 +89,12 @@ component Notices inherits VerticalLayout {
 
 component Home inherits PageFrame {
     callback go(Page);
-    Banner {
+    NisseBanner {
         eyebrow: "";
         title: @tr("Welcome home");
-        scene: Scene.home;
-        line: @tr("Nisse helps you migrate your Windows games and saves to Linux");
+        art: Art.home;
+        glow: true; glow-src-x: 2211; glow-src-y: 328;
+        subtitle: @tr("Nisse helps you migrate your Windows games and saves to Linux");
     }
     Notices { }
     Heading { text: @tr("Getting started"); }
@@ -177,12 +185,13 @@ component Library inherits VerticalLayout {
     property <length> card-width: (frame.visible-width - 48px - (columns - 1) * 14px) / columns;
     // banner, search and filters stay on top; the games scroll under them
     PinnedHead {
-        Banner {
+        NisseBanner {
             scrolled: frame.content-y;
             eyebrow: "";
             title: @tr("Your library");
-            scene: Scene.library;
-            line: Data.loading ? @tr("Looking for your games…") : @tr("{n} game in Steam" | "{n} games in Steam" % Data.total);
+            art: Art.library;
+            glow: true; glow-src-x: 2233; glow-src-y: 358;
+            subtitle: Data.loading ? @tr("Looking for your games…") : @tr("{n} game in Steam" | "{n} games in Steam" % Data.total);
         }
         HorizontalLayout {
             spacing: 14px;
@@ -229,7 +238,7 @@ component Library inherits VerticalLayout {
                 && grid.y + self.y < -frame.content-y + 2 * frame.visible-height;
         }
     }
-    if Data.loading: HorizontalLayout { alignment: center; Lantern { } }
+    if Data.loading: HorizontalLayout { alignment: center; SwingingLantern { label: @tr("Looking for your games…"); } }
     if !Data.loading && Data.games.length == 0: Body { text: Data.total == 0 ? @tr("No games found.") : @tr("No game matches."); }
     }
 }
@@ -239,12 +248,13 @@ component Activity inherits VerticalLayout {
     property <string> open-run;
     // banner and filters stay on top; the runs scroll under them
     PinnedHead {
-        Banner {
+        NisseBanner {
             scrolled: frame.content-y;
             eyebrow: Data.last-run == "" ? "" : @tr("Last run {0}", Data.last-run);
             title: @tr("Activity");
-            scene: Scene.activity;
-            line: @tr("Everything Nisse has changed, newest first");
+            art: Art.activity;
+            glow: true; glow-src-x: 2235; glow-src-y: 359;
+            subtitle: @tr("Everything Nisse has changed, newest first");
         }
         HorizontalLayout {
             spacing: 10px;

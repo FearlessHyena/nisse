@@ -1,0 +1,180 @@
+// Page header banner: art on the right, text top-left, optional glow and drifting snow (Storybook). Matches the
+// v2/v3 mockups (200 px tall, 18 px corners, #14243a, text padding 30 px / 28 px). The text is never part of a
+// picture, so it can be translated. The scenes are night pictures in both themes: the text stays light.
+
+import { Theme } from "../theme.slint";
+
+export component NisseBanner inherits Rectangle {
+    // the screen's picture, from the Art global (it follows Settings > Pictures)
+    in property <image> art;
+    in property <string> eyebrow;
+    in property <string> title;
+    in property <string> subtitle;
+
+    // Optional glow over a light source in the Storybook art (fireplace, rune chest). Its position is in pixels
+    // of the 2400 x 480 picture, so it stays on the fireplace however wide the window is. Classic has none.
+    in property <bool> glow: false;
+    in property <float> glow-src-x: 2200;
+    in property <float> glow-src-y: 340;
+    in property <color> glow-color: #f0a848;
+
+    in property <bool> snow: Theme.storybook;
+
+    // Classic pictures (900 x 210) keep the banner's height and sit on the right: on a wide window the sky, the
+    // back hill and the snow go on to the left, so the drawing is never cut off top and bottom. Where the hill
+    // and the snow start at the picture's left edge (out of 210); the hill is left out with 0.
+    in property <float> classic-hill: 148;
+    in property <float> classic-snow: 156;
+
+    // A thin strip with the title only, once the page under it is scrolled down (give it the scroll view's
+    // content-y). It grows again only at the very top: no back and forth when the strip makes everything fit.
+    in property <length> scrolled;
+    in-out property <bool> compact;
+    changed scrolled => {
+        if (self.scrolled < -8px) { self.compact = true; } else if (self.scrolled >= 0px) { self.compact = false; }
+    }
+
+    // Ambient motion plays for a while after the page opens, then settles, so an idle Nisse stops redrawing.
+    in property <duration> ambient-for: 20s;
+    property <bool> settled: false;
+    property <bool> live: Theme.motion-on && !self.settled;
+    property <duration> tick: self.live ? animation-tick() : 0ms;
+
+    height: root.compact ? 64px : 200px;
+    animate height { duration: Theme.reduce-motion ? 0ms : 200ms; easing: ease-out; }
+    border-radius: root.compact ? 14px : 18px;
+    border-width: 1px;
+    border-color: #2a3d4f;
+    background: #14243a;
+    clip: true;
+
+    Timer {
+        interval: root.ambient-for;
+        running: !root.settled;
+        triggered() => { root.settled = true; }
+    }
+
+    // The whole picture at the banner's height on the right, the sky going on to its left: Classic always, and
+    // Storybook in the thin strip (covering a 64 px strip would show only a slice through the middle of the house).
+    property <bool> whole: !Theme.storybook || root.compact;
+    // the picture's width / height, and where the snow starts at its left edge (out of 210)
+    property <float> ratio: Theme.storybook ? 2400 / 480 : 900 / 210;
+    property <float> snow-at: Theme.storybook ? 170 : root.classic-snow;
+    property <float> hill-at: Theme.storybook ? 0 : root.classic-hill;
+    // the painted sky is a little greyer than the drawn one (measured from the Storybook pictures)
+    property <color> sky: Theme.storybook ? #17242d : #14243a;
+
+    // 1a. Storybook: cover the banner, anchored right so the scene is never cut
+    if !root.whole: Image {
+        width: 100%;
+        height: 100%;
+        source: root.art;
+        image-fit: cover;
+        horizontal-alignment: right;
+        vertical-alignment: center;
+        accessible-role: none;
+    }
+
+    // 1b. The whole picture, the rest of the sky to its left
+    if root.whole && picture.x > 0: Rectangle {
+        x: 0;
+        width: picture.x;
+        background: root.sky;
+        if root.hill-at > 0: Rectangle { y: root.height * root.hill-at / 210; height: root.height - self.y; background: #1d3247; }
+        Rectangle { y: root.height * root.snow-at / 210; height: root.height - self.y; background: #e9eef0; opacity: 0.92; }
+        for star in [{ x: 0.1, y: 0.15 }, { x: 0.3, y: 0.32 }, { x: 0.5, y: 0.1 }, { x: 0.72, y: 0.26 }, { x: 0.9, y: 0.12 }]: Rectangle {
+            x: parent.width * star.x;
+            y: root.height * star.y;
+            width: 2.5px;
+            height: 2.5px;
+            border-radius: 1.25px;
+            background: #efe6d2;
+            opacity: 0.8;
+        }
+    }
+    picture := Image {
+        visible: root.whole;
+        height: root.height;
+        width: self.height * root.ratio;
+        x: root.width - self.width;
+        image-fit: fill;
+        source: root.art;
+        accessible-role: none;
+    }
+
+    // 2. Left scrim keeps text readable when the window is narrow. Storybook only: the Classic drawings have
+    // an empty sky on the left already, and over their snow the scrim shows as a dark band.
+    if !root.whole: Rectangle {
+        // without x, Slint centres it
+        x: 0;
+        width: 55%;
+        height: 100%;
+        background: @linear-gradient(90deg, #14243ae0 0%, #14243a80 60%, #14243a00 100%);
+    }
+
+    // 3. Glow, mapped from art pixels to banner coordinates (Storybook only)
+    if root.glow && !root.whole: Rectangle {
+        // same scale the Image uses for "cover"
+        property <float> s: max(root.width / 2400px, root.height / 480px);
+        width: 260px * self.s;
+        height: self.width;
+        x: root.width - (2400 - root.glow-src-x) * self.s * 1px - self.width / 2;
+        y: root.height / 2 + (root.glow-src-y - 240) * self.s * 1px - self.height / 2;
+        background: @radial-gradient(circle, root.glow-color.with-alpha(0.35) 0%, root.glow-color.with-alpha(0) 70%);
+        opacity: root.live ? 0.75 + 0.25 * Math.sin(360deg * (root.tick / 2.6s)) : 0.85;
+    }
+
+    // 4. Snow (only while live; Reduce motion means no snow at all)
+    if root.snow && root.live: Rectangle {
+        for flake in [
+            { x-pct: 0.08, size: 3px, speed: 8.5s, phase: 0.10, drift: 6px },
+            { x-pct: 0.19, size: 2px, speed: 11.0s, phase: 0.45, drift: 4px },
+            { x-pct: 0.31, size: 3px, speed: 9.5s, phase: 0.78, drift: 7px },
+            { x-pct: 0.44, size: 2px, speed: 12.0s, phase: 0.22, drift: 5px },
+            { x-pct: 0.58, size: 3px, speed: 10.0s, phase: 0.63, drift: 6px },
+            { x-pct: 0.73, size: 2px, speed: 9.0s, phase: 0.34, drift: 4px },
+            { x-pct: 0.89, size: 3px, speed: 11.5s, phase: 0.86, drift: 5px },
+        ]: Rectangle {
+            width: flake.size;
+            height: flake.size;
+            border-radius: flake.size / 2;
+            background: #e9eef0;
+            opacity: 0.55;
+            x: parent.width * flake.x-pct + flake.drift * Math.sin(360deg * (root.tick / flake.speed + flake.phase));
+            y: Math.mod(root.tick / flake.speed + flake.phase, 1.0) * parent.height;
+        }
+    }
+
+    // 5. Text, pinned to the top so headings line up across pages; centred in the strip
+    VerticalLayout {
+        width: min(root.width, 576px);
+        x: 0px;
+        alignment: root.compact ? center : start;
+        padding-top: root.compact ? 0px : 30px;
+        padding-bottom: 0px;
+        padding-left: 28px;
+        padding-right: 28px;
+        spacing: 2px;
+
+        if !root.compact && root.eyebrow != "": Text {
+            text: root.eyebrow;
+            font-size: 13px;
+            color: #c9d3d8;
+        }
+        Text {
+            text: root.title;
+            font-family: "Fraunces 72pt";
+            font-size: root.compact ? 22px : 36px;
+            font-weight: 700;
+            color: #efe6d2;
+            wrap: word-wrap;
+            accessible-role: text;
+        }
+        if !root.compact && root.subtitle != "": Text {
+            text: root.subtitle;
+            font-size: 14px;
+            color: #e9eef0;
+            wrap: word-wrap;
+        }
+    }
+}

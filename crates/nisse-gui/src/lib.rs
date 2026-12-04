@@ -14,11 +14,13 @@ mod folder_dialog;
 mod game;
 pub mod migrate;
 mod prefs;
+mod reduced_motion;
 mod restore;
 mod settings;
 mod steam;
 mod udisks;
 mod undo;
+mod window_state;
 
 pub use steam::Steam;
 
@@ -678,6 +680,11 @@ pub type DiskMounter = fn(&str) -> Result<PathBuf, String>;
 /// Unmount this one again.
 pub type DiskUnmounter = fn(&str) -> Result<(), String>;
 
+/// Another way to ask the desktop whether it wants less motion (tests: not the real desktop).
+pub fn set_desktop_reduced_motion(ask: fn() -> bool) {
+    prefs::DESKTOP_MOTION.set(ask);
+}
+
 /// Another way to ask the desktop for light or dark (tests: not the real desktop).
 pub fn set_desktop_light(ask: fn() -> Option<bool>) {
     prefs::DESKTOP_LIGHT.set(ask);
@@ -711,6 +718,8 @@ pub fn run() -> Result<(), slint::PlatformError> {
     let app = create()?;
     connect(&app);
     reload(&app);
+    // the moving pictures rest while the window is minimized or covered; kept until the window closes
+    let _watch = window_state::watch(&app);
     // Ctrl+C in the terminal stops a running copy safely instead of killing it halfway.
     util::install_ctrlc();
     let weak = app.as_weak();

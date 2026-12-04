@@ -1,7 +1,7 @@
 //! The Settings screen, without a window, on mock data. One test only: it sets environment variables, which
 //! count for the whole process.
 
-use nisse_gui::{App, Game, Migrate, Page, Prefs, Restore, Shared};
+use nisse_gui::{App, ArtStyle, Game, Migrate, Page, Prefs, Restore, Shared, Theme};
 use slint::platform::software_renderer::{MinimalSoftwareWindow, RepaintBufferType};
 use slint::platform::{Platform, WindowAdapter};
 use slint::{ComponentHandle, Model};
@@ -58,6 +58,8 @@ fn whole_flow() {
     }
     let window = MinimalSoftwareWindow::new(RepaintBufferType::NewBuffer);
     slint::platform::set_platform(Box::new(Headless(window))).unwrap();
+    // the desktop asks for less motion: used until Reduce motion is set in Settings
+    nisse_gui::set_desktop_reduced_motion(|| true);
     let app = nisse_gui::create().unwrap();
     nisse_gui::load_now(&app);
     let (p, r, m) = (
@@ -147,15 +149,32 @@ fn whole_flow() {
     assert!(app.global::<Shared>().get_technical());
     app.global::<Game>().invoke_open("1".into());
     assert!(app.global::<Game>().get_show_technical());
-    assert!(!app.global::<Shared>().get_reduce_motion());
+    let theme = app.global::<Theme>();
+    assert!(
+        theme.get_reduce_motion() && p.get_reduce_motion(),
+        "the desktop's wish"
+    );
+    assert!(!theme.get_motion_on());
+    p.invoke_set_reduce_motion(false);
+    assert!(!theme.get_reduce_motion() && theme.get_motion_on());
     p.invoke_set_reduce_motion(true);
-    assert!(app.global::<Shared>().get_reduce_motion());
+    assert!(theme.get_reduce_motion());
+    // the picture style: Classic first, Storybook at once and remembered
+    assert_eq!(theme.get_art_style(), ArtStyle::Classic);
+    assert!(!theme.get_storybook());
+    p.invoke_set_art_style(ArtStyle::Storybook);
+    assert!(theme.get_storybook());
+    // what Reduce motion was set to wins over the desktop from now on
+    nisse_gui::set_desktop_reduced_motion(|| false);
     let again = nisse_gui::create().unwrap();
     nisse_gui::load_now(&again);
     assert!(!again.global::<Restore>().get_saves_only());
     assert!(again.global::<Prefs>().get_technical() && again.global::<Shared>().get_technical());
-    assert!(again.global::<Shared>().get_reduce_motion());
+    assert!(again.global::<Theme>().get_reduce_motion());
+    assert_eq!(again.global::<Theme>().get_art_style(), ArtStyle::Storybook);
     drop(again);
+    p.invoke_set_art_style(ArtStyle::Classic);
+    assert!(!theme.get_storybook());
     // Activity's filters
     let data = app.global::<nisse_gui::Data>();
     let shown = |filter: &str| {

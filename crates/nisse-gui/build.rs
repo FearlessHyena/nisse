@@ -4,6 +4,9 @@ fn main() {
     // Strings have no context, so that one text is translated once.
     let config = slint_build::CompilerConfiguration::new()
         .with_style("fluent".into())
+        // pictures and fonts are stored in the program as they are (compressed) and decoded when first shown;
+        // EmbedForSoftwareRenderer would store raw pixels and make the program much bigger
+        .embed_resources(slint_build::EmbedResourcesKind::EmbedFiles)
         .with_bundled_translations("lang")
         .with_default_translation_context(slint_build::DefaultTranslationContext::None);
     println!("cargo:rerun-if-changed=lang");

@@ -1,5 +1,8 @@
 # Artwork
 
+The banner pictures and the moving sprites are in `assets/art/` now (`classic/`: these drawings, `storybook/`:
+the painted ones; see `assets/README.md`). What is listed here stays in `ui/images/`.
+
 Taken from the approved design (the design canvas "Nisse UI Mockups v2", updated 2 Dec 2026),
 unchanged except: an xmlns was added, the page's CSS attributes (style, class, aria-*) were removed from
 each picture's outer element, and the nisse in the logo has no eyes (like everywhere else).
@@ -10,16 +13,6 @@ in the style of the menu icons.
 
 | File | Size (viewBox) | From |
 |---|---|---|
-| banners/activity.svg | 900x210 | Activity |
-| banners/home.svg | 900x210 | Home |
-| banners/library.svg | 900x210 | Main |
-| banners/migrate-done.svg | 900x210 | MoveDone |
-| banners/migrate.svg | 900x210 | Move |
-| banners/moveprogress.svg | 900x210 | MoveProgress |
-| banners/restore-done.svg | 900x210 | Result |
-| banners/restore.svg | 900x210 | Restore |
-| banners/safety-copies.svg | 900x210 | SafetyCopies |
-| banners/settings.svg | 900x210 | Settings |
 | icons/game-1.svg | 36x36 | Game |
 | icons/game-2.svg | 36x36 | Game |
 | icons/game-3.svg | 16x16 | Game |
@@ -47,9 +40,7 @@ in the style of the menu icons.
 | icons/settings-1.svg | 24x24 | Settings |
 | icons/settings-2.svg | 34x34 | Settings |
 | motion/ambient-banner-life.svg | 760x170 | Motion |
-| motion/loading.svg | 80x96 | Motion |
 | motion/preview.svg | 250x150 | Motion |
 | motion/problem.svg | 130x110 | Motion |
-| motion/progress-bar.svg | 46x32 | Motion |
 | motion/success.svg | 200x150 | Motion |
 | motion/waiting.svg | 110x110 | Motion |

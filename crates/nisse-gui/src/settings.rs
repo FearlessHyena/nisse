@@ -15,8 +15,10 @@ pub const MOUNTED: &str = "mounted_by_nisse";
 pub const SAVES_ONLY: &str = "saves_only";
 /// Proton for games without their own setting; none = as Steam's default.
 pub const PROTON: &str = "proton";
-/// No loops, changes at once.
+/// No loops, changes at once. Not saved yet: as the desktop asks (reduced_motion.rs).
 pub const REDUCE_MOTION: &str = "reduce_motion";
+/// "classic" (the original drawings) or "storybook" (the painted scenes).
+pub const ART_STYLE: &str = "art_style";
 /// Language of the window; empty = the system's.
 pub const LANGUAGE: &str = "language";
 /// "night", "cottage" (light) or "system".

@@ -140,6 +140,8 @@ fn whole_flow() {
     }
     let window = MinimalSoftwareWindow::new(RepaintBufferType::NewBuffer);
     slint::platform::set_platform(Box::new(Headless(window))).unwrap();
+    // never the real desktop
+    nisse_gui::set_desktop_reduced_motion(|| false);
     let app = nisse_gui::create().unwrap();
     nisse_gui::load_now(&app);
     let r = app.global::<Restore>();

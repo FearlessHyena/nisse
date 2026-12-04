@@ -1,7 +1,9 @@
 import { Theme } from "theme.slint";
 import { Shared } from "shared.slint";
-import { Scene, Lantern } from "art.slint";
-import { Heading, Body, Tone, Banner, Action, ActionKind, PageFrame, Warning, PinnedHead, ActionBar } from "parts.slint";
+import { NisseBanner } from "components/nisse_banner.slint";
+import { Art } from "components/nisse_theme.slint";
+import { SwingingLantern } from "components/nisse_motion.slint";
+import { Heading, Body, Tone, Action, ActionKind, PageFrame, Warning, PinnedHead, ActionBar } from "parts.slint";
 
 export struct CopyItem {
     game: string,
@@ -108,18 +110,18 @@ export component CopiesPage inherits VerticalLayout {
             alignment: start;
             Action { text: @tr("← Library"); clicked => { root.back(); } }
         }
-        Banner {
+        NisseBanner {
             scrolled: frame.content-y;
             eyebrow: Copies.loading ? @tr("Looking…") : @tr("{n} copy" | "{n} copies" % Copies.total) + " · " + Copies.total-size;
             title: @tr("Safety copies");
-            scene: Scene.safety-copies;
-            line: @tr("Old saves and Windows folders Nisse kept for you");
+            art: Art.safety;
+            subtitle: @tr("Old saves and Windows folders Nisse kept for you");
         }
     }
     frame := PageFrame {
     vertical-stretch: 1;
     Body { text: @tr("Tick what you no longer need. Keep protects a copy for good. \"Started since then\" doesn't mean the saves are fine."); }
-    if Copies.loading: HorizontalLayout { alignment: center; Lantern { } }
+    if Copies.loading: HorizontalLayout { alignment: center; SwingingLantern { label: @tr("Looking for safety copies…"); } }
     if Copies.error != "": Warning { text: Copies.error; }
     if Copies.done != "": Body { color: Theme.good-text; text: Copies.done; }
     if !Copies.loading && Copies.total == 0 && Copies.error == "": Body { text: @tr("There are none."); }

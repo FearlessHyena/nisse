@@ -46,3 +46,20 @@ Nothing outside that folder is touched, so it is safe on a real gaming PC. Steam
 - Real ext4 casefold and real umu/Proton runs. Check manually on a non-critical game:
   `nisse prefix create APPID --proton DIR`, then `lsattr -d .../pfx/drive_c` shows `F`, and the
   game starts from Steam with its restored save.
+
+## Picture styles and motion (by hand, in a real window)
+`STORYBOOK=1` makes the picture tool draw the Storybook style. The rest needs a real window:
+
+```sh
+cargo run --release -p nisse-gui
+SLINT_DEBUG_PERFORMANCE=refresh_lazy,console cargo run --release -p nisse-gui
+```
+
+- Settings > Picture style: switching Classic and Storybook changes the banner of every page at once, the goat
+  ride on Migrate's progress bar and the lantern; after closing and starting again the choice is still there.
+- With `SLINT_DEBUG_PERFORMANCE`: on a page left alone, the frames per second drop to nothing after about 20 s
+  (the snow and the glow settle); with the window minimized there are no frames.
+- During a copy: the numbers go on while the window is minimized, and are right when it comes back.
+- Reduce motion: no snow, glow, swinging or riding, but the progress bar still fills.
+- Reduce motion's first value follows the desktop (Plasma: animation speed "Instant"); once it is set in
+  Settings, that choice wins.

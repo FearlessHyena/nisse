@@ -1,7 +1,9 @@
-import { Theme } from "theme.slint";
+import { Theme, ArtStyle } from "theme.slint";
 import { Shared } from "shared.slint";
-import { Scene, MotionArt } from "art.slint";
-import { Heading, Body, Card, Chip, Tone, Banner, Action, ActionKind, PageFrame, Warning, TickRow, Choice, PinnedHead } from "parts.slint";
+import { MotionArt } from "art.slint";
+import { NisseBanner } from "components/nisse_banner.slint";
+import { Art } from "components/nisse_theme.slint";
+import { Heading, Body, Card, Chip, Tone, Action, ActionKind, PageFrame, Warning, TickRow, Choice, PinnedHead } from "parts.slint";
 import { Restore } from "restore.slint";
 import { TargetChoice } from "migrate.slint";
 
@@ -36,6 +38,8 @@ export global Prefs {
     callback select-theme(int);
     callback set-technical(bool);
     callback set-reduce-motion(bool);
+    // Picture style: Theme.art-style is the one shown; this saves it
+    callback set-art-style(ArtStyle);
     callback set-compat(bool);
     callback update-compat();
     callback look-up-all();
@@ -55,6 +59,52 @@ component Group inherits Card {
     }
 }
 
+// One picture style: its Home banner as a preview, its name and what it looks like. Picked by a click.
+component StyleChoice inherits Rectangle {
+    in property <image> preview;
+    in property <string> name;
+    in property <string> line;
+    in property <bool> chosen;
+    callback clicked;
+    horizontal-stretch: 1;
+    min-width: 0px;
+    border-radius: 12px;
+    border-width: root.chosen ? 2px : 1px;
+    border-color: root.chosen ? Theme.accent : touch.has-hover ? Theme.border-strong : Theme.border;
+    background: Theme.bg;
+    accessible-role: button;
+    accessible-label: root.name;
+    accessible-description: root.line;
+    accessible-checked: root.chosen;
+    accessible-action-default => { root.clicked(); }
+    touch := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+    VerticalLayout {
+        padding: 10px;
+        spacing: 8px;
+        // the right part, where the scene is, as on the banner
+        Rectangle {
+            height: 72px;
+            border-radius: 8px;
+            clip: true;
+            background: #14243a;
+            Image {
+                width: 100%;
+                height: 100%;
+                source: root.preview;
+                image-fit: cover;
+                horizontal-alignment: right;
+                accessible-role: none;
+            }
+        }
+        HorizontalLayout {
+            spacing: 8px;
+            Text { horizontal-stretch: 1; text: root.name; color: Theme.text; font-size: 15px; font-weight: 600; }
+            if root.chosen: Text { text: "✓"; color: Theme.accent; font-size: 15px; font-weight: 700; }
+        }
+        Text { text: root.line; color: Theme.text-muted; font-size: 13px; wrap: word-wrap; }
+    }
+}
+
 export component SettingsPage inherits VerticalLayout {
     in property <[HelperItem]> helpers;
     in property <int> missing;
@@ -62,12 +112,13 @@ export component SettingsPage inherits VerticalLayout {
     callback check-again;
     // the banner stays on top (a thin strip once scrolled)
     PinnedHead {
-        Banner {
+        NisseBanner {
             scrolled: frame.content-y;
             eyebrow: root.missing == 0 ? "" : @tr("{n} helper missing" | "{n} helpers missing" % root.missing);
             title: @tr("Settings");
-            scene: Scene.settings;
-            line: @tr("Helpers, defaults, look and about");
+            art: Art.settings;
+            glow: true; glow-src-x: 2172; glow-src-y: 346;
+            subtitle: @tr("Helpers, defaults, look and about");
         }
     }
     frame := PageFrame {
@@ -152,6 +203,27 @@ export component SettingsPage inherits VerticalLayout {
     Group {
         title: @tr("Theme");
         for t[i] in Prefs.themes: Choice { text: t.place; chosen: t.chosen; clicked => { Prefs.select-theme(i); } }
+    }
+    Group {
+        title: @tr("Picture style");
+        line: @tr("How the banners and moving pictures look on every page. Changes at once.");
+        HorizontalLayout {
+            spacing: 12px;
+            StyleChoice {
+                preview: Art.home-classic;
+                name: @tr("Classic");
+                line: @tr("The original drawings: simple and calm.");
+                chosen: !Theme.storybook;
+                clicked => { Prefs.set-art-style(ArtStyle.classic); }
+            }
+            StyleChoice {
+                preview: Art.home-storybook;
+                name: @tr("Storybook");
+                line: @tr("Painted scenes with more detail, a little snow and glowing lights.");
+                chosen: Theme.storybook;
+                clicked => { Prefs.set-art-style(ArtStyle.storybook); }
+            }
+        }
     }
     Group {
         title: @tr("Language");
