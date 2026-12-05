@@ -4,7 +4,7 @@ import { Theme, ArtStyle } from "theme.slint";
 // because the variable font would show only its default (Black) weight.
 import "../assets/fonts/Fraunces72pt-Bold.ttf";
 import "../assets/fonts/Fraunces72pt-SemiBold.ttf";
-import { Heading, Body, Card, Chip, Tone, Tile, Pill, Action, NavItem, PageFrame, Warning, SteamDialog, ExitDialog, PinnedHead, FilterBar } from "parts.slint";
+import { Heading, Body, Card, Chip, Tone, Tile, Pill, Action, NavItem, PageFrame, Warning, SteamDialog, ExitDialog, UmuDialog, PinnedHead, FilterBar } from "parts.slint";
 
 import { Restore, RestoreGame, PreviewItem, RestorePage } from "restore.slint";
 import { Migrate, MigrateGame, MigrateResult, DriveChoice, TargetChoice, MigratePage } from "migrate.slint";
@@ -404,6 +404,7 @@ export component App inherits Window {
         go-on: @tr("Close Steam and go on");
         retry => { Fix.run-now(); }
     }
+    if Shared.umu-ask > 0: UmuDialog { }
     if Restore.steam-ask: SteamDialog {
         x: 0px;
         y: 0px;

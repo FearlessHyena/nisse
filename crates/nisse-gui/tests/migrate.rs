@@ -505,9 +505,8 @@ fn whole_flow() {
 
     // to the saves: a preview of the copied games only, prepared first; nothing is changed by it
     assert!(!r.get_checked(), "that list was from before");
-    // umu-run is there: games are prepared unless the user unticks it, as here
+    // umu-run is there: games without a Windows folder are prepared, always
     assert!(r.get_prepare(), "on by itself with umu-run");
-    r.set_prepare(false);
     let now = here();
     app.global::<Shared>().set_busy(true);
     m.invoke_restore_saves();
@@ -525,15 +524,14 @@ fn whole_flow() {
     assert_eq!((r.get_preview().row_count(), r.get_preview_files()), (1, 1));
     assert!(here() == now && logs() == 1 && !r.get_done());
     assert!(r.get_notice().is_empty(), "{}", r.get_notice());
-    // leaving the screen ends the visit: "prepare" is as before
+    // leaving the screen ends the visit
     r.invoke_left();
-    assert!(!r.get_prepare());
     m.invoke_restore_saves();
     assert!(r.get_prepare() && r.get_previewed());
-    // another way there: "prepare" is off again, and nothing is previewed
+    // another way there: nothing is previewed
     app.global::<nisse_gui::Game>().invoke_open("3".into());
     app.global::<nisse_gui::Game>().invoke_restore_saves();
-    assert!(!r.get_prepare() && !r.get_previewed());
+    assert!(r.get_prepare() && !r.get_previewed());
     // pressing Restore is what does it
     m.invoke_restore_saves();
     r.invoke_restore_now();
@@ -545,13 +543,12 @@ fn whole_flow() {
     let save = "steamapps/compatdata/1/pfx/drive_c/users/steamuser/AppData/Roaming/G1/s.sav";
     assert_eq!(fs::read_to_string(lib2.join(save)).unwrap(), "backup 1");
     assert!(!steam.join("steamapps/compatdata/3").exists());
-    assert!(!r.get_prepare(), "only for these games");
     assert_eq!(logs(), 2);
     // a game that the backup doesn't have is named, also after the preview; and the user's own choice stays
     fs::rename(root.join("bk/g1"), root.join("away")).unwrap();
     m.invoke_restore_saves();
     assert!(r.get_notice().contains("no saves for Alpha") && !r.get_previewed());
-    r.invoke_options_changed(); // the user's own choice from now on
+    r.invoke_options_changed();
     assert!(r.get_prepare() && r.get_notice().is_empty());
     app.global::<nisse_gui::Game>().invoke_restore_saves();
     assert!(r.get_prepare());

@@ -18,6 +18,7 @@ pub mod runlog;
 pub mod steam;
 mod trash;
 pub mod ui;
+pub mod umu;
 pub mod undo;
 pub mod util;
 pub mod windrive;

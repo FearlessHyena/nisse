@@ -20,6 +20,7 @@ mod restore;
 mod settings;
 mod steam;
 mod udisks;
+mod umu;
 mod undo;
 mod window_state;
 
@@ -87,7 +88,7 @@ fn load() -> Loaded {
                 "umu-launcher",
                 "umu-launcher",
                 text::UMU,
-                util::which("umu-run").is_some(),
+                nisse_core::umu::find().is_some(),
             ),
             (
                 text::FILE_TOOLS_NAME,
@@ -96,6 +97,30 @@ fn load() -> Loaded {
                 util::which("chattr").is_some() && util::which("lsattr").is_some(),
             ),
         ],
+    }
+}
+
+/// umu-launcher can also be Nisse's own copy, which Nisse downloads and updates itself.
+fn umu_helper(item: HelperItem) -> HelperItem {
+    if nisse_core::umu::is_own() {
+        let version = nisse_core::umu::own_version().unwrap_or_default();
+        HelperItem {
+            status: crate::tf("Nisse's copy %0", &[&version]).into(),
+            action: crate::t("Update").into(),
+            ..item
+        }
+    } else if item.tone != Tone::Good {
+        HelperItem {
+            install: crate::tf(
+                "Nisse can download it for you, or install it yourself: %0",
+                &[&item.install],
+            )
+            .into(),
+            action: crate::t("Download").into(),
+            ..item
+        }
+    } else {
+        item
     }
 }
 
@@ -115,6 +140,7 @@ fn helper(name: &str, package: &str, why: &str, found: bool) -> HelperItem {
         }
         .into(),
         tone: if found { Tone::Good } else { Tone::Warning },
+        action: SharedString::new(),
     }
 }
 
@@ -491,7 +517,12 @@ fn show(app: &App, loaded: Loaded) -> Overview {
     data.set_runs_error(runs_error.into());
     let helpers = loaded.helpers.iter();
     let helpers = helpers.map(|(name, package, why, found)| {
-        helper(&crate::t(name), package, &crate::t(why), *found)
+        let item = helper(&crate::t(name), package, &crate::t(why), *found);
+        if *package == "umu-launcher" {
+            umu_helper(item)
+        } else {
+            item
+        }
     });
     let helpers: Vec<HelperItem> = helpers.collect();
     data.set_helpers_missing(helpers.iter().filter(|h| h.tone != Tone::Good).count() as i32);
@@ -598,6 +629,7 @@ fn connect(app: &App) {
     copies::connect(app);
     prefs::connect(app);
     steam::connect(app);
+    umu::connect(app);
     // Don't disappear in the middle of a copy: stop safely first, then close. Drives Nisse mounted are
     // unmounted before it closes.
     let weak = app.as_weak();
@@ -702,6 +734,11 @@ pub fn set_compat_download(download: nisse_core::compat::Download) {
 /// Another way to download the game save database (tests: no network).
 pub fn set_database_updater(update: fn() -> Result<(), String>) {
     prefs::UPDATER.set(update);
+}
+
+/// Use another way to download umu-launcher (tests: no network). It returns the version.
+pub fn set_umu_downloader(download: fn() -> Result<String, String>) {
+    umu::DOWNLOADER.set(download);
 }
 
 /// Use another way to open links and folders (tests: no Steam, no file manager).

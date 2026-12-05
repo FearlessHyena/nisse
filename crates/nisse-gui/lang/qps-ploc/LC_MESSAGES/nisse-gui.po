@@ -259,6 +259,12 @@ msgstr "[Döñé]"
 msgid "Done, but something is missing"
 msgstr "[Döñé, büt šöméthïñg ïš mïššïñg]"
 
+msgid "Download"
+msgstr "[Döwñlöåd]"
+
+msgid "Download umu-launcher"
+msgstr "[Döwñlöåd ümü-låüñçhér]"
+
 msgid "Downloading…"
 msgstr "[Döwñlöådïñg…]"
 
@@ -400,6 +406,9 @@ msgstr "[Låšt rüñ {0}]"
 msgid "Leave it mounted and close"
 msgstr "[Léåvé ït möüñtéd åñd çlöšé]"
 
+msgid "Leave them out"
+msgstr "[Léåvé thém öüt]"
+
 msgid "Leftover from a failed or stopped attempt"
 msgstr "[Léftövér fröm å fåïléd ör štöppéd åttémpt]"
 
@@ -519,9 +528,6 @@ msgstr "[Néédš åttéñtïöñ {0}]"
 msgid "Needs the file-name tools (e2fsprogs); see Settings."
 msgstr "[Néédš thé fïlé-ñåmé töölš (é2fšprögš); šéé Šéttïñgš.]"
 
-msgid "Needs umu-launcher. Takes a few minutes per game."
-msgstr "[Néédš ümü-låüñçhér. Tåkéš å féw mïñütéš pér gåmé.]"
-
 msgid "Needs umu-launcher; see Settings."
 msgstr "[Néédš ümü-låüñçhér; šéé Šéttïñgš.]"
 
@@ -530,6 +536,12 @@ msgstr "[Néw Wïñdöwš földér mådé. Réštöré thé šåvéš fröm yö�
 
 msgid "Next: their saves"
 msgstr "[Néxt: théïr šåvéš]"
+
+msgid "Nisse can download it for you from umu-launcher's GitHub page (less than 1 MB, checked before it is used, nothing installed system-wide). The first time it runs, umu-launcher downloads the Steam Runtime it needs, once."
+msgstr "[Nïššé çåñ döwñlöåd ït för yöü fröm ümü-låüñçhér'š GïtHüb pågé (léšš thåñ 1 MB, çhéçkéd béföré ït ïš üšéd, ñöthïñg ïñštålléd šyštém-wïdé). Thé fïršt tïmé ït rüñš, ümü-låüñçhér döwñlöådš thé Štéåm Rüñtïmé ït ñéédš, öñçé.]"
+
+msgid "Nisse can download it for you, or install it yourself: %0"
+msgstr "[Nïššé çåñ döwñlöåd ït för yöü, ör ïñštåll ït yöüršélf: %0]"
 
 msgid "Nisse copies the Windows folder, checks every file and swaps it in. The old one is kept."
 msgstr "[Nïššé çöpïéš thé Wïñdöwš földér, çhéçkš évéry fïlé åñd šwåpš ït ïñ. Thé öld öñé ïš képt.]"
@@ -548,6 +560,9 @@ msgstr "[Nïššé möüñtéd {0} åñd wåñtš tö üñmöüñt ït béföré
 
 msgid "Nisse {0}"
 msgstr "[Nïššé {0}]"
+
+msgid "Nisse's copy %0"
+msgstr "[Nïššé'š çöpy %0]"
 
 msgid "Nisse's own copy, updated weekly"
 msgstr "[Nïššé'š öwñ çöpy, üpdåtéd wéékly]"
@@ -659,9 +674,6 @@ msgstr "[Pïçtüré štylé]"
 
 msgid "Plain words only."
 msgstr "[Plåïñ wördš öñly.]"
-
-msgid "Prepare games you haven't started yet"
-msgstr "[Prépåré gåméš yöü håvéñ't štårtéd yét]"
 
 msgid "Prepared a game"
 msgstr "[Prépåréd å gåmé]"
@@ -985,11 +997,11 @@ msgstr "[Thïš drïvé ïš wrïtåblé. Nïššé öñly réådš ït, büt r�
 msgid "This game isn't set up on Linux yet, and no Proton is installed to set it up with. Install one in Steam (Library > Tools), then preview again."
 msgstr "[Thïš gåmé ïšñ't šét üp öñ Lïñüx yét, åñd ñö Prötöñ ïš ïñštålléd tö šét ït üp wïth. Iñštåll öñé ïñ Štéåm (Lïbråry > Töölš), théñ prévïéw ågåïñ.]"
 
-msgid "This game isn't set up on Linux yet. Install umu-launcher (see Settings) so Nisse can set it up, or start the game once in Steam."
-msgstr "[Thïš gåmé ïšñ't šét üp öñ Lïñüx yét. Iñštåll ümü-låüñçhér (šéé Šéttïñgš) šö Nïššé çåñ šét ït üp, ör štårt thé gåmé öñçé ïñ Štéåm.]"
+msgid "This game isn't set up on Linux yet, so it was left out. Download umu-launcher in Settings so Nisse can set it up, or start the game once in Steam."
+msgstr "[Thïš gåmé ïšñ't šét üp öñ Lïñüx yét, šö ït wåš léft öüt. Döwñlöåd ümü-låüñçhér ïñ Šéttïñgš šö Nïššé çåñ šét ït üp, ör štårt thé gåmé öñçé ïñ Štéåm.]"
 
-msgid "This game isn't set up on Linux yet. Tick \"Prepare games you haven't started yet\" and Nisse sets it up for you."
-msgstr "[Thïš gåmé ïšñ't šét üp öñ Lïñüx yét. Tïçk \"Prépåré gåméš yöü håvéñ't štårtéd yét\" åñd Nïššé šétš ït üp för yöü.]"
+msgid "This game isn't set up on Linux yet, so it was left out. Nisse can set it up once umu-launcher is there (Settings), or start the game once in Steam."
+msgstr "[Thïš gåmé ïšñ't šét üp öñ Lïñüx yét, šö ït wåš léft öüt. Nïššé çåñ šét ït üp öñçé ümü-låüñçhér ïš théré (Šéttïñgš), ör štårt thé gåmé öñçé ïñ Štéåm.]"
 
 msgid "This language can't be shown (%0)."
 msgstr "[Thïš låñgüågé çåñ't bé šhöwñ (%0).]"
@@ -1062,6 +1074,9 @@ msgstr "[Uñmöüñt {0}]"
 
 msgid "Unselect shown"
 msgstr "[Uñšéléçt šhöwñ]"
+
+msgid "Update"
+msgstr "[Updåté]"
 
 msgid "Update now"
 msgstr "[Updåté ñöw]"
@@ -1168,6 +1183,9 @@ msgstr "[ñöt möüñtéd]"
 msgid "not on Linux yet"
 msgstr "[ñöt öñ Lïñüx yét]"
 
+msgid "not started yet"
+msgstr "[ñöt štårtéd yét]"
+
 msgid "nothing to restore"
 msgstr "[ñöthïñg tö réštöré]"
 
@@ -1177,14 +1195,14 @@ msgstr "[pïçkéd by Nïššé]"
 msgid "played %0"
 msgstr "[plåyéd %0]"
 
-msgid "prepared first"
-msgstr "[prépåréd fïršt]"
-
 msgid "problem - see preview"
 msgstr "[pröblém - šéé prévïéw]"
 
 msgid "same as Steam"
 msgstr "[šåmé åš Štéåm]"
+
+msgid "umu-launcher is needed"
+msgstr "[ümü-låüñçhér ïš ñéédéd]"
 
 msgid "unfinished copy, will continue"
 msgstr "[üñfïñïšhéd çöpy, wïll çöñtïñüé]"
@@ -1272,6 +1290,11 @@ msgid "{n} game without its folder is hidden."
 msgid_plural "{n} games without their folders are hidden."
 msgstr[0] "[{n} gåmé wïthöüt ïtš földér ïš hïddéñ.]"
 msgstr[1] "[{n} gåméš wïthöüt théïr földérš åré hïddéñ.]"
+
+msgid "{n} game you selected hasn't been started on Linux yet, so it has no Windows folder for its saves. Nisse sets one up with umu-launcher, the tool game launchers like Heroic and Lutris use for that, without starting the game."
+msgid_plural "{n} games you selected haven't been started on Linux yet, so they have no Windows folder for their saves. Nisse sets them up with umu-launcher, the tool game launchers like Heroic and Lutris use for that, without starting the games."
+msgstr[0] "[{n} gåmé yöü šéléçtéd håšñ't bééñ štårtéd öñ Lïñüx yét, šö ït håš ñö Wïñdöwš földér för ïtš šåvéš. Nïššé šétš öñé üp wïth ümü-låüñçhér, thé tööl gåmé låüñçhérš lïké Héröïç åñd Lütrïš üšé för thåt, wïthöüt štårtïñg thé gåmé.]"
+msgstr[1] "[{n} gåméš yöü šéléçtéd håvéñ't bééñ štårtéd öñ Lïñüx yét, šö théy håvé ñö Wïñdöwš földér för théïr šåvéš. Nïššé šétš thém üp wïth ümü-låüñçhér, thé tööl gåmé låüñçhérš lïké Héröïç åñd Lütrïš üšé för thåt, wïthöüt štårtïñg thé gåméš.]"
 
 msgid "{n} helper is missing - see Settings"
 msgid_plural "{n} helpers are missing - see Settings"

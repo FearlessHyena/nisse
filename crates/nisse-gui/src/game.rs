@@ -350,7 +350,7 @@ fn plan(appid: u64, kind: FixKind) -> Result<Plan, String> {
     let proton = match kind {
         FixKind::FileNames => None,
         FixKind::Fresh => {
-            if util::which("umu-run").is_none() {
+            if nisse_core::umu::find().is_none() {
                 return Err(crate::t(text::UMU));
             }
             let found = d.proton.map_err(|e| no_proton(&e))?;

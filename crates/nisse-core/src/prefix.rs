@@ -99,7 +99,7 @@ fn create_logged(o: &CreateOptions) -> i32 {
             folder: o.proton.as_path().into(),
         });
     }
-    let Some(umu) = util::which("umu-run") else {
+    let Some(umu) = crate::umu::find() else {
         return fail(Msg::UmuNeeded);
     };
     let logs = match util::state_dir() {

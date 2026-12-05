@@ -64,7 +64,7 @@ pub fn run() -> anyhow::Result<i32> {
     );
     ui::kv(
         "umu-run",
-        match util::which("umu-run") {
+        match crate::umu::find() {
             Some(p) => util::tilde(&p).into(),
             None => Text::from(Msg::UmuNotFound).tone(Tone::Caution),
         },

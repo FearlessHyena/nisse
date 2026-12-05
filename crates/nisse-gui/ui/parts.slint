@@ -294,16 +294,16 @@ export component Warning inherits Rectangle {
 }
 
 // Over the whole window, so nothing behind it can be pressed.
-export component SteamDialog inherits Rectangle {
-    in property <string> text;
-    in property <string> go-on;
-    callback retry;
+// The frame of a question over the whole window: a dark veil, a box in the middle, Escape = `escape`.
+export component DialogFrame inherits Rectangle {
+    in property <string> label;
+    callback escape;
     background: #000000a0;
     TouchArea { }
     FocusScope {
         init => { self.focus(); }
         key-pressed(e) => {
-            if (e.text == Key.Escape) { Shared.keep-steam(); }
+            if (e.text == Key.Escape) { root.escape(); }
             accept
         }
     }
@@ -315,22 +315,60 @@ export component SteamDialog inherits Rectangle {
         border-width: 1px;
         border-radius: 16px;
         accessible-role: groupbox;
-        accessible-label: @tr("Steam is running");
+        accessible-label: root.label;
         box := VerticalLayout {
             padding: 24px;
             spacing: 14px;
-            Heading { text: Shared.steam-closing ? @tr("Closing Steam…") : @tr("Steam is running"); }
-            if Shared.steam-closing: HorizontalLayout { alignment: center; MotionArt { which: "waiting"; width: 110px; height: 110px; } }
-            Body { text: root.text; }
-            if Shared.steam-note != "": Warning { text: Shared.steam-note; }
-            if Shared.steam-closing: Body { text: @tr("This can take half a minute. Nisse continues on its own."); }
-            HorizontalLayout {
-                spacing: 12px;
-                alignment: end;
-                Action { text: @tr("Cancel"); clicked => { Shared.keep-steam(); } }
-                if !Shared.steam-closing: Action { text: @tr("Try again"); clicked => { root.retry(); } }
-                if !Shared.steam-closing: Action { text: root.go-on; kind: ActionKind.go; clicked => { Shared.close-steam(); } }
-            }
+            @children
+        }
+    }
+}
+
+export component SteamDialog inherits DialogFrame {
+    in property <string> text;
+    in property <string> go-on;
+    callback retry;
+    label: @tr("Steam is running");
+    escape => { Shared.keep-steam(); }
+    Heading { text: Shared.steam-closing ? @tr("Closing Steam…") : @tr("Steam is running"); }
+    if Shared.steam-closing: HorizontalLayout { alignment: center; MotionArt { which: "waiting"; width: 110px; height: 110px; } }
+    Body { text: root.text; }
+    if Shared.steam-note != "": Warning { text: Shared.steam-note; }
+    if Shared.steam-closing: Body { text: @tr("This can take half a minute. Nisse continues on its own."); }
+    HorizontalLayout {
+        spacing: 12px;
+        alignment: end;
+        Action { text: @tr("Cancel"); clicked => { Shared.keep-steam(); } }
+        if !Shared.steam-closing: Action { text: @tr("Try again"); clicked => { root.retry(); } }
+        if !Shared.steam-closing: Action { text: root.go-on; kind: ActionKind.go; clicked => { Shared.close-steam(); } }
+    }
+}
+
+// Before a restore: games that were never started here need umu-launcher for their Windows folder. Nisse can
+// download its own copy (Settings shows it), or go on without those games.
+export component UmuDialog inherits DialogFrame {
+    label: @tr("umu-launcher is needed");
+    escape => { if (!Shared.umu-getting) { Shared.umu-ask = 0; } }
+    Heading { text: @tr("umu-launcher is needed"); }
+    Body {
+        text: @tr("{n} game you selected hasn't been started on Linux yet, so it has no Windows folder for its saves. Nisse sets one up with umu-launcher, the tool game launchers like Heroic and Lutris use for that, without starting the game." | "{n} games you selected haven't been started on Linux yet, so they have no Windows folder for their saves. Nisse sets them up with umu-launcher, the tool game launchers like Heroic and Lutris use for that, without starting the games." % Shared.umu-ask);
+    }
+    Body {
+        font-size: Theme.small;
+        text: @tr("Nisse can download it for you from umu-launcher's GitHub page (less than 1 MB, checked before it is used, nothing installed system-wide). The first time it runs, umu-launcher downloads the Steam Runtime it needs, once.");
+    }
+    if Shared.umu-getting: HorizontalLayout { alignment: center; MotionArt { which: "waiting"; width: 110px; height: 110px; } }
+    if Shared.umu-error != "": Warning { text: Shared.umu-error; }
+    HorizontalLayout {
+        spacing: 12px;
+        alignment: end;
+        Action { text: @tr("Cancel"); enabled: !Shared.umu-getting; clicked => { Shared.umu-ask = 0; } }
+        Action { text: @tr("Leave them out"); enabled: !Shared.umu-getting; clicked => { Shared.skip-umu(); } }
+        Action {
+            text: Shared.umu-getting ? @tr("Downloading…") : @tr("Download umu-launcher");
+            kind: ActionKind.go;
+            enabled: !Shared.umu-getting;
+            clicked => { Shared.get-umu(); }
         }
     }
 }
@@ -522,38 +560,20 @@ export component RideProgress inherits VerticalLayout {
 }
 
 // Closing: the drives Nisse mounted are unmounted first; one that is in use can't be (never by force).
-export component ExitDialog inherits Rectangle {
+export component ExitDialog inherits DialogFrame {
     in property <string> busy;
     callback try-again;
     callback leave;
-    background: #000000a0;
-    TouchArea { }
-    FocusScope {
-        init => { self.focus(); }
-        key-pressed(e) => { accept }
-    }
-    Rectangle {
-        width: min(520px, parent.width - 40px);
-        height: box.preferred-height;
-        background: Theme.surface;
-        border-color: Theme.accent;
-        border-width: 1px;
-        border-radius: 16px;
-        accessible-role: groupbox;
-        accessible-label: @tr("A drive is still in use");
-        box := VerticalLayout {
-            padding: 24px;
-            spacing: 14px;
-            Heading { text: @tr("A drive is still in use"); }
-            Body { text: @tr("Nisse mounted {0} and wants to unmount it before closing, but something still uses it - maybe a file manager window. Close that, then try again.", root.busy); }
-            Body { font-size: Theme.small; text: @tr("It's read-only: nothing on it changes either way."); }
-            HorizontalLayout {
-                spacing: 12px;
-                alignment: end;
-                Action { text: @tr("Leave it mounted and close"); clicked => { root.leave(); } }
-                Action { text: @tr("Try again"); kind: ActionKind.primary; clicked => { root.try-again(); } }
-            }
-        }
+    // Escape does nothing: one of the two has to be chosen
+    label: @tr("A drive is still in use");
+    Heading { text: @tr("A drive is still in use"); }
+    Body { text: @tr("Nisse mounted {0} and wants to unmount it before closing, but something still uses it - maybe a file manager window. Close that, then try again.", root.busy); }
+    Body { font-size: Theme.small; text: @tr("It's read-only: nothing on it changes either way."); }
+    HorizontalLayout {
+        spacing: 12px;
+        alignment: end;
+        Action { text: @tr("Leave it mounted and close"); clicked => { root.leave(); } }
+        Action { text: @tr("Try again"); kind: ActionKind.primary; clicked => { root.try-again(); } }
     }
 }
 

@@ -29,7 +29,8 @@ export global Restore {
     in property <bool> choosing;
     in property <bool> no-dialog;
     in-out property <bool> saves-only: true;
-    in-out property <bool> prepare: false;
+    // games never started here get their Windows folder first (umu-launcher is there)
+    in property <bool> prepare: false;
     in-out property <bool> steam-ask;
     in property <bool> busy;
     in property <string> busy-text;
@@ -148,16 +149,6 @@ component Summary inherits Card {
                     Restore.options-changed();
                 }
             }
-            TickRow {
-                plain: true;
-                text: @tr("Prepare games you haven't started yet");
-                enabled: !Shared.busy;
-                ticked: Restore.prepare;
-                toggled => {
-                    Restore.prepare = !Restore.prepare;
-                    Restore.options-changed();
-                }
-            }
         }
     }
 }
@@ -269,17 +260,6 @@ export component RestorePage inherits VerticalLayout {
                     Restore.options-changed();
                 }
             }
-            TickRow {
-                plain: true;
-                text: @tr("Prepare games you haven't started yet");
-                enabled: !Shared.busy;
-                ticked: Restore.prepare;
-                toggled => {
-                    Restore.prepare = !Restore.prepare;
-                    Restore.options-changed();
-                }
-            }
-            Body { font-size: Theme.small; text: @tr("Needs umu-launcher. Takes a few minutes per game."); }
         }
     }
     if Restore.error != "": Warning { text: Restore.error; }

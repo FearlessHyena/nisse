@@ -251,6 +251,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         r.set_steam_ask(true);
         draw("restore-3-steam")?;
         r.set_steam_ask(false);
+        let shared = app.global::<nisse_gui::Shared>();
+        shared.set_umu_ask(2);
+        draw("restore-3-umu")?;
+        shared.set_umu_ask(0);
         r.invoke_restore_now();
         draw("restore-4-done")?;
         let u = app.global::<Undo>();

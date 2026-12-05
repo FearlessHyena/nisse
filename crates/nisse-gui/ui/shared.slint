@@ -10,4 +10,11 @@ export global Shared {
     in property <string> steam-note;
     callback close-steam();
     callback keep-steam();
+    // umu-launcher: the question before a restore that needs it (the games that need it; 0 = no question),
+    // and Nisse's own copy being downloaded (from there or Settings)
+    in-out property <int> umu-ask;
+    in property <bool> umu-getting;
+    in property <string> umu-error;
+    callback get-umu();
+    callback skip-umu();
 }

@@ -13,6 +13,8 @@ export struct HelperItem {
     status: string,
     tone: Tone,
     install: string,
+    // a button for it (umu-launcher: "Download" or "Update" Nisse's own copy); empty: none
+    action: string,
 }
 
 export global Prefs {
@@ -143,7 +145,16 @@ export component SettingsPage inherits VerticalLayout {
                     Text { text: h.why; color: Theme.text-muted; font-size: 13px; wrap: word-wrap; }
                 }
                 VerticalLayout { alignment: center; Chip { text: h.status; tone: h.tone; } }
+                if h.action != "": VerticalLayout {
+                    alignment: center;
+                    Action {
+                        text: Shared.umu-getting ? @tr("Downloading…") : h.action;
+                        enabled: !Shared.busy && !Shared.umu-getting;
+                        clicked => { Shared.get-umu(); }
+                    }
+                }
             }
+            if h.action != "" && Shared.umu-error != "": Warning { text: Shared.umu-error; }
             // can be selected and copied into a terminal
             if h.install != "": TextInput { read-only: true; text: h.install; color: Theme.text; font-size: 13px; wrap: char-wrap; }
         }

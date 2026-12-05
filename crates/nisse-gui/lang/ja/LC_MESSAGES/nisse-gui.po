@@ -261,6 +261,12 @@ msgstr "完了"
 msgid "Done, but something is missing"
 msgstr "完了しましたが、一部足りません"
 
+msgid "Download"
+msgstr "ダウンロード"
+
+msgid "Download umu-launcher"
+msgstr "umu-launcherをダウンロード"
+
 msgid "Downloading…"
 msgstr "ダウンロード中…"
 
@@ -402,6 +408,9 @@ msgstr "最終実行 {0}"
 msgid "Leave it mounted and close"
 msgstr "マウントしたまま閉じる"
 
+msgid "Leave them out"
+msgstr "それらを除いて続ける"
+
 msgid "Leftover from a failed or stopped attempt"
 msgstr "失敗または中止した作業の残り"
 
@@ -520,9 +529,6 @@ msgstr "要確認 {0}"
 msgid "Needs the file-name tools (e2fsprogs); see Settings."
 msgstr "ファイル名ツール（e2fsprogs）が必要です。設定を参照してください。"
 
-msgid "Needs umu-launcher. Takes a few minutes per game."
-msgstr "umu-launcherが必要です。1本あたり数分かかります。"
-
 msgid "Needs umu-launcher; see Settings."
 msgstr "umu-launcherが必要です。設定を参照してください。"
 
@@ -531,6 +537,12 @@ msgstr "新しいWindowsフォルダーを作りました。セーブはバッ�
 
 msgid "Next: their saves"
 msgstr "次：セーブ"
+
+msgid "Nisse can download it for you from umu-launcher's GitHub page (less than 1 MB, checked before it is used, nothing installed system-wide). The first time it runs, umu-launcher downloads the Steam Runtime it needs, once."
+msgstr "Nisseがumu-launcherのGitHubページからダウンロードできます（1 MB未満。使う前に確認し、システム全体には何もインストールしません）。umu-launcherは初回の実行時に、必要なSteam Runtimeを一度だけダウンロードします。"
+
+msgid "Nisse can download it for you, or install it yourself: %0"
+msgstr "Nisseがダウンロードするか、自分でインストールできます：%0"
 
 msgid "Nisse copies the Windows folder, checks every file and swaps it in. The old one is kept."
 msgstr "NisseがWindowsフォルダーをコピーし、全ファイルを確認して入れ替えます。古いものは保管されます。"
@@ -549,6 +561,9 @@ msgstr "Nisseは閉じる前に{0}のマウントを解除しようとしまし�
 
 msgid "Nisse {0}"
 msgstr "Nisse {0}"
+
+msgid "Nisse's copy %0"
+msgstr "Nisseのコピー %0"
 
 msgid "Nisse's own copy, updated weekly"
 msgstr "Nisse専用のコピー、毎週更新"
@@ -660,9 +675,6 @@ msgstr "イラストのスタイル"
 
 msgid "Plain words only."
 msgstr "わかりやすい言葉のみ。"
-
-msgid "Prepare games you haven't started yet"
-msgstr "まだ起動していないゲームを準備する"
 
 msgid "Prepared a game"
 msgstr "ゲームを準備しました"
@@ -984,11 +996,11 @@ msgstr "このドライブは書き込み可能です。Nisseは読むだけで�
 msgid "This game isn't set up on Linux yet, and no Proton is installed to set it up with. Install one in Steam (Library > Tools), then preview again."
 msgstr "このゲームはまだLinuxで準備されておらず、準備に使えるProtonもインストールされていません。Steam（ライブラリ > ツール）でインストールしてから、もう一度プレビューしてください。"
 
-msgid "This game isn't set up on Linux yet. Install umu-launcher (see Settings) so Nisse can set it up, or start the game once in Steam."
-msgstr "このゲームはまだLinuxで準備されていません。umu-launcherをインストールする（設定を参照）か、Steamで一度ゲームを起動してください。"
+msgid "This game isn't set up on Linux yet, so it was left out. Download umu-launcher in Settings so Nisse can set it up, or start the game once in Steam."
+msgstr "このゲームはまだLinuxで準備されていないため、除外されました。設定でumu-launcherをダウンロードするとNisseが準備できます。またはSteamで一度ゲームを起動してください。"
 
-msgid "This game isn't set up on Linux yet. Tick \"Prepare games you haven't started yet\" and Nisse sets it up for you."
-msgstr "このゲームはまだLinuxで準備されていません。「まだ起動していないゲームを準備する」にチェックを入れると、Nisseが準備します。"
+msgid "This game isn't set up on Linux yet, so it was left out. Nisse can set it up once umu-launcher is there (Settings), or start the game once in Steam."
+msgstr "このゲームはまだLinuxで準備されていないため、除外されました。umu-launcherがあればNisseが準備できます（設定）。またはSteamで一度ゲームを起動してください。"
 
 msgid "This language can't be shown (%0)."
 msgstr "この言語は表示できません（%0）。"
@@ -1061,6 +1073,9 @@ msgstr "{0}のマウントを解除"
 
 msgid "Unselect shown"
 msgstr "表示中の選択を解除"
+
+msgid "Update"
+msgstr "更新"
 
 msgid "Update now"
 msgstr "今すぐ更新"
@@ -1167,6 +1182,9 @@ msgstr "未マウント"
 msgid "not on Linux yet"
 msgstr "まだLinux非対応"
 
+msgid "not started yet"
+msgstr "未起動"
+
 msgid "nothing to restore"
 msgstr "復元するものはありません"
 
@@ -1176,14 +1194,14 @@ msgstr "Nisseが選択"
 msgid "played %0"
 msgstr "%0 にプレイ"
 
-msgid "prepared first"
-msgstr "先に準備"
-
 msgid "problem - see preview"
 msgstr "問題あり - プレビューを確認"
 
 msgid "same as Steam"
 msgstr "Steamと同じ"
+
+msgid "umu-launcher is needed"
+msgstr "umu-launcherが必要です"
 
 msgid "unfinished copy, will continue"
 msgstr "コピー未完了・続きから再開"
@@ -1259,6 +1277,10 @@ msgstr[0] "プレビュー中は、選択されていない {n} 本のゲーム�
 msgid "{n} game without its folder is hidden."
 msgid_plural "{n} games without their folders are hidden."
 msgstr[0] "フォルダーのない{n}本のゲームは非表示です。"
+
+msgid "{n} game you selected hasn't been started on Linux yet, so it has no Windows folder for its saves. Nisse sets one up with umu-launcher, the tool game launchers like Heroic and Lutris use for that, without starting the game."
+msgid_plural "{n} games you selected haven't been started on Linux yet, so they have no Windows folder for their saves. Nisse sets them up with umu-launcher, the tool game launchers like Heroic and Lutris use for that, without starting the games."
+msgstr[0] "選択したゲームのうち{n}本はまだLinuxで起動されていないため、セーブ用のWindowsフォルダーがありません。Nisseはumu-launcher（HeroicやLutrisなどのランチャーが使うツール）で、ゲームを起動せずにフォルダーを用意します。"
 
 msgid "{n} helper is missing - see Settings"
 msgid_plural "{n} helpers are missing - see Settings"

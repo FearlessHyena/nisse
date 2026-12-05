@@ -34,8 +34,8 @@ struct State {
     ticks: HashMap<String, bool>,
     /// The next list is wanted for these games: the others start unticked.
     wanted: Option<Wanted>,
-    /// "Prepare games" was turned on for such a visit; this is what it was.
-    prepare_before: Option<bool>,
+    /// The user chose to go on without umu-launcher (the games without a Windows folder are left out).
+    umu_skipped: bool,
     previewed: Option<Plan>,
     /// When Steam on Linux last started each game (seconds since 1970), by appid; 0 = never or unknown.
     played: HashMap<u64, u64>,
@@ -58,7 +58,7 @@ mod text {
     pub const NEWER_HERE: &str = "▼ Linux save is newer";
     pub const DIFFERENT: &str = "differs from backup";
     pub const NO_FOLDER: &str = "no Windows folder yet";
-    pub const PREPARE: &str = "prepared first";
+    pub const PREPARE: &str = "not started yet";
     pub const PROBLEM: &str = "problem - see preview";
     pub const NOTHING: &str = "nothing to restore";
     pub const CHOOSE: &str = "Select your Ludusavi backup first.";
@@ -74,11 +74,11 @@ mod text {
     pub const CRASHED: &str =
         "Something went wrong. Nothing was deleted; Activity shows what was done.";
     pub const CHANGED: &str = "The selection changed. Run the preview again.";
-    pub const NOT_SET_UP: &str = "This game isn't set up on Linux yet. Tick \"Prepare games you haven't started yet\" and Nisse sets it up for you.";
+    pub const NOT_SET_UP: &str = "This game isn't set up on Linux yet, so it was left out. Nisse can set it up once umu-launcher is there (Settings), or start the game once in Steam.";
     pub const NO_PROTON: &str = "This game isn't set up on Linux yet, and no Proton is installed to set it up with. Install one in Steam (Library > Tools), then preview again.";
     pub const NOT_SET_UP_FAILED: &str =
         "Nisse couldn't set this game up on Linux. Start it once in Steam, then preview again.";
-    pub const NOT_SET_UP_NO_UMU: &str = "This game isn't set up on Linux yet. Install umu-launcher (see Settings) so Nisse can set it up, or start the game once in Steam.";
+    pub const NOT_SET_UP_NO_UMU: &str = "This game isn't set up on Linux yet, so it was left out. Download umu-launcher in Settings so Nisse can set it up, or start the game once in Steam.";
 }
 
 fn plan(app: &App, s: &State, only: Vec<String>) -> Option<Plan> {
@@ -87,6 +87,7 @@ fn plan(app: &App, s: &State, only: Vec<String>) -> Option<Plan> {
         backup: s.backup.clone()?,
         only,
         saves_only: r.get_saves_only(),
+        // games never started here get their Windows folder first, whenever umu-launcher is there
         prepare: r.get_prepare(),
         proton: crate::proton_choice(),
     })
@@ -192,6 +193,12 @@ fn opened(app: &App) {
         reorder(app, s);
         show_games(app, s);
     });
+    // umu-launcher was installed or downloaded since: the games without a Windows folder can be prepared
+    let umu = nisse_core::umu::find().is_some();
+    if r.get_prepare() != umu && !busy(app) {
+        r.set_prepare(umu);
+        r.set_checked(false);
+    }
     if busy(app) || r.get_checked() || r.get_done() {
         return;
     }
@@ -253,7 +260,7 @@ fn status(g: &GameReport) -> (String, Tone) {
     }
     match g.state {
         GameState::NoPrefix if g.copied == 0 => (crate::t(text::NO_FOLDER), Tone::Warning),
-        GameState::Prepare => (crate::t(text::PREPARE), Tone::Warning),
+        GameState::Prepare => (crate::t(text::PREPARE), Tone::Neutral),
         _ if g.newer_here > 0 => (crate::t(text::NEWER_HERE), Tone::Warning),
         _ if g.newer_in_backup > 0 => (crate::t(text::NEWER_BACKUP), Tone::Good),
         _ if g.replaced > 0 => (crate::t(text::DIFFERENT), Tone::Neutral),
@@ -360,9 +367,9 @@ fn item(g: &GameReport, done: bool, prepare: bool) -> PreviewItem {
     if g.state == GameState::Prepare {
         lines.push(
             if done {
-                "✓ prepared"
+                "✓ Windows folder set up"
             } else {
-                "prepared first"
+                "Windows folder set up first (a few minutes)"
             }
             .to_string(),
         );
@@ -400,7 +407,7 @@ fn item(g: &GameReport, done: bool, prepare: bool) -> PreviewItem {
         let start_once = Msg::TodoStartOnce { game: game.clone() }.to_string();
         let not_created = Msg::TodoPrefixNotCreated { game }.to_string();
         notes.retain(|n| *n != start_once && !n.starts_with(&not_created));
-        let umu = util::which("umu-run").is_some();
+        let umu = nisse_core::umu::find().is_some();
         notes.push(crate::t(if !umu {
             text::NOT_SET_UP_NO_UMU
         } else if !prepare {
@@ -631,11 +638,25 @@ fn only_wanted(app: &App, s: &mut State) -> bool {
     wanted.preview
 }
 
-/// "Prepare games" is as the user had it, and no games are wanted any more.
-fn end_visit(app: &App, s: &mut State) {
+/// No games are wanted any more; going on without umu-launcher is asked again next time.
+fn end_visit(s: &mut State) {
     s.wanted = None;
-    if let Some(before) = s.prepare_before.take() {
-        app.global::<Restore>().set_prepare(before);
+    s.umu_skipped = false;
+}
+
+/// The user goes on without umu-launcher: the preview, with the games that have no Windows folder left out.
+pub(crate) fn skip_umu(app: &App) {
+    app.global::<Shared>().set_umu_ask(0);
+    STATE.with_borrow_mut(|s| s.umu_skipped = true);
+    preview(app);
+}
+
+/// umu-launcher is here now: the list is read again, so the games without a Windows folder get one.
+pub(crate) fn umu_ready(app: &App) {
+    let r = app.global::<Restore>();
+    r.set_prepare(nisse_core::umu::find().is_some());
+    if r.get_checked() && !busy(app) {
+        check(app);
     }
 }
 
@@ -645,31 +666,27 @@ pub(crate) fn for_game(app: &App, appid: u64, name: &str) {
         games: vec![(appid, name.to_string())],
         preview: false,
     };
-    visit(app, wanted, false);
+    visit(app, wanted);
 }
 
 /// Show the screen with the preview for games that were just migrated. They have no Windows folder yet, so
-/// they are prepared, if that is possible here.
+/// they are prepared (with umu-launcher).
 pub(crate) fn for_new_games(app: &App, games: Vec<(u64, String)>) {
     let wanted = Wanted {
         games,
         preview: true,
     };
-    visit(app, wanted, util::which("umu-run").is_some());
+    visit(app, wanted);
 }
 
-fn visit(app: &App, wanted: Wanted, prepare: bool) {
+fn visit(app: &App, wanted: Wanted) {
     if busy(app) || wanted.games.is_empty() {
         return;
     }
     let r = app.global::<Restore>();
     r.set_done(false);
     STATE.with_borrow_mut(|s| {
-        end_visit(app, s);
-        if prepare {
-            s.prepare_before = Some(r.get_prepare());
-            r.set_prepare(true);
-        }
+        end_visit(s);
         s.wanted = Some(wanted);
         forget_preview(app, s);
     });
@@ -734,6 +751,20 @@ fn tick_all(app: &App, on: bool) {
 
 fn preview(app: &App) {
     if busy(app) {
+        return;
+    }
+    // ticked games that need umu-launcher to get their Windows folder: ask to download it first
+    let need = STATE.with_borrow(|s| {
+        let umu = s.umu_skipped || nisse_core::umu::find().is_some();
+        let needs = |g: &&GameReport| g.state == GameState::NoPrefix && is_ticked(s, g);
+        if umu {
+            0
+        } else {
+            s.games.iter().filter(needs).count()
+        }
+    });
+    if need > 0 {
+        app.global::<Shared>().set_umu_ask(need as i32);
         return;
     }
     let chosen = STATE.with_borrow_mut(|s| {
@@ -809,7 +840,7 @@ fn apply(app: &App) {
             r.set_done(true);
         }
         forget_games(app);
-        STATE.with_borrow_mut(|s| end_visit(app, s));
+        STATE.with_borrow_mut(end_visit);
         Data::get(app).invoke_reload();
     });
 }
@@ -846,7 +877,7 @@ pub(crate) fn connect(app: &App) {
     }
     r.set_saves_only(settings::flag(settings::SAVES_ONLY).unwrap_or(true));
     // Games that were never started get their Windows folder made first, when umu-launcher is there.
-    r.set_prepare(util::which("umu-run").is_some());
+    r.set_prepare(nisse_core::umu::find().is_some());
     macro_rules! on {
         ($on:ident, $f:expr) => {{
             let weak = app.as_weak();
@@ -861,8 +892,6 @@ pub(crate) fn connect(app: &App) {
     on!(on_preview_now, preview);
     on!(on_restore_now, apply);
     on!(on_options_changed, |app: &App| {
-        // from now on it is the user's own choice
-        STATE.with_borrow_mut(|s| s.prepare_before = None);
         if app.global::<Restore>().get_checked() {
             check(app);
         }
@@ -879,7 +908,7 @@ pub(crate) fn connect(app: &App) {
     on!(on_left, |app: &App| {
         // a visit for some games ends when the screen is left
         if !busy(app) {
-            STATE.with_borrow_mut(|s| end_visit(app, s));
+            STATE.with_borrow_mut(end_visit);
         }
     });
     on!(on_again, |app: &App| app

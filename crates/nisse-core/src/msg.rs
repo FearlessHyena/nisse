@@ -244,7 +244,7 @@ messages! {
     // prefix create
     PutBackFailed { kept: Place, place: Place, error: String, command: String } => "could NOT put {kept} back as {place} ({error}). Move it back yourself before starting the game: {command}";
     NoProtonThere { folder: FullPath } => "no executable 'proton' in {folder}. Nothing changed.";
-    UmuNeeded => "umu-run not found (CachyOS package: umu-launcher). Nothing changed.";
+    UmuNeeded => "umu-run not found: install umu-launcher, or let the Nisse app download it (Settings). Nothing changed.";
     AppNotInstalled { appid: u64 } => "app {appid} is not installed in any Steam library. Nothing changed.";
     HasPrefix => "this game already has a prefix. Restore saves into it directly, or add --move-existing to set it aside and build a new one. Nothing changed.";
     CouldNotSetAside { error: String } => "could not rename the old folder: {error}. Nothing changed.";
@@ -455,6 +455,13 @@ messages! {
     UndoAddApply { option: String } => "add {option} to undo";
 
     ManifestNotUpdated => "the game save database could not be downloaded (offline?); the one there is stays";
+
+    // Nisse's own copy of umu-launcher
+    UmuNotDownloaded => "umu-launcher could not be downloaded (offline?). Nothing changed.";
+    UmuChecksumWrong => "the downloaded umu-launcher doesn't match the checksum GitHub lists for it, so it wasn't used. Nothing changed.";
+    UmuNotInDownload => "the downloaded umu-launcher file has no umu-run in it, so it wasn't used. Nothing changed.";
+    UmuNeedsPython => "umu-launcher needs Python 3, which isn't installed. Install python3 with your package manager.";
+    UmuNotSaved { error: String } => "umu-launcher could not be saved: {error}. Nothing changed.";
 
     // safety copies
     CopyTrashed { place: FullPath } => "moved to the Trash: {place}";
