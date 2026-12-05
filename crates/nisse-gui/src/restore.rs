@@ -236,17 +236,14 @@ fn selectable(g: &GameReport) -> bool {
     )
 }
 
-/// Ticked at first: something to copy, and nothing here with a newer date.
-fn ticked_at_first(g: &GameReport) -> bool {
+/// Worth restoring: something to copy, and nothing here with a newer date. After a scan nothing is ticked
+/// (the user ticks what to restore); games whose restore was asked for (game page, after migrating) are ticked if this holds.
+fn worth_restoring(g: &GameReport) -> bool {
     selectable(g) && g.copied > 0 && g.newer_here == 0 && g.failed == 0
 }
 
 fn is_ticked(s: &State, g: &GameReport) -> bool {
-    selectable(g)
-        && s.ticks
-            .get(&g.name)
-            .copied()
-            .unwrap_or_else(|| ticked_at_first(g))
+    selectable(g) && s.ticks.get(&g.name).copied().unwrap_or(false)
 }
 
 fn ticked_names(s: &State) -> Vec<String> {
@@ -609,7 +606,7 @@ fn last_played(games: &[GameReport]) -> HashMap<u64, u64> {
         .collect()
 }
 
-/// Untick all but the wanted games, which keep their own default (a newer save here stays unticked).
+/// Tick only the wanted games, those worth restoring (a newer save here stays unticked).
 /// True = their preview is wanted, too.
 fn only_wanted(app: &App, s: &mut State) -> bool {
     let r = app.global::<Restore>();
@@ -628,9 +625,9 @@ fn only_wanted(app: &App, s: &mut State) -> bool {
         let line = crate::tf("This backup has no saves for %0.", &[&missing.join(", ")]);
         r.set_notice(line.into());
     }
-    let mine = |g: &&GameReport| wanted.games.iter().any(|(id, _)| is(g, *id));
-    let others = s.games.iter().filter(|g| !mine(g));
-    s.ticks = others.map(|g| (g.name.clone(), false)).collect();
+    let mine = |g: &GameReport| wanted.games.iter().any(|(id, _)| is(g, *id));
+    let tick = |g: &GameReport| mine(g) && worth_restoring(g);
+    s.ticks = s.games.iter().map(|g| (g.name.clone(), tick(g))).collect();
     wanted.preview
 }
 
@@ -981,26 +978,26 @@ mod tests {
     }
 
     #[test]
-    fn what_is_ticked_at_first() {
-        assert!(ticked_at_first(&g(GameState::Ready)));
-        assert!(!ticked_at_first(&g(GameState::NotInstalled)));
+    fn what_is_worth_restoring() {
+        assert!(worth_restoring(&g(GameState::Ready)));
+        assert!(!worth_restoring(&g(GameState::NotInstalled)));
         let newer = GameReport {
             newer_here: 1,
             ..g(GameState::Ready)
         };
-        assert!(!ticked_at_first(&newer));
+        assert!(!worth_restoring(&newer));
         assert_eq!(status(&newer).0, crate::t(text::NEWER_HERE));
         let same = GameReport {
             copied: 0,
             same: 2,
             ..g(GameState::Ready)
         };
-        assert!(!ticked_at_first(&same));
+        assert!(!worth_restoring(&same));
         let failing = GameReport {
             failed: 1,
             ..g(GameState::Ready)
         };
-        assert!(!ticked_at_first(&failing));
+        assert!(!worth_restoring(&failing));
     }
 
     #[test]

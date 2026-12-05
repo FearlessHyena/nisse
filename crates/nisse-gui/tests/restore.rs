@@ -195,6 +195,9 @@ fn whole_flow() {
         "{}",
         r.get_error()
     );
+    assert!(ticked(&app).is_empty(), "nothing is ticked after a scan");
+    toggle(&app, "Fresh");
+    toggle(&app, "Newer Backup");
     assert_eq!(ticked(&app), ["Fresh", "Newer Backup"]);
     assert_eq!(r.get_hidden(), 1);
     let status = |name: &str| {
@@ -294,7 +297,7 @@ fn whole_flow() {
     assert!(r.get_backup().ends_with("bk2") && games(&app).len() == 1);
     assert!(settings().unwrap().contains("bk2"));
     r.invoke_use_path(path.to_str().unwrap().into());
-    assert_eq!(ticked(&app), ["Fresh", "Newer Backup"]);
+    assert!(ticked(&app).is_empty(), "another backup: nothing ticked");
 
     // a new window remembers it and lists the games when the screen is opened
     let again = nisse_gui::create().unwrap();
@@ -311,6 +314,8 @@ fn whole_flow() {
     assert!(settings().unwrap().contains(path.to_str().unwrap()));
     drop(again);
     r.invoke_check();
+    toggle(&app, "Fresh");
+    toggle(&app, "Newer Backup");
 
     // Restore without a preview does nothing
     r.invoke_restore_now();
@@ -465,7 +470,7 @@ fn whole_flow() {
 
     // restoring waits for Steam too, and then goes on
     r.invoke_check();
-    toggle(&app, "Fresh");
+    toggle(&app, "Newer Backup");
     assert_eq!(ticked(&app), ["Newer Backup"]);
     r.invoke_preview_now();
     STEAM_ON.store(true, Relaxed);
@@ -483,8 +488,8 @@ fn whole_flow() {
     assert!(status("Newer Backup").contains("same"));
 
     // a problem while copying is shown as one
-    toggle(&app, "Same");
-    toggle(&app, "Same");
+    assert!(ticked(&app).is_empty());
+    toggle(&app, "Fresh");
     assert_eq!(ticked(&app), ["Fresh"]);
     let dir = m.save(4).parent().unwrap().to_path_buf();
     use std::os::unix::fs::PermissionsExt;

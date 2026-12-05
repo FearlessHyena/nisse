@@ -523,8 +523,10 @@ fn whole_flow() {
     // to the saves of this game only
     let r = app.global::<Restore>();
     r.invoke_use_path(m.root.join("bk").to_str().unwrap().into());
-    let beta_ticked = r.get_games().iter().any(|g| g.name == "Beta" && g.ticked);
-    assert!(beta_ticked, "ticked unless another game is asked for");
+    assert!(
+        r.get_games().iter().all(|g| !g.ticked),
+        "nothing is ticked after a scan"
+    );
     x.invoke_restore_saves();
     assert!(app.get_page() == Page::Restore && !x.get_open());
     let ticked = || {
