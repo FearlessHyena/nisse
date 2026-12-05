@@ -68,7 +68,9 @@ component StyleChoice inherits Rectangle {
     in property <string> line;
     in property <bool> chosen;
     callback clicked;
+    // equal halves, whatever the length of their texts
     horizontal-stretch: 1;
+    preferred-width: 0px;
     min-width: 0px;
     border-radius: 12px;
     border-width: root.chosen ? 2px : 1px;
