@@ -6,7 +6,7 @@ import { NisseBanner } from "components/nisse_banner.slint";
 import { Art } from "components/nisse_theme.slint";
 import { SwingingLantern, ChestReveal } from "components/nisse_motion.slint";
 import { Undo } from "undo.slint";
-import { Heading, Body, Card, Tone, Tile, Action, ActionKind, PageFrame, Warning, TickRow, Progress, RideProgress, ActionBar, PinnedHead, ListHeader, TickedOnly, FilterBar, FilterPill, ChoiceGame, GameChoices } from "parts.slint";
+import { Heading, Body, Card, Tone, Tile, Action, ActionKind, PageFrame, Warning, TickRow, Progress, RideProgress, ActionBar, Sheet, SheetGame, PinnedHead, ListHeader, TickedOnly, FilterBar, FilterPill, ChoiceGame, GameChoices } from "parts.slint";
 
 export struct PreviewItem {
     name: string,
@@ -93,27 +93,21 @@ component Busy inherits Card {
     }
 }
 
-component Parchment inherits Rectangle {
+// A preview or what was done, one game after another.
+component Parchment inherits Sheet {
     in property <[PreviewItem]> items;
-    in property <bool> preview;
-    in property <string> top;
-    background: Theme.parchment;
-    border-radius: 14px;
-    VerticalLayout {
-        padding: 20px;
-        spacing: 12px;
-        HorizontalLayout {
-            spacing: 12px;
-            Text { horizontal-stretch: 1; text: root.top; color: Theme.ink-muted; font-size: 13px; font-italic: true; wrap: word-wrap; }
-            if root.preview: MotionArt { which: "preview"; width: 125px; height: 75px; }
-        }
-        for p in root.items: VerticalLayout {
-            spacing: 3px;
-            Text { text: p.name; color: Theme.ink; font-size: 17px; font-weight: 700; wrap: word-wrap; }
-            if p.lines != "": Text { text: p.lines; color: Theme.ink; font-size: 13px; wrap: word-wrap; }
-            if p.note != "": Text { text: p.note; color: #8a3a26; font-size: 13px; wrap: word-wrap; }
-        }
-    }
+    for p in root.items: SheetGame { name: p.name; lines: p.lines; note: p.note; }
+}
+
+// Preview and Restore, with what is chosen: on top, so a preview's result shows right under them.
+component Actions inherits ActionBar {
+    on-top: true;
+    text: Restore.hint != "" ? Restore.hint
+        : Restore.selected == 0 ? @tr("Tick the games to restore.")
+        : Restore.previewed ? @tr("{n} game selected. Nothing changes until you press Restore." | "{n} games selected. Nothing changes until you press Restore." % Restore.selected)
+        : @tr("{n} game selected. Run a preview to enable Restore." | "{n} games selected. Run a preview to enable Restore." % Restore.selected);
+    Action { text: @tr("Preview"); enabled: !Shared.busy && Restore.selected > 0; clicked => { Restore.preview-now(); } }
+    Action { text: @tr("Restore"); kind: ActionKind.go; enabled: !Shared.busy && Restore.previewed && Restore.preview-files > 0; clicked => { Restore.restore-now(); } }
 }
 
 // The backup in one line and the options (its games are read).
@@ -192,12 +186,13 @@ export component RestorePage inherits VerticalLayout {
             subtitle: @tr("Restore saves from a Windows backup to Linux");
         }
         Summary { }
+        Actions { }
         GamesHeader { }
         GamesFilter { }
     }
     frame := PageFrame {
     vertical-stretch: 1;
-    // after a preview: the ticked games from the top, the preview under them
+    // after a preview: back to the top, where the preview is shown above the ticked games
     to-top: Restore.previewed;
     if !Restore.done && !root.pinned: NisseBanner {
         eyebrow: "";
@@ -261,6 +256,12 @@ export component RestorePage inherits VerticalLayout {
     if Restore.error != "": Warning { text: Restore.error; }
     if !Restore.done && Restore.checked && Restore.notice != "": Warning { text: Restore.notice; }
     if Restore.busy: Busy { }
+    if !Restore.done && Restore.checked && !root.pinned && Restore.total > 0: Actions { }
+    if !Restore.done && Restore.previewed: Parchment {
+        items: Restore.preview;
+        title: Restore.preview-files == 0 ? @tr("Preview · nothing new to restore") : @tr("Preview · {n} file to restore" | "Preview · {n} files to restore" % Restore.preview-files);
+        note: @tr("Preview only. Replaced files are kept as safety copies.");
+    }
     if !Restore.done && Restore.checked && !root.pinned: GamesHeader { }
     if !Restore.done && Restore.checked && !root.pinned && Restore.total > 0: GamesFilter { }
     if !Restore.done && Restore.checked && Restore.total == 0: Body { text: @tr("This backup has no games that are installed here."); }
@@ -283,14 +284,6 @@ export component RestorePage inherits VerticalLayout {
             if Restore.hidden > 0: Body { font-size: Theme.small; text: @tr("{n} game not on this PC is hidden." | "{n} games not on this PC are hidden." % Restore.hidden); }
             Body { font-size: Theme.small; text: @tr("Games with \"Linux save is newer\" start unticked."); }
         }
-    }
-    if !Restore.done && Restore.previewed: Heading {
-        text: Restore.preview-files == 0 ? @tr("Preview · nothing new to restore") : @tr("Preview · {n} file to restore" | "Preview · {n} files to restore" % Restore.preview-files);
-    }
-    if !Restore.done && Restore.previewed: Parchment {
-        items: Restore.preview;
-        preview: true;
-        top: @tr("Preview only. Replaced files are kept as safety copies.");
     }
 
     if Restore.done: NisseBanner {
@@ -316,7 +309,7 @@ export component RestorePage inherits VerticalLayout {
         Tile { horizontal-stretch: 1; preferred-width: 0px; min-width: 0px; label: @tr("Older files kept"); value: Restore.result-kept; }
         Tile { horizontal-stretch: 1; preferred-width: 0px; min-width: 0px; label: @tr("Problems"); value: Restore.result-failed; value-color: Restore.result-failed > 0 ? Theme.accent : Theme.text; }
     }
-    if Restore.done: Parchment { items: Restore.result; top: @tr("What was done"); }
+    if Restore.done: Parchment { items: Restore.result; title: @tr("What was done"); }
     if Restore.done: Warning { text: Restore.cloud-hint; }
     if Restore.done: Body { text: @tr("Keep your backup until each game has started once."); }
     if Restore.done: HorizontalLayout {
@@ -326,13 +319,5 @@ export component RestorePage inherits VerticalLayout {
         if Restore.result-run != "": Action { text: @tr("Undo restore…"); enabled: !Shared.busy; clicked => { Undo.ask(Restore.result-run); } }
         Action { text: @tr("Open Activity"); clicked => { root.go-activity(); } }
     }
-    }
-    if !Restore.done && Restore.checked && Restore.total > 0: ActionBar {
-        text: Restore.hint != "" ? Restore.hint
-            : Restore.selected == 0 ? @tr("Tick the games to restore.")
-            : Restore.previewed ? @tr("{n} game selected. Nothing changes until you press Restore." | "{n} games selected. Nothing changes until you press Restore." % Restore.selected)
-            : @tr("{n} game selected. Run a preview to enable Restore." | "{n} games selected. Run a preview to enable Restore." % Restore.selected);
-        Action { text: @tr("Preview"); enabled: !Shared.busy && Restore.selected > 0; clicked => { Restore.preview-now(); } }
-        Action { text: @tr("Restore"); kind: ActionKind.go; enabled: !Shared.busy && Restore.previewed && Restore.preview-files > 0; clicked => { Restore.restore-now(); } }
     }
 }

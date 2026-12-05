@@ -249,6 +249,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         r.invoke_resort();
         r.set_show("all".into());
         r.invoke_refilter();
+        // nothing is ticked after a scan: tick two to preview
+        r.invoke_toggle(2);
+        r.invoke_toggle(3);
         r.invoke_preview_now();
         draw("restore-2-preview")?;
         r.set_steam_ask(true);

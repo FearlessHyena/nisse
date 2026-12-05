@@ -4,7 +4,7 @@ import { MotionArt } from "art.slint";
 import { NisseBanner } from "components/nisse_banner.slint";
 import { Art } from "components/nisse_theme.slint";
 import { NisseProgress, SwingingLantern } from "components/nisse_motion.slint";
-import { Heading, Body, Card, Tone, Tile, Action, ActionKind, PageFrame, Warning, TickRow, Choice, Progress, ActionBar, PinnedHead, ListHeader, TickedOnly, FilterBar, FilterPill, ChoiceGame, GameChoices } from "parts.slint";
+import { Heading, Body, Card, Tone, Tile, Action, ActionKind, PageFrame, Warning, TickRow, Choice, Progress, ActionBar, Sheet, SheetGame, PinnedHead, ListHeader, TickedOnly, FilterBar, FilterPill, ChoiceGame, GameChoices } from "parts.slint";
 
 // A drive to copy from: mounted (Nisse's own can be unmounted), or not yet (index: to mount it)
 export struct DriveChoice { place: string, path: string, chosen: bool, mounted: bool, ours: bool, index: int }
@@ -112,37 +112,28 @@ component Busy inherits Card {
     }
 }
 
-component Results inherits Rectangle {
+component Results inherits Sheet {
     in property <[MigrateResult]> items;
-    in property <string> top;
     in property <bool> finished;
-    background: Theme.parchment;
-    border-radius: 14px;
-    VerticalLayout {
-        padding: 20px;
+    for r[i] in root.items: HorizontalLayout {
         spacing: 12px;
-        HorizontalLayout {
-            spacing: 12px;
-            Text { horizontal-stretch: 1; text: root.top; color: Theme.ink-muted; font-size: 13px; font-italic: true; wrap: word-wrap; }
-            // the nisse checking the list (MOTION.md 6), on the preview only
-            if !root.finished: MotionArt { which: "preview"; width: 125px; height: 75px; }
-        }
-        for r[i] in root.items: HorizontalLayout {
-            spacing: 12px;
-            VerticalLayout {
-                horizontal-stretch: 1;
-                min-width: 0px;
-                spacing: 3px;
-                Text { text: r.name; color: Theme.ink; font-size: 17px; font-weight: 700; wrap: word-wrap; }
-                Text { text: r.line; color: Theme.ink; font-size: 13px; wrap: word-wrap; }
-                if r.note != "": Text { text: r.note; color: #8a3a26; font-size: 13px; wrap: word-wrap; }
-            }
-            if root.finished && r.can-verify: VerticalLayout {
-                alignment: center;
-                Action { text: @tr("Verify in Steam"); kind: ActionKind.primary; clicked => { Migrate.verify(i); } }
-            }
+        SheetGame { name: r.name; lines: r.line; note: r.note; }
+        if root.finished && r.can-verify: VerticalLayout {
+            alignment: center;
+            Action { text: @tr("Verify in Steam"); kind: ActionKind.primary; clicked => { Migrate.verify(i); } }
         }
     }
+}
+
+// Preview and Start migration, with what is chosen: on top, so a preview's result shows right under them.
+component Actions inherits ActionBar {
+    on-top: true;
+    text: Migrate.hint != "" ? Migrate.hint
+        : Migrate.selected == 0 ? @tr("Tick the games to copy.")
+        : Migrate.previewed ? @tr("{0} selected · {1} to copy, {2} free after. You can stop at any time.", Migrate.selected, Migrate.preview-need, Migrate.preview-left)
+        : @tr("{0} selected · {1}. Run a preview to enable Start migration.", Migrate.selected, Migrate.selected-size);
+    Action { text: @tr("Preview"); enabled: !Shared.busy && Migrate.selected > 0; clicked => { Migrate.preview-now(); } }
+    Action { text: @tr("Start migration"); kind: ActionKind.go; enabled: !Shared.busy && Migrate.previewed && Migrate.can-start; clicked => { Migrate.start-now(); } }
 }
 
 // Where from and where to, in one line each (the games are listed).
@@ -230,12 +221,13 @@ export component MigratePage inherits VerticalLayout {
             subtitle: @tr("Copy installed games from Windows to Linux, no re-download needed");
         }
         Summary { }
+        if Migrate.games.length > 0: Actions { }
         GamesHeader { }
         if Migrate.total > 0: GamesFilter { }
     }
     frame := PageFrame {
     vertical-stretch: 1;
-    // after a preview: the ticked games from the top, the preview under them
+    // after a preview: back to the top, where the preview is shown above the ticked games
     to-top: Migrate.previewed;
     if !Migrate.done && !root.pinned: NisseBanner {
         eyebrow: "";
@@ -298,6 +290,22 @@ export component MigratePage inherits VerticalLayout {
     if Migrate.error != "": Warning { text: Migrate.error; }
     if !Migrate.done && Migrate.warning != "": Warning { text: Migrate.warning; }
     if Migrate.busy: Busy { }
+    if !Migrate.done && Migrate.listed && !root.pinned && Migrate.games.length > 0: Actions { }
+    if !Migrate.done && Migrate.previewed: Results {
+        items: Migrate.preview;
+        title: @tr("Preview · {0} to copy, {1} free after", Migrate.preview-need, Migrate.preview-left);
+        note: @tr("Preview only. Every file is checked after copying.");
+    }
+    if !Migrate.done && Migrate.no-space != "": HorizontalLayout {
+        spacing: 14px;
+        MotionArt { which: "problem"; width: 90px; height: 76px; }
+        VerticalLayout {
+            horizontal-stretch: 1;
+            spacing: 6px;
+            Heading { text: @tr("Not enough space"); }
+            Warning { text: Migrate.no-space; }
+        }
+    }
     if !Migrate.done && Migrate.listed && !root.folded: GamesHeader { }
     if !Migrate.done && Migrate.listed && !root.folded && Migrate.total > 0: GamesFilter { }
     if !Migrate.done && Migrate.listed && Migrate.total == 0: Body { text: @tr("Nothing left to copy from this drive."); }
@@ -321,14 +329,6 @@ export component MigratePage inherits VerticalLayout {
             if Migrate.missing > 0: Body { font-size: Theme.small; text: @tr("{n} game without its folder is hidden." | "{n} games without their folders are hidden." % Migrate.missing); }
         }
     }
-    if !Migrate.done && Migrate.no-space != "": Heading { text: @tr("Not enough space"); }
-    if !Migrate.done && Migrate.no-space != "": HorizontalLayout {
-        spacing: 14px;
-        MotionArt { which: "problem"; width: 130px; height: 110px; }
-        Warning { horizontal-stretch: 1; text: Migrate.no-space; }
-    }
-    if !Migrate.done && Migrate.previewed: Heading { text: @tr("Preview · {0} to copy, {1} free after", Migrate.preview-need, Migrate.preview-left); }
-    if !Migrate.done && Migrate.previewed: Results { items: Migrate.preview; top: @tr("Preview only. Every file is checked after copying."); }
 
     if Migrate.done: NisseBanner {
         eyebrow: "";
@@ -348,7 +348,7 @@ export component MigratePage inherits VerticalLayout {
         Tile { horizontal-stretch: 1; preferred-width: 0px; min-width: 0px; label: @tr("Copied and checked"); value: Migrate.result-size; }
         Tile { horizontal-stretch: 1; preferred-width: 0px; min-width: 0px; label: @tr("Problems"); value: Migrate.result-failed; value-color: Migrate.result-failed > 0 ? Theme.accent : Theme.text; }
     }
-    if Migrate.done: Results { items: Migrate.result; finished: true; top: @tr("Let Steam verify each game once. It fixes damaged files without a full download."); }
+    if Migrate.done: Results { items: Migrate.result; finished: true; note: @tr("Let Steam verify each game once. It fixes damaged files without a full download."); }
     if Migrate.done && Migrate.result-copied > 0: Card {
         HorizontalLayout {
             padding: 18px;
@@ -377,13 +377,5 @@ export component MigratePage inherits VerticalLayout {
         Action { text: @tr("Migrate more"); clicked => { Migrate.again(); } }
         Action { text: @tr("Back to library"); clicked => { Migrate.go-library(); } }
     }
-    }
-    if !Migrate.done && Migrate.listed && Migrate.games.length > 0: ActionBar {
-        text: Migrate.hint != "" ? Migrate.hint
-            : Migrate.selected == 0 ? @tr("Tick the games to copy.")
-            : Migrate.previewed ? @tr("{0} selected · {1} to copy, {2} free after. You can stop at any time.", Migrate.selected, Migrate.preview-need, Migrate.preview-left)
-            : @tr("{0} selected · {1}. Run a preview to enable Start migration.", Migrate.selected, Migrate.selected-size);
-        Action { text: @tr("Preview"); enabled: !Shared.busy && Migrate.selected > 0; clicked => { Migrate.preview-now(); } }
-        Action { text: @tr("Start migration"); kind: ActionKind.go; enabled: !Shared.busy && Migrate.previewed && Migrate.can-start; clicked => { Migrate.start-now(); } }
     }
 }

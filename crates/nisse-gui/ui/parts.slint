@@ -209,16 +209,21 @@ export component PinnedHead inherits VerticalLayout {
 }
 
 
-// Pinned under a page that scrolls: what is chosen and the buttons that act on it, always in view.
+// What is chosen and the buttons that act on it, always in view: pinned under a page that scrolls, or
+// (`on-top`) a card in the page's pinned top.
 export component ActionBar inherits Rectangle {
     in property <string> text;
-    background: Theme.bg-sidebar;
-    Rectangle { y: 0px; height: 1px; background: Theme.border; }
+    in property <bool> on-top;
+    background: root.on-top ? Theme.surface : Theme.bg-sidebar;
+    border-radius: root.on-top ? 12px : 0px;
+    border-width: root.on-top ? 1px : 0px;
+    border-color: Theme.border;
+    if !root.on-top: Rectangle { y: 0px; height: 1px; background: Theme.border; }
     HorizontalLayout {
-        padding-left: 24px;
-        padding-right: 24px;
-        padding-top: 12px;
-        padding-bottom: 12px;
+        padding-left: root.on-top ? 16px : 24px;
+        padding-right: root.on-top ? 10px : 24px;
+        padding-top: root.on-top ? 8px : 12px;
+        padding-bottom: root.on-top ? 8px : 12px;
         spacing: 12px;
         Text {
             horizontal-stretch: 1;
@@ -231,6 +236,38 @@ export component ActionBar inherits Rectangle {
         }
         @children
     }
+}
+
+// A parchment sheet: a preview or what was done. The title (if any) and a short note on top, then the games.
+export component Sheet inherits Rectangle {
+    in property <string> title;
+    in property <string> note;
+    background: Theme.parchment;
+    border-radius: 14px;
+    VerticalLayout {
+        padding: 16px;
+        padding-left: 18px;
+        spacing: 10px;
+        VerticalLayout {
+            spacing: 2px;
+            if root.title != "": Text { text: root.title; color: Theme.ink; font-size: 17px; font-weight: 700; wrap: word-wrap; }
+            if root.note != "": Text { text: root.note; color: Theme.ink-muted; font-size: 13px; font-italic: true; wrap: word-wrap; }
+        }
+        @children
+    }
+}
+
+// One game on a Sheet: its name, what happens to it, and a note if something needs doing.
+export component SheetGame inherits VerticalLayout {
+    in property <string> name;
+    in property <string> lines;
+    in property <string> note;
+    horizontal-stretch: 1;
+    min-width: 0px;
+    spacing: 2px;
+    Text { text: root.name; color: Theme.ink; font-size: 15px; font-weight: 700; wrap: word-wrap; }
+    if root.lines != "": Text { text: root.lines; color: Theme.ink; font-size: 13px; wrap: word-wrap; }
+    if root.note != "": Text { text: root.note; color: #8a3a26; font-size: 13px; wrap: word-wrap; }
 }
 
 // go = the final positive action only (Restore, Start migration)
