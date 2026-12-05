@@ -80,9 +80,9 @@ fn load() -> Loaded {
     let compat = compat::cached(appids.collect::<Vec<_>>().into_iter());
     let played = match (&overview, nisse_core::steam::Steam::locate()) {
         (Ok(o), Ok(steam)) => {
-            let ids = o.games.iter().map(|g| g.appid);
-            ids.filter_map(|id| Some((id, steam.last_played(id)?)))
-                .collect()
+            let mut dates = steam.play_dates();
+            dates.retain(|id, _| o.games.iter().any(|g| g.appid == *id));
+            dates
         }
         _ => Default::default(),
     };

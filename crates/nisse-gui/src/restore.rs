@@ -601,9 +601,9 @@ fn last_played(games: &[GameReport]) -> HashMap<u64, u64> {
     let Ok(steam) = nisse_core::steam::Steam::locate() else {
         return HashMap::new();
     };
-    let ids = games.iter().filter_map(|g| g.appid);
-    ids.filter_map(|id| Some((id, steam.last_played(id)?)))
-        .collect()
+    let mut dates = steam.play_dates();
+    dates.retain(|id, _| games.iter().any(|g| g.appid == Some(*id)));
+    dates
 }
 
 /// Tick only the wanted games, those worth restoring (a newer save here stays unticked).

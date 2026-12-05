@@ -4,7 +4,7 @@ use crate::msg::Msg;
 use crate::util;
 use anyhow::{Result, bail};
 use regex::Regex;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
@@ -165,12 +165,42 @@ impl Steam {
 
     /// Proton folder to create a game's prefix with: the game's forced Steam setting, else
     /// `override_dir`, else Steam's global setting if stored. Err = reason it can't be decided.
-    /// Steam's own note of when the game was last started (seconds since 1970); None if never or unknown.
-    pub fn last_played(&self, appid: u64) -> Option<u64> {
-        let lib = &self.games.get(&appid)?.lib;
-        let acf = vdf_load(&lib.join(format!("steamapps/appmanifest_{appid}.acf")));
-        let t = acf.path(&["appstate", "lastplayed"])?;
-        Vdf::as_str(t)?.parse().ok().filter(|t| *t > 0)
+    /// When Steam last started each installed game (seconds since 1970; games never started are left
+    /// out). Two places: the game's appmanifest and each account's `config/localconfig.vdf`. Only the
+    /// second has dates from before Steam wrote them into appmanifests, and dates from other PCs (Steam
+    /// keeps them with the account), e.g. for a game copied over from Windows. The newer one counts.
+    pub fn play_dates(&self) -> HashMap<u64, u64> {
+        let number = |v: &Vdf| v.as_str()?.parse::<u64>().ok().filter(|t| *t > 0);
+        let mut dates: HashMap<u64, u64> = HashMap::new();
+        let mut note = |appid: u64, t: u64| {
+            if self.games.contains_key(&appid) {
+                let d = dates.entry(appid).or_insert(t);
+                *d = (*d).max(t);
+            }
+        };
+        for (appid, game) in &self.games {
+            let acf = vdf_load(&game.lib.join(format!("steamapps/appmanifest_{appid}.acf")));
+            if let Some(t) = acf.path(&["appstate", "lastplayed"]).and_then(number) {
+                note(*appid, t);
+            }
+        }
+        let accounts = fs::read_dir(self.root.join("userdata"))
+            .into_iter()
+            .flatten();
+        for account in accounts.flatten() {
+            let config = vdf_load(&account.path().join("config/localconfig.vdf"));
+            let apps = config.path(&["userlocalconfigstore", "software", "valve", "steam", "apps"]);
+            if let Some(Vdf::Map(apps)) = apps {
+                for (key, app) in apps {
+                    if let (Ok(appid), Some(t)) =
+                        (key.parse(), app.get("lastplayed").and_then(number))
+                    {
+                        note(appid, t);
+                    }
+                }
+            }
+        }
+        dates
     }
 
     pub fn proton_for(
@@ -556,6 +586,45 @@ mod tests {
         manifest(&root, 10, r#"Foo \"Bar\""#, "Foo");
         manifest(&lib2, 20, "Second", "Second");
         (t, root, lib2)
+    }
+
+    #[test]
+    fn play_dates_from_appmanifest_and_account() {
+        let (_t, root, lib2) = mock();
+        // game 20's appmanifest has a date; game 10's (an older one) has none
+        write(
+            &lib2.join("steamapps/appmanifest_20.acf"),
+            r#""AppState" { "appid" "20" "name" "Second" "installdir" "Second" "LastPlayed" "1700000000" }"#,
+        );
+        // the accounts' notes: 10 played on another PC, 20 older than its appmanifest, 30 not installed
+        let config = |account: &str, apps: &str| {
+            write(
+                &root.join(format!("userdata/{account}/config/localconfig.vdf")),
+                &format!(
+                    r#""UserLocalConfigStore" {{ "Software" {{ "Valve" {{ "Steam" {{ "apps" {{ {apps} }} }} }} }} }}"#
+                ),
+            );
+        };
+        config(
+            "1",
+            r#""10" { "LastPlayed" "1600000000" "Playtime" "319" } "20" { "LastPlayed" "1500000000" }"#,
+        );
+        config(
+            "2",
+            r#""10" { "LastPlayed" "1650000000" } "30" { "LastPlayed" "1600000000" } "x" { }"#,
+        );
+        let dates = Steam::at(&root).play_dates();
+        assert_eq!(
+            dates.get(&10),
+            Some(&1_650_000_000),
+            "the newest of the accounts"
+        );
+        assert_eq!(
+            dates.get(&20),
+            Some(&1_700_000_000),
+            "the newer of the two places"
+        );
+        assert_eq!(dates.len(), 2, "only installed games");
     }
 
     #[test]

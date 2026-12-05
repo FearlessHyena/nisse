@@ -175,10 +175,10 @@ fn list_of(steam: &Steam, runs: &[Run], sizes: bool) -> Result<Vec<Copy>> {
             path,
         });
     }
-    let mut played: BTreeMap<u64, Option<u64>> = BTreeMap::new();
+    let played = steam.play_dates();
     for c in &mut out {
         if let (Some(id), Some(t)) = (c.appid, c.time) {
-            let last = *played.entry(id).or_insert_with(|| steam.last_played(id));
+            let last = played.get(&id).copied();
             c.played_since =
                 last.map(|last| i64::try_from(last).is_ok_and(|last| last > t.timestamp()));
         }
