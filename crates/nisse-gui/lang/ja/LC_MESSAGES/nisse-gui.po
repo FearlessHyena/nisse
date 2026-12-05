@@ -691,8 +691,8 @@ msgstr "プレビューのみ。コピー後に全ファイルを確認します
 msgid "Preview only. Replaced files are kept as safety copies."
 msgstr "プレビューのみ。置き換えるファイルはセーフティコピーとして保管します。"
 
-msgid "Preview · nothing to restore"
-msgstr "プレビュー · 復元するものはありません"
+msgid "Preview · nothing new to restore"
+msgstr "プレビュー · 新しく復元するものはありません"
 
 msgid "Preview · {0} to copy, {1} free after"
 msgstr "プレビュー · コピー{0}、残り{1}"

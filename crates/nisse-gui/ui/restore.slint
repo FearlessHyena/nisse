@@ -285,7 +285,7 @@ export component RestorePage inherits VerticalLayout {
         }
     }
     if !Restore.done && Restore.previewed: Heading {
-        text: Restore.preview-files == 0 ? @tr("Preview · nothing to restore") : @tr("Preview · {n} file to restore" | "Preview · {n} files to restore" % Restore.preview-files);
+        text: Restore.preview-files == 0 ? @tr("Preview · nothing new to restore") : @tr("Preview · {n} file to restore" | "Preview · {n} files to restore" % Restore.preview-files);
     }
     if !Restore.done && Restore.previewed: Parchment {
         items: Restore.preview;

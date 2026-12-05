@@ -690,8 +690,8 @@ msgstr "[Prévïéw öñly. Évéry fïlé ïš çhéçkéd åftér çöpyïñg.
 msgid "Preview only. Replaced files are kept as safety copies."
 msgstr "[Prévïéw öñly. Réplåçéd fïléš åré képt åš šåféty çöpïéš.]"
 
-msgid "Preview · nothing to restore"
-msgstr "[Prévïéw · ñöthïñg tö réštöré]"
+msgid "Preview · nothing new to restore"
+msgstr "[Prévïéw · ñöthïñg ñéw tö réštöré]"
 
 msgid "Preview · {0} to copy, {1} free after"
 msgstr "[Prévïéw · {0} tö çöpy, {1} fréé åftér]"
