@@ -1108,9 +1108,6 @@ msgstr "[Whåt'š å ñïššé?]"
 msgid "Windows folder replaced by an undo"
 msgstr "[Wïñdöwš földér réplåçéd by åñ üñdö]"
 
-msgid "Windows update was pending"
-msgstr "[Wïñdöwš üpdåté wåš péñdïñg]"
-
 msgid "Windows-style file names"
 msgstr "[Wïñdöwš-štylé fïlé ñåméš]"
 

@@ -66,7 +66,8 @@ mod text {
     pub const CAN_COPY: &str = "can be copied";
     pub const UNFINISHED: &str = "unfinished copy, will continue";
     pub const FOLDER_HERE: &str = "already here, not in Steam yet";
-    pub const UPDATE: &str = "Windows update was pending";
+    // Windows Steam had not finished an update; Steam on Linux finishes it (the same words as in Library)
+    pub const UPDATE: &str = "Needs attention";
     pub const READING: &str = "Reading the Windows drive…";
     pub const PREVIEWING: &str = "Checking sizes and free space…";
     pub const COPYING: &str = "Copying";

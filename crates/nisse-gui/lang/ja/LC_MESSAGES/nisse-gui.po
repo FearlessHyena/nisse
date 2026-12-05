@@ -1107,9 +1107,6 @@ msgstr "ニッセとは？"
 msgid "Windows folder replaced by an undo"
 msgstr "元に戻す操作で置き換えたWindowsフォルダー"
 
-msgid "Windows update was pending"
-msgstr "Windowsの更新が保留中でした"
-
 msgid "Windows-style file names"
 msgstr "Windows式のファイル名"
 
