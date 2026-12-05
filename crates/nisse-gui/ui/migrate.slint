@@ -4,7 +4,7 @@ import { MotionArt } from "art.slint";
 import { NisseBanner } from "components/nisse_banner.slint";
 import { Art } from "components/nisse_theme.slint";
 import { NisseProgress, SwingingLantern } from "components/nisse_motion.slint";
-import { Heading, Body, Card, Tone, Tile, Action, ActionKind, PageFrame, Warning, TickRow, Choice, Progress, ActionBar, PinnedHead, ListHeader, TickedOnly } from "parts.slint";
+import { Heading, Body, Card, Tone, Tile, Action, ActionKind, PageFrame, Warning, TickRow, Choice, Progress, ActionBar, PinnedHead, ListHeader, TickedOnly, FilterBar, FilterPill } from "parts.slint";
 
 // A drive to copy from: mounted (Nisse's own can be unmounted), or not yet (index: to mount it)
 export struct DriveChoice { place: string, path: string, chosen: bool, mounted: bool, ours: bool, index: int }
@@ -49,6 +49,9 @@ export global Migrate {
     callback read-again();
     callback select-target(int);
     callback toggle(int);
+    // the Sort by menu: 0 name, 1 name backwards, 2 largest, 3 smallest, 4 last played, 5 played longest ago
+    in-out property <int> sort;
+    callback resort();
     callback preview-now();
     callback start-now();
     callback cancel();
@@ -77,6 +80,17 @@ export global Migrate {
     in property <string> target-line;
     callback select-all();
     callback select-none();
+    // The filter above the games: "all", "attention", "linux" or "selected", and the search. `games` holds only
+    // the games it shows; these count all the games that can be copied.
+    in-out property <string> show: "all";
+    in-out property <string> search;
+    callback refilter();
+    in property <int> total;
+    in property <int> attention;
+    in property <int> linux;
+    // of the games shown: how many are selected; and the selected ones the filter hides
+    in property <int> shown-selected;
+    in property <int> hidden-selected;
     callback again();
     callback restore-saves();
     callback go-library();
@@ -164,12 +178,33 @@ component Summary inherits Card {
 component GamesHeader inherits ListHeader {
     title: @tr("Games");
     selected: Migrate.selected;
-    total: Migrate.games.length;
+    total: Migrate.total;
+    shown: Migrate.games.length;
+    shown-selected: Migrate.shown-selected;
     enabled: !Shared.busy && !Migrate.choosing;
     can-read-again: true;
     select-all => { Migrate.select-all(); }
     select-none => { Migrate.select-none(); }
     read-again => { Migrate.read-again(); }
+}
+
+// Narrow the games to one kind, or to the ones whose name has what was typed.
+component GamesFilter inherits FilterBar {
+    property <FilterPill> all: { key: "all", text: @tr("All {0}", Migrate.total) };
+    property <FilterPill> attention: { key: "attention", text: @tr("Needs attention {0}", Migrate.attention) };
+    property <FilterPill> linux: { key: "linux", text: @tr("✓ Linux {0}", Migrate.linux) };
+    property <FilterPill> selected: { key: "selected", text: @tr("Selected {0}", Migrate.selected) };
+    // "✓ Linux" only with the compatibility badges on (Settings)
+    pills: Migrate.linux > 0 || Migrate.show == "linux"
+        ? [root.all, root.attention, root.linux, root.selected]
+        : [root.all, root.attention, root.selected];
+    chosen <=> Migrate.show;
+    search <=> Migrate.search;
+    changed => { Migrate.refilter(); }
+    sorts: [@tr("Name, A to Z"), @tr("Name, Z to A"), @tr("Size, largest first"), @tr("Size, smallest first"),
+        @tr("Last played, newest first"), @tr("Last played, oldest first")];
+    sort <=> Migrate.sort;
+    sorted => { Migrate.resort(); }
 }
 
 export component MigratePage inherits VerticalLayout {
@@ -192,6 +227,7 @@ export component MigratePage inherits VerticalLayout {
         }
         Summary { }
         GamesHeader { }
+        if Migrate.total > 0: GamesFilter { }
     }
     frame := PageFrame {
     vertical-stretch: 1;
@@ -259,7 +295,9 @@ export component MigratePage inherits VerticalLayout {
     if !Migrate.done && Migrate.warning != "": Warning { text: Migrate.warning; }
     if Migrate.busy: Busy { }
     if !Migrate.done && Migrate.listed && !root.folded: GamesHeader { }
-    if !Migrate.done && Migrate.listed && Migrate.games.length == 0: Body { text: @tr("Nothing left to copy from this drive."); }
+    if !Migrate.done && Migrate.listed && !root.folded && Migrate.total > 0: GamesFilter { }
+    if !Migrate.done && Migrate.listed && Migrate.total == 0: Body { text: @tr("Nothing left to copy from this drive."); }
+    if !Migrate.done && Migrate.listed && Migrate.total > 0 && Migrate.games.length == 0: Body { text: @tr("No games match the filter."); }
     if !Migrate.done && Migrate.listed: VerticalLayout {
         // no spacing: a hidden row would still get it; each shown row brings its own
         for g[i] in Migrate.games: VerticalLayout {
@@ -268,7 +306,8 @@ export component MigratePage inherits VerticalLayout {
         }
         VerticalLayout {
             spacing: 8px;
-            fold := TickedOnly { previewed: Migrate.previewed; others: Migrate.games.length - Migrate.selected; }
+            fold := TickedOnly { previewed: Migrate.previewed; others: Migrate.games.length - Migrate.shown-selected; }
+            if Migrate.hidden-selected > 0: Body { font-size: Theme.small; text: @tr("{n} selected game is hidden by the filter." | "{n} selected games are hidden by the filter." % Migrate.hidden-selected); }
             if Migrate.on-linux > 0: Body { font-size: Theme.small; text: @tr("{n} game is already on Linux and hidden." | "{n} games are already on Linux and hidden." % Migrate.on-linux); }
             if Migrate.missing > 0: Body { font-size: Theme.small; text: @tr("{n} game without its folder is hidden." | "{n} games without their folders are hidden." % Migrate.missing); }
         }

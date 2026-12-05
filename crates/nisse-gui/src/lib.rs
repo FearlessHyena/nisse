@@ -10,6 +10,7 @@ use std::rc::Rc;
 mod compat;
 mod copies;
 mod covers;
+mod filter;
 mod folder_dialog;
 mod game;
 pub mod migrate;
@@ -259,16 +260,14 @@ fn game_item(g: &overview::GameInfo) -> GameItem {
     }
 }
 
-fn matches(g: &overview::GameInfo, filter: Filter, search: &str) -> bool {
+/// Library's filter: "all", "attention" or "not-started" (see `Data.filter`), and the search.
+fn matches(g: &overview::GameInfo, filter: &str, search: &str) -> bool {
     let kind = match filter {
-        Filter::All => true,
-        Filter::Attention => matches!(g.state, GameState::NeedsAttention(_)),
-        Filter::NotStarted => g.state == GameState::NotStarted,
+        "attention" => matches!(g.state, GameState::NeedsAttention(_)),
+        "not-started" => g.state == GameState::NotStarted,
+        _ => true,
     };
-    kind && g
-        .name
-        .to_lowercase()
-        .contains(&search.trim().to_lowercase())
+    kind && filter::name_matches(&g.name, search)
 }
 
 fn model<T: Clone + 'static>(items: Vec<T>) -> ModelRc<T> {
@@ -278,7 +277,7 @@ fn model<T: Clone + 'static>(items: Vec<T>) -> ModelRc<T> {
 fn show_games(app: &App, o: &Overview) {
     let data = app.global::<Data>();
     let (filter, search) = (data.get_filter(), data.get_search());
-    let shown = o.games.iter().filter(|g| matches(g, filter, &search));
+    let shown = o.games.iter().filter(|g| matches(g, &filter, &search));
     let item = |g: &overview::GameInfo| {
         let item = game_item(g);
         let known = COMPAT
@@ -822,10 +821,10 @@ mod tests {
         let ready = g("Hades", GameState::Ready);
         let new = g("Sekiro", GameState::NotStarted);
         let bad = g("Foo", GameState::NeedsAttention(Msg::OldCopyLeft));
-        assert!(matches(&ready, Filter::All, ""));
-        assert!(matches(&ready, Filter::All, " hAd "));
-        assert!(!matches(&ready, Filter::All, "x"));
-        assert!(!matches(&ready, Filter::Attention, "") && matches(&bad, Filter::Attention, ""));
-        assert!(matches(&new, Filter::NotStarted, "") && !matches(&bad, Filter::NotStarted, ""));
+        assert!(matches(&ready, "all", ""));
+        assert!(matches(&ready, "all", " hAd "));
+        assert!(!matches(&ready, "all", "x"));
+        assert!(!matches(&ready, "attention", "") && matches(&bad, "attention", ""));
+        assert!(matches(&new, "not-started", "") && !matches(&bad, "not-started", ""));
     }
 }

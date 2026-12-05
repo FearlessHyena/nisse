@@ -2,7 +2,7 @@
 //! nothing is copied unless a preview of exactly the same selection has run before.
 
 use crate::{
-    App, CHOOSER, Data, Page, PreviewItem, Restore, RestoreGame, Shared, Tone, job, model,
+    App, CHOOSER, Data, Page, PreviewItem, Restore, RestoreGame, Shared, Tone, filter, job, model,
     settings, steam,
 };
 use nisse_core::report::{Event, Level};
@@ -37,6 +37,8 @@ struct State {
     /// "Prepare games" was turned on for such a visit; this is what it was.
     prepare_before: Option<bool>,
     previewed: Option<Plan>,
+    /// When Steam on Linux last started each game (seconds since 1970), by appid; 0 = never or unknown.
+    played: HashMap<u64, u64>,
 }
 
 struct Wanted {
@@ -187,7 +189,7 @@ fn opened(app: &App) {
     let chosen = STATE.with_borrow(|s| s.backup.clone());
     // the list again, in the language chosen now, ticked games first
     STATE.with_borrow_mut(|s| {
-        reorder(s);
+        reorder(app, s);
         show_games(app, s);
     });
     if busy(app) || r.get_checked() || r.get_done() {
@@ -261,21 +263,85 @@ fn status(g: &GameReport) -> (String, Tone) {
     }
 }
 
+/// Something to look at before restoring (shown with a warning).
+fn needs_attention(g: &GameReport) -> bool {
+    status(g).1 == Tone::Warning
+}
+
+/// Whether a game is of the kind the filter shows: "all", "restore" (the backup has something for it),
+/// "attention" or "selected".
+fn of_kind(s: &State, g: &GameReport, kind: &str) -> bool {
+    match kind {
+        "restore" => g.copied > 0,
+        "attention" => needs_attention(g),
+        "selected" => is_ticked(s, g),
+        _ => true,
+    }
+}
+
+/// The games listed: those that can be restored, of the filter's kind, matching the search.
+fn shown<'a>(app: &App, s: &'a State) -> Vec<&'a GameReport> {
+    let r = app.global::<Restore>();
+    let (kind, search) = (r.get_show(), r.get_search());
+    let fits = |g: &&GameReport| {
+        selectable(g) && of_kind(s, g, &kind) && filter::name_matches(&g.name, &search)
+    };
+    s.games.iter().filter(fits).collect()
+}
+
+/// The Sort by menu, in its order (restore.slint).
+mod by {
+    pub const NAME_DOWN: i32 = 1;
+    pub const PLAYED: i32 = 2;
+    pub const PLAYED_UP: i32 = 3;
+}
+
+fn played(s: &State, g: &GameReport) -> u64 {
+    g.appid
+        .and_then(|id| s.played.get(&id).copied())
+        .unwrap_or(0)
+}
+
+/// Sort the games as the Sort by menu says (equal ones stay in name order).
+fn sort(app: &App, s: &mut State) {
+    let how = app.global::<Restore>().get_sort();
+    let mut games = std::mem::take(&mut s.games);
+    filter::sort_by_name(&mut games, |g| g.name.clone(), how == by::NAME_DOWN);
+    if matches!(how, by::PLAYED | by::PLAYED_UP) {
+        filter::sort_by_played(&mut games, |g| played(s, g), how == by::PLAYED);
+    }
+    s.games = games;
+}
+
 fn show_games(app: &App, s: &State) {
     let r = app.global::<Restore>();
-    let shown = s.games.iter().filter(|g| selectable(g));
-    let rows = shown.map(|g| {
+    let by_played = matches!(r.get_sort(), by::PLAYED | by::PLAYED_UP);
+    let listed = shown(app, s);
+    let rows = listed.iter().map(|g| {
         let (status, tone) = status(g);
         RestoreGame {
             name: g.name.as_str().into(),
             status: status.into(),
             tone,
             ticked: is_ticked(s, g),
+            right: if by_played {
+                filter::played(played(s, g)).into()
+            } else {
+                SharedString::new()
+            },
         }
     });
     r.set_games(model(rows.collect()));
     r.set_hidden((s.games.iter().filter(|g| !selectable(g)).count()) as i32);
-    r.set_selected(ticked_names(s).len() as i32);
+    let ticked = ticked_names(s);
+    r.set_selected(ticked.len() as i32);
+    let restorable = || s.games.iter().filter(|g| selectable(g));
+    r.set_total(restorable().count() as i32);
+    r.set_to_restore(restorable().filter(|g| g.copied > 0).count() as i32);
+    r.set_attention(restorable().filter(|g| needs_attention(g)).count() as i32);
+    let shown_selected = listed.iter().filter(|g| is_ticked(s, g)).count();
+    r.set_shown_selected(shown_selected as i32);
+    r.set_hidden_selected((ticked.len() - shown_selected) as i32);
 }
 
 /// A preview counts only for exactly what was previewed.
@@ -520,14 +586,24 @@ fn check(app: &App) {
         STATE
             .with_borrow_mut(|s| {
                 s.games = report.games;
-                s.games.sort_by_key(|g| g.name.to_lowercase());
+                s.played = last_played(&s.games);
                 let then = only_wanted(app, s);
-                reorder(s);
+                reorder(app, s);
                 show_games(app, s);
                 then && !ticked_names(s).is_empty()
             })
             .then(|| preview(app));
     });
+}
+
+/// When Steam on Linux last started the games (by appid; games it doesn't know are left out).
+fn last_played(games: &[GameReport]) -> HashMap<u64, u64> {
+    let Ok(steam) = nisse_core::steam::Steam::locate() else {
+        return HashMap::new();
+    };
+    let ids = games.iter().filter_map(|g| g.appid);
+    ids.filter_map(|id| Some((id, steam.last_played(id)?)))
+        .collect()
 }
 
 /// Untick all but the wanted games, which keep their own default (a newer save here stays unticked).
@@ -608,7 +684,7 @@ fn toggle(app: &App, index: i32) {
         return;
     }
     STATE.with_borrow_mut(|s| {
-        let shown: Vec<&GameReport> = s.games.iter().filter(|g| selectable(g)).collect();
+        let shown = shown(app, s);
         let Some(g) = usize::try_from(index).ok().and_then(|i| shown.get(i)) else {
             return;
         };
@@ -624,25 +700,21 @@ fn toggle(app: &App, index: i32) {
     });
 }
 
-/// Ticked games first (see `crate::ticked_first`).
-fn reorder(s: &mut State) {
+/// Sorted as chosen, ticked games first (see `crate::ticked_first`).
+fn reorder(app: &App, s: &mut State) {
+    sort(app, s);
     let ticked: std::collections::HashSet<String> = ticked_names(s).into_iter().collect();
     crate::ticked_first(&mut s.games, |g| ticked.contains(&g.name));
 }
 
-/// Tick (or untick) every game shown. "Linux save is newer" ones too: the preview says so first, and a
-/// replaced save is kept as a safety copy.
+/// Tick (or untick) every game listed: all, or those the filter shows (ticks the filter hides stay). "Linux
+/// save is newer" ones too: the preview says so first, and a replaced save is kept as a safety copy.
 fn tick_all(app: &App, on: bool) {
     if busy(app) {
         return;
     }
     STATE.with_borrow_mut(|s| {
-        let names: Vec<String> = s
-            .games
-            .iter()
-            .filter(|g| selectable(g))
-            .map(|g| g.name.clone())
-            .collect();
+        let names: Vec<String> = shown(app, s).iter().map(|g| g.name.clone()).collect();
         let before = ticked_names(s);
         for name in names {
             s.ticks.insert(name, on);
@@ -666,7 +738,7 @@ fn preview(app: &App) {
     }
     let chosen = STATE.with_borrow_mut(|s| {
         forget_preview(app, s);
-        reorder(s);
+        reorder(app, s);
         show_games(app, s);
         plan(app, s, ticked_names(s))
     });
@@ -797,6 +869,13 @@ pub(crate) fn connect(app: &App) {
     });
     on!(on_select_backup, select);
     on!(on_opened, opened);
+    on!(on_refilter, |app: &App| STATE
+        .with_borrow(|s| show_games(app, s)));
+    // a new order on the user's choice: only sorted, ticked games stay where the order puts them
+    on!(on_resort, |app: &App| STATE.with_borrow_mut(|s| {
+        sort(app, s);
+        show_games(app, s);
+    }));
     on!(on_left, |app: &App| {
         // a visit for some games ends when the screen is left
         if !busy(app) {

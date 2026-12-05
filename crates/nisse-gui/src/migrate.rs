@@ -3,7 +3,7 @@
 
 use crate::{
     App, CHOOSER, Data, DriveChoice, Migrate, MigrateGame, MigrateResult, Page, Shared,
-    TargetChoice, Tone, job, model, restore, settings, steam,
+    TargetChoice, Tone, filter, job, model, restore, settings, steam,
 };
 use nisse_core::migrate::{self, DriveGame, DriveState, GameOutcome, GameResult, Options, Report};
 use nisse_core::msg::Msg;
@@ -197,6 +197,86 @@ fn selectable(g: &DriveGame) -> bool {
     )
 }
 
+/// Copying it needs a look first (shown with a warning).
+fn needs_attention(g: &DriveGame) -> bool {
+    matches!(g.state, DriveState::Unfinished | DriveState::FolderHere) || g.update_pending
+}
+
+/// The name shown (and searched): the Steam number when the drive doesn't say.
+fn name(g: &DriveGame) -> String {
+    if g.name.is_empty() {
+        g.appid.to_string()
+    } else {
+        g.name.clone()
+    }
+}
+
+/// Whether a game is of the kind the filter shows: "all", "attention", "linux" (runs well, see
+/// `compat::badge`) or "selected".
+fn of_kind(s: &State, g: &DriveGame, kind: &str) -> bool {
+    match kind {
+        "attention" => needs_attention(g),
+        "linux" => linux_ok(s, g),
+        "selected" => s.ticked.contains(&g.appid),
+        _ => true,
+    }
+}
+
+fn linux_ok(s: &State, g: &DriveGame) -> bool {
+    let known = s.compat.get(&g.appid).cloned().unwrap_or_default();
+    crate::compat::badge(&known).1 == Tone::Good
+}
+
+/// The games listed: those that can be copied, of the filter's kind, matching the search.
+fn shown<'a>(s: &'a State, kind: &str, search: &str) -> Vec<&'a DriveGame> {
+    s.games
+        .iter()
+        .filter(|g| selectable(g) && of_kind(s, g, kind) && filter::name_matches(&name(g), search))
+        .collect()
+}
+
+/// The Steam numbers of the games listed now, in their order on screen.
+fn shown_ids(app: &App, s: &State) -> Vec<u64> {
+    let m = app.global::<Migrate>();
+    shown(s, &m.get_show(), &m.get_search())
+        .iter()
+        .map(|g| g.appid)
+        .collect()
+}
+
+/// The Sort by menu, in its order (migrate.slint).
+mod by {
+    pub const NAME_DOWN: i32 = 1;
+    pub const SIZE: i32 = 2;
+    pub const SIZE_UP: i32 = 3;
+    pub const PLAYED: i32 = 4;
+    pub const PLAYED_UP: i32 = 5;
+}
+
+/// Sort the games as the Sort by menu says (equal ones stay in name order).
+fn sort(games: &mut [DriveGame], how: i32) {
+    use std::cmp::Reverse;
+    filter::sort_by_name(games, name, how == by::NAME_DOWN);
+    match how {
+        by::SIZE => games.sort_by_key(|g| Reverse(g.size)),
+        by::SIZE_UP => games.sort_by_key(|g| g.size),
+        by::PLAYED | by::PLAYED_UP => {
+            filter::sort_by_played(games, |g| g.last_played, how == by::PLAYED)
+        }
+        _ => {}
+    }
+}
+
+/// What a row says on its right: the size, after the day it was last played when sorted by that.
+fn right(g: &DriveGame, how: i32) -> String {
+    let size = util::human(g.size);
+    if matches!(how, by::PLAYED | by::PLAYED_UP) {
+        format!("{} · {size}", filter::played(g.last_played))
+    } else {
+        size
+    }
+}
+
 fn status(g: &DriveGame) -> (String, Tone) {
     match g.state {
         DriveState::Unfinished => (crate::t(text::UNFINISHED), Tone::Warning),
@@ -246,18 +326,14 @@ fn show(app: &App, s: &State) {
             .unwrap_or_default()
             .into(),
     );
-    let rows = s.games.iter().filter(|g| selectable(g)).map(|g| {
+    let listed = shown(s, &m.get_show(), &m.get_search());
+    let rows = listed.iter().map(|g| {
         let (status, tone) = status(g);
         let known = s.compat.get(&g.appid).cloned().unwrap_or_default();
         let (badge, badge_tone) = crate::compat::badge(&known);
         MigrateGame {
-            name: if g.name.is_empty() {
-                g.appid.to_string()
-            } else {
-                g.name.clone()
-            }
-            .into(),
-            size: util::human(g.size).into(),
+            name: name(g).into(),
+            size: right(g, m.get_sort()).into(),
             status: status.into(),
             tone,
             ticked: s.ticked.contains(&g.appid),
@@ -281,6 +357,13 @@ fn show(app: &App, s: &State) {
     );
     let ids = chosen(s);
     m.set_selected(ids.len() as i32);
+    let copyable = || s.games.iter().filter(|g| selectable(g));
+    m.set_total(copyable().count() as i32);
+    m.set_attention(copyable().filter(|g| needs_attention(g)).count() as i32);
+    m.set_linux(copyable().filter(|g| linux_ok(s, g)).count() as i32);
+    let shown_selected = listed.iter().filter(|g| ids.contains(&g.appid)).count();
+    m.set_shown_selected(shown_selected as i32);
+    m.set_hidden_selected((ids.len() - shown_selected) as i32);
     let size: u64 = s
         .games
         .iter()
@@ -343,7 +426,7 @@ fn opened(app: &App) {
         if s.drive.is_none() {
             s.drive = settings::path(settings::DRIVE).filter(|d| d.is_dir());
         }
-        reorder(s);
+        reorder(app, s);
         show(app, s);
     });
     if !m.get_listed() && STATE.with_borrow(|s| s.drive.is_some()) {
@@ -454,8 +537,7 @@ fn read(app: &App) {
             match result {
                 Ok(list) => STATE.with_borrow_mut(|s| {
                     s.games = list.games;
-                    s.games.sort_by_key(|g| g.name.to_lowercase());
-                    reorder(s);
+                    reorder(app, s);
                     m.set_warning(
                         if list.writable {
                             crate::t(text::WRITABLE)
@@ -745,12 +827,7 @@ fn toggle(app: &App, index: i32) {
         return;
     }
     STATE.with_borrow_mut(|s| {
-        let shown: Vec<u64> = s
-            .games
-            .iter()
-            .filter(|g| selectable(g))
-            .map(|g| g.appid)
-            .collect();
+        let shown = shown_ids(app, s);
         let Some(&id) = usize::try_from(index).ok().and_then(|i| shown.get(i)) else {
             return;
         };
@@ -761,25 +838,29 @@ fn toggle(app: &App, index: i32) {
     });
 }
 
-/// Ticked games first (see `crate::ticked_first`).
-fn reorder(s: &mut State) {
+/// Sorted as chosen, ticked games first (see `crate::ticked_first`).
+fn reorder(app: &App, s: &mut State) {
+    sort(&mut s.games, app.global::<Migrate>().get_sort());
     let ticked = s.ticked.clone();
     crate::ticked_first(&mut s.games, |g| ticked.contains(&g.appid));
 }
 
-/// Tick (or untick) every game that can be copied.
+/// Tick (or untick) every game listed: all that can be copied, or those the filter shows. Ticked games the
+/// filter hides stay as they are.
 fn tick_all(app: &App, on: bool) {
     if busy(app) {
         return;
     }
     STATE.with_borrow_mut(|s| {
-        let ids: BTreeSet<u64> = s
-            .games
-            .iter()
-            .filter(|g| selectable(g))
-            .map(|g| g.appid)
-            .collect();
-        let now = if on { ids } else { BTreeSet::new() };
+        let ids = shown_ids(app, s);
+        let mut now = s.ticked.clone();
+        for id in ids {
+            if on {
+                now.insert(id);
+            } else {
+                now.remove(&id);
+            }
+        }
         if now != s.ticked {
             s.ticked = now;
             changed(app, s);
@@ -952,7 +1033,7 @@ fn preview(app: &App) {
     }
     let p = STATE.with_borrow_mut(|s| {
         forget_preview(app, s);
-        reorder(s);
+        reorder(app, s);
         show(app, s);
         plan(s)
     });
@@ -1126,6 +1207,12 @@ pub(crate) fn connect(app: &App) {
         refresh_drives(app);
     });
     on!(on_select_none, |app: &App| tick_all(app, false));
+    on!(on_refilter, |app: &App| STATE.with_borrow(|s| show(app, s)));
+    // a new order on the user's choice: only sorted, ticked games stay where the order puts them
+    on!(on_resort, |app: &App| STATE.with_borrow_mut(|s| {
+        sort(&mut s.games, app.global::<Migrate>().get_sort());
+        show(app, s);
+    }));
     on!(on_select_target, select_target, index);
     on!(on_verify, verify, index);
     on!(
@@ -1160,6 +1247,7 @@ mod tests {
             size: 1,
             state,
             update_pending: false,
+            last_played: 0,
         }
     }
 

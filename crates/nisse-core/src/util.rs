@@ -276,6 +276,16 @@ pub fn read_only(p: &Path) -> Option<bool> {
     (rc == 0).then_some(st.f_flag & libc::ST_RDONLY != 0)
 }
 
+/// A day in the local time zone ("2024-03-18"), from seconds since 1970; None for 0 or a time out of range.
+pub fn day(secs: u64) -> Option<String> {
+    let t = chrono::DateTime::from_timestamp(i64::try_from(secs).ok().filter(|&s| s > 0)?, 0)?;
+    Some(
+        t.with_timezone(&chrono::Local)
+            .format("%Y-%m-%d")
+            .to_string(),
+    )
+}
+
 pub fn human(bytes: u64) -> String {
     let units = ["B", "K", "M", "G", "T"];
     let mut v = bytes as f64;

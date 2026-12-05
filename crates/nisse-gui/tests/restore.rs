@@ -79,7 +79,9 @@ impl Mock {
                 put(
                     &sa.join(format!("appmanifest_{id}.acf")),
                     &format!(
-                        r#""AppState" {{ "appid" "{id}" "name" "{name}" "installdir" "G{id}" }}"#
+                        r#""AppState" {{ "appid" "{id}" "name" "{name}" "installdir" "G{id}" "LastPlayed" "{}" }}"#,
+                        // Same was played last, Newer Here before it, the others never
+                        [0, 0, 1_600_000_000, 1_700_000_000, 0][id as usize]
                     ),
                 );
                 fs::create_dir_all(m.save(id).parent().unwrap()).unwrap();
@@ -221,6 +223,46 @@ fn whole_flow() {
     for name in &before {
         toggle(&app, name);
     }
+    assert_eq!(ticked(&app), before);
+    // filter, search and sort: select all/none act on the games shown, ticks the filter hides stay
+    let names = || -> Vec<String> { games(&app).into_iter().map(|g| g.0).collect() };
+    let filter = |show: &str, search: &str| {
+        r.set_show(show.into());
+        r.set_search(search.into());
+        r.invoke_refilter();
+        names()
+    };
+    let sort = |how: i32| {
+        r.set_sort(how);
+        r.invoke_resort();
+        names()
+    };
+    assert_eq!(r.get_total(), 4);
+    assert_eq!(sort(2), ["Same", "Newer Here", "Fresh", "Newer Backup"]);
+    let right: Vec<String> = r.get_games().iter().map(|g| g.right.to_string()).collect();
+    assert!(
+        right[0].starts_with("played 20") && right[2] == "never played",
+        "{right:?}"
+    );
+    assert_eq!(sort(3), ["Newer Here", "Same", "Fresh", "Newer Backup"]);
+    assert_eq!(sort(1), ["Same", "Newer Here", "Newer Backup", "Fresh"]);
+    assert_eq!(
+        filter("restore", ""),
+        ["Newer Here", "Newer Backup", "Fresh"]
+    );
+    assert_eq!(filter("all", " newer "), ["Newer Here", "Newer Backup"]);
+    assert_eq!(filter("attention", ""), ["Newer Here"]);
+    r.invoke_select_all();
+    assert_eq!(r.get_selected(), 3);
+    assert_eq!(r.get_hidden_selected(), 2);
+    r.invoke_select_none();
+    assert_eq!(filter("selected", ""), ["Newer Backup", "Fresh"]);
+    assert_eq!(
+        filter("all", ""),
+        ["Same", "Newer Here", "Newer Backup", "Fresh"]
+    );
+    assert_eq!(sort(0), ["Fresh", "Newer Backup", "Newer Here", "Same"]);
+    assert!(r.get_games().iter().all(|g| g.right.is_empty()));
     assert_eq!(ticked(&app), before);
     untouched();
 

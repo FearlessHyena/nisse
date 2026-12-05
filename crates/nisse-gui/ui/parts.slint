@@ -1,4 +1,4 @@
-import { ScrollView } from "std-widgets.slint";
+import { ScrollView, LineEdit, ComboBox } from "std-widgets.slint";
 import { Theme } from "theme.slint";
 import { Shared } from "shared.slint";
 import { NavIcon, NavIconKind, MotionArt } from "art.slint";
@@ -582,18 +582,101 @@ export component ListHeader inherits HorizontalLayout {
     in property <string> title;
     in property <int> selected;
     in property <int> total;
+    // With a filter: the games shown and how many of them are selected. Select all/none then act on these only.
+    in property <int> shown: root.total;
+    in property <int> shown-selected: root.selected;
     in property <bool> enabled: true;
     in property <bool> can-read-again;
     callback select-all;
     callback select-none;
     callback read-again;
+    property <bool> filtered: root.shown < root.total;
     spacing: 12px;
     Heading {
         horizontal-stretch: 1;
         vertical-alignment: center;
         text: root.selected == 0 ? root.title : @tr("{0} · {1} of {2} selected", root.title, root.selected, root.total);
     }
-    if root.total > 1: VerticalLayout { alignment: center; Action { text: @tr("Select all"); enabled: root.enabled && root.selected < root.total; clicked => { root.select-all(); } } }
-    if root.total > 1: VerticalLayout { alignment: center; Action { text: @tr("Select none"); enabled: root.enabled && root.selected > 0; clicked => { root.select-none(); } } }
+    if root.shown > 1 || (root.filtered && root.shown > 0): VerticalLayout {
+        alignment: center;
+        Action {
+            text: root.filtered ? @tr("Select shown") : @tr("Select all");
+            enabled: root.enabled && root.shown-selected < root.shown;
+            clicked => { root.select-all(); }
+        }
+    }
+    if root.shown > 1 || (root.filtered && root.shown > 0): VerticalLayout {
+        alignment: center;
+        Action {
+            text: root.filtered ? @tr("Unselect shown") : @tr("Select none");
+            enabled: root.enabled && root.shown-selected > 0;
+            clicked => { root.select-none(); }
+        }
+    }
     if root.can-read-again: VerticalLayout { alignment: center; Action { text: @tr("Read again"); icon: @image-url("images/icons/ui-refresh.svg"); enabled: root.enabled; clicked => { root.read-again(); } } }
+}
+
+// One kind of game a list can be narrowed to: the page's own key for it, and what its pill says (with a count).
+export struct FilterPill { key: string, text: string }
+
+// Pills to show one kind of game, a search box and (optional) a Sort by menu: above the games in Library, Migrate
+// Games and Activity (without the search). The page keeps what is chosen and narrows and sorts its list in Rust
+// (crate::filter). With sorting, search and Sort by get a row of their own over the pills.
+export component FilterBar inherits VerticalLayout {
+    in property <[FilterPill]> pills;
+    in-out property <string> chosen: "all";
+    in-out property <string> search;
+    in property <bool> searchable: true;
+    in property <string> placeholder: @tr("Search games");
+    // the orders the list can be sorted in (empty: no Sort by menu), and the chosen one
+    in property <[string]> sorts;
+    in-out property <int> sort;
+    callback changed();
+    callback sorted();
+    property <bool> stacked: root.sorts.length > 0;
+    spacing: 10px;
+    if root.stacked: HorizontalLayout {
+        spacing: 10px;
+        if root.searchable: LineEdit {
+            horizontal-stretch: 1;
+            min-width: 120px;
+            placeholder-text: root.placeholder;
+            text <=> root.search;
+            edited => { root.changed(); }
+        }
+        if !root.searchable: Rectangle { horizontal-stretch: 1; }
+        Text {
+            text: @tr("Sort by");
+            color: Theme.text-muted;
+            font-size: 13px;
+            vertical-alignment: center;
+        }
+        ComboBox {
+            horizontal-stretch: 0;
+            width: 240px;
+            model: root.sorts;
+            current-index <=> root.sort;
+            selected => { root.sorted(); }
+        }
+    }
+    HorizontalLayout {
+        spacing: 10px;
+        for p in root.pills: Pill {
+            text: p.text;
+            selected: root.chosen == p.key;
+            clicked => {
+                root.chosen = p.key;
+                root.changed();
+            }
+        }
+        Rectangle { horizontal-stretch: 1; min-width: 0px; }
+        if root.searchable && !root.stacked: LineEdit {
+            min-width: 120px;
+            preferred-width: 240px;
+            max-width: 240px;
+            placeholder-text: root.placeholder;
+            text <=> root.search;
+            edited => { root.changed(); }
+        }
+    }
 }

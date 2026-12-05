@@ -388,6 +388,12 @@ msgstr "[Lågöm]"
 msgid "Language"
 msgstr "[Låñgüågé]"
 
+msgid "Last played, newest first"
+msgstr "[Låšt plåyéd, ñéwéšt fïršt]"
+
+msgid "Last played, oldest first"
+msgstr "[Låšt plåyéd, öldéšt fïršt]"
+
 msgid "Last run {0}"
 msgstr "[Låšt rüñ {0}]"
 
@@ -492,6 +498,12 @@ msgstr[1] "[Mövé {n} çöpïéš tö thé Tråšh?]"
 msgid "Moved safety copies to the Trash"
 msgstr "[Mövéd šåféty çöpïéš tö thé Tråšh]"
 
+msgid "Name, A to Z"
+msgstr "[Nåmé, Å tö Z]"
+
+msgid "Name, Z to A"
+msgstr "[Nåmé, Z tö Å]"
+
 msgid "Needed to prepare games you haven't started yet"
 msgstr "[Néédéd tö prépåré gåméš yöü håvéñ't štårtéd yét]"
 
@@ -566,6 +578,9 @@ msgstr "[Nö gåmé måtçhéš.]"
 
 msgid "No games found."
 msgstr "[Nö gåméš föüñd.]"
+
+msgid "No games match the filter."
+msgstr "[Nö gåméš måtçh thé fïltér.]"
 
 msgid "None of these yet."
 msgstr "[Nöñé öf théšé yét.]"
@@ -782,6 +797,9 @@ msgstr "[Šéléçt åñöthér båçküp]"
 msgid "Select none"
 msgstr "[Šéléçt ñöñé]"
 
+msgid "Select shown"
+msgstr "[Šéléçt šhöwñ]"
+
 msgid "Select your Ludusavi backup"
 msgstr "[Šéléçt yöür Lüdüšåvï båçküp]"
 
@@ -790,6 +808,9 @@ msgstr "[Šéléçt yöür Lüdüšåvï båçküp fïršt.]"
 
 msgid "Select your Windows drive"
 msgstr "[Šéléçt yöür Wïñdöwš drïvé]"
+
+msgid "Selected {0}"
+msgstr "[Šéléçtéd {0}]"
 
 msgid "Settings"
 msgstr "[Šéttïñgš]"
@@ -814,6 +835,12 @@ msgstr "[Šhöwš Åpp IDš, rüñ ñümbérš åñd földér påthš.]"
 msgid "Simple, calm drawings. Swedish for 'just enough'."
 msgstr "[Šïmplé, çålm dråwïñgš. Šwédïšh för 'jüšt éñöügh'.]"
 
+msgid "Size, largest first"
+msgstr "[Šïzé, lårgéšt fïršt]"
+
+msgid "Size, smallest first"
+msgstr "[Šïzé, šmålléšt fïršt]"
+
 msgid "Something changed since the preview. Nothing was done; try again."
 msgstr "[Šöméthïñg çhåñgéd šïñçé thé prévïéw. Nöthïñg wåš döñé; try ågåïñ.]"
 
@@ -822,6 +849,9 @@ msgstr "[Šöméthïñg wéñt wröñg. Nöthïñg wåš délétéd; Åçtïvït
 
 msgid "Something went wrong. The Windows drive wasn't changed; Activity shows what was done."
 msgstr "[Šöméthïñg wéñt wröñg. Thé Wïñdöwš drïvé wåšñ't çhåñgéd; Åçtïvïty šhöwš whåt wåš döñé.]"
+
+msgid "Sort by"
+msgstr "[Šört by]"
 
 msgid "Start each game once to check your progress."
 msgstr "[Štårt éåçh gåmé öñçé tö çhéçk yöür prögréšš.]"
@@ -976,6 +1006,9 @@ msgstr "[Tïçk whåt yöü ñö löñgér ñééd. Kéép prötéçtš å çöp
 msgid "To"
 msgstr "[Tö]"
 
+msgid "To restore {0}"
+msgstr "[Tö réštöré {0}]"
+
 msgid "Treat him well - a bowl of porridge with butter on Christmas Eve - and the home does well."
 msgstr "[Tréåt hïm wéll - å böwl öf pörrïdgé wïth büttér öñ Chrïštmåš Évé - åñd thé hömé döéš wéll.]"
 
@@ -1026,6 +1059,9 @@ msgstr "[Uñmöüñt]"
 
 msgid "Unmount {0}"
 msgstr "[Uñmöüñt {0}]"
+
+msgid "Unselect shown"
+msgstr "[Uñšéléçt šhöwñ]"
 
 msgid "Update now"
 msgstr "[Updåté ñöw]"
@@ -1114,6 +1150,9 @@ msgstr "[låšt çhåñgéd %0]"
 msgid "needed by Undo"
 msgstr "[ñéédéd by Uñdö]"
 
+msgid "never played"
+msgstr "[ñévér plåyéd]"
+
 msgid "new"
 msgstr "[ñéw]"
 
@@ -1134,6 +1173,9 @@ msgstr "[ñöthïñg tö réštöré]"
 
 msgid "picked by Nisse"
 msgstr "[pïçkéd by Nïššé]"
+
+msgid "played %0"
+msgstr "[plåyéd %0]"
 
 msgid "prepared first"
 msgstr "[prépåréd fïršt]"
@@ -1246,6 +1288,11 @@ msgid_plural "{n} of them are needed by Undo."
 msgstr[0] "[{n} öf thém ïš ñéédéd by Uñdö.]"
 msgstr[1] "[{n} öf thém åré ñéédéd by Uñdö.]"
 
+msgid "{n} selected game is hidden by the filter."
+msgid_plural "{n} selected games are hidden by the filter."
+msgstr[0] "[{n} šéléçtéd gåmé ïš hïddéñ by thé fïltér.]"
+msgstr[1] "[{n} šéléçtéd gåméš åré hïddéñ by thé fïltér.]"
+
 msgid "~ Anti-cheat"
 msgstr "[~ Åñtï-çhéåt]"
 
@@ -1272,6 +1319,9 @@ msgstr "[✓ Åll hélpérš åré ïñštålléd]"
 
 msgid "✓ Linux"
 msgstr "[✓ Lïñüx]"
+
+msgid "✓ Linux {0}"
+msgstr "[✓ Lïñüx {0}]"
 
 msgid "✓ On"
 msgstr "[✓ Öñ]"

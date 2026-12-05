@@ -6,13 +6,15 @@ import { NisseBanner } from "components/nisse_banner.slint";
 import { Art } from "components/nisse_theme.slint";
 import { SwingingLantern, ChestReveal } from "components/nisse_motion.slint";
 import { Undo } from "undo.slint";
-import { Heading, Body, Card, Tone, Tile, Action, ActionKind, PageFrame, Warning, TickRow, Progress, RideProgress, ActionBar, PinnedHead, ListHeader, TickedOnly } from "parts.slint";
+import { Heading, Body, Card, Tone, Tile, Action, ActionKind, PageFrame, Warning, TickRow, Progress, RideProgress, ActionBar, PinnedHead, ListHeader, TickedOnly, FilterBar, FilterPill } from "parts.slint";
 
 export struct RestoreGame {
     name: string,
     status: string,
     tone: Tone,
     ticked: bool,
+    // when sorted by last played: the day
+    right: string,
 }
 
 export struct PreviewItem {
@@ -41,6 +43,18 @@ export global Restore {
     in property <[RestoreGame]> games;
     in property <int> hidden;
     in property <int> selected;
+    // the filter bar: what is shown (FilterBar keys), the search, the sort (0 name, 1 name backwards, 2 last
+    // played, 3 played longest ago) and the counts on the pills
+    in-out property <string> show: "all";
+    in-out property <string> search;
+    in-out property <int> sort;
+    in property <int> total;
+    in property <int> to-restore;
+    in property <int> attention;
+    in property <int> shown-selected;
+    in property <int> hidden-selected;
+    callback refilter();
+    callback resort();
     in property <bool> previewed;
     in property <[PreviewItem]> preview;
     in property <int> preview-files;
@@ -152,10 +166,27 @@ component Summary inherits Card {
 component GamesHeader inherits ListHeader {
     title: @tr("Games");
     selected: Restore.selected;
-    total: Restore.games.length;
+    total: Restore.total;
+    shown: Restore.games.length;
+    shown-selected: Restore.shown-selected;
     enabled: !Shared.busy;
     select-all => { Restore.select-all(); }
     select-none => { Restore.select-none(); }
+}
+
+// Narrow the games to one kind, or to the ones whose name has what was typed; sort them.
+component GamesFilter inherits FilterBar {
+    property <FilterPill> all: { key: "all", text: @tr("All {0}", Restore.total) };
+    property <FilterPill> to-restore: { key: "restore", text: @tr("To restore {0}", Restore.to-restore) };
+    property <FilterPill> attention: { key: "attention", text: @tr("Needs attention {0}", Restore.attention) };
+    property <FilterPill> selected: { key: "selected", text: @tr("Selected {0}", Restore.selected) };
+    pills: [root.all, root.to-restore, root.attention, root.selected];
+    chosen <=> Restore.show;
+    search <=> Restore.search;
+    changed => { Restore.refilter(); }
+    sorts: [@tr("Name, A to Z"), @tr("Name, Z to A"), @tr("Last played, newest first"), @tr("Last played, oldest first")];
+    sort <=> Restore.sort;
+    sorted => { Restore.resort(); }
 }
 
 export component RestorePage inherits VerticalLayout {
@@ -163,7 +194,7 @@ export component RestorePage inherits VerticalLayout {
     property <bool> folded: Restore.checked && Restore.backup != "" && !Restore.editing;
     // While the games are listed, banner and games heading stay on top; scrolled down, the banner is a thin
     // strip. It grows again only at the very top.
-    property <bool> pinned: !Restore.done && root.folded && Restore.games.length > 0;
+    property <bool> pinned: !Restore.done && root.folded && Restore.total > 0;
     if root.pinned: PinnedHead {
         NisseBanner {
             scrolled: frame.content-y;
@@ -175,6 +206,7 @@ export component RestorePage inherits VerticalLayout {
         }
         Summary { }
         GamesHeader { }
+        GamesFilter { }
     }
     frame := PageFrame {
     vertical-stretch: 1;
@@ -254,16 +286,19 @@ export component RestorePage inherits VerticalLayout {
     if !Restore.done && Restore.checked && Restore.notice != "": Warning { text: Restore.notice; }
     if Restore.busy: Busy { }
     if !Restore.done && Restore.checked && !root.pinned: GamesHeader { }
-    if !Restore.done && Restore.checked && Restore.games.length == 0: Body { text: @tr("This backup has no games that are installed here."); }
+    if !Restore.done && Restore.checked && !root.pinned && Restore.total > 0: GamesFilter { }
+    if !Restore.done && Restore.checked && Restore.total == 0: Body { text: @tr("This backup has no games that are installed here."); }
+    if !Restore.done && Restore.checked && Restore.total > 0 && Restore.games.length == 0: Body { text: @tr("No games match the filter."); }
     if !Restore.done && Restore.checked: VerticalLayout {
         // no spacing: a hidden row would still get it; each shown row brings its own
         for g[i] in Restore.games: VerticalLayout {
             padding-bottom: !fold.only || g.ticked ? 8px : 0px;
-            if !fold.only || g.ticked: TickRow { text: g.name; chip: g.status; tone: g.tone; ticked: g.ticked; enabled: !Shared.busy; toggled => { Restore.toggle(i); } }
+            if !fold.only || g.ticked: TickRow { text: g.name; chip: g.status; tone: g.tone; right: g.right; ticked: g.ticked; enabled: !Shared.busy; toggled => { Restore.toggle(i); } }
         }
         VerticalLayout {
             spacing: 8px;
-            fold := TickedOnly { previewed: Restore.previewed; others: Restore.games.length - Restore.selected; }
+            fold := TickedOnly { previewed: Restore.previewed; others: Restore.games.length - Restore.shown-selected; }
+            if Restore.hidden-selected > 0: Body { font-size: Theme.small; text: @tr("{n} selected game is hidden by the filter." | "{n} selected games are hidden by the filter." % Restore.hidden-selected); }
             if Restore.hidden > 0: Body { font-size: Theme.small; text: @tr("{n} game not on this PC is hidden." | "{n} games not on this PC are hidden." % Restore.hidden); }
             Body { font-size: Theme.small; text: @tr("Games with \"Linux save is newer\" start unticked."); }
         }
@@ -311,7 +346,7 @@ export component RestorePage inherits VerticalLayout {
         Action { text: @tr("Open Activity"); clicked => { root.go-activity(); } }
     }
     }
-    if !Restore.done && Restore.checked && Restore.games.length > 0: ActionBar {
+    if !Restore.done && Restore.checked && Restore.total > 0: ActionBar {
         text: Restore.hint != "" ? Restore.hint
             : Restore.selected == 0 ? @tr("Tick the games to restore.")
             : Restore.previewed ? @tr("{n} game selected. Nothing changes until you press Restore." | "{n} games selected. Nothing changes until you press Restore." % Restore.selected)

@@ -1,10 +1,10 @@
-import { LineEdit, Palette } from "std-widgets.slint";
+import { Palette } from "std-widgets.slint";
 import { Theme, ArtStyle } from "theme.slint";
 // Fraunces (SIL Open Font License, assets/fonts/OFL.txt) for the banner titles: the static Bold and SemiBold,
 // because the variable font would show only its default (Black) weight.
 import "../assets/fonts/Fraunces72pt-Bold.ttf";
 import "../assets/fonts/Fraunces72pt-SemiBold.ttf";
-import { Heading, Body, Card, Chip, Tone, Tile, Pill, Action, NavItem, PageFrame, Warning, SteamDialog, ExitDialog, PinnedHead } from "parts.slint";
+import { Heading, Body, Card, Chip, Tone, Tile, Pill, Action, NavItem, PageFrame, Warning, SteamDialog, ExitDialog, PinnedHead, FilterBar } from "parts.slint";
 
 import { Restore, RestoreGame, PreviewItem, RestorePage } from "restore.slint";
 import { Migrate, MigrateGame, MigrateResult, DriveChoice, TargetChoice, MigratePage } from "migrate.slint";
@@ -53,7 +53,6 @@ export struct RunItem {
 }
 
 export enum Page { home, library, game, copies, migrate, restore, activity, settings }
-export enum Filter { all, attention, not-started }
 
 export global Data {
     in property <bool> loading: true;
@@ -70,7 +69,8 @@ export global Data {
     in property <[HelperItem]> helpers;
     in property <int> helpers-missing;
     in property <string> version;
-    in-out property <Filter> filter: Filter.all;
+    // Library's filter: all, attention or not-started
+    in-out property <string> filter: "all";
     in-out property <string> search;
     in-out property <string> run-filter: "all";
     in property <string> last-run;
@@ -195,23 +195,16 @@ component Library inherits VerticalLayout {
             glow: true; glow-src-x: 2233; glow-src-y: 358;
             subtitle: Data.loading ? @tr("Looking for your games…") : @tr("{n} game in Steam" | "{n} games in Steam" % Data.total);
         }
-        HorizontalLayout {
-            spacing: 14px;
-            Heading { text: @tr("Games"); vertical-alignment: center; }
-            Rectangle { horizontal-stretch: 1; min-width: 0px; }
-            LineEdit {
-                width: 240px;
-                placeholder-text: @tr("Search games");
-                text <=> Data.search;
-                edited => { Data.refilter(); }
-            }
-        }
-        HorizontalLayout {
-            spacing: 10px;
-            Pill { text: @tr("All {0}", Data.total); selected: Data.filter == Filter.all; clicked => { Data.filter = Filter.all; Data.refilter(); } }
-            Pill { text: @tr("Needs attention {0}", Data.attention); selected: Data.filter == Filter.attention; clicked => { Data.filter = Filter.attention; Data.refilter(); } }
-            Pill { text: @tr("Not started on Linux {0}", Data.not-started); selected: Data.filter == Filter.not-started; clicked => { Data.filter = Filter.not-started; Data.refilter(); } }
-            Rectangle { horizontal-stretch: 1; min-width: 0px; }
+        Heading { text: @tr("Games"); }
+        FilterBar {
+            pills: [
+                { key: "all", text: @tr("All {0}", Data.total) },
+                { key: "attention", text: @tr("Needs attention {0}", Data.attention) },
+                { key: "not-started", text: @tr("Not started on Linux {0}", Data.not-started) },
+            ];
+            chosen <=> Data.filter;
+            search <=> Data.search;
+            changed => { Data.refilter(); }
         }
     }
     frame := PageFrame {
@@ -258,13 +251,16 @@ component Activity inherits VerticalLayout {
             glow: true; glow-src-x: 2235; glow-src-y: 359;
             subtitle: @tr("Everything Nisse has changed");
         }
-        HorizontalLayout {
-            spacing: 10px;
-            alignment: start;
-            Pill { text: @tr("All"); selected: Data.run-filter == "all"; clicked => { Data.run-filter = "all"; Data.refilter-runs(); } }
-            Pill { text: @tr("Migrations"); selected: Data.run-filter == "migrate"; clicked => { Data.run-filter = "migrate"; Data.refilter-runs(); } }
-            Pill { text: @tr("Restores"); selected: Data.run-filter == "restore"; clicked => { Data.run-filter = "restore"; Data.refilter-runs(); } }
-            Pill { text: @tr("Fixes"); selected: Data.run-filter == "fix"; clicked => { Data.run-filter = "fix"; Data.refilter-runs(); } }
+        FilterBar {
+            pills: [
+                { key: "all", text: @tr("All") },
+                { key: "migrate", text: @tr("Migrations") },
+                { key: "restore", text: @tr("Restores") },
+                { key: "fix", text: @tr("Fixes") },
+            ];
+            searchable: false;
+            chosen <=> Data.run-filter;
+            changed => { Data.refilter-runs(); }
         }
     }
     frame := PageFrame {

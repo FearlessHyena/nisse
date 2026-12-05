@@ -5,7 +5,7 @@ use crate::doctor::{self, Advice, Leftover};
 use crate::msg::Msg;
 use crate::report::{Join, Text};
 use crate::runlog::{self, Change, Run};
-use crate::steam::{Steam, Vdf, vdf_load};
+use crate::steam::Steam;
 use crate::{trash, ui, undo, util};
 use anyhow::{Result, bail};
 use std::collections::BTreeMap;
@@ -61,14 +61,6 @@ fn time_in_name(p: &Path) -> Option<Time> {
 fn time_of_run(r: &Run) -> Option<Time> {
     let t = chrono::DateTime::parse_from_rfc3339(&r.header.started).ok()?;
     Some(t.with_timezone(&chrono::Local))
-}
-
-/// Steam's own note of when the game was last started (seconds since 1970).
-fn last_played(steam: &Steam, appid: u64) -> Option<i64> {
-    let lib = &steam.games.get(&appid)?.lib;
-    let acf = vdf_load(&lib.join(format!("steamapps/appmanifest_{appid}.acf")));
-    let t = acf.path(&["appstate", "lastplayed"])?;
-    Vdf::as_str(t)?.parse().ok().filter(|t| *t > 0)
 }
 
 fn size(p: &Path) -> u64 {
@@ -183,11 +175,12 @@ fn list_of(steam: &Steam, runs: &[Run], sizes: bool) -> Result<Vec<Copy>> {
             path,
         });
     }
-    let mut played: BTreeMap<u64, Option<i64>> = BTreeMap::new();
+    let mut played: BTreeMap<u64, Option<u64>> = BTreeMap::new();
     for c in &mut out {
         if let (Some(id), Some(t)) = (c.appid, c.time) {
-            let last = *played.entry(id).or_insert_with(|| last_played(steam, id));
-            c.played_since = last.map(|last| last > t.timestamp());
+            let last = *played.entry(id).or_insert_with(|| steam.last_played(id));
+            c.played_since =
+                last.map(|last| i64::try_from(last).is_ok_and(|last| last > t.timestamp()));
         }
         if sizes {
             c.bytes = size(&c.path);

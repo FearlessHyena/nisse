@@ -24,11 +24,18 @@ fn put(p: &Path, text: &str) {
     fs::write(p, text).unwrap();
 }
 
+/// Bigger games have bigger numbers; games 1 and 2 were played (2 more lately), the others never.
 fn app_file(steamapps: &Path, id: u64, name: &str) {
+    let size = 100 * id;
+    let played = if id <= 2 {
+        1_500_000_000 + id * 100_000_000
+    } else {
+        0
+    };
     put(
         &steamapps.join(format!("appmanifest_{id}.acf")),
         &format!(
-            r#""AppState" {{ "appid" "{id}" "name" "{name}" "installdir" "{name}" "StateFlags" "4" "SizeOnDisk" "100" }}"#
+            r#""AppState" {{ "appid" "{id}" "name" "{name}" "installdir" "{name}" "StateFlags" "4" "SizeOnDisk" "{size}" "LastPlayed" "{played}" }}"#
         ),
     );
 }
@@ -342,6 +349,65 @@ fn whole_flow() {
     assert_eq!(ticked(&app), ["Alpha", "Beta", "Huge"]);
     m.invoke_select_none();
     assert!(ticked(&app).is_empty());
+    // the filter: only the games it shows are listed; select all/none act on those, hidden ticks stay
+    let filter = |show: &str, search: &str| {
+        m.set_show(show.into());
+        m.set_search(search.into());
+        m.invoke_refilter();
+    };
+    filter("all", " ALP ");
+    assert_eq!(names(&app), ["Alpha"]);
+    assert_eq!(m.get_total(), 3);
+    m.invoke_select_all();
+    filter("all", "u");
+    assert_eq!(names(&app), ["Huge"]);
+    assert_eq!((m.get_selected(), m.get_hidden_selected()), (1, 1));
+    toggle(&app, "Huge");
+    assert_eq!(
+        ticked(&app),
+        ["Huge"],
+        "the row under the filter, not the first game"
+    );
+    m.invoke_select_none();
+    assert!(ticked(&app).is_empty());
+    assert_eq!(m.get_selected(), 1, "Alpha is still selected");
+    filter("selected", "");
+    assert_eq!(names(&app), ["Alpha"]);
+    assert_eq!(m.get_hidden_selected(), 0);
+    filter("attention", "");
+    assert!(names(&app).is_empty() && m.get_attention() == 0);
+    filter("all", "");
+    assert_eq!(names(&app), ["Alpha", "Beta", "Huge"]);
+    m.invoke_select_none();
+    assert!(ticked(&app).is_empty());
+    // sorting: by name either way, by size, by last played (never played last both ways)
+    let sort = |how: i32| {
+        m.set_sort(how);
+        m.invoke_resort();
+        names(&app)
+    };
+    assert_eq!(sort(1), ["Huge", "Beta", "Alpha"]);
+    assert_eq!(sort(2), ["Huge", "Beta", "Alpha"]);
+    assert_eq!(sort(3), ["Alpha", "Beta", "Huge"]);
+    assert_eq!(sort(4), ["Beta", "Alpha", "Huge"]);
+    let right: Vec<String> = m.get_games().iter().map(|g| g.size.to_string()).collect();
+    assert!(
+        right[0].starts_with("played 20") && right[2].starts_with("never played"),
+        "{right:?}"
+    );
+    assert_eq!(sort(5), ["Alpha", "Beta", "Huge"]);
+    toggle(&app, "Alpha");
+    assert_eq!(
+        sort(2),
+        ["Huge", "Beta", "Alpha"],
+        "ticked games aren't moved by a sort"
+    );
+    filter("all", "a");
+    assert_eq!(names(&app), ["Beta", "Alpha"], "the filter keeps the order");
+    filter("all", "");
+    toggle(&app, "Alpha");
+    assert_eq!(sort(0), ["Alpha", "Beta", "Huge"]);
+    assert_eq!(m.get_games().iter().next().unwrap().size, "100B");
     untouched();
 
     // nothing ticked must never mean everything

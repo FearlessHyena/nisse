@@ -390,6 +390,12 @@ msgstr "ラーゴム"
 msgid "Language"
 msgstr "言語"
 
+msgid "Last played, newest first"
+msgstr "最終プレイ日（新しい順）"
+
+msgid "Last played, oldest first"
+msgstr "最終プレイ日（古い順）"
+
 msgid "Last run {0}"
 msgstr "最終実行 {0}"
 
@@ -493,6 +499,12 @@ msgstr[0] "{n}個のコピーをゴミ箱に移しますか？"
 msgid "Moved safety copies to the Trash"
 msgstr "セーフティコピーをゴミ箱に移しました"
 
+msgid "Name, A to Z"
+msgstr "名前（A→Z）"
+
+msgid "Name, Z to A"
+msgstr "名前（Z→A）"
+
 msgid "Needed to prepare games you haven't started yet"
 msgstr "まだ起動していないゲームの準備に必要"
 
@@ -567,6 +579,9 @@ msgstr "一致するゲームはありません。"
 
 msgid "No games found."
 msgstr "ゲームが見つかりません。"
+
+msgid "No games match the filter."
+msgstr "条件に合うゲームはありません。"
 
 msgid "None of these yet."
 msgstr "まだありません。"
@@ -782,6 +797,9 @@ msgstr "別のバックアップを選択"
 msgid "Select none"
 msgstr "選択を解除"
 
+msgid "Select shown"
+msgstr "表示中をすべて選択"
+
 msgid "Select your Ludusavi backup"
 msgstr "Ludusaviのバックアップを選択"
 
@@ -790,6 +808,9 @@ msgstr "まずLudusaviのバックアップを選んでください。"
 
 msgid "Select your Windows drive"
 msgstr "Windowsドライブを選択"
+
+msgid "Selected {0}"
+msgstr "選択済み {0}"
 
 msgid "Settings"
 msgstr "設定"
@@ -813,6 +834,12 @@ msgstr "App ID、実行番号、フォルダーのパスを表示します。"
 msgid "Simple, calm drawings. Swedish for 'just enough'."
 msgstr "シンプルで落ち着いたイラスト。スウェーデン語で「ちょうどいい」という意味です。"
 
+msgid "Size, largest first"
+msgstr "サイズ（大きい順）"
+
+msgid "Size, smallest first"
+msgstr "サイズ（小さい順）"
+
 msgid "Something changed since the preview. Nothing was done; try again."
 msgstr "プレビュー後に変更がありました。何もしていません。再試行してください。"
 
@@ -821,6 +848,9 @@ msgstr "問題が発生しました。何も削除していません。アクテ
 
 msgid "Something went wrong. The Windows drive wasn't changed; Activity shows what was done."
 msgstr "問題が発生しました。Windowsドライブは変更していません。アクティビティで内容を確認できます。"
+
+msgid "Sort by"
+msgstr "並べ替え"
 
 msgid "Start each game once to check your progress."
 msgstr "各ゲームを一度起動して、進行状況を確認してください。"
@@ -975,6 +1005,9 @@ msgstr "不要なものにチェックを入れてください。「残す」を
 msgid "To"
 msgstr "コピー先"
 
+msgid "To restore {0}"
+msgstr "復元できる {0}"
+
 msgid "Treat him well - a bowl of porridge with butter on Christmas Eve - and the home does well."
 msgstr "大切にすれば（クリスマスイブにバター入りのおかゆを一杯）、家は栄えます。"
 
@@ -1025,6 +1058,9 @@ msgstr "マウント解除"
 
 msgid "Unmount {0}"
 msgstr "{0}のマウントを解除"
+
+msgid "Unselect shown"
+msgstr "表示中の選択を解除"
 
 msgid "Update now"
 msgstr "今すぐ更新"
@@ -1113,6 +1149,9 @@ msgstr "最終変更 %0"
 msgid "needed by Undo"
 msgstr "元に戻す操作に必要"
 
+msgid "never played"
+msgstr "未プレイ"
+
 msgid "new"
 msgstr "新規"
 
@@ -1133,6 +1172,9 @@ msgstr "復元するものはありません"
 
 msgid "picked by Nisse"
 msgstr "Nisseが選択"
+
+msgid "played %0"
+msgstr "%0 にプレイ"
 
 msgid "prepared first"
 msgstr "先に準備"
@@ -1230,6 +1272,10 @@ msgid "{n} of them is needed by Undo."
 msgid_plural "{n} of them are needed by Undo."
 msgstr[0] "うち{n}個は「元に戻す」に必要です。"
 
+msgid "{n} selected game is hidden by the filter."
+msgid_plural "{n} selected games are hidden by the filter."
+msgstr[0] "選択したゲームのうち{n}本が絞り込みで隠れています。"
+
 msgid "~ Anti-cheat"
 msgstr "~ アンチチート"
 
@@ -1256,6 +1302,9 @@ msgstr "✓ ヘルパーはすべてインストール済み"
 
 msgid "✓ Linux"
 msgstr "✓ Linux"
+
+msgid "✓ Linux {0}"
+msgstr "✓ Linux {0}"
 
 msgid "✓ On"
 msgstr "✓ オン"

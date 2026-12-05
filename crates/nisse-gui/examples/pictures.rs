@@ -236,6 +236,16 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let r = app.global::<Restore>();
         r.invoke_use_path(backup.to_string_lossy().as_ref().into());
         draw("restore-1-games")?;
+        // sorted by last played, only the games with something to restore
+        r.set_sort(2);
+        r.invoke_resort();
+        r.set_show("restore".into());
+        r.invoke_refilter();
+        draw("restore-1-sorted")?;
+        r.set_sort(0);
+        r.invoke_resort();
+        r.set_show("all".into());
+        r.invoke_refilter();
         r.invoke_preview_now();
         draw("restore-2-preview")?;
         r.set_steam_ask(true);
@@ -291,6 +301,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         m.invoke_use_drive(drive.to_string_lossy().as_ref().into());
         m.invoke_select_target(0);
         draw("migrate-1-games")?;
+        // sorted by last played: the day shows next to the size
+        m.set_sort(4);
+        m.invoke_resort();
+        draw("migrate-1-sorted")?;
+        m.set_sort(0);
+        m.invoke_resort();
         // scrolled down the list: the banner is a thin strip, From/To and the heading stay
         scroll(-400.0);
         draw("migrate-1-scrolled")?;

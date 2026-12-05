@@ -165,6 +165,14 @@ impl Steam {
 
     /// Proton folder to create a game's prefix with: the game's forced Steam setting, else
     /// `override_dir`, else Steam's global setting if stored. Err = reason it can't be decided.
+    /// Steam's own note of when the game was last started (seconds since 1970); None if never or unknown.
+    pub fn last_played(&self, appid: u64) -> Option<u64> {
+        let lib = &self.games.get(&appid)?.lib;
+        let acf = vdf_load(&lib.join(format!("steamapps/appmanifest_{appid}.acf")));
+        let t = acf.path(&["appstate", "lastplayed"])?;
+        Vdf::as_str(t)?.parse().ok().filter(|t| *t > 0)
+    }
+
     pub fn proton_for(
         &self,
         appid: u64,

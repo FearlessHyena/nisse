@@ -60,6 +60,8 @@ struct WinGame {
     folder: Option<PathBuf>,
     state: String,
     size: u64,
+    /// When Windows Steam last started it (seconds since 1970); 0 if never or unknown.
+    last_played: u64,
 }
 
 #[derive(Debug, PartialEq)]
@@ -82,6 +84,8 @@ pub struct DriveGame {
     pub state: DriveState,
     /// Windows Steam had not finished installing or updating it.
     pub update_pending: bool,
+    /// When Windows Steam last started it (seconds since 1970); 0 if never or unknown.
+    pub last_played: u64,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -173,6 +177,7 @@ pub fn list(drive: &Path, to: &Path) -> Result<DriveList> {
             State::NoFolder => DriveState::FolderMissing,
         },
         update_pending: g.state != INSTALLED,
+        last_played: g.last_played,
     });
     Ok(DriveList {
         games: games.collect(),
@@ -286,6 +291,7 @@ fn games(steamapps: &Path) -> Vec<WinGame> {
                 installdir,
                 state: field("stateflags"),
                 size: field("sizeondisk").parse().unwrap_or(0),
+                last_played: field("lastplayed").parse().unwrap_or(0),
                 manifest: p,
             })
         })
@@ -1041,7 +1047,7 @@ mod tests {
         let sa = t.path().join("Games/Steam/SteamApps");
         put(
             &sa.join("appmanifest_10.acf"),
-            r#""AppState" { "appid" "10" "name" "Ten" "installdir" "ten" "StateFlags" "4" "SizeOnDisk" "5" }"#,
+            r#""AppState" { "appid" "10" "name" "Ten" "installdir" "ten" "StateFlags" "4" "SizeOnDisk" "5" "LastPlayed" "1700000000" }"#,
         );
         put(
             &sa.join("appmanifest_11.acf"),
@@ -1058,6 +1064,7 @@ mod tests {
         );
         assert_eq!((g[0].id, g[0].size, g[0].state.as_str()), (10, 5, "4"));
         assert_eq!(g[0].folder, Some(sa.join("common/Ten")));
+        assert_eq!((g[0].size, g[0].last_played), (5, 1_700_000_000));
         assert!(!plain("..") && !plain("a/b") && !plain(r"a\b") && plain("Foo: Bar"));
     }
 
@@ -1072,6 +1079,7 @@ mod tests {
             folder: None,
             state: "4".into(),
             size: 0,
+            last_played: 0,
         };
         fs::write(&g.manifest, "new").unwrap();
         let to = t.path().join("appmanifest_1.acf");
