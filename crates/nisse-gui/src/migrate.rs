@@ -2,8 +2,8 @@
 //! choice has run before, and that is decided here.
 
 use crate::{
-    App, CHOOSER, Data, DriveChoice, Migrate, MigrateGame, MigrateResult, Page, Shared,
-    TargetChoice, Tone, filter, job, model, restore, settings, steam,
+    App, CHOOSER, Data, DriveChoice, Migrate, MigrateResult, Page, Shared, TargetChoice, Tone,
+    filter, job, model, restore, settings, steam,
 };
 use nisse_core::migrate::{self, DriveGame, DriveState, GameOutcome, GameResult, Options, Report};
 use nisse_core::msg::Msg;
@@ -331,15 +331,15 @@ fn show(app: &App, s: &State) {
         let (status, tone) = status(g);
         let known = s.compat.get(&g.appid).cloned().unwrap_or_default();
         let (badge, badge_tone) = crate::compat::badge(&known);
-        MigrateGame {
-            name: name(g).into(),
-            size: right(g, m.get_sort()).into(),
+        crate::ChoiceGame {
+            right: right(g, m.get_sort()).into(),
             status: status.into(),
             tone,
             ticked: s.ticked.contains(&g.appid),
             badge: badge.into(),
             badge_tone,
             badge_tip: crate::compat::details(&known).into(),
+            ..crate::choice_game(Some(g.appid), &name(g))
         }
     });
     m.set_games(model(rows.collect()));
@@ -537,6 +537,11 @@ fn read(app: &App) {
             match result {
                 Ok(list) => STATE.with_borrow_mut(|s| {
                     s.games = list.games;
+                    let covers = s
+                        .games
+                        .iter()
+                        .filter_map(|g| Some((g.appid, g.cover.clone()?)));
+                    crate::covers::set_other_paths(covers.collect());
                     reorder(app, s);
                     m.set_warning(
                         if list.writable {
@@ -1248,6 +1253,7 @@ mod tests {
             state,
             update_pending: false,
             last_played: 0,
+            cover: None,
         }
     }
 

@@ -129,6 +129,15 @@ fn whole_flow() {
             put(&wsa.join(format!("common/{name}/data/{name}.bin")), name);
         }
     }
+    // pictures: Beta's in Windows Steam's cache on the drive, Huge's only in Linux Steam's
+    let picture = |p: PathBuf| {
+        fs::create_dir_all(p.parent().unwrap()).unwrap();
+        image::RgbImage::new(4, 6)
+            .save_with_format(&p, image::ImageFormat::Png)
+            .unwrap();
+    };
+    picture(win.join("Games/Steam/appcache/librarycache/2/library_600x900.jpg"));
+    picture(steam.join("appcache/librarycache/5/header.jpg"));
     let huge = fs::File::create(wsa.join("common/Huge/huge.bin")).unwrap();
     huge.set_len(1 << 45).unwrap(); // takes no real space
     // a backup, Proton and the tools to prepare games, for what comes after the migration
@@ -380,6 +389,18 @@ fn whole_flow() {
     assert_eq!(names(&app), ["Alpha", "Beta", "Huge"]);
     m.invoke_select_none();
     assert!(ticked(&app).is_empty());
+    // Steam's pictures: from the drive, else from Linux Steam; grid tiles get them
+    let covers: Vec<bool> = m.get_games().iter().map(|g| g.has_cover).collect();
+    assert_eq!(covers, [false, true, true]);
+    let shared = app.global::<nisse_gui::Shared>();
+    assert_eq!(shared.invoke_tile_picture("2".into()).size().height, 6);
+    assert_eq!(shared.invoke_tile_picture("1".into()).size().height, 0);
+    // the grid ticks the same games as the list
+    m.set_grid(true);
+    toggle(&app, "Beta");
+    assert_eq!(ticked(&app), ["Beta"]);
+    toggle(&app, "Beta");
+    m.set_grid(false);
     // sorting: by name either way, by size, by last played (never played last both ways)
     let sort = |how: i32| {
         m.set_sort(how);
@@ -390,7 +411,7 @@ fn whole_flow() {
     assert_eq!(sort(2), ["Huge", "Beta", "Alpha"]);
     assert_eq!(sort(3), ["Alpha", "Beta", "Huge"]);
     assert_eq!(sort(4), ["Beta", "Alpha", "Huge"]);
-    let right: Vec<String> = m.get_games().iter().map(|g| g.size.to_string()).collect();
+    let right: Vec<String> = m.get_games().iter().map(|g| g.right.to_string()).collect();
     assert!(
         right[0].starts_with("played 20") && right[2].starts_with("never played"),
         "{right:?}"
@@ -407,7 +428,7 @@ fn whole_flow() {
     filter("all", "");
     toggle(&app, "Alpha");
     assert_eq!(sort(0), ["Alpha", "Beta", "Huge"]);
-    assert_eq!(m.get_games().iter().next().unwrap().size, "100B");
+    assert_eq!(m.get_games().iter().next().unwrap().right, "100B");
     untouched();
 
     // nothing ticked must never mean everything

@@ -37,12 +37,16 @@ struct Loaded {
     /// Name, package, why, found.
     helpers: Vec<(&'static str, &'static str, &'static str, bool)>,
     safety_copies: usize,
+    /// When Steam last started the games (seconds since 1970), by appid; games never played are left out.
+    played: std::collections::HashMap<u64, u64>,
 }
 
 /// Texts that come from Rust. (The ones in the .slint files are marked with @tr; these follow when
 /// the translation format for Rust texts is chosen.)
 mod text {
     pub const ATTENTION: &str = "Needs attention";
+    pub const STARTED: &str = "started on Linux";
+    pub const NOT_STARTED: &str = "not started on Linux";
     pub const FOUND: &str = "Found";
     pub const MISSING: &str = "Not installed";
     pub const UMU: &str = "Needed to prepare games you haven't started yet";
@@ -74,8 +78,17 @@ fn load() -> Loaded {
         nisse_core::compat::update_anticheat(compat::DOWNLOAD.get());
     }
     let compat = compat::cached(appids.collect::<Vec<_>>().into_iter());
+    let played = match (&overview, nisse_core::steam::Steam::locate()) {
+        (Ok(o), Ok(steam)) => {
+            let ids = o.games.iter().map(|g| g.appid);
+            ids.filter_map(|id| Some((id, steam.last_played(id)?)))
+                .collect()
+        }
+        _ => Default::default(),
+    };
     Loaded {
         compat,
+        played,
         overview,
         runs: runlog::runs()
             .map(|runs| runs.iter().map(|r| run_item(&runs, r)).collect())
@@ -245,6 +258,18 @@ fn can_undo(runs: &[runlog::Run], r: &runlog::Run, only: Option<u64>) -> bool {
 
 /// A picture that can't be read is no picture.
 /// Up to two letters for a game without a picture.
+/// A game to tick in Migrate Games or Restore Saves, with what a row and a tile of it share; the page fills in
+/// the rest.
+pub(crate) fn choice_game(appid: Option<u64>, name: &str) -> ChoiceGame {
+    ChoiceGame {
+        appid: appid.map(|id| id.to_string()).unwrap_or_default().into(),
+        name: name.into(),
+        initials: initials(name),
+        has_cover: appid.is_some_and(covers::has),
+        ..Default::default()
+    }
+}
+
 fn initials(name: &str) -> SharedString {
     let mut words = name
         .split_whitespace()
@@ -283,6 +308,19 @@ fn game_item(g: &overview::GameInfo) -> GameItem {
         badge: SharedString::new(),
         badge_tone: Tone::Neutral,
         badge_tip: SharedString::new(),
+        right: SharedString::new(),
+        tile_status: SharedString::new(),
+        tile_tone: Tone::Neutral,
+        played: SharedString::new(),
+    }
+}
+
+/// A grid tile always says where the game stands, like the other pages' tiles (a card only shows trouble).
+fn tile_status(state: &GameState) -> (String, Tone) {
+    match state {
+        GameState::Ready => (crate::t(text::STARTED), Tone::Good),
+        GameState::NotStarted => (crate::t(text::NOT_STARTED), Tone::Neutral),
+        _ => (crate::t(text::ATTENTION), Tone::Warning),
     }
 }
 
@@ -300,11 +338,30 @@ fn model<T: Clone + 'static>(items: Vec<T>) -> ModelRc<T> {
     ModelRc::new(VecModel::from(items))
 }
 
+/// Library's Sort by menu, in its order (app.slint).
+mod by {
+    pub const NAME_DOWN: i32 = 1;
+    pub const PLAYED: i32 = 2;
+    pub const PLAYED_UP: i32 = 3;
+}
+
 fn show_games(app: &App, o: &Overview) {
     let data = app.global::<Data>();
-    let (filter, search) = (data.get_filter(), data.get_search());
-    let shown = o.games.iter().filter(|g| matches(g, &filter, &search));
-    let item = |g: &overview::GameInfo| {
+    let (filter, search, how) = (data.get_filter(), data.get_search(), data.get_sort());
+    let mut shown: Vec<&overview::GameInfo> = o
+        .games
+        .iter()
+        .filter(|g| matches(g, &filter, &search))
+        .collect();
+    let played =
+        |g: &overview::GameInfo| PLAYED.with_borrow(|p| p.get(&g.appid).copied().unwrap_or(0));
+    filter::sort_by_name(&mut shown, |g| g.name.clone(), how == by::NAME_DOWN);
+    let by_played = matches!(how, by::PLAYED | by::PLAYED_UP);
+    if by_played {
+        filter::sort_by_played(&mut shown, |g| played(g), how == by::PLAYED);
+    }
+    let item = |g: &&overview::GameInfo| {
+        let g = *g;
         let item = game_item(g);
         let known = COMPAT
             .with_borrow(|c| c.get(&g.appid).cloned())
@@ -315,17 +372,32 @@ fn show_games(app: &App, o: &Overview) {
             badge: badge.into(),
             badge_tone,
             badge_tip: compat::details(&known).into(),
+            right: if by_played {
+                filter::played(played(g)).into()
+            } else {
+                SharedString::new()
+            },
+            tile_status: tile_status(&g.state).0.into(),
+            tile_tone: tile_status(&g.state).1,
+            played: filter::played(played(g)).into(),
             ..item
         }
     };
-    data.set_games(model(shown.map(item).collect()));
+    data.set_games(model(shown.iter().map(item).collect()));
 }
 
 thread_local! {
+    /// When Steam last started the library's games, as last loaded.
+    static PLAYED: RefCell<std::collections::HashMap<u64, u64>> = RefCell::default();
     /// Badges of the library's games, as last loaded.
     static COMPAT: RefCell<std::collections::HashMap<u64, compat::Known>> = RefCell::default();
     /// The windows, for texts in their language. Only on their own thread; elsewhere texts stay English.
     static WINDOWS: RefCell<Vec<slint::Weak<App>>> = const { RefCell::new(Vec::new()) };
+}
+
+/// The setting that says a page shows its games as a grid ("library", "migrate", "restore").
+fn grid_key(page: &str) -> String {
+    format!("{page}_grid")
 }
 
 /// A text of the window in the chosen language (ui/words.slint, made from the Rust sources by
@@ -482,6 +554,7 @@ fn show(app: &App, loaded: Loaded) -> Overview {
         covers::set_paths(paths.collect());
     }
     COMPAT.set(loaded.compat);
+    PLAYED.set(loaded.played);
     let data = app.global::<Data>();
     let (o, error) = match loaded.overview {
         Ok(o) => (o, String::new()),
@@ -654,6 +727,28 @@ fn connect(app: &App) {
         if let Some(app) = weak.upgrade() {
             CURRENT.with(|c| show_games(&app, &c.borrow()));
         }
+    });
+    let weak = app.as_weak();
+    app.global::<Data>().on_resort(move || {
+        if let Some(app) = weak.upgrade() {
+            CURRENT.with(|c| show_games(&app, &c.borrow()));
+        }
+    });
+    // grid or list, remembered per page; the grid unless the user chose the list
+    let shared = app.global::<Shared>();
+    app.global::<Data>()
+        .set_grid(settings::flag(&grid_key("library")).unwrap_or(true));
+    app.global::<Migrate>()
+        .set_grid(settings::flag(&grid_key("migrate")).unwrap_or(true));
+    app.global::<Restore>()
+        .set_grid(settings::flag(&grid_key("restore")).unwrap_or(true));
+    shared.on_view_switched(|page, grid| {
+        let _ = settings::set_flag(&grid_key(&page), grid);
+    });
+    shared.on_tile_picture(|appid| {
+        appid
+            .parse()
+            .map_or_else(|_| slint::Image::default(), covers::tile)
     });
     app.global::<Data>().on_cover(|appid| {
         appid

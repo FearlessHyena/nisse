@@ -6,16 +6,7 @@ import { NisseBanner } from "components/nisse_banner.slint";
 import { Art } from "components/nisse_theme.slint";
 import { SwingingLantern, ChestReveal } from "components/nisse_motion.slint";
 import { Undo } from "undo.slint";
-import { Heading, Body, Card, Tone, Tile, Action, ActionKind, PageFrame, Warning, TickRow, Progress, RideProgress, ActionBar, PinnedHead, ListHeader, TickedOnly, FilterBar, FilterPill } from "parts.slint";
-
-export struct RestoreGame {
-    name: string,
-    status: string,
-    tone: Tone,
-    ticked: bool,
-    // when sorted by last played: the day
-    right: string,
-}
+import { Heading, Body, Card, Tone, Tile, Action, ActionKind, PageFrame, Warning, TickRow, Progress, RideProgress, ActionBar, PinnedHead, ListHeader, TickedOnly, FilterBar, FilterPill, ChoiceGame, GameChoices } from "parts.slint";
 
 export struct PreviewItem {
     name: string,
@@ -41,7 +32,7 @@ export global Restore {
     // about the games this screen was opened for
     in property <string> notice;
     in property <bool> checked;
-    in property <[RestoreGame]> games;
+    in property <[ChoiceGame]> games;
     in property <int> hidden;
     in property <int> selected;
     // the filter bar: what is shown (FilterBar keys), the search, the sort (0 name, 1 name backwards, 2 last
@@ -56,6 +47,8 @@ export global Restore {
     in property <int> hidden-selected;
     callback refilter();
     callback resort();
+    // the games as a grid of tiles instead of a list
+    in-out property <bool> grid;
     in property <bool> previewed;
     in property <[PreviewItem]> preview;
     in property <int> preview-files;
@@ -178,6 +171,9 @@ component GamesFilter inherits FilterBar {
     sorts: [@tr("Name, A to Z"), @tr("Name, Z to A"), @tr("Last played, newest first"), @tr("Last played, oldest first")];
     sort <=> Restore.sort;
     sorted => { Restore.resort(); }
+    can-switch: true;
+    grid <=> Restore.grid;
+    switched => { Shared.view-switched("restore", Restore.grid); }
 }
 
 export component RestorePage inherits VerticalLayout {
@@ -270,10 +266,15 @@ export component RestorePage inherits VerticalLayout {
     if !Restore.done && Restore.checked && Restore.total == 0: Body { text: @tr("This backup has no games that are installed here."); }
     if !Restore.done && Restore.checked && Restore.total > 0 && Restore.games.length == 0: Body { text: @tr("No games match the filter."); }
     if !Restore.done && Restore.checked: VerticalLayout {
-        // no spacing: a hidden row would still get it; each shown row brings its own
-        for g[i] in Restore.games: VerticalLayout {
-            padding-bottom: !fold.only || g.ticked ? 8px : 0px;
-            if !fold.only || g.ticked: TickRow { text: g.name; chip: g.status; tone: g.tone; right: g.right; ticked: g.ticked; enabled: !Shared.busy; toggled => { Restore.toggle(i); } }
+        GameChoices {
+            games: Restore.games;
+            grid: Restore.grid;
+            only: fold.only;
+            ticked: Restore.shown-selected;
+            enabled: !Shared.busy;
+            frame-top: frame.absolute-position.y;
+            frame-height: frame.visible-height;
+            toggled(i) => { Restore.toggle(i); }
         }
         VerticalLayout {
             spacing: 8px;

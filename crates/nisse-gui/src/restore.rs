@@ -2,8 +2,8 @@
 //! nothing is copied unless a preview of exactly the same selection has run before.
 
 use crate::{
-    App, CHOOSER, Data, Page, PreviewItem, Restore, RestoreGame, Shared, Tone, filter, job, model,
-    settings, steam,
+    App, CHOOSER, Data, Page, PreviewItem, Restore, Shared, Tone, filter, job, model, settings,
+    steam,
 };
 use nisse_core::report::{Event, Level};
 use nisse_core::restore::{self, GameReport, GameState, Report, Source};
@@ -322,20 +322,16 @@ fn sort(app: &App, s: &mut State) {
 
 fn show_games(app: &App, s: &State) {
     let r = app.global::<Restore>();
-    let by_played = matches!(r.get_sort(), by::PLAYED | by::PLAYED_UP);
     let listed = shown(app, s);
     let rows = listed.iter().map(|g| {
         let (status, tone) = status(g);
-        RestoreGame {
-            name: g.name.as_str().into(),
+        crate::ChoiceGame {
             status: status.into(),
             tone,
             ticked: is_ticked(s, g),
-            right: if by_played {
-                filter::played(played(s, g)).into()
-            } else {
-                SharedString::new()
-            },
+            // always, like the size on Migrate's games
+            right: filter::played(played(s, g)).into(),
+            ..crate::choice_game(g.appid, &g.name)
         }
     });
     r.set_games(model(rows.collect()));

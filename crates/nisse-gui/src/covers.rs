@@ -9,18 +9,38 @@ use std::path::{Path, PathBuf};
 
 /// A card shows 52 x 78; twice that for sharp screens.
 pub(crate) const CARD: (u32, u32) = (104, 156);
+/// A grid tile's poster is about 120 x 180 (it grows with the window); one and a half times that.
+pub(crate) const TILE: (u32, u32) = (180, 270);
 /// The game page shows 72 x 108.
 pub(crate) const PAGE: (u32, u32) = (144, 216);
-/// Pictures kept for cards that were shown last (about 4 MB).
+/// Pictures kept for what was shown last (at most about 64 x 190 KB, when they are all grid posters).
 const KEPT: usize = 64;
+
+type Size = (u32, u32);
 
 #[derive(Default)]
 struct Kept {
-    /// Where each game's picture is (from the last load of the library).
-    paths: HashMap<u64, PathBuf>,
-    pictures: HashMap<u64, Image>,
+    /// Where each game's picture is: the library's games (from its last load), and others that a screen
+    /// listed (games on a Windows drive).
+    library: HashMap<u64, PathBuf>,
+    others: HashMap<u64, PathBuf>,
+    pictures: HashMap<(u64, Size), Image>,
     /// Oldest first.
-    order: VecDeque<u64>,
+    order: VecDeque<(u64, Size)>,
+}
+
+impl Kept {
+    fn path(&self, appid: u64) -> Option<&PathBuf> {
+        self.library.get(&appid).or_else(|| self.others.get(&appid))
+    }
+
+    /// Pictures of games without a path any more are dropped.
+    fn tidy(&mut self) {
+        let (library, others) = (&self.library, &self.others);
+        let known = |id: &u64| library.contains_key(id) || others.contains_key(id);
+        self.pictures.retain(|(id, _), _| known(id));
+        self.order.retain(|(id, _)| known(id));
+    }
 }
 
 thread_local! {
@@ -54,34 +74,52 @@ pub(crate) fn load(path: &Path, (w, h): (u32, u32)) -> Image {
 /// The library was loaded: where the pictures are now. Pictures of games that are gone are dropped.
 pub(crate) fn set_paths(paths: HashMap<u64, PathBuf>) {
     KEPT_PICTURES.with_borrow_mut(|k| {
-        k.pictures.retain(|id, _| paths.contains_key(id));
-        k.order.retain(|id| paths.contains_key(id));
-        k.paths = paths;
+        k.library = paths;
+        k.tidy();
+    });
+}
+
+/// Pictures of games that aren't (all) in the library, for one screen's list: they replace that
+/// screen's earlier ones.
+pub(crate) fn set_other_paths(paths: HashMap<u64, PathBuf>) {
+    KEPT_PICTURES.with_borrow_mut(|k| {
+        k.others = paths;
+        k.tidy();
     });
 }
 
 pub(crate) fn has(appid: u64) -> bool {
-    KEPT_PICTURES.with_borrow(|k| k.paths.contains_key(&appid))
+    KEPT_PICTURES.with_borrow(|k| k.path(appid).is_some())
 }
 
 /// A card's picture.
 pub(crate) fn card(appid: u64) -> Image {
+    picture(appid, CARD)
+}
+
+/// A grid tile's picture.
+pub(crate) fn tile(appid: u64) -> Image {
+    picture(appid, TILE)
+}
+
+fn picture(appid: u64, size: Size) -> Image {
+    let key = (appid, size);
     let known = KEPT_PICTURES.with_borrow_mut(|k| {
-        let image = k.pictures.get(&appid).cloned()?;
-        k.order.retain(|id| *id != appid);
-        k.order.push_back(appid);
+        let image = k.pictures.get(&key).cloned()?;
+        k.order.retain(|x| *x != key);
+        k.order.push_back(key);
         Some(image)
     });
     if let Some(image) = known {
         return image;
     }
-    let Some(path) = KEPT_PICTURES.with_borrow(|k| k.paths.get(&appid).cloned()) else {
+    let Some(path) = KEPT_PICTURES.with_borrow(|k| k.path(appid).cloned()) else {
         return Image::default();
     };
-    let image = load(&path, CARD);
+    let image = load(&path, size);
     KEPT_PICTURES.with_borrow_mut(|k| {
-        k.pictures.insert(appid, image.clone());
-        k.order.push_back(appid);
+        k.pictures.insert(key, image.clone());
+        k.order.push_back(key);
         while k.order.len() > KEPT {
             if let Some(old) = k.order.pop_front() {
                 k.pictures.remove(&old);
@@ -123,12 +161,19 @@ mod tests {
         card(0);
         assert_eq!(kept(), KEPT);
         let order = KEPT_PICTURES.with_borrow(|k| k.order.clone());
-        assert_eq!(order.back(), Some(&0));
-        assert!(order.contains(&150) && !order.contains(&100));
-        // a library without them drops them
+        assert_eq!(order.back(), Some(&(0, CARD)));
+        assert!(order.contains(&(150, CARD)) && !order.contains(&(100, CARD)));
+        // the same game as a tile is another picture
+        assert_eq!(tile(0).size().width, 4);
+        assert!(KEPT_PICTURES.with_borrow(|k| k.order.back() == Some(&(0, TILE))));
+        // a library without them drops them, unless another screen lists them
+        set_other_paths([(7, file.clone())].into());
         set_paths(HashMap::new());
         assert_eq!(kept(), 0);
         assert_eq!(card(1).size().width, 0);
+        assert!(has(7) && tile(7).size().width == 4);
+        set_other_paths(HashMap::new());
+        assert!(!has(7) && kept() == 0);
     }
 
     #[test]

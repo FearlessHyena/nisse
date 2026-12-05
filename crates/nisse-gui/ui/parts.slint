@@ -636,6 +636,45 @@ export component ListHeader inherits HorizontalLayout {
     if root.can-read-again: VerticalLayout { alignment: center; Action { text: @tr("Read again"); icon: @image-url("images/icons/ui-refresh.svg"); enabled: root.enabled; clicked => { root.read-again(); } } }
 }
 
+// Grid or list: two small buttons side by side, the chosen one filled.
+component ViewSwitch inherits HorizontalLayout {
+    in-out property <bool> grid;
+    callback switched();
+    spacing: 4px;
+    for v in [
+        { grid: true, icon: @image-url("images/icons/ui-grid.svg"), label: @tr("Grid") },
+        { grid: false, icon: @image-url("images/icons/ui-list.svg"), label: @tr("List") },
+    ]: Rectangle {
+        property <bool> chosen: root.grid == v.grid;
+        width: 36px;
+        height: 32px;
+        border-radius: 8px;
+        border-width: focus.has-focus ? 2px : 1px;
+        border-color: focus.has-focus ? Theme.accent : Theme.border-strong;
+        background: self.chosen ? Theme.text : area.has-hover ? Theme.surface : transparent;
+        accessible-role: button;
+        accessible-label: v.label;
+        accessible-checked: self.chosen;
+        accessible-action-default => { area.clicked(); }
+        focus := FocusScope {
+            key-pressed(e) => {
+                if (e.text == " " || e.text == "\n") { area.clicked(); return accept; }
+                reject
+            }
+        }
+        area := TouchArea {
+            mouse-cursor: pointer;
+            clicked => {
+                if (root.grid != v.grid) {
+                    root.grid = v.grid;
+                    root.switched();
+                }
+            }
+        }
+        Image { source: v.icon; width: 18px; height: 18px; colorize: parent.chosen ? Theme.bg : Theme.text-muted; accessible-role: none; }
+    }
+}
+
 // One kind of game a list can be narrowed to: the page's own key for it, and what its pill says (with a count).
 export struct FilterPill { key: string, text: string }
 
@@ -651,8 +690,12 @@ export component FilterBar inherits VerticalLayout {
     // the orders the list can be sorted in (empty: no Sort by menu), and the chosen one
     in property <[string]> sorts;
     in-out property <int> sort;
+    // a List / Grid switch (the page remembers it)
+    in property <bool> can-switch;
+    in-out property <bool> grid;
     callback changed();
     callback sorted();
+    callback switched();
     property <bool> stacked: root.sorts.length > 0;
     spacing: 10px;
     if root.stacked: HorizontalLayout {
@@ -678,6 +721,7 @@ export component FilterBar inherits VerticalLayout {
             current-index <=> root.sort;
             selected => { root.sorted(); }
         }
+        if root.can-switch: ViewSwitch { grid <=> root.grid; switched => { root.switched(); } }
     }
     HorizontalLayout {
         spacing: 10px;
@@ -697,6 +741,198 @@ export component FilterBar inherits VerticalLayout {
             placeholder-text: root.placeholder;
             text <=> root.search;
             edited => { root.changed(); }
+        }
+    }
+}
+
+// The sizes of a grid of game tiles (Library, Migrate Games, Restore Saves): as many tiles side by side as fit
+// at least 150 px wide each; a tile is its poster (2:3, like Steam's) and the text under it.
+export global Tiles {
+    public pure function columns(width: length) -> int {
+        return max(1, floor((width + 14px) / 164px));
+    }
+    public pure function width(area: length) -> length {
+        return (area - (Tiles.columns(area) - 1) * 14px) / Tiles.columns(area);
+    }
+    // a whole row: the tile (poster, then name in two lines, chips and a small line: 112 px) and the gap under it
+    public pure function row(area: length) -> length {
+        return Tiles.width(area) * 1.5 + 112px + 14px;
+    }
+    public pure function height(count: int, area: length) -> length {
+        return Math.ceil(count / Tiles.columns(area)) * Tiles.row(area);
+    }
+}
+
+// One game in a grid: Steam's poster (its initials while there is none), the name, its chips and a small line
+// (size, last played). With a tick box (Migrate Games, Restore Saves) a click ticks it; else it opens the game.
+// It places itself by its number in the list; its picture is made only when it is near the screen.
+export component GameTile inherits Rectangle {
+    in property <string> appid;
+    in property <string> name;
+    in property <string> initials;
+    in property <bool> has-cover;
+    in property <string> status;
+    in property <Tone> tone: Tone.neutral;
+    in property <string> badge;
+    in property <Tone> badge-tone: Tone.neutral;
+    in property <string> badge-tip;
+    in property <string> right;
+    in property <bool> tickable;
+    in property <bool> ticked;
+    in property <bool> enabled: true;
+    // its place: number in the list and the grid's width
+    in property <int> index;
+    in property <length> area;
+    // the part of the grid on screen, from the grid's top
+    in property <length> view-top;
+    in property <length> view-height;
+    callback clicked;
+    property <int> columns: Tiles.columns(root.area);
+    width: Tiles.width(root.area);
+    height: Tiles.row(root.area) - 14px;
+    x: Math.mod(root.index, root.columns) * (root.width + 14px);
+    y: floor(root.index / root.columns) * Tiles.row(root.area);
+    // a screen's height before and after counts as on screen, for smooth scrolling
+    property <bool> shown: root.y + root.height > root.view-top - root.view-height
+        && root.y < root.view-top + 2 * root.view-height;
+    border-radius: 14px;
+    border-width: focus.has-focus ? 2px : 1px;
+    border-color: focus.has-focus ? Theme.text : root.ticked ? Theme.accent : area.has-hover && root.enabled ? Theme.accent.with-alpha(0.6) : Theme.border;
+    background: root.ticked ? Theme.accent.with-alpha(0.08) : Theme.surface;
+    clip: true;
+    // a button that is also checkable when it has a tick box (the role must be fixed)
+    accessible-role: button;
+    accessible-label: root.status == "" ? root.name : root.name + ", " + root.status;
+    accessible-checkable: root.tickable;
+    accessible-checked: root.ticked;
+    accessible-enabled: root.enabled;
+    accessible-action-default => { if (root.enabled) { root.clicked(); } }
+    focus := FocusScope {
+        enabled: root.enabled;
+        key-pressed(e) => {
+            if (e.text == " " || e.text == "\n") { root.clicked(); return accept; }
+            reject
+        }
+    }
+    area := TouchArea { enabled: root.enabled; mouse-cursor: pointer; clicked => { root.clicked(); } }
+    poster := Rectangle {
+        x: 0;
+        y: 0;
+        width: root.width;
+        height: root.width * 1.5;
+        background: Theme.hills;
+        Text { text: root.initials; color: Theme.text; font-size: 28px; font-weight: 700; }
+        if root.has-cover && root.shown: Image {
+            width: 100%;
+            height: 100%;
+            source: Shared.tile-picture(root.appid);
+            image-fit: cover;
+            accessible-role: none;
+        }
+        if root.tickable: Rectangle {
+            x: 10px;
+            y: 10px;
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            border-width: root.ticked ? 0px : 1.5px;
+            border-color: #efe6d2;
+            background: !root.ticked ? #14243ab0 : root.enabled ? Theme.accent : Theme.on-disabled;
+            if root.ticked: Text { text: "✓"; color: Theme.on-accent; font-size: 16px; font-weight: 700; }
+        }
+    }
+    VerticalLayout {
+        y: poster.height;
+        height: root.height - poster.height;
+        padding: 10px;
+        padding-top: 8px;
+        spacing: 6px;
+        Text {
+            text: root.name;
+            color: root.enabled ? Theme.text : Theme.on-disabled;
+            font-size: 14px;
+            font-weight: 600;
+            wrap: word-wrap;
+            overflow: elide;
+            height: 36px;
+            vertical-alignment: top;
+        }
+        HorizontalLayout {
+            alignment: start;
+            spacing: 6px;
+            if root.status != "": Chip { text: root.status; tone: root.tone; }
+            if root.badge != "": Chip { text: root.badge; tone: root.badge-tone; tip: root.badge-tip; clicked => { if (root.enabled) { root.clicked(); } } }
+        }
+        if root.right != "": Text { text: root.right; color: Theme.text-hint; font-size: Theme.small; overflow: elide; }
+        Rectangle { vertical-stretch: 1; }
+    }
+}
+
+// A game to tick in Migrate Games and Restore Saves. `right`: a small line (size, last played).
+export struct ChoiceGame {
+    appid: string,
+    name: string,
+    initials: string,
+    has-cover: bool,
+    status: string,
+    tone: Tone,
+    badge: string,
+    badge-tone: Tone,
+    badge-tip: string,
+    right: string,
+    ticked: bool,
+}
+
+// The games to tick, as rows or as a grid of tiles (Migrate Games, Restore Saves). With `only` just the ticked
+// ones: after a preview, when they come first.
+export component GameChoices inherits VerticalLayout {
+    in property <[ChoiceGame]> games;
+    in property <bool> grid;
+    in property <bool> only;
+    in property <int> ticked;
+    in property <bool> enabled: true;
+    // the scrolling page: its top in the window and its height (pictures are made only near the screen)
+    in property <length> frame-top;
+    in property <length> frame-height;
+    callback toggled(int);
+    // no spacing: a hidden row would still get it; each shown row brings its own
+    for g[i] in root.games: VerticalLayout {
+        padding-bottom: !root.grid && (!root.only || g.ticked) ? 8px : 0px;
+        if !root.grid && (!root.only || g.ticked): TickRow {
+            text: g.name;
+            chip: g.status;
+            tone: g.tone;
+            badge: g.badge;
+            badge-tone: g.badge-tone;
+            badge-tip: g.badge-tip;
+            right: g.right;
+            ticked: g.ticked;
+            enabled: root.enabled;
+            toggled => { root.toggled(i); }
+        }
+    }
+    if root.grid: tiles := Rectangle {
+        height: Tiles.height(root.only ? root.ticked : root.games.length, self.width);
+        for g[i] in root.games: GameTile {
+            visible: !root.only || g.ticked;
+            index: i;
+            area: tiles.width;
+            view-top: root.frame-top - tiles.absolute-position.y;
+            view-height: root.frame-height;
+            appid: g.appid;
+            name: g.name;
+            initials: g.initials;
+            has-cover: g.has-cover;
+            status: g.status;
+            tone: g.tone;
+            badge: g.badge;
+            badge-tone: g.badge-tone;
+            badge-tip: g.badge-tip;
+            right: g.right;
+            tickable: true;
+            ticked: g.ticked;
+            enabled: root.enabled;
+            clicked => { root.toggled(i); }
         }
     }
 }

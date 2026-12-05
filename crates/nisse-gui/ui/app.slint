@@ -4,10 +4,10 @@ import { Theme, ArtStyle } from "theme.slint";
 // because the variable font would show only its default (Black) weight.
 import "../assets/fonts/Fraunces72pt-Bold.ttf";
 import "../assets/fonts/Fraunces72pt-SemiBold.ttf";
-import { Heading, Body, Card, Chip, Tone, Tile, Pill, Action, NavItem, PageFrame, Warning, SteamDialog, ExitDialog, UmuDialog, PinnedHead, FilterBar } from "parts.slint";
+import { Heading, Body, Card, Chip, Tone, Tile, Pill, Action, NavItem, PageFrame, Warning, SteamDialog, ExitDialog, UmuDialog, PinnedHead, FilterBar, GameTile, Tiles, ChoiceGame } from "parts.slint";
 
-import { Restore, RestoreGame, PreviewItem, RestorePage } from "restore.slint";
-import { Migrate, MigrateGame, MigrateResult, DriveChoice, TargetChoice, MigratePage } from "migrate.slint";
+import { Restore, PreviewItem, RestorePage } from "restore.slint";
+import { Migrate, MigrateResult, DriveChoice, TargetChoice, MigratePage } from "migrate.slint";
 import { Shared } from "shared.slint";
 import { Words } from "words.slint";
 import { NavIconKind, Logo, MotionArt } from "art.slint";
@@ -19,7 +19,7 @@ import { Copies, CopyItem, CopiesPage, CleanUpDialog } from "copies.slint";
 import { Undo, UndoItem, UndoDialog } from "undo.slint";
 import { Game, DetailRow, GameRun, FixLine, FileNamesState, FixKind, FixOutcome, Fix, GamePage, FixDialog } from "game.slint";
 
-export { Words, Theme, ArtStyle, Tone, Shared, Prefs, HelperItem, Copies, CopyItem, Undo, UndoItem, Game, DetailRow, GameRun, FixLine, FileNamesState, FixKind, FixOutcome, Fix, Restore, RestoreGame, PreviewItem, Migrate, MigrateGame, MigrateResult, DriveChoice, TargetChoice }
+export { Words, Theme, ArtStyle, Tone, Shared, Prefs, HelperItem, Copies, CopyItem, Undo, UndoItem, Game, DetailRow, GameRun, FixLine, FileNamesState, FixKind, FixOutcome, Fix, Restore, PreviewItem, Migrate, ChoiceGame, MigrateResult, DriveChoice, TargetChoice }
 
 export struct GameItem {
     name: string,
@@ -35,6 +35,12 @@ export struct GameItem {
     badge-tone: Tone,
     // what the badge stands for, shown on hover
     badge-tip: string,
+    // when sorted by last played: the day
+    right: string,
+    // for a grid tile: where it stands (always) and the day it was last played
+    tile-status: string,
+    tile-tone: Tone,
+    played: string,
 }
 
 export struct RunItem {
@@ -75,6 +81,10 @@ export global Data {
     in-out property <string> run-filter: "all";
     in property <string> last-run;
     callback refilter();
+    // Library's Sort by menu (0 name, 1 name backwards, 2 last played, 3 played longest ago) and its view
+    in-out property <int> sort;
+    callback resort();
+    in-out property <bool> grid;
     callback refilter-runs();
     // a game's picture, card-sized; asked for only by cards on screen
     pure callback cover(string) -> image;
@@ -167,7 +177,8 @@ component GameCard inherits Card {
             alignment: center;
             spacing: 4px;
             Text { text: root.game.name; color: Theme.text; font-size: 15px; font-weight: 600; overflow: elide; }
-            if root.game.detail != "": Text { text: root.game.detail; color: Theme.text-hint; font-size: Theme.small; overflow: elide; }
+            // the day it was last played when sorted by that, else why it needs attention
+            if root.game.right != "" || root.game.detail != "": Text { text: root.game.right != "" ? root.game.right : root.game.detail; color: Theme.text-hint; font-size: Theme.small; overflow: elide; }
             HorizontalLayout {
                 alignment: start;
                 spacing: 6px;
@@ -205,6 +216,12 @@ component Library inherits VerticalLayout {
             chosen <=> Data.filter;
             search <=> Data.search;
             changed => { Data.refilter(); }
+            sorts: [@tr("Name, A to Z"), @tr("Name, Z to A"), @tr("Last played, newest first"), @tr("Last played, oldest first")];
+            sort <=> Data.sort;
+            sorted => { Data.resort(); }
+            can-switch: true;
+            grid <=> Data.grid;
+            switched => { Shared.view-switched("library", Data.grid); }
         }
     }
     frame := PageFrame {
@@ -221,7 +238,27 @@ component Library inherits VerticalLayout {
         alignment: end;
         Action { text: @tr("Review safety copies"); clicked => { root.review(); } }
     }
-    grid := Rectangle {
+    if Data.grid: tiles := Rectangle {
+        height: Tiles.height(Data.games.length, self.width);
+        for g[i] in Data.games: GameTile {
+            index: i;
+            area: tiles.width;
+            view-top: frame.absolute-position.y - tiles.absolute-position.y;
+            view-height: frame.visible-height;
+            appid: g.appid;
+            name: g.name;
+            initials: g.initials;
+            has-cover: g.has-cover;
+            status: g.tile-status;
+            tone: g.tile-tone;
+            badge: g.badge;
+            badge-tone: g.badge-tone;
+            badge-tip: g.badge-tip;
+            right: g.played;
+            clicked => { Game.open(g.appid); }
+        }
+    }
+    if !Data.grid: grid := Rectangle {
         height: Math.ceil(Data.games.length / columns) * 118px;
         for g[i] in Data.games: GameCard {
             x: Math.mod(i, columns) * (card-width + 14px);

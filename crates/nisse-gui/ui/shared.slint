@@ -1,5 +1,9 @@
 // Only one task at a time, whichever screen started it.
 export global Shared {
+    // a grid tile's picture of a game (Steam's own), made when the tile is near the screen
+    pure callback tile-picture(string) -> image;
+    // a page was switched to its list or grid (remembered): "library", "migrate" or "restore"
+    callback view-switched(string, bool);
     in-out property <bool> busy;
     // It is changing files, so closing the window has to wait.
     in-out property <bool> changing;

@@ -217,18 +217,7 @@ impl Steam {
     /// them in `appcache/librarycache/<appid>/` (sometimes one folder deeper) and, in older versions,
     /// directly in `librarycache` as `<appid>_library_600x900.jpg`.
     pub fn cover(&self, appid: u64) -> Option<PathBuf> {
-        let cache = self.root.join("appcache/librarycache");
-        let dir = cache.join(appid.to_string());
-        let names = ["library_600x900.jpg", "library_capsule.jpg", "header.jpg"];
-        for name in names {
-            let mut places = vec![dir.join(name)];
-            places.extend(sorted_dirs(&dir).into_iter().map(|d| d.join(name)));
-            places.push(cache.join(format!("{appid}_{name}")));
-            if let Some(p) = places.into_iter().find(|p| p.is_file()) {
-                return Some(p);
-            }
-        }
-        None
+        cover_in(&self.root.join("appcache/librarycache"), appid)
     }
 
     /// The Proton to use when neither the game nor Steam's settings name one Nisse can read: the newest
@@ -478,6 +467,22 @@ pub fn vdf_parse(txt: &str) -> Vdf {
         Vdf::Map(items)
     }
     block(&toks, &mut pos)
+}
+
+/// A game's cover picture in a Steam picture cache (`appcache/librarycache`, see `Steam::cover`); also one
+/// of a Windows Steam on a Windows drive.
+pub fn cover_in(cache: &Path, appid: u64) -> Option<PathBuf> {
+    let dir = cache.join(appid.to_string());
+    let names = ["library_600x900.jpg", "library_capsule.jpg", "header.jpg"];
+    for name in names {
+        let mut places = vec![dir.join(name)];
+        places.extend(sorted_dirs(&dir).into_iter().map(|d| d.join(name)));
+        places.push(cache.join(format!("{appid}_{name}")));
+        if let Some(p) = places.into_iter().find(|p| p.is_file()) {
+            return Some(p);
+        }
+    }
+    None
 }
 
 #[cfg(test)]

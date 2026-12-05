@@ -333,6 +333,9 @@ msgstr "「Linuxのセーブが新しい」ゲームはチェックなしで始�
 msgid "Getting started"
 msgstr "はじめに"
 
+msgid "Grid"
+msgstr "グリッド"
+
 msgid "Helpers"
 msgstr "ヘルパー"
 
@@ -422,6 +425,9 @@ msgstr "ライブラリ"
 
 msgid "Linux compatibility"
 msgstr "Linux互換性"
+
+msgid "List"
+msgstr "リスト"
 
 msgid "Look & language"
 msgstr "外観と言語"
@@ -1182,6 +1188,9 @@ msgstr "未マウント"
 msgid "not on Linux yet"
 msgstr "まだLinux非対応"
 
+msgid "not started on Linux"
+msgstr "Linux で未起動"
+
 msgid "not started yet"
 msgstr "未起動"
 
@@ -1199,6 +1208,9 @@ msgstr "問題あり - プレビューを確認"
 
 msgid "same as Steam"
 msgstr "Steamと同じ"
+
+msgid "started on Linux"
+msgstr "Linux で起動済み"
 
 msgid "umu-launcher is needed"
 msgstr "umu-launcherが必要です"

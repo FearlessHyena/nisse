@@ -136,7 +136,11 @@ impl Mock {
         for (id, name) in [(1, "Alpha"), (2, "Beta"), (3, "Gamma")] {
             put(
                 &sa.join(format!("appmanifest_{id}.acf")),
-                &format!(r#""AppState" {{ "appid" "{id}" "name" "{name}" "installdir" "G{id}" }}"#),
+                // Beta was played last, Gamma before it, Alpha never
+                &format!(
+                    r#""AppState" {{ "appid" "{id}" "name" "{name}" "installdir" "G{id}" "LastPlayed" "{}" }}"#,
+                    [0, 0, 1_700_000_000, 1_600_000_000][id as usize]
+                ),
             );
             manifest += &format!(
                 "\"{name}\": {{files: {{\"<winAppData>/G{id}\": {{tags: [save]}}}}, steam: {{id: {id}}}}}\n"
@@ -315,6 +319,47 @@ fn whole_flow() {
         "small ones aren't made larger"
     );
     assert_eq!(nisse_gui::pictures_kept(), 3);
+    // a grid tile's picture is made apart from the card's
+    let tile = shared.invoke_tile_picture("3".into()).size();
+    assert_eq!((tile.width, tile.height), (4, 6));
+    assert_eq!(nisse_gui::pictures_kept(), 4);
+    // sorted by name either way or by last played (never played last), with the day on the card
+    let names = || -> Vec<String> {
+        data.get_games()
+            .iter()
+            .map(|g| g.name.to_string())
+            .collect()
+    };
+    let sort = |how: i32| {
+        data.set_sort(how);
+        data.invoke_resort();
+        names()
+    };
+    assert_eq!(sort(2), ["Beta", "Gamma", "Alpha"]);
+    let right: Vec<String> = data
+        .get_games()
+        .iter()
+        .map(|g| g.right.to_string())
+        .collect();
+    assert!(
+        right[0].starts_with("played 20") && right[2] == "never played",
+        "{right:?}"
+    );
+    assert_eq!(sort(3), ["Gamma", "Beta", "Alpha"]);
+    assert_eq!(sort(1), ["Gamma", "Beta", "Alpha"]);
+    assert_eq!(sort(0), ["Alpha", "Beta", "Gamma"]);
+    assert!(data.get_games().iter().all(|g| g.right.is_empty()));
+    // list or grid is remembered per page
+    let settings =
+        || fs::read_to_string(m.root.join("home/.config/nisse/settings.json")).unwrap_or_default();
+    shared.invoke_view_switched("library".into(), true);
+    assert!(
+        settings().contains(r#""library_grid": true"#),
+        "{}",
+        settings()
+    );
+    shared.invoke_view_switched("library".into(), false);
+    assert!(settings().contains(r#""library_grid": false"#));
     g.invoke_open("2".into());
     assert_eq!(g.get_cover().size().width, 0);
     g.invoke_open("1".into());

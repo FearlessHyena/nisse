@@ -331,6 +331,9 @@ msgstr "[Gåméš wïth \"Lïñüx šåvé ïš ñéwér\" štårt üñtïçkéd
 msgid "Getting started"
 msgstr "[Géttïñg štårtéd]"
 
+msgid "Grid"
+msgstr "[Grïd]"
+
 msgid "Helpers"
 msgstr "[Hélpérš]"
 
@@ -420,6 +423,9 @@ msgstr "[Lïbråry]"
 
 msgid "Linux compatibility"
 msgstr "[Lïñüx çömpåtïbïlïty]"
+
+msgid "List"
+msgstr "[Lïšt]"
 
 msgid "Look & language"
 msgstr "[Löök & låñgüågé]"
@@ -1183,6 +1189,9 @@ msgstr "[ñöt möüñtéd]"
 msgid "not on Linux yet"
 msgstr "[ñöt öñ Lïñüx yét]"
 
+msgid "not started on Linux"
+msgstr "[ñöt štårtéd öñ Lïñüx]"
+
 msgid "not started yet"
 msgstr "[ñöt štårtéd yét]"
 
@@ -1200,6 +1209,9 @@ msgstr "[pröblém - šéé prévïéw]"
 
 msgid "same as Steam"
 msgstr "[šåmé åš Štéåm]"
+
+msgid "started on Linux"
+msgstr "[štårtéd öñ Lïñüx]"
 
 msgid "umu-launcher is needed"
 msgstr "[ümü-låüñçhér ïš ñéédéd]"

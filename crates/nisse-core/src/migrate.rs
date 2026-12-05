@@ -86,6 +86,8 @@ pub struct DriveGame {
     pub update_pending: bool,
     /// When Windows Steam last started it (seconds since 1970); 0 if never or unknown.
     pub last_played: u64,
+    /// Steam's cover picture of it: Windows Steam's on the drive, else Linux Steam's.
+    pub cover: Option<PathBuf>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -165,6 +167,16 @@ pub fn list(drive: &Path, to: &Path) -> Result<DriveList> {
         steamapps: lib.join("steamapps"),
     };
     let (drive, all) = read_drive(drive, &lib)?;
+    // Windows Steam's picture caches: next to the steamapps folder of its own install
+    let caches: Vec<PathBuf> = libraries(&drive)
+        .iter()
+        .filter_map(|l| Some(ci_path(&l.parent()?.join("appcache/librarycache"))))
+        .filter(|c| c.is_dir())
+        .collect();
+    let cover = |id: u64| {
+        let windows = caches.iter().find_map(|c| crate::steam::cover_in(c, id));
+        windows.or_else(|| steam.cover(id))
+    };
     let games = all.iter().map(|g| DriveGame {
         appid: g.id,
         name: g.name.clone(),
@@ -178,6 +190,7 @@ pub fn list(drive: &Path, to: &Path) -> Result<DriveList> {
         },
         update_pending: g.state != INSTALLED,
         last_played: g.last_played,
+        cover: cover(g.id),
     });
     Ok(DriveList {
         games: games.collect(),

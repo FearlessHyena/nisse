@@ -242,6 +242,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         r.set_show("restore".into());
         r.invoke_refilter();
         draw("restore-1-sorted")?;
+        r.set_grid(true);
+        draw("restore-1-grid")?;
+        r.set_grid(false);
         r.set_sort(0);
         r.invoke_resort();
         r.set_show("all".into());
@@ -295,6 +298,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         u.set_done(false);
         u.set_open(false);
     }
+    // the library as a grid of tiles
+    app.set_page(Page::Library);
+    app.global::<nisse_gui::Data>().set_grid(true);
+    draw("library-grid")?;
+    // far down: the tiles there get their pictures too
+    scroll(-3000.0);
+    draw("library-grid-scrolled")?;
+    scroll(3000.0);
+    app.global::<nisse_gui::Data>().set_grid(false);
     if let Some(drive) = std::env::var_os("DRIVE") {
         app.set_page(Page::Migrate);
         let m = app.global::<Migrate>();
@@ -309,6 +321,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         m.set_sort(4);
         m.invoke_resort();
         draw("migrate-1-sorted")?;
+        m.set_grid(true);
+        draw("migrate-1-grid")?;
+        m.set_grid(false);
         m.set_sort(0);
         m.invoke_resort();
         // scrolled down the list: the banner is a thin strip, From/To and the heading stay
@@ -331,7 +346,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let games = m.get_games();
         let first = games.iter().find(|g| g.ticked);
         let (name, size) = first.map_or(("ELDEN RING".into(), "49G".into()), |g| {
-            (g.name.to_string(), g.size.to_string())
+            (g.name.to_string(), g.right.to_string())
         });
         let gb: f64 = size.trim_end_matches('G').parse().unwrap_or(49.0);
         let done = format!("{:.0}G", gb * 0.42);

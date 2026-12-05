@@ -29,6 +29,7 @@ pub const COMPAT: &str = "compat_online";
 pub const TECHNICAL: &str = "technical_terms";
 /// Safety copies that are never cleaned up.
 pub const KEPT: &str = "kept_copies";
+// Also "<page>_grid" (library, migrate, restore): the page shows its games as a grid (crate::grid_key).
 
 /// A relative XDG_CONFIG_HOME is ignored, as the XDG spec says.
 fn file() -> Option<PathBuf> {

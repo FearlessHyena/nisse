@@ -262,7 +262,7 @@ fn whole_flow() {
         ["Same", "Newer Here", "Newer Backup", "Fresh"]
     );
     assert_eq!(sort(0), ["Fresh", "Newer Backup", "Newer Here", "Same"]);
-    assert!(r.get_games().iter().all(|g| g.right.is_empty()));
+    assert!(r.get_games().iter().all(|g| g.right.contains("played")));
     assert_eq!(ticked(&app), before);
     untouched();
 

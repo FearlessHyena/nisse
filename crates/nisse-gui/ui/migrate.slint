@@ -4,19 +4,18 @@ import { MotionArt } from "art.slint";
 import { NisseBanner } from "components/nisse_banner.slint";
 import { Art } from "components/nisse_theme.slint";
 import { NisseProgress, SwingingLantern } from "components/nisse_motion.slint";
-import { Heading, Body, Card, Tone, Tile, Action, ActionKind, PageFrame, Warning, TickRow, Choice, Progress, ActionBar, PinnedHead, ListHeader, TickedOnly, FilterBar, FilterPill } from "parts.slint";
+import { Heading, Body, Card, Tone, Tile, Action, ActionKind, PageFrame, Warning, TickRow, Choice, Progress, ActionBar, PinnedHead, ListHeader, TickedOnly, FilterBar, FilterPill, ChoiceGame, GameChoices } from "parts.slint";
 
 // A drive to copy from: mounted (Nisse's own can be unmounted), or not yet (index: to mount it)
 export struct DriveChoice { place: string, path: string, chosen: bool, mounted: bool, ours: bool, index: int }
 export struct TargetChoice { place: string, free: string, chosen: bool }
-export struct MigrateGame { name: string, size: string, status: string, tone: Tone, ticked: bool, badge: string, badge-tone: Tone, badge-tip: string }
 export struct MigrateResult { name: string, line: string, note: string, tone: Tone, can-verify: bool }
 
 export global Migrate {
     in property <string> drive;
     in property <[DriveChoice]> drives;
     in property <[TargetChoice]> targets;
-    in property <[MigrateGame]> games;
+    in property <[ChoiceGame]> games;
     in property <bool> listed;
     in property <int> on-linux;
     in property <int> missing;
@@ -52,6 +51,8 @@ export global Migrate {
     // the Sort by menu: 0 name, 1 name backwards, 2 largest, 3 smallest, 4 last played, 5 played longest ago
     in-out property <int> sort;
     callback resort();
+    // the games as a grid of tiles instead of a list
+    in-out property <bool> grid;
     callback preview-now();
     callback start-now();
     callback cancel();
@@ -205,6 +206,9 @@ component GamesFilter inherits FilterBar {
         @tr("Last played, newest first"), @tr("Last played, oldest first")];
     sort <=> Migrate.sort;
     sorted => { Migrate.resort(); }
+    can-switch: true;
+    grid <=> Migrate.grid;
+    switched => { Shared.view-switched("migrate", Migrate.grid); }
 }
 
 export component MigratePage inherits VerticalLayout {
@@ -299,10 +303,15 @@ export component MigratePage inherits VerticalLayout {
     if !Migrate.done && Migrate.listed && Migrate.total == 0: Body { text: @tr("Nothing left to copy from this drive."); }
     if !Migrate.done && Migrate.listed && Migrate.total > 0 && Migrate.games.length == 0: Body { text: @tr("No games match the filter."); }
     if !Migrate.done && Migrate.listed: VerticalLayout {
-        // no spacing: a hidden row would still get it; each shown row brings its own
-        for g[i] in Migrate.games: VerticalLayout {
-            padding-bottom: !fold.only || g.ticked ? 8px : 0px;
-            if !fold.only || g.ticked: TickRow { text: g.name; chip: g.status; tone: g.tone; badge: g.badge; badge-tone: g.badge-tone; badge-tip: g.badge-tip; right: g.size; ticked: g.ticked; enabled: !Shared.busy; toggled => { Migrate.toggle(i); } }
+        GameChoices {
+            games: Migrate.games;
+            grid: Migrate.grid;
+            only: fold.only;
+            ticked: Migrate.shown-selected;
+            enabled: !Shared.busy;
+            frame-top: frame.absolute-position.y;
+            frame-height: frame.visible-height;
+            toggled(i) => { Migrate.toggle(i); }
         }
         VerticalLayout {
             spacing: 8px;
