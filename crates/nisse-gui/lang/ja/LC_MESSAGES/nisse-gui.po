@@ -619,9 +619,6 @@ msgstr "未完了"
 msgid "Not installed"
 msgstr "未インストール"
 
-msgid "Not started on Linux"
-msgstr "Linuxで未起動"
-
 msgid "Not started on Linux {0}"
 msgstr "Linuxで未起動 {0}"
 
@@ -890,9 +887,6 @@ msgstr "Windowsフォルダーを作り直しますか？"
 
 msgid "Start the game once to check it. The old folder is kept."
 msgstr "一度ゲームを起動して確認してください。古いフォルダーは保管されます。"
-
-msgid "Started on Linux"
-msgstr "Linuxで起動済み"
 
 msgid "Steam App %0"
 msgstr "Steam アプリ %0"

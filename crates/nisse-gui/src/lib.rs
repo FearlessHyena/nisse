@@ -563,7 +563,6 @@ fn show(app: &App, loaded: Loaded) -> Overview {
     let count = |f: fn(&GameState) -> bool| o.games.iter().filter(|g| f(&g.state)).count() as i32;
     data.set_error(error.into());
     data.set_total(o.games.len() as i32);
-    data.set_ready(count(|s| *s == GameState::Ready));
     data.set_not_started(count(|s| *s == GameState::NotStarted));
     data.set_attention(count(|s| matches!(s, GameState::NeedsAttention(_))));
     data.set_safety_copies(loaded.safety_copies as i32);
@@ -749,11 +748,6 @@ fn connect(app: &App) {
         appid
             .parse()
             .map_or_else(|_| slint::Image::default(), covers::tile)
-    });
-    app.global::<Data>().on_cover(|appid| {
-        appid
-            .parse()
-            .map_or_else(|_| slint::Image::default(), covers::card)
     });
     let weak = app.as_weak();
     app.global::<Data>().on_refilter_runs(move || {

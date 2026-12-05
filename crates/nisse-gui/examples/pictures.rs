@@ -307,6 +307,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     draw("library-grid-scrolled")?;
     scroll(3000.0);
     app.global::<nisse_gui::Data>().set_grid(false);
+    draw("library-list")?;
     if let Some(drive) = std::env::var_os("DRIVE") {
         app.set_page(Page::Migrate);
         let m = app.global::<Migrate>();

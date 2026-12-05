@@ -1,5 +1,5 @@
 //! Game pictures, made only as large as they are shown and only for games on screen: the library asks
-//! for a card's picture when the card scrolls into view, and keeps the last few. So the memory they take
+//! for a tile's picture when the tile scrolls into view, and keeps the last few. So the memory they take
 //! doesn't grow with the library (Steam's own pictures are up to 600 x 900, about 2 MB each decoded).
 
 use slint::{Image, Rgba8Pixel, SharedPixelBuffer};
@@ -7,8 +7,6 @@ use std::cell::RefCell;
 use std::collections::{HashMap, VecDeque};
 use std::path::{Path, PathBuf};
 
-/// A card shows 52 x 78; twice that for sharp screens.
-pub(crate) const CARD: (u32, u32) = (104, 156);
 /// A grid tile's poster is about 120 x 180 (it grows with the window); one and a half times that.
 pub(crate) const TILE: (u32, u32) = (180, 270);
 /// The game page shows 72 x 108.
@@ -56,7 +54,7 @@ pub(crate) fn load(path: &Path, (w, h): (u32, u32)) -> Image {
     let Ok(picture) = image::load_from_memory(&bytes) else {
         return Image::default();
     };
-    // fills the box (cropped by the card), never larger than the picture itself
+    // fills the box (cropped by the tile), never larger than the picture itself
     let picture = if picture.width() > w || picture.height() > h {
         picture.resize_to_fill(w, h, image::imageops::FilterType::Triangle)
     } else {
@@ -90,11 +88,6 @@ pub(crate) fn set_other_paths(paths: HashMap<u64, PathBuf>) {
 
 pub(crate) fn has(appid: u64) -> bool {
     KEPT_PICTURES.with_borrow(|k| k.path(appid).is_some())
-}
-
-/// A card's picture.
-pub(crate) fn card(appid: u64) -> Image {
-    picture(appid, CARD)
 }
 
 /// A grid tile's picture.
@@ -153,16 +146,16 @@ mod tests {
         std::fs::write(&file, PNG).unwrap();
         set_paths((0..200).map(|id| (id, file.clone())).collect());
         for id in 0..200 {
-            assert_eq!(card(id).size().width, 4);
+            assert_eq!(tile(id).size().width, 4);
         }
         assert_eq!(kept(), KEPT);
         // the newest stay, and one asked for again moves to the end
-        card(150);
-        card(0);
+        tile(150);
+        tile(0);
         assert_eq!(kept(), KEPT);
         let order = KEPT_PICTURES.with_borrow(|k| k.order.clone());
-        assert_eq!(order.back(), Some(&(0, CARD)));
-        assert!(order.contains(&(150, CARD)) && !order.contains(&(100, CARD)));
+        assert_eq!(order.back(), Some(&(0, TILE)));
+        assert!(order.contains(&(150, TILE)) && !order.contains(&(100, TILE)));
         // the same game as a tile is another picture
         assert_eq!(tile(0).size().width, 4);
         assert!(KEPT_PICTURES.with_borrow(|k| k.order.back() == Some(&(0, TILE))));
@@ -170,7 +163,7 @@ mod tests {
         set_other_paths([(7, file.clone())].into());
         set_paths(HashMap::new());
         assert_eq!(kept(), 0);
-        assert_eq!(card(1).size().width, 0);
+        assert_eq!(tile(1).size().width, 0);
         assert!(has(7) && tile(7).size().width == 4);
         set_other_paths(HashMap::new());
         assert!(!has(7) && kept() == 0);
@@ -183,8 +176,8 @@ mod tests {
         image::RgbImage::new(600, 900)
             .save_with_format(&file, image::ImageFormat::Png)
             .unwrap();
-        let s = load(&file, CARD).size();
-        assert_eq!((s.width, s.height), CARD);
-        assert_eq!(load(&t.path().join("none"), CARD).size().width, 0);
+        let s = load(&file, TILE).size();
+        assert_eq!((s.width, s.height), TILE);
+        assert_eq!(load(&t.path().join("none"), TILE).size().width, 0);
     }
 }

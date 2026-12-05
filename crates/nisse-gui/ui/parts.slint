@@ -385,6 +385,8 @@ export component TickRow inherits Rectangle {
     in property <string> badge-tip;
     in property <bool> ticked;
     in property <bool> enabled: true;
+    // without a tick box: a click opens the game (Library)
+    in property <bool> tickable: true;
     // without a frame, for options
     in property <bool> plain;
     callback toggled;
@@ -393,9 +395,10 @@ export component TickRow inherits Rectangle {
     border-width: focus.has-focus ? 2px : plain ? 0px : 1px;
     border-color: focus.has-focus ? Theme.text : ticked ? Theme.accent : Theme.border;
     background: plain ? transparent : ticked ? Theme.accent.with-alpha(0.08) : area.has-hover && enabled ? Theme.surface.brighter(0.15) : Theme.surface;
-    accessible-role: checkbox;
+    // a button that is also checkable when it has a tick box (the role must be fixed)
+    accessible-role: button;
     accessible-label: chip == "" ? text : text + ", " + chip;
-    accessible-checkable: true;
+    accessible-checkable: tickable;
     accessible-checked: ticked;
     accessible-enabled: enabled;
     accessible-action-default => { if (root.enabled) { root.toggled(); } }
@@ -406,14 +409,14 @@ export component TickRow inherits Rectangle {
             reject
         }
     }
-    area := TouchArea { enabled: root.enabled; clicked => { root.toggled(); } }
+    area := TouchArea { enabled: root.enabled; mouse-cursor: root.tickable ? default : pointer; clicked => { root.toggled(); } }
     row := HorizontalLayout {
         padding-left: root.plain ? 0px : 14px;
         padding-right: root.plain ? 0px : 14px;
         padding-top: 6px;
         padding-bottom: 6px;
         spacing: 12px;
-        VerticalLayout {
+        if root.tickable: VerticalLayout {
             alignment: center;
             Rectangle {
                 width: 20px;

@@ -306,11 +306,11 @@ fn whole_flow() {
     let covers = data.get_games();
     let has: Vec<_> = covers.iter().map(|g| g.has_cover).collect();
     assert_eq!(has, [true, true, true], "Steam has a file for each");
-    // only made when a card asks; the unreadable one gives no picture, the PNG one does
+    // only made when a tile asks; the unreadable one gives no picture, the PNG one does
     assert_eq!(nisse_gui::pictures_kept(), 0);
     let sizes: Vec<_> = ["1", "2", "3"]
         .iter()
-        .map(|id| data.invoke_cover((*id).into()).size())
+        .map(|id| shared.invoke_tile_picture((*id).into()).size())
         .map(|s| (s.width, s.height))
         .collect();
     assert_eq!(
@@ -319,11 +319,10 @@ fn whole_flow() {
         "small ones aren't made larger"
     );
     assert_eq!(nisse_gui::pictures_kept(), 3);
-    // a grid tile's picture is made apart from the card's
-    let tile = shared.invoke_tile_picture("3".into()).size();
-    assert_eq!((tile.width, tile.height), (4, 6));
-    assert_eq!(nisse_gui::pictures_kept(), 4);
-    // sorted by name either way or by last played (never played last), with the day on the card
+    // asked again: the kept one, nothing new made
+    shared.invoke_tile_picture("3".into());
+    assert_eq!(nisse_gui::pictures_kept(), 3);
+    // sorted by name either way or by last played (never played last), with the day on the tile
     let names = || -> Vec<String> {
         data.get_games()
             .iter()

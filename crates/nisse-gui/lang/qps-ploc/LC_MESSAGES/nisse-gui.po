@@ -618,9 +618,6 @@ msgstr "[Nöt fïñïšhéd]"
 msgid "Not installed"
 msgstr "[Nöt ïñštålléd]"
 
-msgid "Not started on Linux"
-msgstr "[Nöt štårtéd öñ Lïñüx]"
-
 msgid "Not started on Linux {0}"
 msgstr "[Nöt štårtéd öñ Lïñüx {0}]"
 
@@ -891,9 +888,6 @@ msgstr "[Štårt thé Wïñdöwš földér fréšh?]"
 
 msgid "Start the game once to check it. The old folder is kept."
 msgstr "[Štårt thé gåmé öñçé tö çhéçk ït. Thé öld földér ïš képt.]"
-
-msgid "Started on Linux"
-msgstr "[Štårtéd öñ Lïñüx]"
 
 msgid "Steam App %0"
 msgstr "[Štéåm Åpp %0]"
