@@ -5,11 +5,12 @@
 //! `common/<folder>`, and only then gets its appmanifest, so Steam never sees half a game.
 //! Nothing that exists is overwritten. After a stop, running it again continues.
 
+use crate::appinfo::AppInfo;
 use crate::msg::{Bytes, Msg};
 use crate::report::{Join, Text, Tone};
 use crate::restore::ci_path;
 use crate::runlog::{self, Change};
-use crate::steam::{Steam, Vdf, vdf_load};
+use crate::steam::{Steam, Vdf, tool_label, vdf_load};
 use crate::{ui, util};
 use anyhow::{Context, Result, bail};
 use std::collections::{BTreeMap, BTreeSet};
@@ -28,6 +29,9 @@ pub struct Options {
     /// Library to copy to; None = the only one there is.
     pub to: Option<PathBuf>,
     pub apply: bool,
+    /// Games to run as their Linux version (Steam downloads it). Every other game that has one gets
+    /// Proton chosen in Steam, so it keeps running the copied Windows version.
+    pub linux_version: Vec<u64>,
 }
 
 /// Free space to leave on the target drive.
@@ -135,6 +139,40 @@ pub struct GameResult {
     pub update_pending: bool,
     /// Why it failed.
     pub problem: Option<Text>,
+    /// How Steam will run a game that has a Linux version; None: it has none (Steam's default
+    /// Proton runs it), or Steam's app data couldn't be read.
+    pub runs: Option<Runs>,
+}
+
+/// How Steam runs a game that has a Linux version.
+#[derive(Debug, Clone, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum Runs {
+    /// The Windows version, with this Proton. `ours`: Nisse chooses it (false: chosen in Steam before).
+    /// `chosen`: it is set in Steam's settings (in a dry run: not yet).
+    Proton {
+        tool: String,
+        ours: bool,
+        chosen: bool,
+    },
+    /// Its Linux version. `download`: at most this much to download (None: one package for all
+    /// systems, nothing to download; or the size isn't known, see `own_package`).
+    Linux {
+        why: LinuxWhy,
+        own_package: bool,
+        download: Option<u64>,
+    },
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum LinuxWhy {
+    /// asked for (`Options::linux_version`)
+    Chosen,
+    /// no Proton is installed to choose
+    NoProton,
+    /// choosing Proton failed (Steam was started meanwhile, or its settings couldn't be written)
+    NotChosen,
 }
 
 #[derive(Debug, Clone)]
@@ -727,6 +765,7 @@ fn run_logged(o: &Options) -> Result<Report> {
                         bytes: 0,
                         update_pending: false,
                         problem: Some(why.clone().into()),
+                        runs: None,
                     });
                     ui::fail(why);
                     problems += 1;
@@ -762,6 +801,7 @@ fn run_logged(o: &Options) -> Result<Report> {
             bytes: 0,
             update_pending: g.state != INSTALLED,
             problem: None,
+            runs: None,
         });
         match (&state, g.folder.clone()) {
             (State::OnLinux, _) => {
@@ -835,6 +875,48 @@ fn run_logged(o: &Options) -> Result<Report> {
             problems += 1;
         }
     }
+    // A game with a Linux version: Steam would switch to it (a download, saves maybe elsewhere) unless
+    // a Proton is chosen for the game, which keeps the copied Windows version.
+    let ids: std::collections::HashSet<u64> = jobs.iter().map(|j| j.game.id).collect();
+    let apps = if ids.is_empty() {
+        Some(BTreeMap::new())
+    } else {
+        steam.appinfo(&ids)
+    };
+    if apps.is_none() {
+        ui::gap();
+        ui::warn(Msg::SteamAppDataUnreadable);
+    }
+    let apps = apps.unwrap_or_default();
+    let linux = |id: u64, why: LinuxWhy| {
+        let app = apps.get(&id);
+        Runs::Linux {
+            why,
+            own_package: app.is_some_and(AppInfo::has_linux_package),
+            download: app.and_then(AppInfo::linux_size),
+        }
+    };
+    let proton = steam.proton_to_choose();
+    for j in &jobs {
+        let id = j.game.id;
+        if !apps.get(&id).is_some_and(AppInfo::runs_on_linux) {
+            continue;
+        }
+        report.games[j.result].runs = Some(match (steam.game_tool(id), &proton) {
+            (Some(tool), _) => Runs::Proton {
+                tool,
+                ours: false,
+                chosen: true,
+            },
+            _ if o.linux_version.contains(&id) => linux(id, LinuxWhy::Chosen),
+            (None, Some(tool)) => Runs::Proton {
+                tool: tool.clone(),
+                ours: true,
+                chosen: false,
+            },
+            (None, None) => linux(id, LinuxWhy::NoProton),
+        });
+    }
     if jobs.is_empty() {
         ui::gap();
         ui::line(Msg::NothingToCopy);
@@ -884,6 +966,7 @@ fn run_logged(o: &Options) -> Result<Report> {
                 State::NoManifest => Msg::WouldCompareAndAdd,
                 _ => Msg::WouldCopyGame,
             });
+            tell(report.games[j.result].runs.as_ref(), true);
             continue;
         }
         let result = (|| -> Result<Outcome> {
@@ -924,6 +1007,7 @@ fn run_logged(o: &Options) -> Result<Report> {
         match result {
             Ok(Outcome::Done) => {
                 ui::ok(Msg::GameCopied);
+                tell(report.games[j.result].runs.as_ref(), false);
                 runlog::record(Change::GameCopied {
                     game: g.name.clone(),
                     appid: g.id,
@@ -943,6 +1027,67 @@ fn run_logged(o: &Options) -> Result<Report> {
                 r.outcome = GameOutcome::Failed;
                 r.problem = Some((&e).into());
                 failed_dirs.insert(dir_key);
+                problems += 1;
+            }
+        }
+    }
+
+    // Proton for the copied games that have a Linux version, all in one change of Steam's settings
+    let to_choose: Vec<(usize, u64, String)> = jobs
+        .iter()
+        .filter(|j| done.contains(&j.game.id))
+        .filter_map(|j| match &report.games[j.result].runs {
+            Some(Runs::Proton {
+                tool, ours: true, ..
+            }) => Some((j.result, j.game.id, tool.clone())),
+            _ => None,
+        })
+        .collect();
+    if let Some((_, _, tool)) = to_choose.first() {
+        let ids: Vec<u64> = to_choose.iter().map(|(_, id, _)| *id).collect();
+        // copying takes a while: Steam may have been started meanwhile
+        let result = if util::steam_running() {
+            Err(anyhow::anyhow!(Msg::SteamRunning))
+        } else {
+            steam.choose_tool(tool, &ids)
+        };
+        ui::gap();
+        match result {
+            Ok(kept) => {
+                for (r, appid, tool) in &to_choose {
+                    let game = &mut report.games[*r];
+                    if let Some(Runs::Proton { chosen, .. }) = &mut game.runs {
+                        *chosen = true;
+                    }
+                    if let Some(kept) = &kept {
+                        runlog::record(Change::ToolChosen {
+                            game: game.name.clone(),
+                            appid: *appid,
+                            tool: tool.clone(),
+                            file: steam.root.join("config/config.vdf"),
+                            kept: kept.clone(),
+                        });
+                    }
+                }
+                if let Some(kept) = kept {
+                    ui::ok(Msg::ProtonChosen {
+                        tool: tool_label(tool),
+                        games: ids.len() as u64,
+                        kept: kept.as_path().into(),
+                    });
+                }
+            }
+            Err(e) => {
+                ui::fail(&e);
+                ui::warn(Msg::ProtonNotChosen);
+                for (r, appid, _) in &to_choose {
+                    let game = &mut report.games[*r];
+                    game.runs = Some(linux(*appid, LinuxWhy::NotChosen));
+                    ui::line(Msg::GameLabel {
+                        game: game.name.clone(),
+                        appid: *appid,
+                    });
+                }
                 problems += 1;
             }
         }
@@ -981,6 +1126,34 @@ fn run_logged(o: &Options) -> Result<Report> {
     ui::gap();
     report.exit_code = i32::from(problems > 0);
     Ok(report)
+}
+
+/// How Steam will run a game that has a Linux version. Proton that Nisse chooses is said per game in a
+/// dry run, and once for all games after copying.
+fn tell(runs: Option<&Runs>, dry_run: bool) {
+    match runs {
+        None => {}
+        Some(Runs::Proton {
+            tool, ours: true, ..
+        }) if dry_run => ui::info(Msg::ProtonWouldBeChosen {
+            tool: tool_label(tool),
+        }),
+        Some(Runs::Proton { ours: true, .. }) => {}
+        Some(Runs::Proton { tool, .. }) => ui::info(Msg::ProtonChosenBefore {
+            tool: tool_label(tool),
+        }),
+        Some(Runs::Linux {
+            why: LinuxWhy::NoProton | LinuxWhy::NotChosen,
+            ..
+        }) => ui::warn(Msg::NoProtonInstalled),
+        Some(Runs::Linux {
+            own_package: false, ..
+        }) => ui::info(Msg::LinuxVersionChosenSamePackage),
+        Some(Runs::Linux { download, .. }) => match download {
+            Some(size) => ui::info(Msg::LinuxVersionChosen { size: Bytes(*size) }),
+            None => ui::info(Msg::LinuxVersionChosenNoSize),
+        },
+    }
 }
 
 fn print_list(steam: &Steam, target: &Target, all: &[WinGame]) {

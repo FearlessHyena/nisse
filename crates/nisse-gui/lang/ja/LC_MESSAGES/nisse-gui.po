@@ -375,8 +375,17 @@ msgstr "移行したゲームのインストール先"
 msgid "Install the package \"%0\"."
 msgstr "パッケージ「%0」をインストールしてください。"
 
+msgid "It has a Linux version, but no Proton is installed, so Steam will download and run the Linux version. To keep the Windows version, install Proton Experimental in Steam first."
+msgstr "Linux版がありますが、Protonがインストールされていないため、SteamはLinux版をダウンロードして実行します。Windows版のままにするには、先にSteamでProton Experimentalをインストールしてください。"
+
+msgid "It has a Linux version. Nisse sets Steam to run this Windows version with %0, so nothing is downloaded."
+msgstr "Linux版があります。NisseはこのWindows版を%0で実行するようSteamを設定するため、ダウンロードはありません。"
+
 msgid "It's read-only: nothing on it changes either way."
 msgstr "読み取り専用なので、どちらを選んでも中身は変わりません。"
+
+msgid "Its saves may be in another place there."
+msgstr "Linux版ではセーブデータの場所が違う場合があります。"
 
 msgid "Keep"
 msgstr "保持"
@@ -425,6 +434,9 @@ msgstr "ライブラリ"
 
 msgid "Linux compatibility"
 msgstr "Linux互換性"
+
+msgid "Linux version"
+msgstr "Linux版"
 
 msgid "List"
 msgstr "リスト"
@@ -658,6 +670,9 @@ msgstr "保管した古いファイル"
 msgid "Older save, replaced by a restore"
 msgstr "復元で置き換えた古いセーブ"
 
+msgid "One package for all systems: nothing to download."
+msgstr "全システム共通のパッケージです。ダウンロードはありません。"
+
 msgid "Open"
 msgstr "開く"
 
@@ -703,6 +718,9 @@ msgstr[0] "プレビュー · 復元するファイル{n}個"
 
 msgid "Problems"
 msgstr "問題"
+
+msgid "Proton could not be chosen for it, so Steam would switch it to the Linux version. Before starting it, choose Proton in its Properties > Compatibility in Steam."
+msgstr "Protonを選べなかったため、SteamはLinux版に切り替えます。起動する前に、Steamでプロパティ > 互換性からProtonを選んでください。"
 
 msgid "Proton for games without their own setting"
 msgstr "ゲームごとの設定がないときのProton"
@@ -891,6 +909,15 @@ msgstr "一度ゲームを起動して確認してください。古いフォル
 msgid "Steam App %0"
 msgstr "Steam アプリ %0"
 
+msgid "Steam downloads the Linux version when the game first starts (at most %0; files that are the same are reused)."
+msgstr "最初の起動時にSteamがLinux版をダウンロードします（最大%0。同じファイルは再利用されます）。"
+
+msgid "Steam downloads the Linux version when the game first starts."
+msgstr "最初の起動時にSteamがLinux版をダウンロードします。"
+
+msgid "Steam is already set to run it with %0."
+msgstr "Steamではすでに%0で実行するよう設定されています。"
+
 msgid "Steam is running"
 msgstr "Steamが起動しています"
 
@@ -911,6 +938,9 @@ msgstr "セーブを復元する間はSteamを閉じる必要があります。�
 
 msgid "Steam must be closed while something is undone, or it may overwrite the saves."
 msgstr "元に戻す間はSteamを閉じる必要があります。セーブが上書きされるおそれがあります。"
+
+msgid "Steam runs it with %0, like on Windows."
+msgstr "Windowsと同じように、Steamが%0で実行します。"
 
 msgid "Steam's default"
 msgstr "Steamのデフォルト"

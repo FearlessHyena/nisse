@@ -5,7 +5,9 @@ use crate::{
     App, CHOOSER, Data, DriveChoice, Migrate, MigrateResult, Page, Shared, TargetChoice, Tone,
     filter, job, model, restore, settings, steam,
 };
-use nisse_core::migrate::{self, DriveGame, DriveState, GameOutcome, GameResult, Options, Report};
+use nisse_core::migrate::{
+    self, DriveGame, DriveState, GameOutcome, GameResult, LinuxWhy, Options, Report, Runs,
+};
 use nisse_core::msg::Msg;
 use nisse_core::report::{self, Event};
 use nisse_core::{util, windrive};
@@ -21,6 +23,8 @@ struct Plan {
     to: PathBuf,
     /// Never empty: for the library, an empty list only lists the games.
     appids: Vec<u64>,
+    /// Games to run as their Linux version.
+    linux: Vec<u64>,
 }
 
 #[derive(Default)]
@@ -30,6 +34,8 @@ struct State {
     to: Option<PathBuf>,
     games: Vec<DriveGame>,
     ticked: BTreeSet<u64>,
+    /// Games switched to their Linux version in the preview.
+    linux: BTreeSet<u64>,
     previewed: Option<Plan>,
     /// Copied in the last run, for "Verify in Steam".
     copied: Vec<u64>,
@@ -304,6 +310,7 @@ fn plan(s: &State) -> Option<Plan> {
         drive: s.drive.clone()?,
         to: s.to.clone()?,
         appids: chosen(s),
+        linux: s.linux.iter().copied().collect(),
     })
     .filter(|p| !p.appids.is_empty())
 }
@@ -315,6 +322,7 @@ fn options(p: &Plan, apply: bool) -> Options {
         all: false,
         to: Some(p.to.clone()),
         apply,
+        linux_version: p.linux.clone(),
     }
 }
 
@@ -1019,7 +1027,28 @@ fn row(g: &GameResult) -> MigrateResult {
             .trim()
             .to_string();
     }
+    let (linux, can_switch, linux_on) = runs(g);
+    if let Some(Runs::Linux {
+        why: why @ (LinuxWhy::NoProton | LinuxWhy::NotChosen),
+        ..
+    }) = &g.runs
+    {
+        let warning = if *why == LinuxWhy::NoProton {
+            crate::t(
+                "It has a Linux version, but no Proton is installed, so Steam will download and run the Linux version. To keep the Windows version, install Proton Experimental in Steam first.",
+            )
+        } else {
+            crate::t(
+                "Proton could not be chosen for it, so Steam would switch it to the Linux version. Before starting it, choose Proton in its Properties > Compatibility in Steam.",
+            )
+        };
+        note = format!("{note}\n{warning}").trim().to_string();
+    }
     MigrateResult {
+        appid: g.appid as i32,
+        linux: linux.into(),
+        can_switch,
+        linux_on,
         name: if g.name.is_empty() {
             g.appid.to_string()
         } else {
@@ -1031,6 +1060,63 @@ fn row(g: &GameResult) -> MigrateResult {
         tone,
         can_verify: g.outcome == GameOutcome::Copied,
     }
+}
+
+/// What Steam runs for a game that has a Linux version: a line, whether the preview can switch it, and
+/// whether its Linux version is chosen.
+fn runs(g: &GameResult) -> (String, bool, bool) {
+    let saves = crate::t("Its saves may be in another place there.");
+    match &g.runs {
+        None => (String::new(), false, false),
+        Some(Runs::Proton { tool, ours, chosen }) => {
+            let tool = nisse_core::steam::tool_label(tool);
+            let line = match (ours, chosen) {
+                (true, false) => crate::tf(
+                    "It has a Linux version. Nisse sets Steam to run this Windows version with %0, so nothing is downloaded.",
+                    &[&tool],
+                ),
+                (true, true) => crate::tf("Steam runs it with %0, like on Windows.", &[&tool]),
+                (false, _) => crate::tf("Steam is already set to run it with %0.", &[&tool]),
+            };
+            (line, *ours && !*chosen, false)
+        }
+        Some(Runs::Linux {
+            why: LinuxWhy::Chosen,
+            own_package,
+            download,
+        }) => {
+            let line = match (own_package, download) {
+                (false, _) => crate::t("One package for all systems: nothing to download."),
+                (true, Some(size)) => crate::tf(
+                    "Steam downloads the Linux version when the game first starts (at most %0; files that are the same are reused).",
+                    &[&util::human(*size)],
+                ),
+                (true, None) => {
+                    crate::t("Steam downloads the Linux version when the game first starts.")
+                }
+            };
+            (
+                format!("{line} {saves}"),
+                g.outcome != GameOutcome::Copied,
+                true,
+            )
+        }
+        // no Proton: the warning in the note says it
+        _ => (String::new(), false, false),
+    }
+}
+
+/// The preview's "Linux version" switch for a game: preview again with the other choice.
+fn toggle_linux(app: &App, appid: u64) {
+    if busy(app) {
+        return;
+    }
+    STATE.with_borrow_mut(|s| {
+        if !s.linux.remove(&appid) {
+            s.linux.insert(appid);
+        }
+    });
+    preview(app);
 }
 
 fn preview(app: &App) {
@@ -1102,7 +1188,17 @@ fn apply(app: &App) {
                 m.set_result_copied(copied.len() as i32);
                 let bytes: u64 = copied.iter().map(|g| g.bytes).sum();
                 m.set_result_size(util::human(bytes).into());
-                m.set_result_failed(count(GameOutcome::Failed) as i32);
+                // copied, but Steam would switch it to its Linux version: a problem too
+                let not_chosen = report.games.iter().filter(|g| {
+                    matches!(
+                        g.runs,
+                        Some(Runs::Linux {
+                            why: LinuxWhy::NotChosen,
+                            ..
+                        })
+                    )
+                });
+                m.set_result_failed((count(GameOutcome::Failed) + not_chosen.count()) as i32);
                 m.set_result_stopped(report.interrupted);
                 s.copied = report
                     .games
@@ -1206,6 +1302,11 @@ pub(crate) fn connect(app: &App) {
     on!(on_again, again);
     on!(on_go_library, |app: &App| app.set_page(Page::Library));
     on!(on_toggle, toggle, index);
+    on!(
+        on_toggle_linux,
+        |app: &App, appid: i32| toggle_linux(app, appid as u64),
+        appid
+    );
     on!(on_select_all, |app: &App| tick_all(app, true));
     on!(on_toggle_unmounted, |app: &App| {
         let m = app.global::<Migrate>();
@@ -1324,6 +1425,7 @@ mod tests {
             bytes: 10,
             update_pending: true,
             problem: None,
+            runs: None,
         };
         let copied = row(&r(GameOutcome::Copied));
         assert!(

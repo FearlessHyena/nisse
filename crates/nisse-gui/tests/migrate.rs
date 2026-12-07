@@ -160,6 +160,10 @@ fn whole_flow() {
         &steam.join("config/config.vdf"),
         r#""InstallConfigStore" { "Software" { "Valve" { "Steam" { "CompatToolMapping" { "0" { "name" "GE" } } } } } }"#,
     );
+    // made-up app data: Alpha has a Linux version
+    let appinfo = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures/appinfo.vdf");
+    fs::create_dir_all(steam.join("appcache")).unwrap();
+    fs::copy(appinfo, steam.join("appcache/appinfo.vdf")).unwrap();
     let tool = steam.join("compatibilitytools.d/GE");
     put(
         &tool.join("compatibilitytool.vdf"),
@@ -478,6 +482,22 @@ fn whole_flow() {
     toggle(&app, "Huge");
     toggle(&app, "Alpha");
 
+    // Alpha has a Linux version: Proton (Steam's default, GE) is chosen for it, unless its switch says
+    // Linux version; then the preview says what Steam downloads. Beta has none: no switch.
+    m.invoke_preview_now();
+    let preview = |name: &str| m.get_preview().iter().find(|r| r.name == name).unwrap();
+    let alpha = preview("Alpha");
+    assert!(alpha.can_switch && !alpha.linux_on, "{}", alpha.linux);
+    assert!(alpha.linux.contains("with GE, so nothing is downloaded"));
+    assert!(!preview("Beta").can_switch && preview("Beta").linux.is_empty());
+    m.invoke_toggle_linux(1);
+    let alpha = preview("Alpha");
+    assert!(m.get_previewed() && alpha.can_switch && alpha.linux_on);
+    assert!(alpha.linux.contains("at most 1.0M"), "{}", alpha.linux);
+    m.invoke_toggle_linux(1);
+    assert!(!preview("Alpha").linux_on);
+    untouched();
+
     // only one task at a time
     m.invoke_preview_now();
     app.global::<Shared>().set_busy(true);
@@ -498,12 +518,25 @@ fn whole_flow() {
         "Alpha"
     );
     assert!(lib2.join("steamapps/appmanifest_1.acf").is_file());
+    let config = fs::read_to_string(steam.join("config/config.vdf")).unwrap();
+    assert!(
+        config.contains("\"1\"\n\t\t\t\t\t{\n\t\t\t\t\t\t\"name\"\t\t\"GE\""),
+        "{config}"
+    );
+    let kept = fs::read_dir(steam.join("config")).unwrap().flatten();
+    assert_eq!(
+        kept.filter(|e| e.file_name().to_string_lossy().contains(".before-nisse-"))
+            .count(),
+        1
+    );
     assert_eq!(fs::read_to_string(&beta).unwrap(), "mine");
     assert!(!lib2.join("steamapps/appmanifest_2.acf").exists());
     assert_eq!(logs(), 1);
     let rows = m.get_result();
     let row = |name: &str| rows.iter().position(|r| r.name == name).unwrap();
     assert!(!rows.row_data(row("Beta")).unwrap().note.is_empty());
+    let alpha = rows.row_data(row("Alpha")).unwrap();
+    assert!(!alpha.can_switch && alpha.linux.contains("Steam runs it with GE"));
 
     // Verify opens the right game, and only copied ones
     nisse_gui::set_link_opener(|l| {

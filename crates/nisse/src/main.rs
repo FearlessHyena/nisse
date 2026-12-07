@@ -111,6 +111,10 @@ enum Cmd {
         /// Really copy (without it: dry run)
         #[arg(long)]
         apply: bool,
+        /// Games (App IDs) to run as their Linux version: Steam downloads it, and their saves may be
+        /// elsewhere. Other games that have one get Proton, so they keep the copied Windows version.
+        #[arg(long, value_name = "APPID", value_delimiter = ',', num_args = 1..)]
+        linux_version: Vec<u64>,
     },
     /// Compare a Ludusavi backup with Steam's list of cloud files (only reads)
     CloudCheck {
@@ -274,12 +278,14 @@ fn main() {
             all,
             to,
             apply,
+            linux_version,
         } => migrate::run(&migrate::Options {
             drive,
             appids,
             all,
             to,
             apply,
+            linux_version,
         }),
         Cmd::CloudCheck {
             backup,

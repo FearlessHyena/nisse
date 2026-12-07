@@ -1,3 +1,4 @@
+import { Switch } from "std-widgets.slint";
 import { Theme } from "theme.slint";
 import { Shared } from "shared.slint";
 import { MotionArt } from "art.slint";
@@ -9,7 +10,7 @@ import { Heading, Body, Card, Tone, Tile, Action, ActionKind, PageFrame, Warning
 // A drive to copy from: mounted (Nisse's own can be unmounted), or not yet (index: to mount it)
 export struct DriveChoice { place: string, path: string, chosen: bool, mounted: bool, ours: bool, index: int }
 export struct TargetChoice { place: string, free: string, chosen: bool }
-export struct MigrateResult { name: string, line: string, note: string, tone: Tone, can-verify: bool }
+export struct MigrateResult { appid: int, name: string, line: string, note: string, tone: Tone, can-verify: bool, linux: string, can-switch: bool, linux-on: bool }
 
 export global Migrate {
     in property <string> drive;
@@ -48,6 +49,8 @@ export global Migrate {
     callback read-again();
     callback select-target(int);
     callback toggle(int);
+    // the preview's "Linux version" switch of a game (its App ID)
+    callback toggle-linux(int);
     // the Sort by menu: 0 name, 1 name backwards, 2 largest, 3 smallest, 4 last played, 5 played longest ago
     in-out property <int> sort;
     callback resort();
@@ -117,7 +120,23 @@ component Results inherits Sheet {
     in property <bool> finished;
     for r[i] in root.items: HorizontalLayout {
         spacing: 12px;
-        SheetGame { name: r.name; lines: r.line; note: r.note; }
+        VerticalLayout {
+            horizontal-stretch: 1;
+            spacing: 4px;
+            SheetGame { name: r.name; lines: r.linux == "" ? r.line : r.line + "\n" + r.linux; note: r.note; }
+            if !root.finished && r.can-switch: HorizontalLayout {
+                alignment: start;
+                spacing: 8px;
+                // the label drawn here: Switch's own text takes the window's colours, not the parchment's
+                Switch {
+                    checked: r.linux-on;
+                    enabled: !Shared.busy;
+                    accessible-label: @tr("Linux version");
+                    toggled => { Migrate.toggle-linux(r.appid); }
+                }
+                Text { text: @tr("Linux version"); color: Theme.ink; font-size: 13px; vertical-alignment: center; }
+            }
+        }
         if root.finished && r.can-verify: VerticalLayout {
             alignment: center;
             Action { text: @tr("Verify in Steam"); kind: ActionKind.primary; clicked => { Migrate.verify(i); } }

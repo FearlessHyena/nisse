@@ -107,9 +107,10 @@ fn main() {
         rows.push((
             app.name.to_lowercase(),
             format!(
-                "{id:>8}  {:34} linux:{:3}  installed:{version:13} tool:{tool:20} {launcher:13} {}",
+                "{id:>8}  {:34} linux:{:3}  installed:{version:13} tool:{tool:20} {launcher:13} linux size:{:>10} {}",
                 app.name.chars().take(34).collect::<String>(),
                 if app.runs_on_linux() { "yes" } else { "no" },
+                app.linux_size().map_or("-".into(), |b| format!("{:.1} MB", b as f64 / 1e6)),
                 linux_saves.join("; "),
             ),
         ));

@@ -60,6 +60,15 @@ pub enum Change {
         folder: PathBuf,
         manifest: PathBuf,
     },
+    /// A compatibility tool was chosen for a game in Steam's settings (`file`, config.vdf); `kept` = the
+    /// settings as they were before.
+    ToolChosen {
+        game: String,
+        appid: u64,
+        tool: String,
+        file: PathBuf,
+        kept: PathBuf,
+    },
     /// A restored save was undone: `aside` = where the restored file is now, `back` = where the older
     /// file was kept until then.
     SaveUndone {
@@ -102,6 +111,7 @@ impl Change {
             | Change::LeftAside { appid, .. }
             | Change::CasefoldFixed { appid, .. }
             | Change::GameCopied { appid, .. }
+            | Change::ToolChosen { appid, .. }
             | Change::FolderUndone { appid, .. }
             | Change::SaveUndone { appid, .. } => Some(*appid),
             Change::Trashed { appid, .. } => *appid,
@@ -586,6 +596,15 @@ fn print_change(c: &Change) {
             game: game.clone(),
             place: folder.as_path().into(),
         }),
+        Change::ToolChosen {
+            game, tool, kept, ..
+        } => {
+            ui::info(Msg::HistoryToolChosen {
+                game: game.clone(),
+                tool: crate::steam::tool_label(tool),
+            });
+            kept_at(kept);
+        }
         Change::SaveUndone {
             game, file, aside, ..
         } => {

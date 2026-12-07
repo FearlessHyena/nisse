@@ -89,6 +89,7 @@ setup() {   # setup [nosib]
   "999003"  { "name" "SomethingGone" }
 } } } } }
 EOF
+  mkdir -p "$ST/appcache"; cp "$REPO/tests/fixtures/appinfo.vdf" "$ST/appcache/"   # made-up app data
   mkx "$ST/compatibilitytools.d/GE-Proton11-11"
   printf '"compatibilitytools" { "compat_tools" { "GE-Proton11-11" // internal name\n { "install_path" "." "display_name" "GE-Proton11-11" } } }\n' > "$ST/compatibilitytools.d/GE-Proton11-11/compatibilitytool.vdf"
   mkx "$L2/steamapps/common/Proton - Experimental"; mkx "$L2/steamapps/common/Proton 11.0"; mkx "$W/otherproton"
@@ -457,6 +458,26 @@ msetup; cp /bin/sleep "$W/fake/steam"; "$W/fake/steam" 30 & pid=$!; sleep 0.2; M
 check "Steam is running: refused" "[[ $rc == 1 && ! -e $LC/Beta ]] && grep -q 'Steam is running' $W/out"
 msetup; MG 500002 --to "$W/elsewhere" --apply; rc=$?
 check "--to must be one of Steam's libraries" "[[ $rc == 1 ]] && grep -q 'not one of Steam' $W/out"
+# games with a Linux version (made-up app data): Proton chosen in Steam so the Windows version stays
+CF="$ST/config/config.vdf"; tool() { grep -A2 "\"$1\"" "$CF" | grep -o 'proton_experimental\|GE-Proton11-11' | head -1; }
+msetup; c=$(md5sum < "$CF"); MG 500001 500002 --to "$L2"; rc=$?
+check "Linux version: dry run says Proton would be chosen, settings unchanged" "[[ $rc == 0 && \"\$(md5sum < $CF)\" == '$c' ]] && grep -q 'run this Windows version with Proton Experimental' $W/out && [[ \$(grep -c 'has a Linux version' $W/out) == 1 ]]"
+MG 500001 500002 500003 --to "$L2" --apply; rc=$?
+check "  ... apply: chosen for both games that have one, old settings kept" "[[ $rc == 0 && \$(tool 500001) == proton_experimental && \$(tool 500003) == proton_experimental && -z \$(tool 500002) ]] && ls $ST/config/config.vdf.before-nisse-* && grep -q 'Steam set to run 2 game(s) with Proton Experimental' $W/out && grep -q '\"999001\"' $CF"
+id=$(ls "$HOME/.local/state/nisse/runs" | grep migrate | tail -1); "$BIN" history "${id%.jsonl}" > "$W/out" 2>&1
+check "  ... history shows it" "grep -q 'Alpha Game: Steam set to run it with Proton Experimental' $W/out"
+msetup; MG 500001 --to "$L2" --linux-version 500001; rc=$?
+check "--linux-version: dry run says what Steam downloads" "[[ $rc == 0 ]] && grep -q 'Linux version chosen: Steam downloads it .*at most 5.0M' $W/out"
+c=$(md5sum < "$CF"); MG 500001 --to "$L2" --linux-version 500001 --apply; rc=$?
+check "  ... apply: nothing chosen in Steam" "[[ $rc == 0 && \"\$(md5sum < $CF)\" == '$c' ]] && ! ls $ST/config/config.vdf.before-nisse-* 2>/dev/null"
+msetup; sed -i 's/"999001"/"500001"/' "$CF"; c=$(md5sum < "$CF"); MG 500001 --to "$L2" --apply; rc=$?
+check "a choice made in Steam before is kept" "[[ $rc == 0 && \"\$(md5sum < $CF)\" == '$c' ]] && grep -q 'already set to run it with Proton Experimental' $W/out"
+msetup; rm -r "$L2/steamapps/common/Proton - Experimental"; c=$(md5sum < "$CF"); MG 500001 --to "$L2" --apply; rc=$?
+check "no Proton installed: warned, settings unchanged" "[[ $rc == 0 && \"\$(md5sum < $CF)\" == '$c' ]] && grep -q 'no Proton is installed' $W/out"
+msetup; rm "$ST/appcache/appinfo.vdf"; MG 500001 --to "$L2"; rc=$?
+check "no app data: warned" "[[ $rc == 0 ]] && grep -q \"app data .* could not be read\" $W/out"
+msetup; printf 'broken {' > "$CF"; MG 500001 --to "$L2" --apply; rc=$?
+check "Steam's settings unreadable: copied, said, file unchanged" "[[ $rc == 1 && -f $L2/steamapps/appmanifest_500001.acf && \$(cat $CF) == 'broken {' ]] && grep -q 'could not be read as Steam' $W/out && grep -q 'Properties > Compatibility' $W/out"
 "$BIN" migrate "$L2" 210970 --to "$L2" --apply > "$W/out" 2>&1; rc=$?
 check "drive and target in the same place: refused" "[[ $rc == 1 ]] && grep -q 'same place' $W/out"
 

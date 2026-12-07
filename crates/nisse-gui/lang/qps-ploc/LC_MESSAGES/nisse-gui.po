@@ -373,8 +373,17 @@ msgstr "[Iñštåll mïgråtéd gåméš tö]"
 msgid "Install the package \"%0\"."
 msgstr "[Iñštåll thé påçkågé \"%0\".]"
 
+msgid "It has a Linux version, but no Proton is installed, so Steam will download and run the Linux version. To keep the Windows version, install Proton Experimental in Steam first."
+msgstr "[It håš å Lïñüx véršïöñ, büt ñö Prötöñ ïš ïñštålléd, šö Štéåm wïll döwñlöåd åñd rüñ thé Lïñüx véršïöñ. Tö kéép thé Wïñdöwš véršïöñ, ïñštåll Prötöñ Éxpérïméñtål ïñ Štéåm fïršt.]"
+
+msgid "It has a Linux version. Nisse sets Steam to run this Windows version with %0, so nothing is downloaded."
+msgstr "[It håš å Lïñüx véršïöñ. Nïššé šétš Štéåm tö rüñ thïš Wïñdöwš véršïöñ wïth %0, šö ñöthïñg ïš döwñlöådéd.]"
+
 msgid "It's read-only: nothing on it changes either way."
 msgstr "[It'š réåd-öñly: ñöthïñg öñ ït çhåñgéš éïthér wåy.]"
+
+msgid "Its saves may be in another place there."
+msgstr "[Itš šåvéš måy bé ïñ åñöthér plåçé théré.]"
 
 msgid "Keep"
 msgstr "[Kéép]"
@@ -423,6 +432,9 @@ msgstr "[Lïbråry]"
 
 msgid "Linux compatibility"
 msgstr "[Lïñüx çömpåtïbïlïty]"
+
+msgid "Linux version"
+msgstr "[Lïñüx véršïöñ]"
 
 msgid "List"
 msgstr "[Lïšt]"
@@ -657,6 +669,9 @@ msgstr "[Öldér fïléš képt]"
 msgid "Older save, replaced by a restore"
 msgstr "[Öldér šåvé, réplåçéd by å réštöré]"
 
+msgid "One package for all systems: nothing to download."
+msgstr "[Öñé påçkågé för åll šyštémš: ñöthïñg tö döwñlöåd.]"
+
 msgid "Open"
 msgstr "[Öpéñ]"
 
@@ -703,6 +718,9 @@ msgstr[1] "[Prévïéw · {n} fïléš tö réštöré]"
 
 msgid "Problems"
 msgstr "[Pröblémš]"
+
+msgid "Proton could not be chosen for it, so Steam would switch it to the Linux version. Before starting it, choose Proton in its Properties > Compatibility in Steam."
+msgstr "[Prötöñ çöüld ñöt bé çhöšéñ för ït, šö Štéåm wöüld šwïtçh ït tö thé Lïñüx véršïöñ. Béföré štårtïñg ït, çhööšé Prötöñ ïñ ïtš Pröpértïéš > Cömpåtïbïlïty ïñ Štéåm.]"
 
 msgid "Proton for games without their own setting"
 msgstr "[Prötöñ för gåméš wïthöüt théïr öwñ šéttïñg]"
@@ -892,6 +910,15 @@ msgstr "[Štårt thé gåmé öñçé tö çhéçk ït. Thé öld földér ïš 
 msgid "Steam App %0"
 msgstr "[Štéåm Åpp %0]"
 
+msgid "Steam downloads the Linux version when the game first starts (at most %0; files that are the same are reused)."
+msgstr "[Štéåm döwñlöådš thé Lïñüx véršïöñ whéñ thé gåmé fïršt štårtš (åt möšt %0; fïléš thåt åré thé šåmé åré réüšéd).]"
+
+msgid "Steam downloads the Linux version when the game first starts."
+msgstr "[Štéåm döwñlöådš thé Lïñüx véršïöñ whéñ thé gåmé fïršt štårtš.]"
+
+msgid "Steam is already set to run it with %0."
+msgstr "[Štéåm ïš ålréådy šét tö rüñ ït wïth %0.]"
+
 msgid "Steam is running"
 msgstr "[Štéåm ïš rüññïñg]"
 
@@ -912,6 +939,9 @@ msgstr "[Štéåm müšt bé çlöšéd whïlé šåvéš åré réštöréd, ö
 
 msgid "Steam must be closed while something is undone, or it may overwrite the saves."
 msgstr "[Štéåm müšt bé çlöšéd whïlé šöméthïñg ïš üñdöñé, ör ït måy övérwrïté thé šåvéš.]"
+
+msgid "Steam runs it with %0, like on Windows."
+msgstr "[Štéåm rüñš ït wïth %0, lïké öñ Wïñdöwš.]"
 
 msgid "Steam's default"
 msgstr "[Štéåm'š défåült]"

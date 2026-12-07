@@ -28,8 +28,8 @@ pub struct AppInfo {
     pub kind: String,
     /// Systems it runs on: "windows", "linux", "macos" (empty: not stated)
     pub systems: Vec<String>,
-    /// Download packages and the systems each is for (empty: all systems)
-    pub depots: BTreeMap<u64, Vec<String>>,
+    /// Download packages
+    pub depots: BTreeMap<u64, Depot>,
     /// Steam Cloud save rules (`ufs` savefiles)
     pub saves: Vec<SaveRule>,
     /// Places that replace a save rule's root on one system (`ufs` rootoverrides)
@@ -43,7 +43,40 @@ impl AppInfo {
     }
     /// The systems a package is for; an unknown package counts as for all.
     pub fn depot_systems(&self, depot: u64) -> &[String] {
-        self.depots.get(&depot).map_or(&[], Vec::as_slice)
+        self.depots
+            .get(&depot)
+            .map_or(&[], |d| d.systems.as_slice())
+    }
+
+    /// What installing the Linux version takes: the size of its packages for Linux (public version).
+    /// Steam reuses files that are the same in the installed version, so it downloads less. None: there
+    /// is no package just for Linux (one package for all systems), or Steam doesn't state its size.
+    pub fn linux_size(&self) -> Option<u64> {
+        let linux: Vec<&Depot> = self.depots.values().filter(|d| d.for_linux()).collect();
+        if linux.is_empty() {
+            return None;
+        }
+        linux.iter().map(|d| d.size).sum()
+    }
+
+    /// It has a package just for Linux (else one package serves all systems).
+    pub fn has_linux_package(&self) -> bool {
+        self.depots.values().any(Depot::for_linux)
+    }
+}
+
+/// One download package ("depot").
+#[derive(Debug, Default, Clone, PartialEq)]
+pub struct Depot {
+    /// The systems it is for (empty: all systems)
+    pub systems: Vec<String>,
+    /// Its size once installed (public version), if Steam states it
+    pub size: Option<u64>,
+}
+
+impl Depot {
+    fn for_linux(&self) -> bool {
+        self.systems.iter().any(|s| s == "linux")
     }
 }
 
@@ -240,8 +273,13 @@ fn app_info(tree: &Vdf) -> AppInfo {
     };
     for (key, depot) in entries(app.get("depots")) {
         if let Ok(id) = key.parse::<u64>() {
-            info.depots
-                .insert(id, list(depot.path(&["config", "oslist"])));
+            // newer data: {gid, size, download}; older data: only the manifest's number
+            let size = depot
+                .path(&["manifests", "public", "size"])
+                .and_then(Vdf::as_str)
+                .and_then(|s| s.parse().ok());
+            let systems = list(depot.path(&["config", "oslist"]));
+            info.depots.insert(id, Depot { systems, size });
         }
     }
     let ufs = app.get("ufs");
@@ -386,7 +424,20 @@ mod tests {
                         ),
                         (
                             "12",
-                            Map(vec![("config", Map(vec![("oslist", Str("linux"))]))]),
+                            Map(vec![
+                                ("config", Map(vec![("oslist", Str("linux"))])),
+                                (
+                                    "manifests",
+                                    Map(vec![(
+                                        "public",
+                                        Map(vec![
+                                            ("gid", U64(5)),
+                                            ("size", Str("4096")),
+                                            ("download", Str("1024")),
+                                        ]),
+                                    )]),
+                                ),
+                            ]),
                         ),
                         (
                             "13",
@@ -439,6 +490,108 @@ mod tests {
         )]
     }
 
+    /// The made-up appinfo.vdf of the mock tests (tests/fixtures/appinfo.vdf), for the games of the mock
+    /// Windows drive: Alpha Game has a Linux package, Beta Episode one package for all systems, Beta is
+    /// Windows only. Game 1 ("Alpha") is the GUI test's (crates/nisse-gui/tests/migrate.rs). `NISSE_WRITE_FIXTURES=1 cargo test -p nisse-core appinfo` writes it again.
+    #[test]
+    fn mock_test_appinfo() {
+        use Kv::*;
+        let app = |id: i32, name: &'static str, os: &'static str, depots| {
+            vec![(
+                "appinfo",
+                Map(vec![
+                    ("appid", Int(id)),
+                    (
+                        "common",
+                        Map(vec![
+                            ("name", Str(name)),
+                            ("type", Str("Game")),
+                            ("oslist", Str(os)),
+                        ]),
+                    ),
+                    ("depots", Map(depots)),
+                ]),
+            )]
+        };
+        let depot = |os: &'static str, size: &'static str| {
+            Map(vec![
+                ("config", Map(vec![("oslist", Str(os))])),
+                (
+                    "manifests",
+                    Map(vec![(
+                        "public",
+                        Map(vec![
+                            ("gid", U64(1)),
+                            ("size", Str(size)),
+                            ("download", Str(size)),
+                        ]),
+                    )]),
+                ),
+            ])
+        };
+        let file = Writer {
+            v41: true,
+            keys: Vec::new(),
+        }
+        .file(vec![
+            (
+                1,
+                app(
+                    1,
+                    "Alpha",
+                    "windows,linux",
+                    vec![
+                        ("11", depot("windows", "5")),
+                        ("12", depot("linux", "1048576")),
+                    ],
+                ),
+            ),
+            (
+                500001,
+                app(
+                    500001,
+                    "Alpha Game",
+                    "windows,linux",
+                    vec![
+                        ("500011", depot("windows", "3000004")),
+                        ("500012", depot("linux", "5242880")),
+                    ],
+                ),
+            ),
+            (
+                500002,
+                app(
+                    500002,
+                    "Beta",
+                    "windows",
+                    vec![("500021", depot("windows", "2"))],
+                ),
+            ),
+            (
+                500003,
+                app(
+                    500003,
+                    "Beta Episode",
+                    "windows,linux",
+                    vec![("500031", depot("", "2"))],
+                ),
+            ),
+        ]);
+        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures/appinfo.vdf");
+        if std::env::var_os("NISSE_WRITE_FIXTURES").is_some() {
+            std::fs::write(&path, &file).unwrap();
+        }
+        let have = std::fs::read(&path).unwrap_or_default();
+        assert!(
+            have == file,
+            "run NISSE_WRITE_FIXTURES=1 cargo test -p nisse-core appinfo"
+        );
+        let apps = parse(&have, &want(&[500001, 500002, 500003])).unwrap();
+        assert_eq!(apps[&500001].linux_size(), Some(5242880));
+        assert!(!apps[&500002].runs_on_linux());
+        assert!(apps[&500003].runs_on_linux() && !apps[&500003].has_linux_package());
+    }
+
     fn want(ids: &[u64]) -> HashSet<u64> {
         ids.iter().copied().collect()
     }
@@ -460,6 +613,13 @@ mod tests {
             assert_eq!(ten.depot_systems(12), ["linux"]);
             assert!(ten.depot_systems(13).is_empty(), "no oslist: all systems");
             assert!(!ten.depots.contains_key(&0), "'branches' is not a package");
+            assert_eq!(ten.linux_size(), Some(4096), "only the package for Linux");
+            assert_eq!(
+                ten.depots[&13].size, None,
+                "older data: only the manifest's number"
+            );
+            assert_eq!(apps[&20].linux_size(), None, "no package for Linux");
+            assert!(ten.has_linux_package() && !apps[&20].has_linux_package());
             assert_eq!(ten.saves[0].pattern, "*.sav");
             assert_eq!(ten.overrides[0].os, "linux");
             assert_eq!(ten.overrides[0].use_instead, "LinuxXdgDataHome");

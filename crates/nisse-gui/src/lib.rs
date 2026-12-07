@@ -195,6 +195,7 @@ fn run_games(r: &runlog::Run) -> String {
             | C::PrefixCreated { game, .. }
             | C::CasefoldFixed { game, .. }
             | C::GameCopied { game, .. }
+            | C::ToolChosen { game, .. }
             | C::SaveUndone { game, .. }
             | C::FolderUndone { game, .. }
             | C::Trashed { game, .. } => game.clone(),
@@ -219,6 +220,8 @@ fn run_games(r: &runlog::Run) -> String {
             C::PrefixCreated { .. } => n.prefixes += 1,
             C::CasefoldFixed { .. } => n.casefold += 1,
             C::GameCopied { .. } => n.games += 1,
+            // part of copying the game
+            C::ToolChosen { .. } => {}
             C::SaveUndone { .. } => n.undone += 1,
             C::FolderUndone { .. } => n.folders += 1,
             C::Trashed { .. } => n.trashed += 1,

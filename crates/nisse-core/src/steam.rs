@@ -9,9 +9,9 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
-/// One VDF token: a quoted string (may contain \" and \\) or a brace.
+/// One VDF token: a quoted string (may contain \" and \\), a brace, or a // comment (skipped).
 static VDF_TOKEN: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r#""((?:[^"\\]|\\.)*)"|([{}])"#).unwrap());
+    LazyLock::new(|| Regex::new(r#""((?:[^"\\]|\\.)*)"|([{}])|//[^\n]*"#).unwrap());
 static APPMANIFEST: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^appmanifest_(\d+)\.acf$").unwrap());
 
@@ -228,6 +228,71 @@ impl Steam {
         Some(tool.as_str()?.to_string()).filter(|t| !t.is_empty())
     }
 
+    /// The Proton to choose for a migrated game that has a Linux version, so Steam keeps running its
+    /// Windows version: Steam's own default (CompatToolMapping "0") if one is set and installed, else Proton
+    /// Experimental if installed, else the newest stable Valve Proton installed ("Proton 10.0" ->
+    /// "proton_10"). Only installed ones: Steam's Install button stays grey for a game whose chosen tool is
+    /// missing. None: no Valve Proton is installed.
+    pub fn proton_to_choose(&self) -> Option<String> {
+        let default = self.game_tool(0);
+        let chosen = default
+            .into_iter()
+            .chain(["proton_experimental".to_string()])
+            .find(|t| self.resolve_tool(t).is_some());
+        chosen.or_else(|| {
+            let (name, dir) = likely_default(self.protons())?;
+            let (major, minor) = name.strip_prefix("Proton ")?.split_once('.')?;
+            let minor: String = minor.chars().take_while(char::is_ascii_digit).collect();
+            // Steam's name for it: proton_10 for "Proton 10.0"; older ones join the numbers (proton_513)
+            let tool = match minor.as_str() {
+                "0" => format!("proton_{major}"),
+                _ => format!("proton_{major}{minor}"),
+            };
+            (self.resolve_tool(&tool).as_deref() == Some(dir.as_path())).then_some(tool)
+        })
+    }
+
+    /// Choose `tool` for these games in Steam's `config/config.vdf`, as a game's Properties >
+    /// Compatibility does. Steam must be closed (it writes the file when it quits). Games that have a
+    /// choice already keep it. The file as it was is kept next to it first, and the new one replaces it in
+    /// one step. Returns that kept copy; None: nothing to change.
+    pub fn choose_tool(&self, tool: &str, appids: &[u64]) -> Result<Option<PathBuf>> {
+        // a link: change the file it points to, and keep the link
+        let file = self.root.join("config/config.vdf");
+        let file = fs::canonicalize(&file).unwrap_or(file);
+        let unknown = || Msg::SteamConfigUnknown {
+            file: file.as_path().into(),
+        };
+        let text = fs::read_to_string(&file).map_err(|_| unknown())?;
+        let Some(new) = with_tools(&text, tool, appids) else {
+            bail!(unknown());
+        };
+        if new == text {
+            return Ok(None);
+        }
+        let kept = util::unique(util::with_suffix(
+            &file,
+            &format!(".before-nisse-{}", util::stamp()),
+        ));
+        util::copy_keep_time(&file, &kept).map_err(|_| unknown())?;
+        let part = util::unique(util::with_suffix(&file, ".nisse-part"));
+        let write = || -> std::io::Result<()> {
+            let mut f = fs::File::create_new(&part)?;
+            std::io::Write::write_all(&mut f, new.as_bytes())?;
+            f.set_permissions(fs::metadata(&file)?.permissions())?;
+            f.sync_all()?;
+            fs::rename(&part, &file)
+        };
+        if let Err(e) = write() {
+            let _ = fs::remove_file(&part); // only the unfinished new file; the old one is untouched
+            bail!(Msg::SteamConfigNotWritten {
+                file: file.as_path().into(),
+                error: e.to_string(),
+            });
+        }
+        Ok(Some(kept))
+    }
+
     pub fn proton_for(
         &self,
         appid: u64,
@@ -437,7 +502,7 @@ fn normalize(p: &Path) -> PathBuf {
 }
 
 /// Minimal Valve KeyValues (text VDF). Keys are lower-cased.
-#[derive(Debug)]
+#[derive(Debug, Clone, PartialEq)]
 pub enum Vdf {
     Str(String),
     Map(Vec<(String, Vdf)>),
@@ -502,9 +567,10 @@ fn unescape(s: &str) -> String {
 pub fn vdf_parse(txt: &str) -> Vdf {
     let toks: Vec<(String, Option<char>)> = VDF_TOKEN
         .captures_iter(txt)
-        .map(|c| match c.get(2) {
-            Some(b) => (String::new(), b.as_str().chars().next()),
-            None => (unescape(&c[1]), None),
+        .filter_map(|c| match (c.get(1), c.get(2)) {
+            (_, Some(b)) => Some((String::new(), b.as_str().chars().next())),
+            (Some(t), None) => Some((unescape(t.as_str()), None)),
+            (None, None) => None, // a // comment
         })
         .collect();
     let mut pos = 0;
@@ -530,6 +596,155 @@ pub fn vdf_parse(txt: &str) -> Vdf {
         Vdf::Map(items)
     }
     block(&toks, &mut pos)
+}
+
+/// A compatibility tool's name as people know it: "proton_experimental" -> "Proton Experimental",
+/// "proton_9" -> "Proton 9", "proton_hotfix" -> "Proton Hotfix"; other names (custom tools) as they are.
+pub fn tool_label(name: &str) -> String {
+    match name.strip_prefix("proton_") {
+        Some("experimental") => "Proton Experimental".into(),
+        Some("hotfix") => "Proton Hotfix".into(),
+        Some(v) if !v.is_empty() && v.bytes().all(|b| b.is_ascii_digit()) => format!("Proton {v}"),
+        _ => name.into(),
+    }
+}
+
+/// `config.vdf`'s text with `tool` chosen for each of `appids` that has no choice yet (no entry, or one
+/// with an empty name, which Steam leaves when "Force" is unticked), written the way Steam writes it
+/// (tabs, priority 250 like a choice in a game's Properties). Everything else stays as it was, byte for
+/// byte. None: not the layout of Steam's config.vdf, or the result doesn't read back as intended.
+fn with_tools(txt: &str, tool: &str, appids: &[u64]) -> Option<String> {
+    const STEAM: [&str; 4] = ["installconfigstore", "software", "valve", "steam"];
+    let mapping = |p: &[String]| p.len() == 5 && p[..4] == STEAM && p[4] == "compattoolmapping";
+    let mut path: Vec<String> = Vec::new();
+    let mut key: Option<String> = None;
+    let (mut steam_end, mut mapping_end) = (None, None);
+    // games with an entry, and where its name's value is (with the quotes)
+    let mut entries: BTreeMap<String, Option<(std::ops::Range<usize>, String)>> = BTreeMap::new();
+    for c in VDF_TOKEN.captures_iter(txt) {
+        let whole = c.get(0)?.range();
+        match (c.get(1), c.get(2).map(|b| b.as_str())) {
+            (_, Some("{")) => path.push(key.take()?.to_lowercase()),
+            (_, Some(_)) => {
+                if path == STEAM {
+                    steam_end = Some(whole.start);
+                } else if mapping(&path) {
+                    mapping_end = Some(whole.start);
+                }
+                path.pop()?;
+                key = None;
+            }
+            (Some(text), None) => match key.take() {
+                // a value
+                Some(k) => {
+                    if path.len() == 6 && mapping(&path[..5]) && k.eq_ignore_ascii_case("name") {
+                        entries.insert(path[5].clone(), Some((whole, unescape(text.as_str()))));
+                    }
+                }
+                None => {
+                    let k = unescape(text.as_str());
+                    if mapping(&path) {
+                        entries.entry(k.to_lowercase()).or_insert(None);
+                    }
+                    key = Some(k);
+                }
+            },
+            (None, None) => {} // a comment
+        }
+    }
+    if !path.is_empty() || key.is_some() {
+        return None;
+    }
+    let mut ids: Vec<u64> = appids.to_vec();
+    ids.sort_unstable();
+    ids.dedup();
+    let quoted = format!("\"{}\"", tool.replace('\\', "\\\\").replace('"', "\\\""));
+    // (where, how much to replace, the new text); an entry without a name can't be added safely
+    let mut edits: Vec<(usize, usize, String)> = Vec::new();
+    let mut added: Vec<String> = Vec::new();
+    let mut set: Vec<String> = Vec::new();
+    for id in ids.iter().map(u64::to_string) {
+        match entries.get(&id) {
+            None => added.push(id.clone()),
+            Some(Some((span, name))) if name.is_empty() => {
+                edits.push((span.start, span.len(), quoted.clone()))
+            }
+            Some(Some(_)) => continue, // chosen already
+            Some(None) => return None,
+        }
+        set.push(id);
+    }
+    if set.is_empty() {
+        return Some(txt.to_string());
+    }
+    let tabs = |n: usize| "\t".repeat(n);
+    let blocks: String = added
+        .iter()
+        .map(|id| {
+            format!(
+                "{0}\"{id}\"\n{0}{{\n{1}\"name\"\t\t{quoted}\n{1}\"config\"\t\t\"\"\n{1}\"priority\"\t\t\"250\"\n{0}}}\n",
+                tabs(5),
+                tabs(6)
+            )
+        })
+        .collect();
+    if !blocks.is_empty() {
+        let (at, add) = match (mapping_end, steam_end) {
+            (Some(at), _) => (at, blocks),
+            (None, Some(at)) => (
+                at,
+                format!("{0}\"CompatToolMapping\"\n{0}{{\n{blocks}{0}}}\n", tabs(4)),
+            ),
+            (None, None) => return None,
+        };
+        // before the line of the closing brace, or right before it if it shares a line with other text
+        let line = txt[..at].rfind('\n').map_or(0, |n| n + 1);
+        edits.push(if txt[line..at].trim().is_empty() {
+            (line, 0, add)
+        } else {
+            (at, 0, format!("\n{add}"))
+        });
+    }
+    edits.sort_by_key(|(at, ..)| std::cmp::Reverse(*at));
+    let mut new = txt.to_string();
+    for (at, len, text) in edits {
+        new.replace_range(at..at + len, &text);
+    }
+    // read back as a check: these games have the tool, and everything else is as it was
+    let read = |t: &str| vdf_parse(t).path(&STEAM).cloned();
+    let (Some(Vdf::Map(old)), Some(Vdf::Map(now))) = (read(txt), read(&new)) else {
+        return None;
+    };
+    let same = |a: &Vdf, b: &Vdf, id: &str| {
+        let (Vdf::Map(a), Vdf::Map(b)) = (a, b) else {
+            return a == b;
+        };
+        let name = |m: &[(String, Vdf)]| {
+            m.iter()
+                .filter(|(k, _)| k != "name")
+                .cloned()
+                .collect::<Vec<_>>()
+        };
+        if set.iter().any(|s| s == id) {
+            name(a) == name(b)
+        } else {
+            a == b
+        }
+    };
+    let kept = old.iter().all(|(k, v)| match (k.as_str(), v) {
+        ("compattoolmapping", Vdf::Map(games)) => games.iter().all(|(id, e)| {
+            let m = now.iter().find(|(k, _)| k == "compattoolmapping");
+            m.and_then(|(_, m)| m.get(id))
+                .is_some_and(|n| same(e, n, id))
+        }),
+        _ => now.iter().any(|(k2, v2)| k2 == k && v2 == v),
+    });
+    let now = Vdf::Map(now);
+    let chosen = set.iter().all(|id| {
+        let name = now.path(&["compattoolmapping", id, "name"]);
+        name.and_then(Vdf::as_str) == Some(tool)
+    });
+    (kept && chosen).then_some(new)
 }
 
 /// A game's cover picture in a Steam picture cache (`appcache/librarycache`, see `Steam::cover`); also one
@@ -619,6 +834,141 @@ mod tests {
         manifest(&root, 10, r#"Foo \"Bar\""#, "Foo");
         manifest(&lib2, 20, "Second", "Second");
         (t, root, lib2)
+    }
+
+    /// config.vdf as Steam writes it: tabs, one entry per line.
+    const CONFIG: &str = "\"InstallConfigStore\"\n{\n\t\"Software\"\n\t{\n\t\t\"Valve\"\n\t\t{\n\t\t\t\"Steam\"\n\t\t\t{\n\t\t\t\t\"AutoUpdateWindowEnabled\"\t\t\"0\"\n\t\t\t\t\"CompatToolMapping\"\n\t\t\t\t{\n\t\t\t\t\t\"10\"\n\t\t\t\t\t{\n\t\t\t\t\t\t\"name\"\t\t\"proton_9\"\n\t\t\t\t\t\t\"config\"\t\t\"\"\n\t\t\t\t\t\t\"priority\"\t\t\"250\"\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\t\"Path\"\t\t\"C:\\\\x \\\"q\\\"\"\n\t\t\t}\n\t\t}\n\t}\n}\n";
+
+    #[test]
+    fn tools_written_like_steam() {
+        let new = with_tools(CONFIG, "proton_experimental", &[20, 10, 20]).unwrap();
+        // only added: the entry for 20, once, before the mapping's closing line; 10 keeps its choice
+        let entry = "\t\t\t\t\t\"20\"\n\t\t\t\t\t{\n\t\t\t\t\t\t\"name\"\t\t\"proton_experimental\"\n\t\t\t\t\t\t\"config\"\t\t\"\"\n\t\t\t\t\t\t\"priority\"\t\t\"250\"\n\t\t\t\t\t}\n";
+        let at = CONFIG.find("\t\t\t\t}\n\t\t\t\t\"Path\"").unwrap();
+        assert_eq!(new, format!("{}{entry}{}", &CONFIG[..at], &CONFIG[at..]));
+        // nothing to add: the same text
+        assert_eq!(with_tools(&new, "proton_9", &[10, 20]).unwrap(), new);
+
+        // no mapping yet: one is made in "Steam"; a one-line file works too
+        let one_line = r#""InstallConfigStore" { "Software" { "Valve" { "Steam" { "x" "1" } } } }"#;
+        let made = with_tools(one_line, "GE \"9\"", &[30]).unwrap();
+        let read = vdf_parse(&made);
+        let steam = ["installconfigstore", "software", "valve", "steam"];
+        let tool = read.path(&[&steam[..], &["compattoolmapping", "30", "name"]].concat());
+        assert_eq!(tool.and_then(Vdf::as_str), Some("GE \"9\""));
+        assert_eq!(
+            read.path(&[&steam[..], &["x"]].concat())
+                .and_then(Vdf::as_str),
+            Some("1")
+        );
+
+        // an entry with an empty name (Force unticked) gets the tool; its other values stay
+        let unticked = CONFIG.replace("\"proton_9\"", "\"\"");
+        let new = with_tools(&unticked, "proton_experimental", &[10]).unwrap();
+        assert_eq!(new, CONFIG.replace("proton_9", "proton_experimental"));
+        // an entry without a name: not guessed at
+        let no_name = CONFIG.replace("\t\t\t\t\t\t\"name\"\t\t\"proton_9\"\n", "");
+        assert_eq!(with_tools(&no_name, "p", &[10]), None);
+        // comments are skipped, even with quotes and braces in them
+        let commented = CONFIG.replace("\"Path\"", "// a \"note\" {\n\t\t\t\t\"Path\"");
+        let new = with_tools(&commented, "proton_experimental", &[20]).unwrap();
+        assert!(new.contains("// a \"note\" {") && new.contains("\"20\""));
+
+        // not Steam's settings, or broken: no text, so nothing is written
+        assert_eq!(with_tools(r#""Other" { "a" "b" }"#, "p", &[1]), None);
+        assert_eq!(with_tools(&CONFIG[..CONFIG.len() - 3], "p", &[1]), None);
+        assert_eq!(with_tools("", "p", &[1]), None);
+    }
+
+    #[test]
+    fn choose_tool_keeps_the_old_settings() {
+        let (_t, root, _) = mock();
+        let file = root.join("config/config.vdf");
+        let s = Steam::at(&root);
+        assert_eq!(s.proton_to_choose(), None, "no Proton installed");
+        // only custom tools and an old stable Valve Proton: that one, by Steam's name for it
+        proton(&root.join("compatibilitytools.d/GE-Proton10-4"));
+        let valve = |name: &str| {
+            let dir = root.join("steamapps/common").join(name);
+            proton(&dir);
+            write(&dir.join("toolmanifest.vdf"), "\"manifest\" { }");
+        };
+        valve("Proton 5.13");
+        assert_eq!(s.proton_to_choose().as_deref(), Some("proton_513"));
+        valve("Proton 10.0");
+        assert_eq!(
+            s.proton_to_choose().as_deref(),
+            Some("proton_10"),
+            "the newest"
+        );
+        assert!(
+            s.choose_tool("proton_experimental", &[20]).is_err(),
+            "no config.vdf"
+        );
+        assert!(!file.exists(), "nothing made");
+
+        write(&file, CONFIG);
+        proton(&root.join("steamapps/common/Proton - Experimental"));
+        assert_eq!(s.proton_to_choose().as_deref(), Some("proton_experimental"));
+        let kept = s
+            .choose_tool("proton_experimental", &[20])
+            .unwrap()
+            .unwrap();
+        assert_eq!(
+            fs::read_to_string(&kept).unwrap(),
+            CONFIG,
+            "the old settings, kept"
+        );
+        assert!(kept.to_string_lossy().contains("config.vdf.before-nisse-"));
+        assert_eq!(s.game_tool(20).as_deref(), Some("proton_experimental"));
+        assert_eq!(
+            s.game_tool(10).as_deref(),
+            Some("proton_9"),
+            "its own choice stays"
+        );
+        assert_eq!(
+            s.choose_tool("proton_9", &[10, 20]).unwrap(),
+            None,
+            "nothing to change"
+        );
+        let names: Vec<_> = fs::read_dir(root.join("config"))
+            .unwrap()
+            .flatten()
+            .collect();
+        assert_eq!(names.len(), 2, "config.vdf and one kept copy, no leftovers");
+
+        // config.vdf is a link: the file it points to changes, the link stays
+        let elsewhere = root.join("elsewhere/config.vdf");
+        write(&elsewhere, CONFIG);
+        fs::remove_file(&file).unwrap();
+        std::os::unix::fs::symlink(&elsewhere, &file).unwrap();
+        assert!(
+            s.choose_tool("proton_experimental", &[30])
+                .unwrap()
+                .is_some()
+        );
+        assert!(file.symlink_metadata().unwrap().file_type().is_symlink());
+        assert_eq!(s.game_tool(30).as_deref(), Some("proton_experimental"));
+
+        // Steam's own default wins when it is installed
+        let with_default = CONFIG.replace("\"10\"", "\"0\"");
+        write(&file, &with_default);
+        assert_eq!(
+            s.proton_to_choose().as_deref(),
+            Some("proton_experimental"),
+            "proton_9 not installed"
+        );
+        proton(&root.join("steamapps/common/Proton 9.0"));
+        assert_eq!(s.proton_to_choose().as_deref(), Some("proton_9"));
+    }
+
+    #[test]
+    fn tool_labels() {
+        assert_eq!(tool_label("proton_experimental"), "Proton Experimental");
+        assert_eq!(tool_label("proton_hotfix"), "Proton Hotfix");
+        assert_eq!(tool_label("proton_10"), "Proton 10");
+        assert_eq!(tool_label("GE-Proton10-4"), "GE-Proton10-4");
+        assert_eq!(tool_label("proton_"), "proton_");
     }
 
     #[test]
