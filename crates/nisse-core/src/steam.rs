@@ -203,6 +203,31 @@ impl Steam {
         dates
     }
 
+    /// Steam's own data about these apps (systems, packages, Steam Cloud save places), from its cache.
+    /// None: the file is missing or in a format not known here.
+    pub fn appinfo(
+        &self,
+        apps: &std::collections::HashSet<u64>,
+    ) -> Option<BTreeMap<u64, crate::appinfo::AppInfo>> {
+        crate::appinfo::read(&self.root.join("appcache/appinfo.vdf"), apps)
+    }
+
+    /// The compatibility tool chosen for this game in its Steam Properties (e.g. "proton_experimental"),
+    /// not Steam's global default. None: nothing chosen, so Steam decides.
+    pub fn game_tool(&self, appid: u64) -> Option<String> {
+        let cfg = vdf_load(&self.root.join("config/config.vdf"));
+        let tool = cfg.path(&[
+            "installconfigstore",
+            "software",
+            "valve",
+            "steam",
+            "compattoolmapping",
+            &appid.to_string(),
+            "name",
+        ])?;
+        Some(tool.as_str()?.to_string()).filter(|t| !t.is_empty())
+    }
+
     pub fn proton_for(
         &self,
         appid: u64,
@@ -436,6 +461,14 @@ impl Vdf {
     }
 }
 
+/// The download packages an appmanifest says are installed (its InstalledDepots), in its order.
+pub fn installed_depots(acf: &Path) -> Vec<u64> {
+    match vdf_load(acf).path(&["appstate", "installeddepots"]) {
+        Some(Vdf::Map(m)) => m.iter().filter_map(|(k, _)| k.parse().ok()).collect(),
+        _ => Vec::new(),
+    }
+}
+
 /// Read a VDF file; a missing or unreadable file gives an empty map.
 pub fn vdf_load(path: &Path) -> Vdf {
     let txt = fs::read(path)
@@ -586,6 +619,30 @@ mod tests {
         manifest(&root, 10, r#"Foo \"Bar\""#, "Foo");
         manifest(&lib2, 20, "Second", "Second");
         (t, root, lib2)
+    }
+
+    #[test]
+    fn game_tool_and_installed_depots() {
+        let (_t, root, lib2) = mock();
+        write(
+            &root.join("config/config.vdf"),
+            r#""InstallConfigStore" { "Software" { "Valve" { "Steam" { "CompatToolMapping" {
+                "0" { "name" "proton_9" }
+                "10" { "name" "proton_experimental" }
+                "20" { "name" "" }
+            } } } } }"#,
+        );
+        let s = Steam::at(&root);
+        assert_eq!(s.game_tool(10).as_deref(), Some("proton_experimental"));
+        assert_eq!(s.game_tool(20), None, "empty: nothing chosen");
+        assert_eq!(s.game_tool(30), None, "the global default doesn't count");
+        let acf = lib2.join("steamapps/appmanifest_20.acf");
+        write(
+            &acf,
+            r#""AppState" { "appid" "20" "InstalledDepots" { "22" { "manifest" "1" } "21" { "manifest" "2" } } }"#,
+        );
+        assert_eq!(installed_depots(&acf), [22, 21]);
+        assert!(installed_depots(&lib2.join("none.acf")).is_empty());
     }
 
     #[test]

@@ -3,6 +3,7 @@
 #[macro_use]
 mod print;
 
+pub mod appinfo;
 pub mod cloud;
 pub mod compat;
 pub mod copies;
