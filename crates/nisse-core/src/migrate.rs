@@ -16,6 +16,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::io::{Read, Write};
 use std::os::fd::AsRawFd;
+use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 
 pub struct Options {
@@ -415,6 +416,8 @@ fn copy_file(src: &Path, dst: &Path, progress: &mut dyn FnMut(u64)) -> Result<Ou
         file: part.as_path().into(),
     })?;
     let mut buf = vec![0; 1 << 20];
+    // the file's first bytes: they say whether it is a program (see `runnable`)
+    let mut start: Vec<u8> = Vec::new();
     loop {
         if util::interrupted() {
             drop(to);
@@ -427,6 +430,9 @@ fn copy_file(src: &Path, dst: &Path, progress: &mut dyn FnMut(u64)) -> Result<Ou
         if n == 0 {
             break;
         }
+        if start.len() < 4 {
+            start.extend(buf[..n].iter().take(4 - start.len()));
+        }
         to.write_all(&buf[..n]).with_context(|| Msg::Writing {
             file: part.as_path().into(),
         })?;
@@ -434,6 +440,12 @@ fn copy_file(src: &Path, dst: &Path, progress: &mut dyn FnMut(u64)) -> Result<Ou
     }
     let time = from.metadata()?.modified()?;
     to.set_modified(time)?;
+    if runnable(&start) {
+        to.set_permissions(fs::Permissions::from_mode(0o755))
+            .with_context(|| Msg::Writing {
+                file: part.as_path().into(),
+            })?;
+    }
     to.sync_all().with_context(|| Msg::Writing {
         file: part.as_path().into(),
     })?;
@@ -444,6 +456,27 @@ fn copy_file(src: &Path, dst: &Path, progress: &mut dyn FnMut(u64)) -> Result<Ou
     drop(to);
     fs::rename(&part, dst).with_context(|| Msg::Writing { file: dst.into() })?;
     Ok(Outcome::Done)
+}
+
+/// A Linux program (ELF) or a script ("#!"), going by a file's first bytes. Windows drives don't keep
+/// Linux's "executable" mark, so it is set from this when copying, the way Steam's own Linux install has
+/// it; without it, games that run natively (start scripts, bundled programs) can't start.
+fn runnable(start: &[u8]) -> bool {
+    start.starts_with(b"\x7fELF") || start.starts_with(b"#!")
+}
+
+/// Mark an already copied file executable if it is a program (a copy resumed after a stop).
+fn mark_runnable(file: &Path) -> Result<()> {
+    let mut start = [0u8; 4];
+    let n = fs::File::open(file)
+        .and_then(|mut f| f.read(&mut start))
+        .with_context(|| Msg::Reading { file: file.into() })?;
+    let mode = fs::metadata(file)?.permissions().mode();
+    if runnable(&start[..n]) && mode & 0o111 == 0 {
+        fs::set_permissions(file, fs::Permissions::from_mode(0o755))
+            .with_context(|| Msg::Writing { file: file.into() })?;
+    }
+    Ok(())
 }
 
 /// None = interrupted.
@@ -538,6 +571,7 @@ fn copy_folder(src: &Path, list: &Listing, unfinished: &Path) -> Result<Outcome>
     for (rel, size) in &list.files {
         let (from, to) = (src.join(rel), unfinished.join(rel));
         if looks_copied(&from, &to) {
+            mark_runnable(&to)?;
             bar.add(*size);
             continue;
         }
@@ -1106,6 +1140,38 @@ mod tests {
             2,
             "nothing left behind"
         );
+    }
+
+    #[test]
+    fn programs_and_scripts_become_executable() {
+        use std::os::unix::fs::PermissionsExt;
+        let t = tempfile::tempdir().unwrap();
+        let mode = |p: &Path| fs::metadata(p).unwrap().permissions().mode() & 0o777;
+        for (name, data, runs) in [
+            ("game.x86_64", &b"\x7fELF\x02\x01rest"[..], true),
+            ("start.sh", b"#!/bin/sh\necho hi\n", true),
+            ("game.exe", b"MZ\x90\x00", false),
+            ("save.dat", b"#", false),
+            ("empty", b"", false),
+        ] {
+            let (src, dst) = (t.path().join(format!("{name}.src")), t.path().join(name));
+            fs::write(&src, data).unwrap();
+            fs::set_permissions(&src, fs::Permissions::from_mode(0o644)).unwrap();
+            assert_eq!(copy_file(&src, &dst, &mut |_| {}).unwrap(), Outcome::Done);
+            assert_eq!(fs::read(&dst).unwrap(), data);
+            assert_eq!(mode(&dst), if runs { 0o755 } else { 0o644 }, "{name}");
+        }
+        // a copy resumed after a stop: files already there get the mark too, others stay as they are
+        let old = t.path().join("old.sh");
+        fs::write(&old, "#!/bin/sh\n").unwrap();
+        fs::set_permissions(&old, fs::Permissions::from_mode(0o644)).unwrap();
+        mark_runnable(&old).unwrap();
+        assert_eq!(mode(&old), 0o755);
+        let data = t.path().join("data.bin");
+        fs::write(&data, "abc").unwrap();
+        fs::set_permissions(&data, fs::Permissions::from_mode(0o600)).unwrap();
+        mark_runnable(&data).unwrap();
+        assert_eq!(mode(&data), 0o600);
     }
 
     #[test]
