@@ -229,6 +229,26 @@ pub fn copy_keep_time(src: &Path, dst: &Path) -> std::io::Result<()> {
     Ok(())
 }
 
+/// Same size and modification time, without reading them: a file copied before with its time kept (as
+/// restores and migrations copy). Only `b` must be a plain file.
+pub fn same_size_and_time(a: &Path, b: &Path) -> bool {
+    match (fs::symlink_metadata(a), fs::symlink_metadata(b)) {
+        (Ok(a), Ok(b)) => {
+            b.is_file()
+                && a.len() == b.len()
+                && matches!((a.modified(), b.modified()), (Ok(x), Ok(y)) if x == y)
+        }
+        _ => false,
+    }
+}
+
+/// The same contents, read only if size and time don't tell already (a save restored before has its
+/// backup's time, so a backup of 8 GB isn't read again just to say "already the same"). Not for checking
+/// a copy just made: use `same_file` for that.
+pub fn same_contents_quick(a: &Path, b: &Path) -> bool {
+    same_size_and_time(a, b) || same_file(a, b)
+}
+
 pub fn same_file(a: &Path, b: &Path) -> bool {
     match (fs::metadata(a), fs::metadata(b)) {
         (Ok(ma), Ok(mb)) if ma.len() == mb.len() => same_contents(a, b).unwrap_or(false),
@@ -498,6 +518,23 @@ mod tests {
         copy_keep_time(&src, &dst).unwrap();
         assert_eq!(fs::read_to_string(&dst).unwrap(), "save");
         assert_eq!(fs::metadata(&dst).unwrap().modified().unwrap(), old);
+    }
+
+    #[test]
+    fn quick_compare_trusts_size_and_time() {
+        let d = tempfile::tempdir().unwrap();
+        let (a, b, c) = (d.path().join("a"), d.path().join("b"), d.path().join("c"));
+        fs::write(&a, "save 1").unwrap();
+        copy_keep_time(&a, &b).unwrap();
+        assert!(same_size_and_time(&a, &b) && same_contents_quick(&a, &b));
+        // other time: read and compared
+        fs::write(&c, "save 1").unwrap();
+        let old = fs::File::options().write(true).open(&c).unwrap();
+        old.set_modified(std::time::SystemTime::UNIX_EPOCH).unwrap();
+        assert!(!same_size_and_time(&a, &c) && same_contents_quick(&a, &c));
+        fs::write(&c, "save 2").unwrap();
+        assert!(!same_contents_quick(&a, &c));
+        assert!(!same_contents_quick(&a, &d.path().join("gone")));
     }
 
     #[test]

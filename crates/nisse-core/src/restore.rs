@@ -880,7 +880,7 @@ fn run_logged(o: Options) -> Result<Report> {
             let others = sources.get(&key(&dst)).map_or(&[][..], Vec::as_slice);
             if others
                 .iter()
-                .any(|o| *o != src && !util::same_file(o, &src))
+                .any(|o| *o != src && !util::same_contents_quick(o, &src))
             {
                 totals.skipped += 1;
                 clashing = true;
@@ -894,7 +894,7 @@ fn run_logged(o: Options) -> Result<Report> {
                 totals.same += 1; // the same contents twice in the backup
                 continue;
             }
-            if dst.is_file() && util::same_file(&src, &dst) {
+            if dst.is_file() && util::same_contents_quick(&src, &dst) {
                 totals.same += 1;
                 if o.verbose {
                     ui::same(wp);

@@ -427,18 +427,6 @@ impl Listing {
     }
 }
 
-/// Same size and modification time: copied before. (The contents are compared later anyway.)
-fn looks_copied(src: &Path, dst: &Path) -> bool {
-    match (fs::symlink_metadata(src), fs::symlink_metadata(dst)) {
-        (Ok(a), Ok(b)) => {
-            b.is_file()
-                && a.len() == b.len()
-                && matches!((a.modified(), b.modified()), (Ok(x), Ok(y)) if x == y)
-        }
-        _ => false,
-    }
-}
-
 #[derive(Debug, PartialEq)]
 enum Outcome {
     Done,
@@ -608,7 +596,7 @@ fn copy_folder(src: &Path, list: &Listing, unfinished: &Path) -> Result<Outcome>
     let mut bar = ui::progress(Msg::BusyCopying, list.bytes());
     for (rel, size) in &list.files {
         let (from, to) = (src.join(rel), unfinished.join(rel));
-        if looks_copied(&from, &to) {
+        if util::same_size_and_time(&from, &to) {
             mark_runnable(&to)?;
             bar.add(*size);
             continue;
@@ -838,7 +826,9 @@ fn run_logged(o: &Options) -> Result<Report> {
                     need += list
                         .files
                         .iter()
-                        .filter(|(f, _)| !looks_copied(&src.join(f), &unfinished.join(f)))
+                        .filter(|(f, _)| {
+                            !util::same_size_and_time(&src.join(f), &unfinished.join(f))
+                        })
                         .map(|(_, size)| size)
                         .sum::<u64>();
                 }
@@ -1220,7 +1210,10 @@ mod tests {
         assert_eq!(list.bytes(), 8);
         assert_eq!(copy_folder(&src, &list, &dst).unwrap(), Outcome::Done);
         assert_eq!(Listing::of(&dst).unwrap(), list);
-        assert!(looks_copied(&src.join("a.exe"), &dst.join("a.exe")));
+        assert!(util::same_size_and_time(
+            &src.join("a.exe"),
+            &dst.join("a.exe")
+        ));
     }
 
     #[test]
