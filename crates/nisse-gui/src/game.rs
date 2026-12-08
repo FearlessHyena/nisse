@@ -308,6 +308,8 @@ fn open(app: &App, appid: &str) {
     STATE.with_borrow_mut(|s| {
         *s = State {
             appid: Some(appid),
+            // still counting: a load from an earlier visit of the same game mustn't count as the newest
+            loads: s.loads,
             ..State::default()
         }
     });
