@@ -887,12 +887,13 @@ fn run_logged(o: &Options) -> Result<Report> {
         }
     };
     let proton = steam.proton_to_choose();
+    let tools = steam.game_tools();
     for j in &jobs {
         let id = j.game.id;
         if !apps.get(&id).is_some_and(AppInfo::runs_on_linux) {
             continue;
         }
-        report.games[j.result].runs = Some(match (steam.game_tool(id), &proton) {
+        report.games[j.result].runs = Some(match (tools.get(&id).cloned(), &proton) {
             (Some(tool), _) => Runs::Proton {
                 tool,
                 ours: false,

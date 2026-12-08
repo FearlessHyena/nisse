@@ -215,17 +215,33 @@ impl Steam {
     /// The compatibility tool chosen for this game in its Steam Properties (e.g. "proton_experimental"),
     /// not Steam's global default. None: nothing chosen, so Steam decides.
     pub fn game_tool(&self, appid: u64) -> Option<String> {
+        self.game_tools().remove(&appid)
+    }
+
+    /// Every game's chosen compatibility tool (see game_tool), from one read of Steam's config.vdf.
+    /// Key 0 is Steam's global default.
+    pub fn game_tools(&self) -> BTreeMap<u64, String> {
         let cfg = vdf_load(&self.root.join("config/config.vdf"));
-        let tool = cfg.path(&[
+        let path = [
             "installconfigstore",
             "software",
             "valve",
             "steam",
             "compattoolmapping",
-            &appid.to_string(),
-            "name",
-        ])?;
-        Some(tool.as_str()?.to_string()).filter(|t| !t.is_empty())
+        ];
+        let Some(Vdf::Map(mapping)) = cfg.path(&path) else {
+            return BTreeMap::new();
+        };
+        let mut tools = BTreeMap::new();
+        for (key, entry) in mapping {
+            if let Ok(appid) = key.parse() {
+                // the first entry counts, as Vdf::get finds it
+                let tool = entry.get("name").and_then(Vdf::as_str).unwrap_or("");
+                tools.entry(appid).or_insert_with(|| tool.to_string());
+            }
+        }
+        tools.retain(|_, tool: &mut String| !tool.is_empty());
+        tools
     }
 
     /// The Proton to choose for a migrated game that has a Linux version, so Steam keeps running its
@@ -980,9 +996,17 @@ mod tests {
                 "0" { "name" "proton_9" }
                 "10" { "name" "proton_experimental" }
                 "20" { "name" "" }
+                "20" { "name" "proton_9" }
+                "10" { "name" "proton_9" }
             } } } } }"#,
         );
         let s = Steam::at(&root);
+        let all: Vec<_> = s.game_tools().into_iter().collect();
+        assert_eq!(
+            all,
+            [(0, "proton_9".into()), (10, "proton_experimental".into())],
+            "the first entry of a game counts"
+        );
         assert_eq!(s.game_tool(10).as_deref(), Some("proton_experimental"));
         assert_eq!(s.game_tool(20), None, "empty: nothing chosen");
         assert_eq!(s.game_tool(30), None, "the global default doesn't count");
