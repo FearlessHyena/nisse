@@ -4,7 +4,7 @@ import { Theme, ArtStyle } from "theme.slint";
 // because the variable font would show only its default (Black) weight.
 import "../assets/fonts/Fraunces72pt-Bold.ttf";
 import "../assets/fonts/Fraunces72pt-SemiBold.ttf";
-import { Heading, Body, Card, Chip, Tone, Pill, Action, NavItem, PageFrame, Warning, SteamDialog, ExitDialog, UmuDialog, PinnedHead, EmptyState, FilterBar, GameTile, TickRow, Tiles, ChoiceGame } from "parts.slint";
+import { Heading, Body, Card, Chip, Tone, Pill, Action, NavItem, PageFrame, Warning, SteamDialog, ExitDialog, UmuDialog, PinnedHead, EmptyState, FilterBar, GameTile, TickRow, Tiles, ChoiceGame, TipPopup } from "parts.slint";
 
 import { Restore, PreviewItem, RestorePage } from "restore.slint";
 import { Migrate, MigrateResult, DriveChoice, TargetChoice, MigratePage } from "migrate.slint";
@@ -58,6 +58,18 @@ export struct RunItem {
     games: string,
 }
 
+// One game of an Activity entry: a small poster, and a tip with what was done to it.
+export struct RunGame {
+    appid: string,
+    name: string,
+    initials: string,
+    has-cover: bool,
+    // what was done to it ("copied · 3 saves restored")
+    did: string,
+    // its size on the drive, or that it isn't installed now (empty: not known)
+    size: string,
+}
+
 export enum Page { home, library, game, copies, migrate, restore, activity, settings }
 
 export global Data {
@@ -89,6 +101,119 @@ export global Data {
     in-out property <bool> grid;
     callback refilter-runs();
     callback reload();
+    // the games of one entry of Activity, by its run id
+    pure callback run-games(string) -> [RunGame];
+}
+
+// A game's small poster (Steam's picture, else its initials on its own colour); the pointer over it shows
+// the game's name and what was done to it.
+component SmallPoster inherits Rectangle {
+    in property <RunGame> game;
+    // false: not on screen, its picture isn't loaded
+    in property <bool> shown: true;
+    callback clicked;
+    width: 28px;
+    height: 42px;
+    border-radius: 5px;
+    border-width: 1px;
+    border-color: area.has-hover ? Theme.accent : Theme.border;
+    background: Theme.tile-color(root.game.appid);
+    clip: true;
+    accessible-role: image;
+    accessible-label: root.game.name;
+    accessible-description: root.game.did;
+    Text { text: root.game.initials; color: Theme.night-text; font-family: "Fraunces 72pt"; font-size: 11px; font-weight: 700; }
+    if root.game.has-cover && root.shown: Image {
+        width: 100%;
+        height: 100%;
+        source: Shared.tile-picture(root.game.appid);
+        image-fit: cover;
+        accessible-role: none;
+    }
+    area := TouchArea {
+        clicked => { root.clicked(); }
+        changed has-hover => {
+            if (self.has-hover) { tip.show(); } else { tip.close(); }
+        }
+    }
+    tip := TipPopup {
+        x: 0px;
+        y: root.height + 6px;
+        title: root.game.name;
+        text: root.game.size == "" ? root.game.did : root.game.did + "\n" + root.game.size;
+    }
+}
+
+// An entry's games as small posters in a row, as many as fit; the rest are counted in a last "+N" box.
+component RunPosters inherits Rectangle {
+    in property <[RunGame]> games;
+    callback clicked;
+    property <length> step: 32px;
+    property <int> fit: max(0, floor((self.width + 4px) / self.step));
+    property <int> shown: root.games.length <= root.fit ? root.games.length : max(0, root.fit - 1);
+    horizontal-stretch: 1;
+    preferred-width: 0px;
+    min-width: 0px;
+    height: 42px;
+    clip: true;
+    for g[i] in root.games: SmallPoster {
+        x: i * root.step;
+        y: 0px;
+        visible: i < root.shown;
+        shown: self.visible;
+        game: g;
+        clicked => { root.clicked(); }
+    }
+    if root.games.length > root.shown && root.fit > 0: Rectangle {
+        x: root.shown * root.step;
+        y: 0px;
+        width: 28px;
+        height: 42px;
+        border-radius: 5px;
+        border-width: 1px;
+        border-color: Theme.border;
+        background: Theme.bg;
+        accessible-role: text;
+        Text { text: "+" + (root.games.length - root.shown); color: Theme.text-muted; font-size: Theme.small; font-weight: 600; }
+    }
+}
+
+// At the bottom of the menu: fold it to its icons, or open it again.
+component FoldButton inherits Rectangle {
+    in property <bool> folded;
+    property <string> label: root.folded ? @tr("Show the menu") : @tr("Hide the menu");
+    height: 40px;
+    border-radius: 10px;
+    border-width: focus.has-focus ? 2px : 0px;
+    border-color: Theme.text;
+    background: area.has-hover ? Theme.surface : transparent;
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-action-default => { root.toggle(); }
+    function toggle() {
+        Shared.nav-folded = !Shared.nav-folded;
+        Shared.nav-fold(Shared.nav-folded);
+    }
+    focus := FocusScope {
+        key-pressed(e) => {
+            if (e.text == " " || e.text == "\n") { root.toggle(); return accept; }
+            reject
+        }
+    }
+    area := TouchArea {
+        clicked => { root.toggle(); }
+        changed has-hover => {
+            if (self.has-hover && root.folded) { fold-tip.show(); } else { fold-tip.close(); }
+        }
+    }
+    fold-tip := TipPopup { x: root.width + 10px; y: 2px; text: root.label; }
+    HorizontalLayout {
+        padding-left: root.folded ? 0px : 14px;
+        spacing: 12px;
+        alignment: root.folded ? center : start;
+        Text { text: root.folded ? "»" : "«"; color: Theme.text-muted; font-size: 20px; vertical-alignment: center; }
+        if !root.folded: Text { text: root.label; color: Theme.text-muted; font-size: 14px; vertical-alignment: center; overflow: elide; }
+    }
 }
 
 component Notices inherits VerticalLayout {
@@ -117,10 +242,12 @@ component FirstStep inherits Rectangle {
         padding-left: 6px;
         padding-right: 6px;
         spacing: 12px;
-        Rectangle {
+        // the mark in the middle of the step's two lines
+        VerticalLayout {
+            alignment: center;
+            Rectangle {
             width: 26px;
             height: 26px;
-            y: 0px;
             border-radius: 13px;
             background: root.done ? Theme.good : root.now ? Theme.accent : transparent;
             border-width: root.done || root.now ? 0px : 1px;
@@ -131,8 +258,10 @@ component FirstStep inherits Rectangle {
                 font-weight: 700;
                 font-size: 13px;
             }
+            }
         }
         VerticalLayout {
+            alignment: center;
             spacing: 2px;
             Text { text: root.title; color: Theme.text; font-size: Theme.body; font-weight: 600; wrap: word-wrap; }
             Text { text: root.text; color: Theme.text-muted; font-size: 13px; wrap: word-wrap; }
@@ -324,11 +453,12 @@ component Activity inherits VerticalLayout {
     VerticalLayout {
     spacing: 10px;
     for r in Data.runs: Card {
+        property <[RunGame]> games: Data.run-games(r.id);
         // a click opens the entry: what it did to each game
         TouchArea {
             width: 100%;
             height: 100%;
-            mouse-cursor: r.games != "" ? pointer : default;
+            mouse-cursor: games.length > 0 ? pointer : default;
             clicked => { root.open-run = root.open-run == r.id ? "" : r.id; }
         }
         VerticalLayout {
@@ -347,23 +477,41 @@ component Activity inherits VerticalLayout {
                 }
             }
             VerticalLayout {
-                horizontal-stretch: 1;
+                alignment: center;
+                // a column of its own width, so that the posters line up from row to row
+                width: 210px;
                 spacing: 2px;
                 Text { text: r.title; color: Theme.text; font-size: 15px; font-weight: 600; overflow: elide; }
                 Text { text: r.detail; color: Theme.text-muted; font-size: 13px; wrap: word-wrap; }
                 if Shared.technical: Text { text: r.id; color: Theme.text-hint; font-size: Theme.small; wrap: char-wrap; }
             }
+            // its games in the space left; the entry, opened, lists them all
+            VerticalLayout {
+                horizontal-stretch: 1;
+                alignment: center;
+                RunPosters { games: games; clicked => { root.open-run = root.open-run == r.id ? "" : r.id; } }
+            }
             // result and time in columns of their own width, so that they line up from row to row
             HorizontalLayout { width: 130px; alignment: end; VerticalLayout { alignment: center; Chip { text: r.result; tone: r.tone; } } }
             Text { width: 120px; text: r.when; color: Theme.text-hint; font-size: 13px; vertical-alignment: center; horizontal-alignment: right; }
             if r.can-undo: VerticalLayout { alignment: center; Action { text: @tr("Undo…"); enabled: !Shared.busy; clicked => { Undo.ask(r.id); } } }
-            Text { width: 14px; text: r.games == "" ? "" : root.open-run == r.id ? "▾" : "▸"; color: Theme.text-hint; vertical-alignment: center; }
+            Text { width: 14px; text: games.length == 0 ? "" : root.open-run == r.id ? "▾" : "▸"; color: Theme.text-hint; vertical-alignment: center; }
         }
-        if root.open-run == r.id && r.games != "": HorizontalLayout {
+        if root.open-run == r.id && games.length > 0: VerticalLayout {
             padding-left: 70px;
             padding-right: 20px;
             padding-bottom: 16px;
-            Text { text: r.games; color: Theme.text-muted; font-size: 13px; wrap: word-wrap; }
+            spacing: 8px;
+            for g in games: HorizontalLayout {
+                spacing: 12px;
+                SmallPoster { game: g; }
+                VerticalLayout {
+                    alignment: center;
+                    spacing: 1px;
+                    Text { text: g.name; color: Theme.text; font-size: 13px; font-weight: 600; wrap: word-wrap; }
+                    Text { text: g.size == "" ? g.did : g.did + " · " + g.size; color: Theme.text-muted; font-size: 13px; wrap: word-wrap; }
+                }
+            }
         }
         }
     }
@@ -394,29 +542,33 @@ export component App inherits Window {
     min-height: 520px;
 
     HorizontalLayout {
+        // the menu; folded, only its icons (their names show while the pointer is over them)
         Rectangle {
-            width: 220px;
+            width: Shared.nav-folded ? 76px : 220px;
+            animate width { duration: Theme.reduce-motion ? 0ms : 160ms; easing: ease-out; }
             background: Theme.bg-sidebar;
+            clip: true;
             VerticalLayout {
                 padding: 14px;
                 spacing: 6px;
-                alignment: start;
                 Rectangle {
                     height: 64px;
                     HorizontalLayout {
-                        padding-left: 8px;
+                        padding-left: Shared.nav-folded ? 0px : 8px;
                         spacing: 10px;
-                        alignment: start;
+                        alignment: Shared.nav-folded ? center : start;
                         VerticalLayout { alignment: center; Logo { } }
-                        Text { text: "Nisse"; color: Theme.text; font-size: 26px; font-weight: 700; vertical-alignment: center; }
+                        if !Shared.nav-folded: Text { text: "Nisse"; color: Theme.text; font-size: 26px; font-weight: 700; vertical-alignment: center; }
                     }
                 }
-                NavItem { text: @tr("Home"); icon: NavIconKind.home; current: root.page == Page.home; clicked => { root.page = Page.home; } }
-                NavItem { text: @tr("Library"); icon: NavIconKind.library; current: root.page == Page.library || root.page == Page.game || root.page == Page.copies; clicked => { root.page = Page.library; } }
-                NavItem { text: @tr("Migrate Games"); icon: NavIconKind.migrate; current: root.page == Page.migrate; clicked => { root.page = Page.migrate; } }
-                NavItem { text: @tr("Restore Saves"); icon: NavIconKind.restore; current: root.page == Page.restore; clicked => { root.page = Page.restore; } }
-                NavItem { text: @tr("Activity"); icon: NavIconKind.activity; current: root.page == Page.activity; clicked => { root.page = Page.activity; } }
-                NavItem { text: @tr("Settings"); icon: NavIconKind.settings; badge: Data.helpers-missing; current: root.page == Page.settings; clicked => { root.page = Page.settings; } }
+                NavItem { folded: Shared.nav-folded; text: @tr("Home"); icon: NavIconKind.home; current: root.page == Page.home; clicked => { root.page = Page.home; } }
+                NavItem { folded: Shared.nav-folded; text: @tr("Library"); icon: NavIconKind.library; current: root.page == Page.library || root.page == Page.game || root.page == Page.copies; clicked => { root.page = Page.library; } }
+                NavItem { folded: Shared.nav-folded; text: @tr("Migrate Games"); icon: NavIconKind.migrate; current: root.page == Page.migrate; clicked => { root.page = Page.migrate; } }
+                NavItem { folded: Shared.nav-folded; text: @tr("Restore Saves"); icon: NavIconKind.restore; current: root.page == Page.restore; clicked => { root.page = Page.restore; } }
+                NavItem { folded: Shared.nav-folded; text: @tr("Activity"); icon: NavIconKind.activity; current: root.page == Page.activity; clicked => { root.page = Page.activity; } }
+                NavItem { folded: Shared.nav-folded; text: @tr("Settings"); icon: NavIconKind.settings; badge: Data.helpers-missing; current: root.page == Page.settings; clicked => { root.page = Page.settings; } }
+                Rectangle { vertical-stretch: 1; }
+                FoldButton { folded: Shared.nav-folded; }
             }
         }
         Rectangle {

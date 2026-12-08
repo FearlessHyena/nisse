@@ -3,7 +3,9 @@ import { Shared } from "shared.slint";
 import { MotionArt } from "art.slint";
 import { NisseBanner } from "components/nisse_banner.slint";
 import { Art } from "components/nisse_theme.slint";
-import { Heading, Body, Card, Chip, Tone, Action, ActionKind, PageFrame, Warning, TickRow, Choice, PinnedHead } from "parts.slint";
+import { Switch } from "std-widgets.slint";
+import { Heading, Body, Card, Chip, Tone, Action, ActionKind, PageFrame, Warning, TickRow, Choice, PinnedHead, LabelRow } from "parts.slint";
+import { Logo } from "art.slint";
 import { Restore } from "restore.slint";
 import { TargetChoice } from "migrate.slint";
 
@@ -58,6 +60,29 @@ component Group inherits Card {
         Text { text: root.title; color: Theme.text; font-size: 15px; font-weight: 600; wrap: word-wrap; }
         if root.line != "": Text { text: root.line; color: Theme.text-muted; font-size: 13px; wrap: word-wrap; }
         @children
+    }
+}
+
+// A setting that is on or off: what it is and what it does on the left, its switch on the right
+component SwitchRow inherits Card {
+    in property <string> title;
+    in property <string> line;
+    in property <bool> on;
+    callback toggled;
+    HorizontalLayout {
+        padding: 18px;
+        spacing: 14px;
+        VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: center;
+            spacing: 3px;
+            Text { text: root.title; color: Theme.text; font-size: 15px; font-weight: 600; wrap: word-wrap; }
+            Text { text: root.line; color: Theme.text-muted; font-size: 13px; wrap: word-wrap; }
+        }
+        VerticalLayout {
+            alignment: center;
+            Switch { checked: root.on; accessible-label: root.title; toggled => { root.toggled(); } }
+        }
     }
 }
 
@@ -251,36 +276,48 @@ export component SettingsPage inherits VerticalLayout {
             clicked => { Prefs.select-language(i); }
         }
     }
-    Group {
+    SwitchRow {
         title: @tr("Show technical terms");
-        line: Prefs.technical ? @tr("Shows App IDs, run numbers and folder paths.") : @tr("Plain words only.");
-        TickRow {
-            plain: true;
-            text: @tr("Show technical terms");
-            ticked: Prefs.technical;
-            toggled => { Prefs.set-technical(!Prefs.technical); }
-        }
+        line: @tr("For checking details or asking for help: Steam's numbers for games (App IDs), folder paths on the game page, run numbers in Activity, and a test language.");
+        on: Prefs.technical;
+        toggled => { Prefs.set-technical(!Prefs.technical); }
     }
-    Group {
+    SwitchRow {
         title: @tr("Reduce motion");
         line: @tr("Stops animations. Progress still shows.");
-        TickRow {
-            plain: true;
-            text: @tr("Reduce motion");
-            ticked: Prefs.reduce-motion;
-            toggled => { Prefs.set-reduce-motion(!Prefs.reduce-motion); }
-        }
+        on: Prefs.reduce-motion;
+        toggled => { Prefs.set-reduce-motion(!Prefs.reduce-motion); }
     }
     Heading { text: @tr("About"); }
     Card {
+        framed: true;
         VerticalLayout {
-            padding: 20px;
-            spacing: 4px;
-            Text { text: @tr("Nisse {0}", root.version); color: Theme.text; font-size: 15px; font-weight: 600; }
-            Body { text: @tr("Migrate games and restore saves on Linux · GPL-3.0"); }
-            Body { text: @tr("Made with Slint"); }
-            Body { text: @tr("Compatibility data: ProtonDB, AreWeAntiCheatYet"); }
-            Body { text: @tr("Created with woofs by {0}", "Cosmic Husky"); }
+            padding: 22px;
+            spacing: 16px;
+            HorizontalLayout {
+                spacing: 16px;
+                VerticalLayout { alignment: center; Logo { width: 56px; height: 56px; } }
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    alignment: center;
+                    spacing: 4px;
+                    HorizontalLayout {
+                        alignment: start;
+                        spacing: 10px;
+                        Text { text: "Nisse"; color: Theme.text; font-family: "Fraunces 72pt"; font-size: 24px; font-weight: 700; vertical-alignment: center; }
+                        VerticalLayout { alignment: center; Chip { text: @tr("Version {0}", root.version); } }
+                    }
+                    Body { text: @tr("Migrate your Windows games and saves to Linux."); }
+                }
+            }
+            Rectangle { height: 1px; background: Theme.border; }
+            VerticalLayout {
+                spacing: 8px;
+                LabelRow { label: @tr("License"); value: @tr("GPL-3.0: free to use, share and change"); }
+                LabelRow { label: @tr("Built with"); value: "Rust, Slint"; }
+                LabelRow { label: @tr("Compatibility data"); value: "ProtonDB, AreWeAntiCheatYet"; }
+                LabelRow { label: @tr("Made by"); value: @tr("{0}, with woofs", "Cosmic Husky"); }
+            }
         }
     }
     }

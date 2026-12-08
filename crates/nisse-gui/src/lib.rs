@@ -32,6 +32,10 @@ slint::include_modules!();
 struct Loaded {
     overview: Result<Overview, String>,
     runs: Result<Vec<RunItem>, String>,
+    /// Each run's games (App ID if known, name, what was done), by run id: Activity's small posters.
+    run_games: RunGames,
+    /// Size of each installed game as Steam noted it, by appid (for the posters' tips).
+    sizes: std::collections::HashMap<u64, u64>,
     /// Badges of the games, from the cache.
     compat: std::collections::HashMap<u64, compat::Known>,
     /// Name, package, why, found.
@@ -90,7 +94,12 @@ fn load() -> Loaded {
         }
         _ => Default::default(),
     };
+    let sizes = overview
+        .iter()
+        .flat_map(|o| o.games.iter().map(|g| (g.appid, g.size)))
+        .collect();
     Loaded {
+        sizes,
         compat,
         played,
         overview,
@@ -99,6 +108,10 @@ fn load() -> Loaded {
             (Ok(steam), Ok(runs)) => nisse_core::copies::copies_of(steam, runs).len(),
             _ => 0,
         },
+        run_games: runs.as_ref().map_or_else(
+            |_| Default::default(),
+            |runs| runs.iter().map(|r| (r.id.clone(), run_games(r))).collect(),
+        ),
         runs: runs.map(|runs| {
             let undone = nisse_core::undo::Undone::new(&runs);
             runs.iter().map(|r| run_item(&undone, r)).collect()
@@ -189,14 +202,24 @@ fn run_item(undone: &nisse_core::undo::Undone, r: &runlog::Run) -> RunItem {
         can_undo: can_undo(undone, r, None),
         kind: kind.into(),
         letter: letter.into(),
-        games: run_games(r).into(),
+        games: run_games(r)
+            .into_iter()
+            .map(|(_, name, did)| format!("{name} · {did}"))
+            .collect::<Vec<_>>()
+            .join("\n")
+            .into(),
     }
 }
 
-/// What a run did to each game, one line each ("Hades · 2 saves restored · 1 older save kept").
-fn run_games(r: &runlog::Run) -> String {
+/// What a run did to each game, one line each ("Hades · 2 saves restored · 1 older save kept"), with the
+/// game's App ID when the log has it.
+/// Each run's games, by run id: App ID if known, name, what was done to it.
+type RunGames = std::collections::HashMap<String, Vec<(Option<u64>, String, String)>>;
+
+/// Each game of a run: its App ID if known, its name and what was done to it.
+fn run_games(r: &runlog::Run) -> Vec<(Option<u64>, String, String)> {
     use runlog::Change as C;
-    let mut games: Vec<(String, runlog::Counts)> = Vec::new();
+    let mut games: Vec<(String, runlog::Counts, Option<u64>)> = Vec::new();
     for c in &r.changes {
         let name = match c {
             C::SaveCopied { game, .. }
@@ -214,9 +237,9 @@ fn run_games(r: &runlog::Run) -> String {
         };
         let i = games
             .iter()
-            .position(|(n, _)| *n == name)
+            .position(|(n, ..)| *n == name)
             .unwrap_or_else(|| {
-                games.push((name, runlog::Counts::default()));
+                games.push((name, runlog::Counts::default(), c.appid()));
                 games.len() - 1
             });
         let n = &mut games[i].1;
@@ -236,7 +259,7 @@ fn run_games(r: &runlog::Run) -> String {
             _ => n.failed += 1,
         }
     }
-    let line = |(name, c): &(String, runlog::Counts)| {
+    let line = |(name, c, appid): &(String, runlog::Counts, Option<u64>)| {
         // one game: "copied" says it better than "1 game copied"
         let copied = (c.games > 0).then(|| crate::t("copied"));
         let rest = run_detail(&runlog::Counts { games: 0, ..*c });
@@ -250,9 +273,9 @@ fn run_games(r: &runlog::Run) -> String {
         } else {
             name.clone()
         };
-        format!("{name} · {}", parts.join(" · "))
+        (*appid, name, parts.join(" · "))
     };
-    games.iter().map(line).collect::<Vec<_>>().join("\n")
+    games.iter().map(line).collect()
 }
 
 /// Windows folders are put back only for a run that was about them (a restore that prepared a game first
@@ -600,6 +623,8 @@ fn show(app: &App, loaded: Loaded) -> Overview {
     data.set_migrated(went_well("migrate"));
     data.set_restored(went_well("restore"));
     RUNS.set(runs);
+    RUN_GAMES.set(loaded.run_games);
+    SIZES.set(loaded.sizes);
     show_runs(app);
     data.set_runs_error(runs_error.into());
     let helpers = loaded.helpers.iter();
@@ -686,6 +711,10 @@ thread_local! {
     static RELOADS: Cell<u64> = const { Cell::new(0) };
     /// Watches for the moment the window can close, once closing was asked for.
     static CLOSE_WATCH: RefCell<Option<slint::Timer>> = const { RefCell::new(None) };
+    /// Each run's games, for Activity's small posters (see Loaded::run_games).
+    static RUN_GAMES: RefCell<RunGames> = RefCell::default();
+    /// Installed games' sizes (see Loaded::sizes).
+    static SIZES: RefCell<std::collections::HashMap<u64, u64>> = RefCell::default();
     /// All runs; the filter of Activity shows some of them.
     static RUNS: RefCell<Vec<RunItem>> = const { RefCell::new(Vec::new()) };
     /// What was loaded last, for filtering. (Only the user interface's thread uses it.)
@@ -758,8 +787,36 @@ fn connect(app: &App) {
         .set_grid(settings::flag(&grid_key("migrate")).unwrap_or(true));
     app.global::<Restore>()
         .set_grid(settings::flag(&grid_key("restore")).unwrap_or(true));
+    shared.set_nav_folded(settings::flag(settings::NAV_FOLDED).unwrap_or(false));
+    shared.on_nav_fold(|folded| {
+        let _ = settings::set_flag(settings::NAV_FOLDED, folded);
+    });
     shared.on_view_switched(|page, grid| {
         let _ = settings::set_flag(&grid_key(&page), grid);
+    });
+    // Activity: the games of one run, as small posters with what was done to each
+    app.global::<Data>().on_run_games(|id| {
+        let games = RUN_GAMES.with_borrow(|all| all.get(id.as_str()).cloned().unwrap_or_default());
+        let item = |(appid, name, did): (Option<u64>, String, String)| {
+            // Steam's own note of its size; no folder is read for it
+            let size = appid.map(|id| SIZES.with_borrow(|s| s.get(&id).copied()));
+            let size = match size {
+                Some(Some(0)) | None => String::new(),
+                Some(Some(bytes)) => {
+                    crate::tf("%0 on the drive", &[&nisse_core::util::human(bytes)])
+                }
+                Some(None) => crate::t("Not installed now"),
+            };
+            RunGame {
+                appid: appid.map(|id| id.to_string()).unwrap_or_default().into(),
+                initials: initials(&name),
+                has_cover: appid.is_some_and(covers::has),
+                name: name.into(),
+                did: did.into(),
+                size: size.into(),
+            }
+        };
+        model(games.into_iter().map(item).collect())
     });
     shared.on_tile_picture(|appid| {
         appid
@@ -983,6 +1040,7 @@ mod tests {
             state,
             safety_copies: 0,
             cover: None,
+            size: 0,
         };
         let ready = g("Hades", GameState::Ready);
         let new = g("Sekiro", GameState::NotStarted);

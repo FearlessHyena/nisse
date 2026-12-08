@@ -15,8 +15,8 @@ export enum NavIconKind { home, library, migrate, restore, activity, settings }
 export component NavIcon inherits Image {
     in property <NavIconKind> kind;
     in property <color> tint: Theme.text;
-    width: 18px;
-    height: 18px;
+    width: 22px;
+    height: 22px;
     colorize: tint;
     accessible-role: none;
     source: kind == NavIconKind.home ? @image-url("images/icons/nav-home.svg")

@@ -52,6 +52,8 @@ export global Restore {
     in property <bool> previewed;
     in property <[PreviewItem]> preview;
     in property <int> preview-files;
+    // the preview in one line, for the bar with Preview and Restore (each game's result is on its tile)
+    in property <string> summary;
     in property <bool> done;
     in property <[PreviewItem]> result;
     in property <int> result-copied;
@@ -104,7 +106,7 @@ component Actions inherits ActionBar {
     on-top: true;
     text: Restore.hint != "" ? Restore.hint
         : Restore.selected == 0 ? @tr("Tick the games to restore.")
-        : Restore.previewed ? @tr("{n} game selected. Nothing changes until you press Restore." | "{n} games selected. Nothing changes until you press Restore." % Restore.selected)
+        : Restore.previewed ? Restore.summary
         : @tr("{n} game selected. Run a preview to enable Restore." | "{n} games selected. Run a preview to enable Restore." % Restore.selected);
     Action { text: @tr("Preview"); enabled: !Shared.busy && Restore.selected > 0; clicked => { Restore.preview-now(); } }
     Action { text: @tr("Restore"); kind: ActionKind.go; enabled: !Shared.busy && Restore.previewed && Restore.preview-files > 0; clicked => { Restore.restore-now(); } }
@@ -259,11 +261,6 @@ export component RestorePage inherits VerticalLayout {
     if !Restore.done && Restore.checked && Restore.notice != "": Warning { text: Restore.notice; }
     if Restore.busy: Busy { }
     if !Restore.done && Restore.checked && !root.pinned && Restore.total > 0: Actions { }
-    if !Restore.done && Restore.previewed: Parchment {
-        items: Restore.preview;
-        title: Restore.preview-files == 0 ? @tr("Preview · nothing new to restore") : @tr("Preview · {n} file to restore" | "Preview · {n} files to restore" % Restore.preview-files);
-        note: @tr("Preview only. Replaced files are kept as safety copies.");
-    }
     if !Restore.done && Restore.checked && !root.pinned: GamesHeader { }
     if !Restore.done && Restore.checked && !root.pinned && Restore.total > 0: GamesFilter { }
     if !Restore.done && Restore.backup == "" && !Restore.busy: EmptyState {
@@ -289,7 +286,7 @@ export component RestorePage inherits VerticalLayout {
             fold := TickedOnly { previewed: Restore.previewed; others: Restore.games.length - Restore.shown-selected; }
             if Restore.hidden-selected > 0: Body { font-size: Theme.small; text: @tr("{n} selected game is hidden by the filter." | "{n} selected games are hidden by the filter." % Restore.hidden-selected); }
             if Restore.hidden > 0: Body { font-size: Theme.small; text: @tr("{n} game not on this PC is hidden." | "{n} games not on this PC are hidden." % Restore.hidden); }
-            Body { font-size: Theme.small; text: @tr("Games with \"Linux save is newer\" start unticked."); }
+            Body { font-size: Theme.small; text: @tr("Games with \"Linux save is newer\" start unticked. Point at a game to see more."); }
         }
     }
 

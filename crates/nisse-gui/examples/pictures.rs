@@ -147,8 +147,19 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         // scrolled down: what stays on top, and the thin banner
         scroll(-400.0);
         draw(&format!("{name}-scrolled"))?;
+        if page == Page::Settings {
+            // its end: the switches and About
+            scroll(-5000.0);
+            draw("settings-end")?;
+            scroll(5000.0);
+        }
         scroll(800.0);
     }
+    // the menu folded to its icons
+    app.set_page(Page::Home);
+    app.global::<nisse_gui::Shared>().set_nav_folded(true);
+    draw("home-menu-folded")?;
+    app.global::<nisse_gui::Shared>().set_nav_folded(false);
     // Settings' Look & language: the picture style choice
     app.set_page(Page::Settings);
     scroll(-1500.0);
@@ -252,8 +263,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         // nothing is ticked after a scan: tick two to preview
         r.invoke_toggle(2);
         r.invoke_toggle(3);
+        // with BACKUP from scratch/pic: the first has a newer save here
+        r.invoke_toggle(0);
         r.invoke_preview_now();
         draw("restore-2-preview")?;
+        // the result on the tiles
+        r.set_grid(true);
+        draw("restore-2-preview-grid")?;
+        r.set_grid(false);
         r.set_steam_ask(true);
         draw("restore-3-steam")?;
         r.set_steam_ask(false);

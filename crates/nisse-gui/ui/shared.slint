@@ -4,6 +4,9 @@ export global Shared {
     pure callback tile-picture(string) -> image;
     // a page was switched to its list or grid (remembered): "library", "migrate" or "restore"
     callback view-switched(string, bool);
+    // the menu on the left shows only its icons (remembered)
+    in-out property <bool> nav-folded;
+    callback nav-fold(bool);
     in-out property <bool> busy;
     // It is changing files, so closing the window has to wait.
     in-out property <bool> changing;

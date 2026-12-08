@@ -19,6 +19,8 @@ pub struct Game {
     pub lib: PathBuf,
     pub installdir: String,
     pub name: String,
+    /// How much it takes on the drive, as Steam noted it (SizeOnDisk; 0: not noted).
+    pub size: u64,
 }
 
 pub struct Steam {
@@ -125,6 +127,7 @@ impl Steam {
                         lib: lib.clone(),
                         installdir: field("installdir"),
                         name: field("name"),
+                        size: field("sizeondisk").parse().unwrap_or(0),
                     },
                 );
             }

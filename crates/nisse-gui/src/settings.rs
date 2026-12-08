@@ -27,6 +27,8 @@ pub const THEME: &str = "theme";
 pub const COMPAT: &str = "compat_online";
 /// Technical names are shown.
 pub const TECHNICAL: &str = "technical_terms";
+/// The menu on the left shows only its icons.
+pub const NAV_FOLDED: &str = "menu_folded";
 /// Safety copies that are never cleaned up.
 pub const KEPT: &str = "kept_copies";
 // Also "<page>_grid" (library, migrate, restore): the page shows its games as a grid (crate::grid_key).

@@ -40,6 +40,38 @@ export component Card inherits Rectangle {
 
 export enum Tone { good, warning, neutral }
 
+// A label and its value side by side (a game's technical details, About)
+export component LabelRow inherits HorizontalLayout {
+    in property <string> label;
+    in property <string> value;
+    spacing: 14px;
+    Text { width: 150px; text: root.label; color: Theme.text-hint; font-size: 13px; wrap: word-wrap; }
+    Text { horizontal-stretch: 1; min-width: 0px; text: root.value; color: Theme.text; font-size: 13px; wrap: char-wrap; }
+}
+
+// More words in a box under something, while the pointer is over it: a bold first line (optional), then the
+// rest. Shown and closed by its owner (show() / close()).
+export component TipPopup inherits PopupWindow {
+    in property <string> title;
+    in property <string> text;
+    width: min(360px, max(title-text.preferred-width, tip-text.preferred-width) + 24px);
+    close-policy: no-auto-close;
+    Rectangle {
+        background: Theme.surface;
+        border-color: Theme.border-strong;
+        border-width: 1px;
+        border-radius: 10px;
+        VerticalLayout {
+            padding: 10px;
+            padding-left: 12px;
+            padding-right: 12px;
+            spacing: 2px;
+            title-text := Text { visible: root.title != ""; height: self.visible ? self.preferred-height : 0px; text: root.title; color: Theme.text; font-size: Theme.small; font-weight: 600; wrap: word-wrap; }
+            tip-text := Text { text: root.text; color: root.title != "" ? Theme.text-muted : Theme.text; font-size: Theme.small; wrap: word-wrap; }
+        }
+    }
+}
+
 export component Chip inherits Rectangle {
     in property <string> text;
     in property <Tone> tone: Tone.neutral;
@@ -69,25 +101,13 @@ export component Chip inherits Rectangle {
             if (self.has-hover) { tip-popup.show(); } else { tip-popup.close(); }
         }
     }
-    tip-popup := PopupWindow {
+    tip-popup := TipPopup {
         x: 0px;
         y: root.height + 6px;
-        width: min(360px, tip-text.preferred-width + 24px);
-        close-policy: no-auto-close;
-        Rectangle {
-            background: Theme.surface;
-            border-color: Theme.border-strong;
-            border-width: 1px;
-            border-radius: 10px;
-            HorizontalLayout {
-                padding: 10px;
-                padding-left: 12px;
-                padding-right: 12px;
-                tip-text := Text { text: root.tip; color: Theme.text; font-size: Theme.small; wrap: word-wrap; }
-            }
-        }
+        text: root.tip;
     }
 }
+
 
 export component Tile inherits Card {
     framed: true;
@@ -141,6 +161,8 @@ export component NavItem inherits Rectangle {
     in property <NavIconKind> icon;
     in property <bool> current;
     in property <int> badge;
+    // only the icon; its name shows while the pointer is over it
+    in property <bool> folded;
     callback clicked;
     height: 46px;
     border-radius: 10px;
@@ -158,11 +180,34 @@ export component NavItem inherits Rectangle {
             reject
         }
     }
-    area := TouchArea { clicked => { root.clicked(); } }
-    HorizontalLayout {
+    area := TouchArea {
+        clicked => { root.clicked(); }
+        changed has-hover => {
+            if (self.has-hover && root.folded) { name-tip.show(); } else { name-tip.close(); }
+        }
+    }
+    name-tip := TipPopup {
+        x: root.width + 10px;
+        y: (root.height - 36px) / 2;
+        text: root.badge > 0 ? root.text + " (" + root.badge + ")" : root.text;
+    }
+    if root.folded: NavIcon {
+        kind: root.icon;
+        tint: root.current ? Theme.on-accent : Theme.text;
+    }
+    // a red dot on the icon for what the badge counts
+    if root.folded && root.badge > 0: Rectangle {
+        x: root.width / 2 + 6px;
+        y: root.height / 2 - 14px;
+        width: 10px;
+        height: 10px;
+        border-radius: 5px;
+        background: Theme.red;
+    }
+    if !root.folded: HorizontalLayout {
         padding-left: 14px;
         padding-right: 12px;
-        spacing: 10px;
+        spacing: 12px;
         VerticalLayout { alignment: center; NavIcon { kind: root.icon; tint: root.current ? Theme.on-accent : Theme.text; } }
         Text {
             text: root.text;
@@ -422,6 +467,8 @@ export component TickRow inherits Rectangle {
     in property <string> text;
     in property <string> chip;
     in property <Tone> tone: Tone.neutral;
+    // more about the chip, while the pointer is over it
+    in property <string> chip-tip;
     in property <string> right;
     // a second chip, e.g. compatibility
     in property <string> badge;
@@ -482,7 +529,7 @@ export component TickRow inherits Rectangle {
             wrap: word-wrap;
         }
         if root.badge != "": VerticalLayout { alignment: center; Chip { text: root.badge; tone: root.badge-tone; tip: root.badge-tip; clicked => { if (root.enabled) { root.toggled(); } } } }
-        if root.chip != "": VerticalLayout { alignment: center; Chip { text: root.chip; tone: root.tone; } }
+        if root.chip != "": VerticalLayout { alignment: center; Chip { text: root.chip; tone: root.tone; tip: root.chip-tip; clicked => { if (root.enabled) { root.toggled(); } } } }
         if root.right != "": Text { text: root.right; color: Theme.text-muted; font-size: 13px; vertical-alignment: center; horizontal-alignment: TextHorizontalAlignment.right; min-width: 48px; }
     }
 }
@@ -824,6 +871,13 @@ export component GameTile inherits Rectangle {
     in property <Tone> badge-tone: Tone.neutral;
     in property <string> badge-tip;
     in property <string> right;
+    // a result in a few words across the bottom of the picture (shown instead of the status chip), and faded:
+    // nothing new for it
+    in property <string> ribbon;
+    in property <Tone> ribbon-tone: Tone.neutral;
+    in property <bool> dim;
+    // the game's name and this, in a box beside the tile while the pointer is over it
+    in property <string> tip;
     in property <bool> tickable;
     in property <bool> ticked;
     in property <bool> enabled: true;
@@ -844,7 +898,7 @@ export component GameTile inherits Rectangle {
         && root.y < root.view-top + 2 * root.view-height;
     border-radius: 14px;
     border-width: focus.has-focus ? 2px : 1px;
-    border-color: focus.has-focus ? Theme.text : root.ticked ? Theme.accent : area.has-hover && root.enabled ? Theme.accent.with-alpha(0.6) : Theme.border;
+    border-color: focus.has-focus ? Theme.text : root.ticked ? Theme.accent : area.has-hover && root.enabled ? Theme.accent.with-alpha(0.6) : root.ribbon-tone == Tone.warning && root.ribbon != "" ? Theme.warn-border : Theme.border;
     background: root.ticked ? Theme.accent.with-alpha(0.08) : Theme.surface;
     clip: true;
     // a button that is also checkable when it has a tick box (the role must be fixed)
@@ -861,7 +915,21 @@ export component GameTile inherits Rectangle {
             reject
         }
     }
-    area := TouchArea { enabled: root.enabled; mouse-cursor: pointer; clicked => { root.clicked(); } }
+    area := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+        changed has-hover => {
+            if (self.has-hover && root.tip != "") { tip-box.show(); } else { tip-box.close(); }
+        }
+    }
+    tip-box := TipPopup {
+        x: root.width + 8px;
+        y: 0px;
+        title: root.name;
+        text: root.tip;
+    }
+    opacity: root.dim && !root.ticked && !area.has-hover ? 0.55 : 1;
     poster := Rectangle {
         x: 0;
         y: 0;
@@ -875,6 +943,16 @@ export component GameTile inherits Rectangle {
             source: Shared.tile-picture(root.appid);
             image-fit: cover;
             accessible-role: none;
+        }
+        if root.ribbon != "": Rectangle {
+            y: parent.height - self.height;
+            height: 26px;
+            background: root.ribbon-tone == Tone.warning ? #a8492cee : root.ribbon-tone == Tone.good ? #2f5a3be6 : #14243ad9;
+            HorizontalLayout {
+                padding-left: 8px;
+                padding-right: 8px;
+                Text { text: root.ribbon; color: #fff4e6; font-size: Theme.small; font-weight: 600; vertical-alignment: center; overflow: elide; }
+            }
         }
         if root.tickable: Rectangle {
             x: 10px;
@@ -907,7 +985,7 @@ export component GameTile inherits Rectangle {
         HorizontalLayout {
             alignment: start;
             spacing: 6px;
-            if root.status != "": Chip { text: root.status; tone: root.tone; }
+            if root.status != "" && root.ribbon == "": Chip { text: root.status; tone: root.tone; }
             if root.badge != "": Chip { text: root.badge; tone: root.badge-tone; tip: root.badge-tip; clicked => { if (root.enabled) { root.clicked(); } } }
         }
         if root.right != "": Text { text: root.right; color: Theme.text-hint; font-size: Theme.small; overflow: elide; }
@@ -928,6 +1006,12 @@ export struct ChoiceGame {
     badge-tip: string,
     right: string,
     ticked: bool,
+    // a result in a few words across the bottom of the picture (Restore Saves), its tone, and faded: nothing new
+    ribbon: string,
+    ribbon-tone: Tone,
+    dim: bool,
+    // more about it, while the pointer is over it
+    tip: string,
 }
 
 // The games to tick, as rows or as a grid of tiles (Migrate Games, Restore Saves). With `only` just the ticked
@@ -953,6 +1037,7 @@ export component GameChoices inherits VerticalLayout {
             badge-tone: g.badge-tone;
             badge-tip: g.badge-tip;
             right: g.right;
+            chip-tip: g.tip;
             ticked: g.ticked;
             enabled: root.enabled;
             toggled => { root.toggled(i); }
@@ -976,6 +1061,10 @@ export component GameChoices inherits VerticalLayout {
             badge-tone: g.badge-tone;
             badge-tip: g.badge-tip;
             right: g.right;
+            ribbon: g.ribbon;
+            ribbon-tone: g.ribbon-tone;
+            dim: g.dim;
+            tip: g.tip;
             tickable: true;
             ticked: g.ticked;
             enabled: root.enabled;

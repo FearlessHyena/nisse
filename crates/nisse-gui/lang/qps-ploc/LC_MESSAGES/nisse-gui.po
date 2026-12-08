@@ -4,11 +4,23 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "%0 (not mounted)"
+msgstr "[%0 (ñöt möüñtéd)]"
+
 msgid "%0 Windows folder made"
 msgstr "[%0 Wïñdöwš földér mådé]"
 
 msgid "%0 Windows folders made"
 msgstr "[%0 Wïñdöwš földérš mådé]"
+
+msgid "%0 Windows setting left out"
+msgstr "[%0 Wïñdöwš šéttïñg léft öüt]"
+
+msgid "%0 Windows settings left out"
+msgstr "[%0 Wïñdöwš šéttïñgš léft öüt]"
+
+msgid "%0 already the same"
+msgstr "[%0 ålréådy thé šåmé]"
 
 msgid "%0 change by a newer Nisse"
 msgstr "[%0 çhåñgé by å ñéwér Nïššé]"
@@ -25,11 +37,20 @@ msgstr "[%0 çöüld ñöt bé öpéñéd: %1]"
 msgid "%0 days old"
 msgstr "[%0 dåyš öld]"
 
+msgid "%0 failed"
+msgstr "[%0 fåïléd]"
+
 msgid "%0 file"
 msgstr "[%0 fïlé]"
 
+msgid "%0 file to restore"
+msgstr "[%0 fïlé tö réštöré]"
+
 msgid "%0 files"
 msgstr "[%0 fïléš]"
+
+msgid "%0 files to restore"
+msgstr "[%0 fïléš tö réštöré]"
 
 msgid "%0 files: %1"
 msgstr "[%0 fïléš: %1]"
@@ -55,17 +76,26 @@ msgstr "[%0 földérš šét åšïdé]"
 msgid "%0 game copied"
 msgstr "[%0 gåmé çöpïéd]"
 
+msgid "%0 game needs a look"
+msgstr "[%0 gåmé ñéédš å löök]"
+
 msgid "%0 games copied"
 msgstr "[%0 gåméš çöpïéd]"
 
 msgid "%0 games looked up."
 msgstr "[%0 gåméš löökéd üp.]"
 
+msgid "%0 games need a look"
+msgstr "[%0 gåméš ñééd å löök]"
+
 msgid "%0 older save kept"
 msgstr "[%0 öldér šåvé képt]"
 
 msgid "%0 older saves kept"
 msgstr "[%0 öldér šåvéš képt]"
+
+msgid "%0 on the drive"
+msgstr "[%0 öñ thé drïvé]"
 
 msgid "%0 safety copies"
 msgstr "[%0 šåféty çöpïéš]"
@@ -106,6 +136,9 @@ msgstr "[1 fïlé: %0]"
 msgid "1 safety copy"
 msgstr "[1 šåféty çöpy]"
 
+msgid "= Already the same"
+msgstr "[= Ålréådy thé šåmé]"
+
 msgid "= same as backup"
 msgstr "[= šåmé åš båçküp]"
 
@@ -117,6 +150,9 @@ msgstr "[Å gåmé ïš rüññïñg. Qüït ït, théñ try ågåïñ.]"
 
 msgid "A new, empty Windows folder is made. The current one is kept."
 msgstr "[Å ñéw, émpty Wïñdöwš földér ïš mådé. Thé çürréñt öñé ïš képt.]"
+
+msgid "A newer save isn't always further in the game. Not sure? Start the game and look."
+msgstr "[Å ñéwér šåvé ïšñ't ålwåyš fürthér ïñ thé gåmé. Nöt šüré? Štårt thé gåmé åñd löök.]"
 
 msgid "About"
 msgstr "[Åböüt]"
@@ -153,6 +189,12 @@ msgstr "[Båçk tö lïbråry]"
 
 msgid "Backup"
 msgstr "[Båçküp]"
+
+msgid "Backup: saved %0 · %1"
+msgstr "[Båçküp: šåvéd %0 · %1]"
+
+msgid "Built with"
+msgstr "[Büïlt wïth]"
 
 msgid "Cancel"
 msgstr "[Cåñçél]"
@@ -208,8 +250,8 @@ msgstr "[Clöšïñg Štéåm…]"
 msgid "Comparing every byte"
 msgstr "[Cömpårïñg évéry byté]"
 
-msgid "Compatibility data: ProtonDB, AreWeAntiCheatYet"
-msgstr "[Cömpåtïbïlïty dåtå: PrötöñDB, ÅréWéÅñtïChéåtYét]"
+msgid "Compatibility data"
+msgstr "[Cömpåtïbïlïty dåtå]"
 
 msgid "Copied and checked"
 msgstr "[Cöpïéd åñd çhéçkéd]"
@@ -252,9 +294,6 @@ msgstr "[Cöüldñ't šåvé yöür çhöïçé tö kéép thïš çöpy.]"
 
 msgid "Couldn't unmount (%0). Close what uses the drive, then try again."
 msgstr "[Cöüldñ't üñmöüñt (%0). Clöšé whåt üšéš thé drïvé, théñ try ågåïñ.]"
-
-msgid "Created with woofs by {0}"
-msgstr "[Créåtéd wïth wööfš by {0}]"
 
 msgid "Defaults"
 msgstr "[Défåültš]"
@@ -316,6 +355,9 @@ msgstr "[Földér öf thé båçküp, é.g. ~/lüdüšåvï-båçküp]"
 msgid "For Windows-style file names"
 msgstr "[För Wïñdöwš-štylé fïlé ñåméš]"
 
+msgid "For checking details or asking for help: Steam's numbers for games (App IDs), folder paths on the game page, run numbers in Activity, and a test language."
+msgstr "[För çhéçkïñg détåïlš ör åškïñg för hélp: Štéåm'š ñümbérš för gåméš (Åpp IDš), földér påthš öñ thé gåmé pågé, rüñ ñümbérš ïñ Åçtïvïty, åñd å téšt låñgüågé.]"
+
 msgid "For preparing games. A game's own choice in Steam comes first."
 msgstr "[För prépårïñg gåméš. Å gåmé'š öwñ çhöïçé ïñ Štéåm çöméš fïršt.]"
 
@@ -330,6 +372,9 @@ msgstr "[Fröm PrötöñDB åñd ÅréWéÅñtïChéåtYét. Éåçh gåmé yö�
 
 msgid "From your Ludusavi backup, with a preview first. Their Windows folders are prepared with umu-launcher."
 msgstr "[Fröm yöür Lüdüšåvï båçküp, wïth å prévïéw fïršt. Théïr Wïñdöwš földérš åré prépåréd wïth ümü-låüñçhér.]"
+
+msgid "GPL-3.0: free to use, share and change"
+msgstr "[GPL-3.0: fréé tö üšé, šhåré åñd çhåñgé]"
 
 msgid "Game not started since then"
 msgstr "[Gåmé ñöt štårtéd šïñçé théñ]"
@@ -346,8 +391,8 @@ msgstr "[Gåméš]"
 msgid "Games migrated"
 msgstr "[Gåméš mïgråtéd]"
 
-msgid "Games with \"Linux save is newer\" start unticked."
-msgstr "[Gåméš wïth \"Lïñüx šåvé ïš ñéwér\" štårt üñtïçkéd.]"
+msgid "Games with \"Linux save is newer\" start unticked. Point at a game to see more."
+msgstr "[Gåméš wïth \"Lïñüx šåvé ïš ñéwér\" štårt üñtïçkéd. Pöïñt åt å gåmé tö šéé möré.]"
 
 msgid "Getting started"
 msgstr "[Géttïñg štårtéd]"
@@ -361,8 +406,8 @@ msgstr "[Hélpérš]"
 msgid "Helpers, defaults, look and about"
 msgstr "[Hélpérš, défåültš, löök åñd åböüt]"
 
-msgid "Hide the drives that aren't mounted"
-msgstr "[Hïdé thé drïvéš thåt åréñ't möüñtéd]"
+msgid "Hide the menu"
+msgstr "[Hïdé thé méñü]"
 
 msgid "Hide them"
 msgstr "[Hïdé thém]"
@@ -430,6 +475,9 @@ msgstr "[Lågöm]"
 msgid "Language"
 msgstr "[Låñgüågé]"
 
+msgid "Last played on this PC: %0"
+msgstr "[Låšt plåyéd öñ thïš PC: %0]"
+
 msgid "Last played, newest first"
 msgstr "[Låšt plåyéd, ñéwéšt fïršt]"
 
@@ -453,6 +501,9 @@ msgstr "[Lét Štéåm vérïfy éåçh gåmé öñçé. It fïxéš dåmågéd 
 
 msgid "Library"
 msgstr "[Lïbråry]"
+
+msgid "License"
+msgstr "[Lïçéñšé]"
 
 msgid "Linux compatibility"
 msgstr "[Lïñüx çömpåtïbïlïty]"
@@ -499,11 +550,11 @@ msgstr "[Lüdüšåvï båçküp]"
 msgid "Ludusavi's copy"
 msgstr "[Lüdüšåvï'š çöpy]"
 
+msgid "Made by"
+msgstr "[Mådé by]"
+
 msgid "Made by a newer Nisse"
 msgstr "[Mådé by å ñéwér Nïššé]"
-
-msgid "Made with Slint"
-msgstr "[Mådé wïth Šlïñt]"
 
 msgid "May need tweaks"
 msgstr "[Måy ñééd twéåkš]"
@@ -517,11 +568,11 @@ msgstr "[Mïgråté Gåméš]"
 msgid "Migrate games"
 msgstr "[Mïgråté gåméš]"
 
-msgid "Migrate games and restore saves on Linux · GPL-3.0"
-msgstr "[Mïgråté gåméš åñd réštöré šåvéš öñ Lïñüx · GPL-3.0]"
-
 msgid "Migrate more"
 msgstr "[Mïgråté möré]"
+
+msgid "Migrate your Windows games and saves to Linux."
+msgstr "[Mïgråté yöür Wïñdöwš gåméš åñd šåvéš tö Lïñüx.]"
 
 msgid "Migrate your games"
 msgstr "[Mïgråté yöür gåméš]"
@@ -609,9 +660,6 @@ msgstr "[Nïššé hélpš yöü mïgråté yöür Wïñdöwš gåméš åñd š
 msgid "Nisse mounted {0} and wants to unmount it before closing, but something still uses it - maybe a file manager window. Close that, then try again."
 msgstr "[Nïššé möüñtéd {0} åñd wåñtš tö üñmöüñt ït béföré çlöšïñg, büt šöméthïñg štïll üšéš ït - måybé å fïlé måñågér wïñdöw. Clöšé thåt, théñ try ågåïñ.]"
 
-msgid "Nisse {0}"
-msgstr "[Nïššé {0}]"
-
 msgid "Nisse's copy %0"
 msgstr "[Nïššé'š çöpy %0]"
 
@@ -663,6 +711,9 @@ msgstr "[Nöt fïñïšhéd]"
 msgid "Not installed"
 msgstr "[Nöt ïñštålléd]"
 
+msgid "Not installed now"
+msgstr "[Nöt ïñštålléd ñöw]"
+
 msgid "Not started on Linux {0}"
 msgstr "[Nöt štårtéd öñ Lïñüx {0}]"
 
@@ -680,6 +731,9 @@ msgstr "[Nöthïñg léft tö çöpy fröm thïš drïvé.]"
 
 msgid "Nothing selected."
 msgstr "[Nöthïñg šéléçtéd.]"
+
+msgid "Nothing to restore"
+msgstr "[Nöthïñg tö réštöré]"
 
 msgid "Nothing was deleted."
 msgstr "[Nöthïñg wåš délétéd.]"
@@ -723,9 +777,6 @@ msgstr "[Pïçk yöür Lüdüšåvï båçküp]"
 msgid "Picture style"
 msgstr "[Pïçtüré štylé]"
 
-msgid "Plain words only."
-msgstr "[Plåïñ wördš öñly.]"
-
 msgid "Prepared a game"
 msgstr "[Prépåréd å gåmé]"
 
@@ -735,19 +786,17 @@ msgstr "[Prévïéw]"
 msgid "Preview only. Every file is checked after copying."
 msgstr "[Prévïéw öñly. Évéry fïlé ïš çhéçkéd åftér çöpyïñg.]"
 
-msgid "Preview only. Replaced files are kept as safety copies."
-msgstr "[Prévïéw öñly. Réplåçéd fïléš åré képt åš šåféty çöpïéš.]"
-
-msgid "Preview · nothing new to restore"
-msgstr "[Prévïéw · ñöthïñg ñéw tö réštöré]"
-
 msgid "Preview · {0} to copy, {1} free after"
 msgstr "[Prévïéw · {0} tö çöpy, {1} fréé åftér]"
 
-msgid "Preview · {n} file to restore"
-msgid_plural "Preview · {n} files to restore"
-msgstr[0] "[Prévïéw · {n} fïlé tö réštöré]"
-msgstr[1] "[Prévïéw · {n} fïléš tö réštöré]"
+msgid "Preview: %0 file to restore"
+msgstr "[Prévïéw: %0 fïlé tö réštöré]"
+
+msgid "Preview: %0 files to restore"
+msgstr "[Prévïéw: %0 fïléš tö réštöré]"
+
+msgid "Preview: nothing new to restore"
+msgstr "[Prévïéw: ñöthïñg ñéw tö réštöré]"
 
 msgid "Problems"
 msgstr "[Pröblémš]"
@@ -884,6 +933,9 @@ msgstr "[Šéléçt yöür Wïñdöwš drïvé]"
 msgid "Selected {0}"
 msgstr "[Šéléçtéd {0}]"
 
+msgid "Set up first"
+msgstr "[Šét üp fïršt]"
+
 msgid "Settings"
 msgstr "[Šéttïñgš]"
 
@@ -896,13 +948,8 @@ msgstr "[Šhöw åll gåméš]"
 msgid "Show technical terms"
 msgstr "[Šhöw téçhñïçål térmš]"
 
-msgid "Show {n} drive that isn't mounted"
-msgid_plural "Show {n} drives that aren't mounted"
-msgstr[0] "[Šhöw {n} drïvé thåt ïšñ't möüñtéd]"
-msgstr[1] "[Šhöw {n} drïvéš thåt åréñ't möüñtéd]"
-
-msgid "Shows App IDs, run numbers and folder paths."
-msgstr "[Šhöwš Åpp IDš, rüñ ñümbérš åñd földér påthš.]"
+msgid "Show the menu"
+msgstr "[Šhöw thé méñü]"
 
 msgid "Simple, calm drawings. Swedish for 'just enough'."
 msgstr "[Šïmplé, çålm dråwïñgš. Šwédïšh för 'jüšt éñöügh'.]"
@@ -1048,6 +1095,12 @@ msgstr "[Théré åré ñöñé.]"
 msgid "There is nothing to undo."
 msgstr "[Théré ïš ñöthïñg tö üñdö.]"
 
+msgid "This PC's save is much smaller: it may be a new game started here. Then the backup has your progress."
+msgstr "[Thïš PC'š šåvé ïš müçh šmållér: ït måy bé å ñéw gåmé štårtéd héré. Théñ thé båçküp håš yöür prögréšš.]"
+
+msgid "This PC: saved %0 · %1"
+msgstr "[Thïš PC: šåvéd %0 · %1]"
+
 msgid "This backup has no games that are installed here."
 msgstr "[Thïš båçküp håš ñö gåméš thåt åré ïñštålléd héré.]"
 
@@ -1083,6 +1136,9 @@ msgstr "[Tïçk thé gåméš tö réštöré.]"
 
 msgid "Tick what you no longer need. Keep protects a copy for good. \"Started since then\" doesn't mean the saves are fine."
 msgstr "[Tïçk whåt yöü ñö löñgér ñééd. Kéép prötéçtš å çöpy för gööd. \"Štårtéd šïñçé théñ\" döéšñ't méåñ thé šåvéš åré fïñé.]"
+
+msgid "Ticked, the backup replaces it and this PC's save is kept as a safety copy. Unticked, this PC's save stays."
+msgstr "[Tïçkéd, thé båçküp réplåçéš ït åñd thïš PC'š šåvé ïš képt åš å šåféty çöpy. Uñtïçkéd, thïš PC'š šåvé štåyš.]"
 
 msgid "To"
 msgstr "[Tö]"
@@ -1153,8 +1209,14 @@ msgstr "[Updåté ñöw]"
 msgid "Use"
 msgstr "[Ušé]"
 
+msgid "Use this drive"
+msgstr "[Ušé thïš drïvé]"
+
 msgid "Verify in Steam"
 msgstr "[Vérïfy ïñ Štéåm]"
+
+msgid "Version {0}"
+msgstr "[Véršïöñ {0}]"
 
 msgid "Warm painted scenes with a little snow and glowing lights. Danish for 'cosy'."
 msgstr "[Wårm påïñtéd šçéñéš wïth å lïttlé šñöw åñd glöwïñg lïghtš. Dåñïšh för 'çöšy'.]"
@@ -1243,9 +1305,6 @@ msgstr "[ñïššé (ñ.) · plürål ñïššér · Nörwégïåñ åñd Dåñ�
 msgid "no Windows folder yet"
 msgstr "[ñö Wïñdöwš földér yét]"
 
-msgid "not mounted"
-msgstr "[ñöt möüñtéd]"
-
 msgid "not on Linux yet"
 msgstr "[ñöt öñ Lïñüx yét]"
 
@@ -1291,6 +1350,9 @@ msgstr "[plåyéd yéštérdåy]"
 msgid "problem - see preview"
 msgstr "[pröblém - šéé prévïéw]"
 
+msgid "replaced files are kept"
+msgstr "[réplåçéd fïléš åré képt]"
+
 msgid "same as Steam"
 msgstr "[šåmé åš Štéåm]"
 
@@ -1326,6 +1388,9 @@ msgstr "[{0} · möüñtéd by Nïššé]"
 
 msgid "{0} · {1} of {2} selected"
 msgstr "[{0} · {1} öf {2} šéléçtéd]"
+
+msgid "{0}, with woofs"
+msgstr "[{0}, wïth wööfš]"
 
 msgid "{n} copy"
 msgid_plural "{n} copies"
@@ -1366,11 +1431,6 @@ msgid "{n} game not on this PC is hidden."
 msgid_plural "{n} games not on this PC are hidden."
 msgstr[0] "[{n} gåmé ñöt öñ thïš PC ïš hïddéñ.]"
 msgstr[1] "[{n} gåméš ñöt öñ thïš PC åré hïddéñ.]"
-
-msgid "{n} game selected. Nothing changes until you press Restore."
-msgid_plural "{n} games selected. Nothing changes until you press Restore."
-msgstr[0] "[{n} gåmé šéléçtéd. Nöthïñg çhåñgéš üñtïl yöü préšš Réštöré.]"
-msgstr[1] "[{n} gåméš šéléçtéd. Nöthïñg çhåñgéš üñtïl yöü préšš Réštöré.]"
 
 msgid "{n} game selected. Run a preview to enable Restore."
 msgid_plural "{n} games selected. Run a preview to enable Restore."
@@ -1432,6 +1492,21 @@ msgstr "[▼ Lïñüx šåvé ïš ñéwér]"
 
 msgid "▾ Technical details"
 msgstr "[▾ Téçhñïçål détåïlš]"
+
+msgid "⚠ Not set up yet"
+msgstr "[⚠ Nöt šét üp yét]"
+
+msgid "⚠ PC save is newer"
+msgstr "[⚠ PC šåvé ïš ñéwér]"
+
+msgid "⚠ Problem"
+msgstr "[⚠ Pröblém]"
+
+msgid "✓ %0 file to restore"
+msgstr "[✓ %0 fïlé tö réštöré]"
+
+msgid "✓ %0 files to restore"
+msgstr "[✓ %0 fïléš tö réštöré]"
 
 msgid "✓ Linux"
 msgstr "[✓ Lïñüx]"

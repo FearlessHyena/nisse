@@ -26,6 +26,8 @@ pub struct GameInfo {
     pub safety_copies: usize,
     /// Steam's own picture of it.
     pub cover: Option<PathBuf>,
+    /// Size on the drive, as Steam noted it (0: not noted).
+    pub size: u64,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -146,6 +148,7 @@ pub fn of(steam: &Steam) -> Overview {
             state,
             safety_copies: mine.len(),
             cover: steam.cover(appid),
+            size: g.size,
         });
     }
     out.games.sort_by_key(|g| g.name.to_lowercase());

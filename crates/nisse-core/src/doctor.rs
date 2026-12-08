@@ -404,6 +404,7 @@ mod tests {
             lib: lib.to_path_buf(),
             installdir: String::new(),
             name: name.into(),
+            size: 0,
         };
         let steam = Steam {
             root: lib.clone(),

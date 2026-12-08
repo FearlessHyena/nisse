@@ -335,6 +335,26 @@ fn whole_flow() {
     r.invoke_preview_now();
     let p = r.get_preview().iter().find(|p| p.name == "Newer Here");
     assert!(p.unwrap().note.contains("is newer"));
+    // the result is on the tiles: a ribbon, and both saves side by side while the pointer is over it
+    let tile = r
+        .get_games()
+        .iter()
+        .find(|g| g.name == "Newer Here")
+        .unwrap();
+    assert_eq!(tile.ribbon_tone, Tone::Warning, "{}", tile.ribbon);
+    assert!(tile.ribbon.contains("newer") && !tile.dim);
+    assert!(
+        tile.tip.contains("Backup: saved") && tile.tip.contains("This PC: saved"),
+        "{}",
+        tile.tip
+    );
+    assert!(
+        r.get_summary().contains("1 game needs a look"),
+        "{}",
+        r.get_summary()
+    );
+    let same = r.get_games().iter().find(|g| g.name == "Same");
+    assert!(same.is_none_or(|g| g.dim), "nothing new: faded");
     r.set_saves_only(false); // changed behind the screen's back
     r.invoke_restore_now();
     assert!(!r.get_done() && !r.get_previewed());

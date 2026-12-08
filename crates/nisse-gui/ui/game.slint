@@ -1,7 +1,7 @@
 import { Theme } from "theme.slint";
 import { Shared } from "shared.slint";
 import { Undo } from "undo.slint";
-import { Heading, Body, Card, Chip, Tone, Action, ActionKind, PageFrame, Warning, Progress, EmptyState } from "parts.slint";
+import { Heading, Body, Card, Chip, Tone, Action, ActionKind, PageFrame, Warning, Progress, EmptyState, LabelRow } from "parts.slint";
 
 export struct DetailRow {
     label: string,
@@ -166,11 +166,7 @@ export component GamePage inherits PageFrame {
         VerticalLayout {
             padding: 18px;
             spacing: 8px;
-            for t in Game.technical: HorizontalLayout {
-                spacing: 14px;
-                Text { width: 150px; text: t.label; color: Theme.text-hint; font-size: 13px; wrap: word-wrap; }
-                Text { horizontal-stretch: 1; min-width: 0px; text: t.value; color: Theme.text; font-size: 13px; wrap: char-wrap; }
-            }
+            for t in Game.technical: LabelRow { label: t.label; value: t.value; }
         }
     }
     Heading { text: @tr("History"); }

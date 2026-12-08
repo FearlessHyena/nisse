@@ -37,6 +37,8 @@ struct State {
     /// The user chose to go on without umu-launcher (the games without a Windows folder are left out).
     umu_skipped: bool,
     previewed: Option<Plan>,
+    /// What the last preview found for each ticked game, by name (fresher than the scan: shown on the tiles).
+    preview: HashMap<String, GameReport>,
     /// When Steam on Linux last started each game (seconds since 1970), by appid; 0 = never or unknown.
     played: HashMap<u64, u64>,
 }
@@ -320,11 +322,19 @@ fn sort(app: &App, s: &mut State) {
 fn show_games(app: &App, s: &State) {
     let r = app.global::<Restore>();
     let listed = shown(app, s);
+    let prepare = r.get_prepare();
     let rows = listed.iter().map(|g| {
         let (status, tone) = status(g);
+        // after a preview, what it found for the ticked games
+        let now = s.preview.get(&g.name).unwrap_or(g);
+        let (ribbon, ribbon_tone, dim) = ribbon(now);
         crate::ChoiceGame {
             status: status.into(),
             tone,
+            ribbon: ribbon.into(),
+            ribbon_tone,
+            dim,
+            tip: tip(s, now, prepare).into(),
             ticked: is_ticked(s, g),
             // always, like the size on Migrate's games
             right: filter::played(played(s, g)).into(),
@@ -344,9 +354,99 @@ fn show_games(app: &App, s: &State) {
     r.set_hidden_selected((ticked.len() - shown_selected) as i32);
 }
 
+/// A game's result in a few words, on its tile's picture: the text, its tone, and whether the game is shown
+/// faded (nothing new for it).
+fn ribbon(g: &GameReport) -> (String, Tone, bool) {
+    let files = |n: usize| crate::plural(n as u64, "✓ %0 file to restore", "✓ %0 files to restore");
+    if g.failed > 0 {
+        return (crate::t("⚠ Problem"), Tone::Warning, false);
+    }
+    match g.state {
+        GameState::NoPrefix if g.copied == 0 => {
+            (crate::t("⚠ Not set up yet"), Tone::Warning, false)
+        }
+        _ if g.newer_here > 0 => (crate::t("⚠ PC save is newer"), Tone::Warning, false),
+        GameState::Prepare => (crate::t("Set up first"), Tone::Neutral, false),
+        _ if g.copied > 0 => (files(g.copied), Tone::Good, false),
+        _ if g.same > 0 => (crate::t("= Already the same"), Tone::Neutral, true),
+        _ => (crate::t("Nothing to restore"), Tone::Neutral, true),
+    }
+}
+
+/// A file date as a day ("2026-10-16").
+fn day(t: Option<std::time::SystemTime>) -> String {
+    let secs = t.and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok());
+    secs.and_then(|d| util::day(d.as_secs()))
+        .unwrap_or_else(|| "?".into())
+}
+
+/// More about a game, shown while the pointer is over it: the files, both saves side by side when the
+/// backup would replace files here, when it was last played here, and what needs doing.
+fn tip(s: &State, g: &GameReport, prepare: bool) -> String {
+    let mut lines = Vec::new();
+    let mut counts = Vec::new();
+    if g.copied > 0 {
+        counts.push(crate::plural(
+            g.copied as u64,
+            "%0 file to restore",
+            "%0 files to restore",
+        ));
+    }
+    if g.same > 0 {
+        counts.push(crate::plural(
+            g.same as u64,
+            "%0 already the same",
+            "%0 already the same",
+        ));
+    }
+    if g.settings_skipped > 0 {
+        let n = g.settings_skipped as u64;
+        counts.push(crate::plural(
+            n,
+            "%0 Windows setting left out",
+            "%0 Windows settings left out",
+        ));
+    }
+    if g.failed > 0 {
+        counts.push(crate::plural(g.failed as u64, "%0 failed", "%0 failed"));
+    }
+    if !counts.is_empty() {
+        lines.push(counts.join(" · "));
+    }
+    if g.replaced > 0 {
+        lines.push(crate::tf(
+            "Backup: saved %0 · %1",
+            &[&day(g.backup_date), &util::human(g.backup_bytes)],
+        ));
+        lines.push(crate::tf(
+            "This PC: saved %0 · %1",
+            &[&day(g.here_date), &util::human(g.here_bytes)],
+        ));
+    }
+    if let Some(when) = util::day(played(s, g)) {
+        lines.push(crate::tf("Last played on this PC: %0", &[&when]));
+    }
+    if g.newer_here > 0 {
+        // a new game started here makes a small save; a guess, so it says "may"
+        lines.push(if g.here_bytes.saturating_mul(2) < g.backup_bytes {
+            crate::t("This PC's save is much smaller: it may be a new game started here. Then the backup has your progress.")
+        } else {
+            crate::t("A newer save isn't always further in the game. Not sure? Start the game and look.")
+        });
+        lines.push(crate::t(
+            "Ticked, the backup replaces it and this PC's save is kept as a safety copy. Unticked, this PC's save stays.",
+        ));
+    }
+    let newer = crate::t(text::NEWER_WARNING);
+    let notes = item(g, false, prepare).note;
+    lines.extend(notes.lines().filter(|n| *n != newer).map(str::to_string));
+    lines.join("\n")
+}
+
 /// A preview counts only for exactly what was previewed.
 fn forget_preview(app: &App, s: &mut State) {
     s.previewed = None;
+    s.preview.clear();
     let r = app.global::<Restore>();
     r.set_previewed(false);
     r.set_preview(model(Vec::new()));
@@ -785,8 +885,39 @@ fn preview(app: &App) {
             r.set_preview(model(items.collect()));
             let files: usize = report.games.iter().map(|g| g.copied).sum();
             r.set_preview_files(files as i32);
+            // the result is on each game's tile; the bar above says it in one line
+            let look = report.games.iter().filter(|g| ribbon(g).1 == Tone::Warning);
+            let mut line = vec![if files == 0 {
+                crate::t("Preview: nothing new to restore")
+            } else {
+                crate::plural(
+                    files as u64,
+                    "Preview: %0 file to restore",
+                    "Preview: %0 files to restore",
+                )
+            }];
+            if report.games.iter().any(|g| g.replaced > 0) {
+                line.push(crate::t("replaced files are kept"));
+            }
+            match look.count() {
+                0 => {}
+                n => line.push(crate::plural(
+                    n as u64,
+                    "%0 game needs a look",
+                    "%0 games need a look",
+                )),
+            }
+            r.set_summary(line.join(" · ").into());
             r.set_previewed(true);
-            STATE.with_borrow_mut(|s| s.previewed = Some(p));
+            STATE.with_borrow_mut(|s| {
+                s.previewed = Some(p);
+                s.preview = report
+                    .games
+                    .iter()
+                    .map(|g| (g.name.clone(), g.clone()))
+                    .collect();
+                show_games(app, s);
+            });
         },
     );
 }
@@ -938,6 +1069,10 @@ mod tests {
             replaced: 0,
             newer_here: 0,
             newer_in_backup: 0,
+            backup_date: None,
+            here_date: None,
+            backup_bytes: 0,
+            here_bytes: 0,
             same: 0,
             skipped: 0,
             settings_skipped: 0,

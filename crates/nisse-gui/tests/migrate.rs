@@ -214,10 +214,6 @@ fn whole_flow() {
     nisse_gui::load_now(&app);
     let m = app.global::<Migrate>();
     let r = app.global::<Restore>();
-    // drives that aren't mounted are tucked away while a mounted one is listed (this PC's, too): shown
-    assert!(!m.get_show_unmounted());
-    m.invoke_toggle_unmounted();
-    assert!(m.get_show_unmounted());
     r.invoke_use_path(root.join("bk").to_str().unwrap().into());
     assert!(r.get_checked(), "{}", r.get_error());
     assert!(

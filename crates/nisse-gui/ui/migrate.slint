@@ -1,4 +1,4 @@
-import { Switch } from "std-widgets.slint";
+import { ComboBox, Switch } from "std-widgets.slint";
 import { Theme } from "theme.slint";
 import { Shared } from "shared.slint";
 import { MotionArt } from "art.slint";
@@ -75,11 +75,9 @@ export global Migrate {
     callback exit-leave();
     // drive and library shown in full (else one line each, once the games are listed)
     in-out property <bool> editing;
-    in property <bool> show-unmounted;
-    callback toggle-unmounted();
-    in property <int> unmounted-count;
-    // a mounted drive is listed (else the unmounted ones are always shown)
-    in property <bool> has-mounted;
+    // the drives as the dropdown shows them, and which one is picked there
+    in property <[string]> drive-labels;
+    in-out property <int> picked;
     in property <bool> drive-ours;
     in property <string> target-line;
     callback select-all();
@@ -236,7 +234,6 @@ export component MigratePage inherits VerticalLayout {
             art: Migrate.changing ? Art.migrate-progress : Art.migrate;
             classic-free: 0.43;
             // the snow starts high on the left of the waiting picture
-            story-snow: Migrate.changing ? 0.79 : 0.55;
             story-top: Migrate.changing ? 0.06 : 0;
             subtitle: @tr("Copy installed games from Windows to Linux, no re-download needed");
         }
@@ -256,7 +253,6 @@ export component MigratePage inherits VerticalLayout {
         art: Migrate.changing ? Art.migrate-progress : Art.migrate;
         classic-free: 0.43;
         // the snow starts high on the left of the waiting picture
-        story-snow: Migrate.changing ? 0.79 : 0.55;
         story-top: Migrate.changing ? 0.06 : 0;
         subtitle: @tr("Copy installed games from Windows to Linux, no re-download needed");
     }
@@ -265,26 +261,23 @@ export component MigratePage inherits VerticalLayout {
             padding: 18px;
             spacing: 12px;
             Text { text: @tr("Copy from: Windows drive"); color: Theme.text-muted; font-size: 13px; }
-            // the drives that aren't mounted are tucked away, unless there is nothing else
-            for d in Migrate.drives: HorizontalLayout {
+            // One line however many drives there are: pick one in the list; a mounted one is used right
+            // away, one that isn't mounted gets "Mount read-only" next to it.
+            if Migrate.drives.length > 0: HorizontalLayout {
                 spacing: 10px;
-                Choice {
+                property <DriveChoice> d: Migrate.drives[Migrate.picked];
+                ComboBox {
                     horizontal-stretch: 1;
-                    text: d.place;
-                    right: d.mounted ? "" : @tr("not mounted");
-                    chosen: d.chosen;
-                    enabled: d.mounted && !Shared.busy && !Migrate.looking;
-                    clicked => { Migrate.use-drive(d.path); }
+                    model: Migrate.drive-labels;
+                    current-index <=> Migrate.picked;
+                    enabled: !Shared.busy && !Migrate.looking;
+                    selected => {
+                        if (d.mounted && !d.chosen) { Migrate.use-drive(d.path); }
+                    }
                 }
+                if !d.mounted: Action { text: @tr("Mount read-only"); kind: ActionKind.primary; enabled: !Shared.busy && !Migrate.looking; clicked => { Migrate.mount-disk(d.index); } }
+                if d.mounted && !d.chosen: Action { text: @tr("Use this drive"); kind: ActionKind.primary; enabled: !Shared.busy && !Migrate.looking; clicked => { Migrate.use-drive(d.path); } }
                 if d.ours: Action { text: @tr("Unmount"); icon: @image-url("images/icons/ui-eject.svg"); enabled: !Shared.busy && !Migrate.looking; clicked => { Migrate.unmount-disk(d.path); } }
-                if !d.mounted: Action { text: @tr("Mount read-only"); enabled: !Shared.busy && !Migrate.looking; clicked => { Migrate.mount-disk(d.index); } }
-            }
-            if Migrate.unmounted-count > 0 && Migrate.has-mounted: HorizontalLayout {
-                alignment: start;
-                Action {
-                    text: Migrate.show-unmounted ? @tr("Hide the drives that aren't mounted") : @tr("Show {n} drive that isn't mounted" | "Show {n} drives that aren't mounted" % Migrate.unmounted-count);
-                    clicked => { Migrate.toggle-unmounted(); }
-                }
             }
             if Migrate.drives.length == 0 && !Migrate.looking: Body { text: @tr("No Windows drive found. Connect it, or choose its folder."); }
             if Migrate.looking: Body { font-size: Theme.small; text: @tr("Looking for drives…"); }

@@ -132,6 +132,12 @@ pub struct GameReport {
     /// Of those: how many replace a file with a newer date. A newer date can hold less progress.
     pub newer_here: usize,
     pub newer_in_backup: usize,
+    /// Of the files that replace one here: the newest date and the size in all, in the backup and here
+    /// (to compare both saves before choosing).
+    pub backup_date: Option<std::time::SystemTime>,
+    pub here_date: Option<std::time::SystemTime>,
+    pub backup_bytes: u64,
+    pub here_bytes: u64,
     pub same: usize,
     pub skipped: usize,
     pub settings_skipped: usize,
@@ -162,6 +168,10 @@ impl GameReport {
             replaced: 0,
             newer_here: 0,
             newer_in_backup: 0,
+            backup_date: None,
+            here_date: None,
+            backup_bytes: 0,
+            here_bytes: 0,
             same: 0,
             skipped: 0,
             settings_skipped: 0,
@@ -904,6 +914,9 @@ fn run_logged(o: Options) -> Result<Report> {
             let exists = dst.symlink_metadata().is_ok();
             let date = |p: &Path| fs::metadata(p).and_then(|m| m.modified()).ok();
             let dates = (date(&src), date(&dst));
+            // before the copy replaces it
+            let size = |p: &Path| fs::metadata(p).map_or(0, |m| m.len());
+            let sizes = (size(&src), size(&dst));
             let label = if exists { "replace" } else { "copy" };
             let copied = match o.apply {
                 true => apply_copy(&src, &dst),
@@ -940,6 +953,12 @@ fn run_logged(o: Options) -> Result<Report> {
             totals.copied += 1;
             if exists {
                 totals.kept_old += 1;
+                if let Some(g) = games.last_mut() {
+                    g.backup_bytes += sizes.0;
+                    g.here_bytes += sizes.1;
+                    g.backup_date = g.backup_date.max(dates.0);
+                    g.here_date = g.here_date.max(dates.1);
+                }
                 match dates {
                     (Some(backup), Some(here)) if here > backup => totals.newer_here += 1,
                     (Some(backup), Some(here)) if here < backup => totals.newer_in_backup += 1,
@@ -1227,6 +1246,7 @@ mod tests {
             lib: "/lib".into(),
             installdir: "Foo".into(),
             name: "Foo".into(),
+            size: 0,
         }
     }
 

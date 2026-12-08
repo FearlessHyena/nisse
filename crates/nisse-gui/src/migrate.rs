@@ -484,10 +484,6 @@ fn refresh_drives(app: &App) {
     let m = app.global::<Migrate>();
     let mounted: Vec<DriveChoice> = mounted.collect();
     let found = FOUND.with_borrow(Clone::clone);
-    let count = found.len();
-    // tucked away behind a button while there are mounted ones to choose from
-    let show = m.get_show_unmounted() || mounted.is_empty();
-    let found = if show { found } else { Vec::new() };
     // index: the place in FOUND, to mount it
     let unmounted = found
         .into_iter()
@@ -500,10 +496,20 @@ fn refresh_drives(app: &App) {
             ours: false,
             index: i as i32,
         });
-    m.set_unmounted_count(count as i32);
-    m.set_has_mounted(!mounted.is_empty());
     m.set_drive_ours(mounted.iter().any(|d| d.chosen && d.ours));
     let rows: Vec<DriveChoice> = mounted.into_iter().chain(unmounted).collect();
+    // the dropdown: the chosen drive, else the one picked before (if still there), else the first
+    let before = (m.get_picked().max(0) as usize).min(rows.len().saturating_sub(1));
+    let picked = rows.iter().position(|d| d.chosen).unwrap_or(before);
+    let labels = rows.iter().map(|d| -> SharedString {
+        if d.mounted {
+            d.place.clone()
+        } else {
+            crate::tf("%0 (not mounted)", &[&d.place]).into()
+        }
+    });
+    m.set_drive_labels(model(labels.collect()));
+    m.set_picked(picked as i32);
     m.set_drives(model(rows));
 }
 
@@ -1308,11 +1314,6 @@ pub(crate) fn connect(app: &App) {
         appid
     );
     on!(on_select_all, |app: &App| tick_all(app, true));
-    on!(on_toggle_unmounted, |app: &App| {
-        let m = app.global::<Migrate>();
-        m.set_show_unmounted(!m.get_show_unmounted());
-        refresh_drives(app);
-    });
     on!(on_select_none, |app: &App| tick_all(app, false));
     on!(on_refilter, |app: &App| STATE.with_borrow(|s| show(app, s)));
     // a new order on the user's choice: only sorted, ticked games stay where the order puts them

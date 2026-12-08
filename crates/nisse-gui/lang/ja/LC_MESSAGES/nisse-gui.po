@@ -6,11 +6,23 @@ msgstr ""
 "Language: ja\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
+msgid "%0 (not mounted)"
+msgstr "%0（未マウント）"
+
 msgid "%0 Windows folder made"
 msgstr "Windowsフォルダー%0個を作成"
 
 msgid "%0 Windows folders made"
 msgstr "Windowsフォルダー%0個を作成"
+
+msgid "%0 Windows setting left out"
+msgstr "Windows の設定 %0 件を除外"
+
+msgid "%0 Windows settings left out"
+msgstr "Windows の設定 %0 件を除外"
+
+msgid "%0 already the same"
+msgstr "%0 件は同じ"
 
 msgid "%0 change by a newer Nisse"
 msgstr "新しいNisseによる変更%0件"
@@ -27,11 +39,20 @@ msgstr "%0を開けませんでした：%1"
 msgid "%0 days old"
 msgstr "%0日前"
 
+msgid "%0 failed"
+msgstr "%0 件失敗"
+
 msgid "%0 file"
 msgstr "%0個のファイル"
 
+msgid "%0 file to restore"
+msgstr "復元するファイル %0 件"
+
 msgid "%0 files"
 msgstr "%0個のファイル"
+
+msgid "%0 files to restore"
+msgstr "復元するファイル %0 件"
 
 msgid "%0 files: %1"
 msgstr "%0ファイル：%1"
@@ -57,17 +78,26 @@ msgstr "フォルダー%0個を退避"
 msgid "%0 game copied"
 msgstr "ゲーム%0本をコピー"
 
+msgid "%0 game needs a look"
+msgstr "%0 本のゲームを確認してください"
+
 msgid "%0 games copied"
 msgstr "ゲーム%0本をコピー"
 
 msgid "%0 games looked up."
 msgstr "%0本のゲームを調べました。"
 
+msgid "%0 games need a look"
+msgstr "%0 本のゲームを確認してください"
+
 msgid "%0 older save kept"
 msgstr "古いセーブ%0件を保管"
 
 msgid "%0 older saves kept"
 msgstr "古いセーブ%0件を保管"
+
+msgid "%0 on the drive"
+msgstr "ドライブ上で %0"
 
 msgid "%0 safety copies"
 msgstr "セーフティコピー%0個"
@@ -108,6 +138,9 @@ msgstr "1ファイル：%0"
 msgid "1 safety copy"
 msgstr "セーフティコピー1個"
 
+msgid "= Already the same"
+msgstr "= すでに同じ"
+
 msgid "= same as backup"
 msgstr "= バックアップと同じ"
 
@@ -119,6 +152,9 @@ msgstr "ゲームが起動中です。終了してから再試行してくださ
 
 msgid "A new, empty Windows folder is made. The current one is kept."
 msgstr "新しい空のWindowsフォルダーを作ります。今のフォルダーは保管されます。"
+
+msgid "A newer save isn't always further in the game. Not sure? Start the game and look."
+msgstr "新しいセーブが先に進んでいるとは限りません。迷ったらゲームを起動して確かめてください。"
 
 msgid "About"
 msgstr "情報"
@@ -155,6 +191,12 @@ msgstr "ライブラリに戻る"
 
 msgid "Backup"
 msgstr "バックアップ"
+
+msgid "Backup: saved %0 · %1"
+msgstr "バックアップ：%0 に保存 · %1"
+
+msgid "Built with"
+msgstr "使用技術"
 
 msgid "Cancel"
 msgstr "キャンセル"
@@ -210,8 +252,8 @@ msgstr "Steamを閉じています…"
 msgid "Comparing every byte"
 msgstr "全バイトを比較中"
 
-msgid "Compatibility data: ProtonDB, AreWeAntiCheatYet"
-msgstr "互換性データ：ProtonDB、AreWeAntiCheatYet"
+msgid "Compatibility data"
+msgstr "互換性データ"
 
 msgid "Copied and checked"
 msgstr "コピー・確認済み"
@@ -254,9 +296,6 @@ msgstr "このコピーを残す設定を保存できませんでした。"
 
 msgid "Couldn't unmount (%0). Close what uses the drive, then try again."
 msgstr "アンマウントできませんでした（%0）。ドライブを使っているものを閉じてから再試行してください。"
-
-msgid "Created with woofs by {0}"
-msgstr "{0} がワンワンと作りました"
 
 msgid "Defaults"
 msgstr "デフォルト"
@@ -318,6 +357,9 @@ msgstr "バックアップのフォルダー（例：~/ludusavi-backup）"
 msgid "For Windows-style file names"
 msgstr "Windows式のファイル名に必要"
 
+msgid "For checking details or asking for help: Steam's numbers for games (App IDs), folder paths on the game page, run numbers in Activity, and a test language."
+msgstr "詳しく確かめたいときや助けを求めるときに：ゲームの Steam 番号（App ID）、ゲームページのフォルダーの場所、アクティビティの実行番号、テスト用の言語を表示します。"
+
 msgid "For preparing games. A game's own choice in Steam comes first."
 msgstr "ゲームの準備に使います。Steamでのゲームごとの設定が優先されます。"
 
@@ -332,6 +374,9 @@ msgstr "ProtonDBとAreWeAntiCheatYetから。調べたゲームのSteam番号が
 
 msgid "From your Ludusavi backup, with a preview first. Their Windows folders are prepared with umu-launcher."
 msgstr "Ludusaviのバックアップから、まずプレビューします。Windowsフォルダーはumu-launcherで準備します。"
+
+msgid "GPL-3.0: free to use, share and change"
+msgstr "GPL-3.0：自由に使い、共有し、変更できます"
 
 msgid "Game not started since then"
 msgstr "その後ゲームは未起動"
@@ -348,8 +393,8 @@ msgstr "ゲーム"
 msgid "Games migrated"
 msgstr "移行したゲーム"
 
-msgid "Games with \"Linux save is newer\" start unticked."
-msgstr "「Linuxのセーブが新しい」ゲームはチェックなしで始まります。"
+msgid "Games with \"Linux save is newer\" start unticked. Point at a game to see more."
+msgstr "「Linux のセーブが新しい」ゲームは最初は選択されません。ゲームにポインターを合わせると詳しく表示されます。"
 
 msgid "Getting started"
 msgstr "はじめに"
@@ -363,8 +408,8 @@ msgstr "ヘルパー"
 msgid "Helpers, defaults, look and about"
 msgstr "ヘルパー、デフォルト、外観、情報"
 
-msgid "Hide the drives that aren't mounted"
-msgstr "未マウントのドライブを隠す"
+msgid "Hide the menu"
+msgstr "メニューを隠す"
 
 msgid "Hide them"
 msgstr "隠す"
@@ -432,6 +477,9 @@ msgstr "ラーゴム"
 msgid "Language"
 msgstr "言語"
 
+msgid "Last played on this PC: %0"
+msgstr "この PC で最後にプレイ：%0"
+
 msgid "Last played, newest first"
 msgstr "最終プレイ日（新しい順）"
 
@@ -455,6 +503,9 @@ msgstr "各ゲームをSteamで一度確認してください。破損したフ�
 
 msgid "Library"
 msgstr "ライブラリ"
+
+msgid "License"
+msgstr "ライセンス"
 
 msgid "Linux compatibility"
 msgstr "Linux互換性"
@@ -501,11 +552,11 @@ msgstr "Ludusaviのバックアップ"
 msgid "Ludusavi's copy"
 msgstr "Ludusaviのコピー"
 
+msgid "Made by"
+msgstr "作者"
+
 msgid "Made by a newer Nisse"
 msgstr "新しいNisseによる記録"
-
-msgid "Made with Slint"
-msgstr "Slintで作成"
 
 msgid "May need tweaks"
 msgstr "調整が必要かも"
@@ -519,11 +570,11 @@ msgstr "ゲームの移行"
 msgid "Migrate games"
 msgstr "ゲームを移行"
 
-msgid "Migrate games and restore saves on Linux · GPL-3.0"
-msgstr "Linuxでゲームを移行し、セーブを復元 · GPL-3.0"
-
 msgid "Migrate more"
 msgstr "さらに移行"
+
+msgid "Migrate your Windows games and saves to Linux."
+msgstr "Windows のゲームとセーブデータを Linux へ移行します。"
 
 msgid "Migrate your games"
 msgstr "ゲームを移行する"
@@ -610,9 +661,6 @@ msgstr "NisseはWindowsのゲームとセーブをLinuxへ移すお手伝いを�
 msgid "Nisse mounted {0} and wants to unmount it before closing, but something still uses it - maybe a file manager window. Close that, then try again."
 msgstr "Nisseは閉じる前に{0}のマウントを解除しようとしましたが、まだ何か（ファイルマネージャーのウィンドウなど）が使っています。それを閉じてから、もう一度お試しください。"
 
-msgid "Nisse {0}"
-msgstr "Nisse {0}"
-
 msgid "Nisse's copy %0"
 msgstr "Nisseのコピー %0"
 
@@ -664,6 +712,9 @@ msgstr "未完了"
 msgid "Not installed"
 msgstr "未インストール"
 
+msgid "Not installed now"
+msgstr "現在インストールされていません"
+
 msgid "Not started on Linux {0}"
 msgstr "Linuxで未起動 {0}"
 
@@ -681,6 +732,9 @@ msgstr "このドライブからコピーするものはもうありません。
 
 msgid "Nothing selected."
 msgstr "何も選択されていません。"
+
+msgid "Nothing to restore"
+msgstr "復元するものはありません"
 
 msgid "Nothing was deleted."
 msgstr "何も削除していません。"
@@ -724,9 +778,6 @@ msgstr "Ludusavi のバックアップを選ぶ"
 msgid "Picture style"
 msgstr "イラストのスタイル"
 
-msgid "Plain words only."
-msgstr "わかりやすい言葉のみ。"
-
 msgid "Prepared a game"
 msgstr "ゲームを準備しました"
 
@@ -736,18 +787,17 @@ msgstr "プレビュー"
 msgid "Preview only. Every file is checked after copying."
 msgstr "プレビューのみ。コピー後に全ファイルを確認します。"
 
-msgid "Preview only. Replaced files are kept as safety copies."
-msgstr "プレビューのみ。置き換えるファイルはセーフティコピーとして保管します。"
-
-msgid "Preview · nothing new to restore"
-msgstr "プレビュー · 新しく復元するものはありません"
-
 msgid "Preview · {0} to copy, {1} free after"
 msgstr "プレビュー · コピー{0}、残り{1}"
 
-msgid "Preview · {n} file to restore"
-msgid_plural "Preview · {n} files to restore"
-msgstr[0] "プレビュー · 復元するファイル{n}個"
+msgid "Preview: %0 file to restore"
+msgstr "プレビュー：復元するファイル %0 件"
+
+msgid "Preview: %0 files to restore"
+msgstr "プレビュー：復元するファイル %0 件"
+
+msgid "Preview: nothing new to restore"
+msgstr "プレビュー：新しく復元するものはありません"
 
 msgid "Problems"
 msgstr "問題"
@@ -884,6 +934,9 @@ msgstr "Windowsドライブを選択"
 msgid "Selected {0}"
 msgstr "選択済み {0}"
 
+msgid "Set up first"
+msgstr "先にセットアップ"
+
 msgid "Settings"
 msgstr "設定"
 
@@ -896,12 +949,8 @@ msgstr "すべてのゲームを表示"
 msgid "Show technical terms"
 msgstr "技術用語を表示"
 
-msgid "Show {n} drive that isn't mounted"
-msgid_plural "Show {n} drives that aren't mounted"
-msgstr[0] "未マウントのドライブ{n}台を表示"
-
-msgid "Shows App IDs, run numbers and folder paths."
-msgstr "App ID、実行番号、フォルダーのパスを表示します。"
+msgid "Show the menu"
+msgstr "メニューを表示"
 
 msgid "Simple, calm drawings. Swedish for 'just enough'."
 msgstr "シンプルで落ち着いたイラスト。スウェーデン語で「ちょうどいい」という意味です。"
@@ -1047,6 +1096,12 @@ msgstr "ありません。"
 msgid "There is nothing to undo."
 msgstr "元に戻すものはありません。"
 
+msgid "This PC's save is much smaller: it may be a new game started here. Then the backup has your progress."
+msgstr "この PC のセーブはかなり小さいので、ここで新しく始めたゲームかもしれません。その場合、進行状況はバックアップにあります。"
+
+msgid "This PC: saved %0 · %1"
+msgstr "この PC：%0 に保存 · %1"
+
 msgid "This backup has no games that are installed here."
 msgstr "このバックアップには、ここにインストールされたゲームがありません。"
 
@@ -1082,6 +1137,9 @@ msgstr "復元するゲームにチェックを入れてください。"
 
 msgid "Tick what you no longer need. Keep protects a copy for good. \"Started since then\" doesn't mean the saves are fine."
 msgstr "不要なものにチェックを入れてください。「残す」を押したコピーはずっと保護されます。「その後起動済み」でも、セーブが無事とは限りません。"
+
+msgid "Ticked, the backup replaces it and this PC's save is kept as a safety copy. Unticked, this PC's save stays."
+msgstr "選択すると、バックアップで置き換え、この PC のセーブは安全のためのコピーとして残ります。選択しなければ、この PC のセーブはそのままです。"
 
 msgid "To"
 msgstr "コピー先"
@@ -1152,8 +1210,14 @@ msgstr "今すぐ更新"
 msgid "Use"
 msgstr "使う"
 
+msgid "Use this drive"
+msgstr "このドライブを使う"
+
 msgid "Verify in Steam"
 msgstr "Steamで確認"
+
+msgid "Version {0}"
+msgstr "バージョン {0}"
 
 msgid "Warm painted scenes with a little snow and glowing lights. Danish for 'cosy'."
 msgstr "雪が少し舞い、明かりがほのかに光る温かな絵。デンマーク語で「心地よい」という意味です。"
@@ -1242,9 +1306,6 @@ msgstr "nisse（名詞）· 複数形 nisser · ノルウェー語・デンマ�
 msgid "no Windows folder yet"
 msgstr "Windowsフォルダーなし"
 
-msgid "not mounted"
-msgstr "未マウント"
-
 msgid "not on Linux yet"
 msgstr "まだLinux非対応"
 
@@ -1290,6 +1351,9 @@ msgstr "昨日プレイ"
 msgid "problem - see preview"
 msgstr "問題あり - プレビューを確認"
 
+msgid "replaced files are kept"
+msgstr "置き換えたファイルは残ります"
+
 msgid "same as Steam"
 msgstr "Steamと同じ"
 
@@ -1326,6 +1390,9 @@ msgstr "{0} · Nisseがマウント"
 msgid "{0} · {1} of {2} selected"
 msgstr "{0} · {2}件中{1}件を選択"
 
+msgid "{0}, with woofs"
+msgstr "{0}（ワンワンと共に）"
+
 msgid "{n} copy"
 msgid_plural "{n} copies"
 msgstr[0] "{n}個"
@@ -1357,10 +1424,6 @@ msgstr[0] "{n}本のゲームはすでにLinuxにあるため非表示です。"
 msgid "{n} game not on this PC is hidden."
 msgid_plural "{n} games not on this PC are hidden."
 msgstr[0] "このPCにない{n}本のゲームは非表示です。"
-
-msgid "{n} game selected. Nothing changes until you press Restore."
-msgid_plural "{n} games selected. Nothing changes until you press Restore."
-msgstr[0] "{n}本を選択。「復元」を押すまで何も変わりません。"
 
 msgid "{n} game selected. Run a preview to enable Restore."
 msgid_plural "{n} games selected. Run a preview to enable Restore."
@@ -1414,6 +1477,21 @@ msgstr "▼ Linuxのセーブが新しい"
 
 msgid "▾ Technical details"
 msgstr "▾ 技術的な詳細"
+
+msgid "⚠ Not set up yet"
+msgstr "⚠ まだセットアップされていません"
+
+msgid "⚠ PC save is newer"
+msgstr "⚠ PC のセーブが新しい"
+
+msgid "⚠ Problem"
+msgstr "⚠ 問題あり"
+
+msgid "✓ %0 file to restore"
+msgstr "✓ 復元するファイル %0 件"
+
+msgid "✓ %0 files to restore"
+msgstr "✓ 復元するファイル %0 件"
 
 msgid "✓ Linux"
 msgstr "✓ Linux"
