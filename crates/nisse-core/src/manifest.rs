@@ -8,8 +8,9 @@ use serde::de::{Deserializer, MapAccess, Visitor};
 use std::collections::{HashMap, HashSet};
 use std::fmt;
 use std::marker::PhantomData;
+use std::ops::Range;
 use std::path::{Path, PathBuf};
-use std::sync::{LazyLock, Mutex};
+use std::sync::{LazyLock, Mutex, OnceLock};
 use std::time::Duration;
 
 /// A YAML mapping read in file order (the order decides ties, like Python dicts).
@@ -86,9 +87,33 @@ pub struct ManifestGame {
     pub steam_ids: Vec<u64>,
 }
 
+impl From<Option<RawGame>> for ManifestGame {
+    fn from(g: Option<RawGame>) -> Self {
+        let g = g.unwrap_or_default();
+        let files = g
+            .files
+            .unwrap_or_default()
+            .0
+            .into_iter()
+            .map(|(k, r)| (k, r.unwrap_or_default()))
+            .collect();
+        let mut steam_ids: Vec<u64> = g.steam.and_then(|s| s.id).into_iter().collect();
+        steam_ids.extend(g.id.map(|i| i.steam_extra).unwrap_or_default());
+        ManifestGame { files, steam_ids }
+    }
+}
+
+/// One game of the file: where its text is, and the game once read.
+struct Entry {
+    at: Range<usize>,
+    game: OnceLock<Option<ManifestGame>>,
+}
+
 pub struct Manifest {
     pub path: PathBuf,
-    pub games: HashMap<String, ManifestGame>,
+    /// The file's text; a game's part of it is read when the game is first asked for.
+    text: String,
+    games: HashMap<String, Entry>,
     /// Compiled patterns, so each is built once and not again for every file.
     regexes: Mutex<HashMap<String, Regex>>,
 }
@@ -151,7 +176,7 @@ fn fetch(file: &Path, download: impl Fn(&Path) -> bool, good: impl Fn(&Path) -> 
 /// read replaces the one there is.
 pub fn update() -> Result<PathBuf> {
     let file = cache_file()?;
-    if !fetch(&file, curl, |p| Manifest::load(p).is_ok()) {
+    if !fetch(&file, curl, Manifest::readable) {
         bail!(Msg::ManifestNotUpdated);
     }
     Ok(file)
@@ -201,32 +226,74 @@ impl Manifest {
         Ok(p)
     }
 
+    /// Read the file. Ludusavi's has ~50,000 games and a backup a few of them, so only where each game's
+    /// entry starts is noted here, and a game is read when it is first asked for (reading all at once took
+    /// 0.4 s and 340 MB at its peak). A file written in a style this doesn't know is read in full.
     pub fn load(path: &Path) -> Result<Manifest> {
         let text =
             std::fs::read_to_string(path).with_context(|| Msg::Reading { file: path.into() })?;
-        let raw: HashMap<String, Option<RawGame>> =
-            serde_norway::from_str(&text).with_context(|| Msg::Parsing { file: path.into() })?;
-        let games = raw
-            .into_iter()
-            .map(|(name, g)| {
-                let g = g.unwrap_or_default();
-                let files = g
-                    .files
-                    .unwrap_or_default()
-                    .0
-                    .into_iter()
-                    .map(|(k, r)| (k, r.unwrap_or_default()))
-                    .collect();
-                let mut steam_ids: Vec<u64> = g.steam.and_then(|s| s.id).into_iter().collect();
-                steam_ids.extend(g.id.map(|i| i.steam_extra).unwrap_or_default());
-                (name, ManifestGame { files, steam_ids })
-            })
-            .collect();
+        let games = match entries(&text) {
+            Some(entries) => entries
+                .into_iter()
+                .map(|(name, at)| {
+                    (
+                        name,
+                        Entry {
+                            at,
+                            game: OnceLock::new(),
+                        },
+                    )
+                })
+                .collect(),
+            None => {
+                let raw: HashMap<String, Option<RawGame>> = serde_norway::from_str(&text)
+                    .with_context(|| Msg::Parsing { file: path.into() })?;
+                raw.into_iter()
+                    .map(|(name, g)| {
+                        let game = OnceLock::from(Some(ManifestGame::from(g)));
+                        (name, Entry { at: 0..0, game })
+                    })
+                    .collect()
+            }
+        };
         Ok(Manifest {
             path: path.to_path_buf(),
+            text,
             games,
             regexes: Mutex::default(),
         })
+    }
+
+    /// The whole file can be read (for a download, before it replaces the copy there is).
+    pub fn readable(path: &Path) -> bool {
+        std::fs::read_to_string(path)
+            .is_ok_and(|t| serde_norway::from_str::<HashMap<String, Option<RawGame>>>(&t).is_ok())
+    }
+
+    /// How many games the file has.
+    pub fn len(&self) -> usize {
+        self.games.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.games.is_empty()
+    }
+
+    /// The names of all its games.
+    pub fn names(&self) -> impl Iterator<Item = &str> {
+        self.games.keys().map(String::as_str)
+    }
+
+    /// A game, by its name as Ludusavi writes it. None: not in the file, or its entry can't be read.
+    pub fn game(&self, name: &str) -> Option<&ManifestGame> {
+        let e = self.games.get(name)?;
+        e.game
+            .get_or_init(|| {
+                let raw: HashMap<String, Option<RawGame>> =
+                    serde_norway::from_str(self.text.get(e.at.clone())?).ok()?;
+                raw.into_values().next().map(ManifestGame::from)
+            })
+            .as_ref()
     }
 
     fn regex(&self, pattern: String) -> Option<Regex> {
@@ -278,8 +345,7 @@ impl Manifest {
     }
 
     pub fn steam_ids(&self, name: &str) -> &[u64] {
-        self.games
-            .get(name)
+        self.game(name)
             .map(|g| g.steam_ids.as_slice())
             .unwrap_or(&[])
     }
@@ -288,8 +354,7 @@ impl Manifest {
         &'a self,
         name: &str,
     ) -> impl Iterator<Item = (&'a str, &'a Rule)> + 'a {
-        self.games
-            .get(name)
+        self.game(name)
             .into_iter()
             .flat_map(|g| g.files.iter())
             .filter_map(|(p, r)| {
@@ -440,6 +505,72 @@ fn pfx_hint(ph: &str) -> Option<&'static str> {
 
 /// Manifest path pattern (after the leading placeholder) -> regex, or None if it uses a
 /// placeholder we can't map.
+/// Each game's name and where its entry is in a Ludusavi manifest's text: a game starts at a line that
+/// isn't indented. None: a style Ludusavi doesn't write (then the file is read in full).
+fn entries(text: &str) -> Option<Vec<(String, Range<usize>)>> {
+    let mut starts: Vec<(String, usize)> = Vec::new();
+    let mut pos = 0;
+    for line in text.split_inclusive('\n') {
+        let start = pos;
+        pos += line.len();
+        let bare = line.trim_end_matches(['\n', '\r']);
+        match bare.bytes().next() {
+            None | Some(b' ' | b'#') => continue,
+            _ if bare == "---" && starts.is_empty() => continue,
+            _ => starts.push((top_key(bare)?, start)),
+        }
+    }
+    if starts.is_empty() {
+        return None;
+    }
+    let ends = starts.iter().skip(1).map(|(_, s)| *s).chain([text.len()]);
+    let out: Vec<_> = starts
+        .iter()
+        .zip(ends)
+        .map(|((name, start), end)| (name.clone(), *start..end))
+        .collect();
+    let mut names: HashSet<&str> = HashSet::new();
+    out.iter().all(|(n, _)| names.insert(n)).then_some(out)
+}
+
+/// The key of a not-indented line ("Hades:", "\"Abha \\\"Light\\\"\": {}"). None: written in another style.
+fn top_key(line: &str) -> Option<String> {
+    if let Some(rest) = line.strip_prefix('"') {
+        let mut escaped = false;
+        let end = rest.char_indices().find_map(|(i, c)| {
+            match (escaped, c) {
+                (true, _) => escaped = false,
+                (false, '\\') => escaped = true,
+                (false, '"') => return Some(i),
+                _ => {}
+            }
+            None
+        })?;
+        let after = &rest[end + 1..];
+        if !(after == ":" || after.starts_with(": ")) {
+            return None;
+        }
+        let raw = &rest[..end];
+        return if raw.contains('\\') {
+            serde_norway::from_str(&line[..end + 2]).ok()
+        } else {
+            Some(raw.to_string())
+        };
+    }
+    // a plain name: YAML's signs can't start one, except "-", "?" and ":" right before more text
+    let mut chars = line.chars();
+    let (first, second) = (chars.next()?, chars.next());
+    let sign = "-?:,[]{}#&*!|>'%@`".contains(first);
+    if sign && !("-?:".contains(first) && second.is_some_and(|c| !c.is_whitespace())) {
+        return None;
+    }
+    let end = line
+        .find(": ")
+        .or_else(|| line.ends_with(':').then(|| line.len() - 1))?;
+    let key = &line[..end];
+    (!key.contains(" #")).then(|| key.to_string())
+}
+
 pub fn rest_regex(rest: &str, installdir: &str) -> Option<String> {
     let mut out = String::new();
     let mut last = 0;
@@ -475,6 +606,64 @@ mod tests {
         let p = dir.path().join("m.yaml");
         std::fs::write(&p, yaml).unwrap();
         Manifest::load(&p).unwrap()
+    }
+
+    #[test]
+    fn games_read_one_by_one() {
+        let yaml = "---\n# a comment\nHades:\n  steam:\n    id: 1145360\n\"Abha \\\"Light\\\"\":\n  steam:\n    id: 7\n-Dash-: {}\nEmpty:\nLast Game:\n  files:\n    <base>/s.sav:\n      tags:\n        - save\n";
+        let m = manifest(yaml);
+        assert_eq!(m.len(), 5);
+        assert!(!m.text.is_empty(), "read game by game, not in full");
+        assert_eq!(m.steam_ids("Hades"), [1145360]);
+        assert_eq!(
+            m.steam_ids("Abha \"Light\""),
+            [7],
+            "escaped quotes in a name"
+        );
+        assert!(m.game("-Dash-").is_some() && m.game("Empty").is_some());
+        assert!(m.has_save_tags("Last Game"));
+        assert!(m.game("Nope").is_none());
+
+        // styles Ludusavi doesn't write: read in full, same answers
+        for odd in [
+            "'Single': {}\n",
+            "? Long\n: {}\n",
+            "Hades:\n  steam:\n    id: 1\n",
+        ] {
+            let text = format!("{yaml}{odd}");
+            assert_eq!(entries(&text), None, "{odd}");
+        }
+        let m = manifest(&format!("{yaml}'Single': {{}}\n"));
+        assert!(m.text.is_empty() || m.games.values().all(|e| e.at.is_empty()));
+        assert_eq!(m.steam_ids("Abha \"Light\""), [7]);
+        assert_eq!(m.len(), 6);
+    }
+
+    #[test]
+    fn plain_and_quoted_names() {
+        assert_eq!(top_key("Hades:").as_deref(), Some("Hades"));
+        assert_eq!(top_key("Hades: {}").as_deref(), Some("Hades"));
+        assert_eq!(top_key("$1 Ride:").as_deref(), Some("$1 Ride"));
+        assert_eq!(
+            top_key("(Buried Tapes) The Cleaner:").as_deref(),
+            Some("(Buried Tapes) The Cleaner")
+        );
+        assert_eq!(top_key("\"! Bastard !\":").as_deref(), Some("! Bastard !"));
+        assert_eq!(
+            top_key(r#""a \"b\" \\ c": {}"#).as_deref(),
+            Some(r#"a "b" \ c"#)
+        );
+        assert_eq!(top_key("-Dash-:").as_deref(), Some("-Dash-"));
+        for odd in [
+            "- item",
+            "'single':",
+            "&anchor x:",
+            "Name #c:",
+            "\"open:",
+            "no colon",
+        ] {
+            assert_eq!(top_key(odd), None, "{odd}");
+        }
     }
 
     #[test]

@@ -256,7 +256,8 @@ pub fn find(
     let user = user(d)?;
     let root = ci_path(&d.root);
     let mut found: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
-    for (name, g) in &man.games {
+    for name in man.names() {
+        let Some(g) = man.game(name) else { continue };
         let installed = g.steam_ids.iter().find_map(|id| steam.games.get(id));
         let wanted = if only.is_empty() {
             installed.is_some()
@@ -277,13 +278,12 @@ pub fn find(
             }
         }
         if !files.is_empty() {
-            found.insert(name.clone(), files);
+            found.insert(name.to_string(), files);
         }
     }
     for (game, path) in &d.paths {
         let Some(name) = man
-            .games
-            .keys()
+            .names()
             .find(|n| n.to_lowercase() == game.to_lowercase())
         else {
             bail!(Msg::PathUnknownGame { game: game.clone() });
@@ -315,7 +315,7 @@ pub fn find(
             &place,
             "",
             &|_| Some(true),
-            found.entry(name.clone()).or_default(),
+            found.entry(name.to_string()).or_default(),
         );
     }
     Ok(found

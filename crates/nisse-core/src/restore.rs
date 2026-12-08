@@ -512,7 +512,7 @@ fn run_logged(o: Options) -> Result<Report> {
         ui::kv(Msg::LabelWindowsUser, u);
     }
     let seconds = format!("{:.1}", t0.elapsed().as_secs_f64());
-    let games = man.games.len() as u64;
+    let games = man.len() as u64;
     ui::kv(
         Msg::LabelManifest,
         Text::list(
