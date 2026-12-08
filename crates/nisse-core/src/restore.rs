@@ -880,7 +880,7 @@ fn run_logged(o: Options) -> Result<Report> {
             let others = sources.get(&key(&dst)).map_or(&[][..], Vec::as_slice);
             if others
                 .iter()
-                .any(|o| *o != src && !util::same_contents_quick(o, &src))
+                .any(|o| *o != src && !util::same_file(o, &src))
             {
                 totals.skipped += 1;
                 clashing = true;

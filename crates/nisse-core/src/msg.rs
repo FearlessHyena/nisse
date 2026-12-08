@@ -454,6 +454,7 @@ messages! {
     UndoWould { done: u64, left: u64 } => "Dry run only. Would undo: {done}   Left alone: {left}";
     UndoAddApply { option: String } => "add {option} to undo";
 
+    ManifestGameUnreadable { game: String, file: FullPath, error: String } => "{game} is left out: its part of the Ludusavi manifest {file} can't be read ({error})";
     ManifestNotUpdated => "the game save database could not be downloaded (offline?); the one there is stays";
 
     // Nisse's own copy of umu-launcher

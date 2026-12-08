@@ -232,6 +232,7 @@ impl Manifest {
     pub fn load(path: &Path) -> Result<Manifest> {
         let text =
             std::fs::read_to_string(path).with_context(|| Msg::Reading { file: path.into() })?;
+        let mut text = text;
         let games = match entries(&text) {
             Some(entries) => entries
                 .into_iter()
@@ -248,6 +249,7 @@ impl Manifest {
             None => {
                 let raw: HashMap<String, Option<RawGame>> = serde_norway::from_str(&text)
                     .with_context(|| Msg::Parsing { file: path.into() })?;
+                text = String::new(); // every game is read already
                 raw.into_iter()
                     .map(|(name, g)| {
                         let game = OnceLock::from(Some(ManifestGame::from(g)));
@@ -284,14 +286,24 @@ impl Manifest {
         self.games.keys().map(String::as_str)
     }
 
-    /// A game, by its name as Ludusavi writes it. None: not in the file, or its entry can't be read.
+    /// A game, by its name as Ludusavi writes it. None: not in the file, or its entry can't be read
+    /// (said once as a warning: reading the whole file at the start would have stopped there).
     pub fn game(&self, name: &str) -> Option<&ManifestGame> {
         let e = self.games.get(name)?;
         e.game
             .get_or_init(|| {
-                let raw: HashMap<String, Option<RawGame>> =
-                    serde_norway::from_str(self.text.get(e.at.clone())?).ok()?;
-                raw.into_values().next().map(ManifestGame::from)
+                let text = self.text.get(e.at.clone()).unwrap_or_default();
+                match serde_norway::from_str::<HashMap<String, Option<RawGame>>>(text) {
+                    Ok(raw) => raw.into_values().next().map(ManifestGame::from),
+                    Err(error) => {
+                        crate::ui::warn(Msg::ManifestGameUnreadable {
+                            game: name.to_string(),
+                            file: self.path.as_path().into(),
+                            error: error.to_string(),
+                        });
+                        None
+                    }
+                }
             })
             .as_ref()
     }
@@ -503,8 +515,6 @@ fn pfx_hint(ph: &str) -> Option<&'static str> {
     }
 }
 
-/// Manifest path pattern (after the leading placeholder) -> regex, or None if it uses a
-/// placeholder we can't map.
 /// Each game's name and where its entry is in a Ludusavi manifest's text: a game starts at a line that
 /// isn't indented. None: a style Ludusavi doesn't write (then the file is read in full).
 fn entries(text: &str) -> Option<Vec<(String, Range<usize>)>> {
@@ -568,9 +578,12 @@ fn top_key(line: &str) -> Option<String> {
         .find(": ")
         .or_else(|| line.ends_with(':').then(|| line.len() - 1))?;
     let key = &line[..end];
-    (!key.contains(" #")).then(|| key.to_string())
+    // " #" starts a comment; a space before the colon would be dropped by YAML
+    (!key.contains(" #") && !key.ends_with(char::is_whitespace)).then(|| key.to_string())
 }
 
+/// Manifest path pattern (after the leading placeholder) -> regex, or None if it uses a
+/// placeholder we can't map.
 pub fn rest_regex(rest: &str, installdir: &str) -> Option<String> {
     let mut out = String::new();
     let mut last = 0;
@@ -613,7 +626,12 @@ mod tests {
         let yaml = "---\n# a comment\nHades:\n  steam:\n    id: 1145360\n\"Abha \\\"Light\\\"\":\n  steam:\n    id: 7\n-Dash-: {}\nEmpty:\nLast Game:\n  files:\n    <base>/s.sav:\n      tags:\n        - save\n";
         let m = manifest(yaml);
         assert_eq!(m.len(), 5);
-        assert!(!m.text.is_empty(), "read game by game, not in full");
+        let lazy = |m: &Manifest| {
+            m.games
+                .values()
+                .all(|e| !e.at.is_empty() && e.game.get().is_none())
+        };
+        assert!(lazy(&m), "read game by game, not in full");
         assert_eq!(m.steam_ids("Hades"), [1145360]);
         assert_eq!(
             m.steam_ids("Abha \"Light\""),
@@ -623,6 +641,12 @@ mod tests {
         assert!(m.game("-Dash-").is_some() && m.game("Empty").is_some());
         assert!(m.has_save_tags("Last Game"));
         assert!(m.game("Nope").is_none());
+
+        // a damaged entry: only that game is left out (with a warning), the others still read
+        let m = manifest("Broken:\n  files: [\nHades:\n  steam:\n    id: 1145360\n");
+        assert!(lazy(&m));
+        assert!(m.game("Broken").is_none());
+        assert_eq!(m.steam_ids("Hades"), [1145360]);
 
         // styles Ludusavi doesn't write: read in full, same answers
         for odd in [
@@ -634,7 +658,15 @@ mod tests {
             assert_eq!(entries(&text), None, "{odd}");
         }
         let m = manifest(&format!("{yaml}'Single': {{}}\n"));
-        assert!(m.text.is_empty() || m.games.values().all(|e| e.at.is_empty()));
+        assert!(
+            m.text.is_empty(),
+            "the text isn't kept when every game is read"
+        );
+        assert!(
+            m.games
+                .values()
+                .all(|e| e.at.is_empty() && e.game.get().is_some())
+        );
         assert_eq!(m.steam_ids("Abha \"Light\""), [7]);
         assert_eq!(m.len(), 6);
     }
@@ -660,6 +692,7 @@ mod tests {
             "&anchor x:",
             "Name #c:",
             "\"open:",
+            "Spaced :",
             "no colon",
         ] {
             assert_eq!(top_key(odd), None, "{odd}");

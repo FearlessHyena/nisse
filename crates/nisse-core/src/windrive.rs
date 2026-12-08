@@ -257,14 +257,13 @@ pub fn find(
     let root = ci_path(&d.root);
     let mut found: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
     for name in man.names() {
+        // named games: no need to read the others
+        if !only.is_empty() && !only.contains(&name.to_lowercase()) {
+            continue;
+        }
         let Some(g) = man.game(name) else { continue };
         let installed = g.steam_ids.iter().find_map(|id| steam.games.get(id));
-        let wanted = if only.is_empty() {
-            installed.is_some()
-        } else {
-            only.contains(&name.to_lowercase())
-        };
-        if !wanted {
+        if only.is_empty() && installed.is_none() {
             continue;
         }
         let installdir = installed.map(|g| g.installdir.as_str()).unwrap_or_default();
