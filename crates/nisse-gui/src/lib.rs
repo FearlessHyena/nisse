@@ -595,6 +595,10 @@ fn show(app: &App, loaded: Loaded) -> Overview {
         Err(e) => (Vec::new(), e),
     };
     data.set_last_run(runs.first().map(|r| r.when.clone()).unwrap_or_default());
+    // for Home's first steps: done once one run of that kind went well
+    let went_well = |kind: &str| runs.iter().any(|r| r.kind == kind && r.tone == Tone::Good);
+    data.set_migrated(went_well("migrate"));
+    data.set_restored(went_well("restore"));
     RUNS.set(runs);
     show_runs(app);
     data.set_runs_error(runs_error.into());

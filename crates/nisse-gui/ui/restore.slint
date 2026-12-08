@@ -6,7 +6,7 @@ import { NisseBanner } from "components/nisse_banner.slint";
 import { Art } from "components/nisse_theme.slint";
 import { SwingingLantern, ChestReveal } from "components/nisse_motion.slint";
 import { Undo } from "undo.slint";
-import { Heading, Body, Card, Tone, Tile, Action, ActionKind, PageFrame, Warning, TickRow, Progress, RideProgress, ActionBar, Sheet, SheetGame, PinnedHead, ListHeader, TickedOnly, FilterBar, FilterPill, ChoiceGame, GameChoices } from "parts.slint";
+import { Heading, Body, Card, Tone, Tile, Action, ActionKind, PageFrame, Warning, TickRow, Progress, RideProgress, ActionBar, Sheet, SheetGame, PinnedHead, EmptyState, ListHeader, TickedOnly, FilterBar, FilterPill, ChoiceGame, GameChoices } from "parts.slint";
 
 export struct PreviewItem {
     name: string,
@@ -112,6 +112,7 @@ component Actions inherits ActionBar {
 
 // The backup in one line and the options (its games are read).
 component Summary inherits Card {
+    framed: true;
     VerticalLayout {
         padding: 18px;
         padding-top: 12px;
@@ -192,6 +193,7 @@ export component RestorePage inherits VerticalLayout {
     }
     frame := PageFrame {
     vertical-stretch: 1;
+    top: root.pinned ? 16px : 24px;
     // after a preview: back to the top, where the preview is shown above the ticked games
     to-top: Restore.previewed;
     if !Restore.done && !root.pinned: NisseBanner {
@@ -264,6 +266,11 @@ export component RestorePage inherits VerticalLayout {
     }
     if !Restore.done && Restore.checked && !root.pinned: GamesHeader { }
     if !Restore.done && Restore.checked && !root.pinned && Restore.total > 0: GamesFilter { }
+    if !Restore.done && Restore.backup == "" && !Restore.busy: EmptyState {
+        icon: @image-url("images/icons/restore-1.svg");
+        title: @tr("Pick your Ludusavi backup");
+        text: @tr("Choose the folder where Ludusavi keeps its backup. Nisse then lists the games with saves there and shows what would change. Nothing changes until you press Restore.");
+    }
     if !Restore.done && Restore.checked && Restore.total == 0: Body { text: @tr("This backup has no games that are installed here."); }
     if !Restore.done && Restore.checked && Restore.total > 0 && Restore.games.length == 0: Body { text: @tr("No games match the filter."); }
     if !Restore.done && Restore.checked: VerticalLayout {
@@ -287,6 +294,7 @@ export component RestorePage inherits VerticalLayout {
     }
 
     if Restore.done: NisseBanner {
+        full-height: 200px;
         eyebrow: "";
         title: Restore.result-stopped ? @tr("Restore stopped") : Restore.result-failed > 0 ? @tr("Restored with problems") : @tr("Restore complete");
         art: Art.restore-result;

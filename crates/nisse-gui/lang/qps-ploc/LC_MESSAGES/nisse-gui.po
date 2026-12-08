@@ -127,6 +127,9 @@ msgstr "[Åçtïvïty]"
 msgid "All"
 msgstr "[Åll]"
 
+msgid "All installed"
+msgstr "[Åll ïñštålléd]"
+
 msgid "All {0}"
 msgstr "[Åll {0}]"
 
@@ -175,6 +178,12 @@ msgstr "[Chéçkš éåçh öf yöür ïñštålléd gåméš, šö ït mïght t
 msgid "Choose a Windows drive above."
 msgstr "[Chööšé å Wïñdöwš drïvé åbövé.]"
 
+msgid "Choose the folder where Ludusavi keeps its backup. Nisse then lists the games with saves there and shows what would change. Nothing changes until you press Restore."
+msgstr "[Chööšé thé földér whéré Lüdüšåvï kéépš ïtš båçküp. Nïššé théñ lïštš thé gåméš wïth šåvéš théré åñd šhöwš whåt wöüld çhåñgé. Nöthïñg çhåñgéš üñtïl yöü préšš Réštöré.]"
+
+msgid "Choose where your games are"
+msgstr "[Chööšé whéré yöür gåméš åré]"
+
 msgid "Clean up…"
 msgstr "[Cléåñ üp…]"
 
@@ -210,6 +219,9 @@ msgstr "[Cöpy fröm: Wïñdöwš drïvé]"
 
 msgid "Copy installed games from Windows to Linux, no re-download needed"
 msgstr "[Cöpy ïñštålléd gåméš fröm Wïñdöwš tö Lïñüx, ñö ré-döwñlöåd ñéédéd]"
+
+msgid "Copy installed games from a Windows drive, no re-download needed"
+msgstr "[Cöpy ïñštålléd gåméš fröm å Wïñdöwš drïvé, ñö ré-döwñlöåd ñéédéd]"
 
 msgid "Copy to: Steam library"
 msgstr "[Cöpy tö: Štéåm lïbråry]"
@@ -256,6 +268,12 @@ msgstr "[Döñ't štårt thé gåmé yét: Wïñdöwš-štylé fïlé ñåméš 
 msgid "Done"
 msgstr "[Döñé]"
 
+msgid "Done - Activity lists what was copied"
+msgstr "[Döñé - Åçtïvïty lïštš whåt wåš çöpïéd]"
+
+msgid "Done - Activity lists what was restored"
+msgstr "[Döñé - Åçtïvïty lïštš whåt wåš réštöréd]"
+
 msgid "Done, but something is missing"
 msgstr "[Döñé, büt šöméthïñg ïš mïššïñg]"
 
@@ -273,6 +291,9 @@ msgstr "[Drïvéš wïll öñly bé réåd fröm åñd ñévér wrïttéñ tö. 
 
 msgid "Each game has its own Windows folder, where its saves live."
 msgstr "[Éåçh gåmé håš ïtš öwñ Wïñdöwš földér, whéré ïtš šåvéš lïvé.]"
+
+msgid "Every change Nisse makes is listed here, and most can be undone. Start by copying your games from Windows, or by restoring saves from a backup."
+msgstr "[Évéry çhåñgé Nïššé måkéš ïš lïštéd héré, åñd möšt çåñ bé üñdöñé. Štårt by çöpyïñg yöür gåméš fröm Wïñdöwš, ör by réštörïñg šåvéš fröm å båçküp.]"
 
 msgid "Everything Nisse has changed"
 msgstr "[Évérythïñg Nïššé håš çhåñgéd]"
@@ -369,6 +390,9 @@ msgstr "[Iñ Nördïç fölklöré, å ñïššé ïš å šmåll höüšé šp�
 
 msgid "Install migrated games to"
 msgstr "[Iñštåll mïgråtéd gåméš tö]"
+
+msgid "Install the helpers"
+msgstr "[Iñštåll thé hélpérš]"
 
 msgid "Install the package \"%0\"."
 msgstr "[Iñštåll thé påçkågé \"%0\".]"
@@ -490,11 +514,17 @@ msgstr "[Mïght bé thé öñly çöpy. Névér çléåñéd üp.]"
 msgid "Migrate Games"
 msgstr "[Mïgråté Gåméš]"
 
+msgid "Migrate games"
+msgstr "[Mïgråté gåméš]"
+
 msgid "Migrate games and restore saves on Linux · GPL-3.0"
 msgstr "[Mïgråté gåméš åñd réštöré šåvéš öñ Lïñüx · GPL-3.0]"
 
 msgid "Migrate more"
 msgstr "[Mïgråté möré]"
+
+msgid "Migrate your games"
+msgstr "[Mïgråté yöür gåméš]"
 
 msgid "Migrated games"
 msgstr "[Mïgråtéd gåméš]"
@@ -513,6 +543,9 @@ msgstr "[Möré låñgüågéš tö çömé.]"
 
 msgid "Mount read-only"
 msgstr "[Möüñt réåd-öñly]"
+
+msgid "Mount your Windows drive above (read-only), or pick another folder. Nisse lists the games it finds there. Nothing is copied until you start."
+msgstr "[Möüñt yöür Wïñdöwš drïvé åbövé (réåd-öñly), ör pïçk åñöthér földér. Nïššé lïštš thé gåméš ït fïñdš théré. Nöthïñg ïš çöpïéd üñtïl yöü štårt.]"
 
 msgid "Move to the Trash"
 msgstr "[Mövé tö thé Tråšh]"
@@ -636,6 +669,9 @@ msgstr "[Nöt štårtéd öñ Lïñüx {0}]"
 msgid "Not undone"
 msgstr "[Nöt üñdöñé]"
 
+msgid "Nothing changed yet"
+msgstr "[Nöthïñg çhåñgéd yét]"
+
 msgid "Nothing is deleted: the current folder is set aside."
 msgstr "[Nöthïñg ïš délétéd: thé çürréñt földér ïš šét åšïdé.]"
 
@@ -650,9 +686,6 @@ msgstr "[Nöthïñg wåš délétéd.]"
 
 msgid "Nothing was moved."
 msgstr "[Nöthïñg wåš mövéd.]"
-
-msgid "Nothing yet."
-msgstr "[Nöthïñg yét.]"
 
 msgid "Old Windows folder, from before switching to Windows-style file names"
 msgstr "[Öld Wïñdöwš földér, fröm béföré šwïtçhïñg tö Wïñdöwš-štylé fïlé ñåméš]"
@@ -681,11 +714,11 @@ msgstr "[Öpéñ Åçtïvïty]"
 msgid "Open Windows folder"
 msgstr "[Öpéñ Wïñdöwš földér]"
 
-msgid "Open library"
-msgstr "[Öpéñ lïbråry]"
-
 msgid "Open save folder"
 msgstr "[Öpéñ šåvé földér]"
+
+msgid "Pick your Ludusavi backup"
+msgstr "[Pïçk yöür Lüdüšåvï båçküp]"
 
 msgid "Picture style"
 msgstr "[Pïçtüré štylé]"
@@ -728,6 +761,9 @@ msgstr "[Prötöñ för gåméš wïthöüt théïr öwñ šéttïñg]"
 msgid "Put it back"
 msgstr "[Püt ït båçk]"
 
+msgid "Put saves from a Ludusavi backup where your Linux games look for them"
+msgstr "[Püt šåvéš fröm å Lüdüšåvï båçküp whéré yöür Lïñüx gåméš löök för thém]"
+
 msgid "Put the old Windows folder back?"
 msgstr "[Püt thé öld Wïñdöwš földér båçk?]"
 
@@ -769,6 +805,9 @@ msgstr "[Réštöré théïr šåvéš…]"
 
 msgid "Restore undone"
 msgstr "[Réštöré üñdöñé]"
+
+msgid "Restore your saves"
+msgstr "[Réštöré yöür šåvéš]"
 
 msgid "Restored save, removed by an undo"
 msgstr "[Réštöréd šåvé, rémövéd by åñ üñdö]"
@@ -1225,6 +1264,30 @@ msgstr "[pïçkéd by Nïššé]"
 msgid "played %0"
 msgstr "[plåyéd %0]"
 
+msgid "played %0 day ago"
+msgstr "[plåyéd %0 dåy ågö]"
+
+msgid "played %0 days ago"
+msgstr "[plåyéd %0 dåyš ågö]"
+
+msgid "played %0 month ago"
+msgstr "[plåyéd %0 möñth ågö]"
+
+msgid "played %0 months ago"
+msgstr "[plåyéd %0 möñthš ågö]"
+
+msgid "played %0 week ago"
+msgstr "[plåyéd %0 wéék ågö]"
+
+msgid "played %0 weeks ago"
+msgstr "[plåyéd %0 wéékš ågö]"
+
+msgid "played today"
+msgstr "[plåyéd tödåy]"
+
+msgid "played yesterday"
+msgstr "[plåyéd yéštérdåy]"
+
 msgid "problem - see preview"
 msgstr "[pröblém - šéé prévïéw]"
 
@@ -1329,15 +1392,15 @@ msgid_plural "{n} games you selected haven't been started on Linux yet, so they 
 msgstr[0] "[{n} gåmé yöü šéléçtéd håšñ't bééñ štårtéd öñ Lïñüx yét, šö ït håš ñö Wïñdöwš földér för ïtš šåvéš. Nïššé šétš öñé üp wïth ümü-låüñçhér, thé tööl gåmé låüñçhérš lïké Héröïç åñd Lütrïš üšé för thåt, wïthöüt štårtïñg thé gåmé.]"
 msgstr[1] "[{n} gåméš yöü šéléçtéd håvéñ't bééñ štårtéd öñ Lïñüx yét, šö théy håvé ñö Wïñdöwš földér för théïr šåvéš. Nïššé šétš thém üp wïth ümü-låüñçhér, thé tööl gåmé låüñçhérš lïké Héröïç åñd Lütrïš üšé för thåt, wïthöüt štårtïñg thé gåméš.]"
 
-msgid "{n} helper is missing - see Settings"
-msgid_plural "{n} helpers are missing - see Settings"
-msgstr[0] "[{n} hélpér ïš mïššïñg - šéé Šéttïñgš]"
-msgstr[1] "[{n} hélpérš åré mïššïñg - šéé Šéttïñgš]"
-
 msgid "{n} helper missing"
 msgid_plural "{n} helpers missing"
 msgstr[0] "[{n} hélpér mïššïñg]"
 msgstr[1] "[{n} hélpérš mïššïñg]"
+
+msgid "{n} missing - see Settings"
+msgid_plural "{n} missing - see Settings"
+msgstr[0] "[{n} mïššïñg - šéé Šéttïñgš]"
+msgstr[1] "[{n} mïššïñg - šéé Šéttïñgš]"
 
 msgid "{n} of them is needed by Undo."
 msgid_plural "{n} of them are needed by Undo."
@@ -1369,9 +1432,6 @@ msgstr "[▼ Lïñüx šåvé ïš ñéwér]"
 
 msgid "▾ Technical details"
 msgstr "[▾ Téçhñïçål détåïlš]"
-
-msgid "✓ All helpers are installed"
-msgstr "[✓ Åll hélpérš åré ïñštålléd]"
 
 msgid "✓ Linux"
 msgstr "[✓ Lïñüx]"

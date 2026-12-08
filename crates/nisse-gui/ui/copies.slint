@@ -120,6 +120,7 @@ export component CopiesPage inherits VerticalLayout {
     }
     frame := PageFrame {
     vertical-stretch: 1;
+    top: 16px;
     Body { text: @tr("Tick what you no longer need. Keep protects a copy for good. \"Started since then\" doesn't mean the saves are fine."); }
     if Copies.loading: HorizontalLayout { alignment: center; SwingingLantern { label: @tr("Looking for safety copies…"); } }
     if Copies.error != "": Warning { text: Copies.error; }

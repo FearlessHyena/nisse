@@ -1,7 +1,7 @@
 import { Theme } from "theme.slint";
 import { Shared } from "shared.slint";
 import { Undo } from "undo.slint";
-import { Heading, Body, Card, Chip, Tone, Action, ActionKind, PageFrame, Warning, Progress } from "parts.slint";
+import { Heading, Body, Card, Chip, Tone, Action, ActionKind, PageFrame, Warning, Progress, EmptyState } from "parts.slint";
 
 export struct DetailRow {
     label: string,
@@ -97,6 +97,7 @@ export component GamePage inherits PageFrame {
     }
     if Game.error != "": Warning { text: Game.error; }
     Card {
+        framed: true;
         HorizontalLayout {
             padding: 22px;
             spacing: 18px;
@@ -107,11 +108,11 @@ export component GamePage inherits PageFrame {
                     // Steam's pictures are upright
                     height: Game.cover.width > 0 ? 108px : 72px;
                     border-radius: 14px;
-                    background: Theme.hills;
+                    background: Theme.tile-color(Game.appid);
                     border-width: 1px;
                     border-color: Theme.accent.with-alpha(0.3);
                     clip: true;
-                    if Game.cover.width == 0: Text { text: Game.initials; color: Theme.text; font-size: 26px; font-weight: 700; }
+                    if Game.cover.width == 0: Text { text: Game.initials; color: Theme.night-text; font-family: "Fraunces 72pt"; font-size: 26px; font-weight: 700; }
                     if Game.cover.width > 0: Image { width: 100%; height: 100%; source: Game.cover; image-fit: cover; accessible-role: none; }
                 }
             }
@@ -173,7 +174,7 @@ export component GamePage inherits PageFrame {
         }
     }
     Heading { text: @tr("History"); }
-    if Game.history.length == 0: Body { text: @tr("Nisse hasn't changed anything for this game yet."); }
+    if Game.history.length == 0: EmptyState { text: @tr("Nisse hasn't changed anything for this game yet."); }
     for r in Game.history: Card {
         HorizontalLayout {
             padding: 14px;

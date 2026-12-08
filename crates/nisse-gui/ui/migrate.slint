@@ -5,7 +5,7 @@ import { MotionArt } from "art.slint";
 import { NisseBanner } from "components/nisse_banner.slint";
 import { Art } from "components/nisse_theme.slint";
 import { NisseProgress, SwingingLantern } from "components/nisse_motion.slint";
-import { Heading, Body, Card, Tone, Tile, Action, ActionKind, PageFrame, Warning, TickRow, Choice, Progress, ActionBar, Sheet, SheetGame, PinnedHead, ListHeader, TickedOnly, FilterBar, FilterPill, ChoiceGame, GameChoices } from "parts.slint";
+import { Heading, Body, Card, Tone, Tile, Action, ActionKind, PageFrame, Warning, TickRow, Choice, Progress, ActionBar, Sheet, SheetGame, PinnedHead, EmptyState, ListHeader, TickedOnly, FilterBar, FilterPill, ChoiceGame, GameChoices } from "parts.slint";
 
 // A drive to copy from: mounted (Nisse's own can be unmounted), or not yet (index: to mount it)
 export struct DriveChoice { place: string, path: string, chosen: bool, mounted: bool, ours: bool, index: int }
@@ -157,6 +157,7 @@ component Actions inherits ActionBar {
 
 // Where from and where to, in one line each (the games are listed).
 component Summary inherits Card {
+    framed: true;
     HorizontalLayout {
         padding: 18px;
         spacing: 12px;
@@ -246,6 +247,7 @@ export component MigratePage inherits VerticalLayout {
     }
     frame := PageFrame {
     vertical-stretch: 1;
+    top: root.pinned ? 16px : 24px;
     // after a preview: back to the top, where the preview is shown above the ticked games
     to-top: Migrate.previewed;
     if !Migrate.done && !root.pinned: NisseBanner {
@@ -305,7 +307,12 @@ export component MigratePage inherits VerticalLayout {
             }
         }
     }
-    if !Migrate.done && Migrate.need != "": Body { text: Migrate.need; }
+    if !Migrate.done && Migrate.need != "" && Migrate.drive != "": Body { text: Migrate.need; }
+    if !Migrate.done && Migrate.drive == "" && !Shared.busy: EmptyState {
+        icon: @image-url("images/icons/migrate-1.svg");
+        title: @tr("Choose where your games are");
+        text: @tr("Mount your Windows drive above (read-only), or pick another folder. Nisse lists the games it finds there. Nothing is copied until you start.");
+    }
     if Migrate.error != "": Warning { text: Migrate.error; }
     if !Migrate.done && Migrate.warning != "": Warning { text: Migrate.warning; }
     if Migrate.busy: Busy { }
@@ -350,6 +357,7 @@ export component MigratePage inherits VerticalLayout {
     }
 
     if Migrate.done: NisseBanner {
+        full-height: 200px;
         eyebrow: "";
         title: Migrate.result-stopped ? @tr("Stopped safely") : Migrate.result-failed > 0 ? @tr("Migrated with problems") : @tr("Migration complete");
         art: Art.migrate-done;

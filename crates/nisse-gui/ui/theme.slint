@@ -55,4 +55,10 @@ export global Theme {
     out property <length> section: 22px;
     out property <length> body: 14px;
     out property <length> small: 12px;
+
+    // A game without a picture: its own calm colour (the design's palette), the same every time for one
+    // App ID, with light initials in both themes. No App ID: the first colour.
+    public pure function tile-color(appid: string) -> color {
+        [#1d3247, #2f5b57, #4a4a52, #5a3a28, #5b5a1f, #6b2f3a][Math.mod(appid.to-float(), 6)]
+    }
 }

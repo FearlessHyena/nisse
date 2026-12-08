@@ -1,6 +1,7 @@
 // Page header banner: art on the right, text top-left, optional glow and drifting snow (Storybook). Matches the
-// v2/v3 mockups (200 px tall, 18 px corners, #14243a, text padding 30 px / 28 px). The text is never part of a
-// picture, so it can be translated. The scenes are night pictures in both themes: the text stays light.
+// v2/v3 mockups (18 px corners, #14243a, text padding 30 px / 28 px), but only Home and the results are the
+// mockups' 200 px tall; the other pages use 168 px. The text is never part of a picture, so it can be
+// translated. The scenes are night pictures in both themes: the text stays light.
 
 import { Theme } from "../theme.slint";
 
@@ -49,7 +50,10 @@ export component NisseBanner inherits Rectangle {
     property <bool> live: Theme.motion-on && !self.settled;
     property <duration> tick: self.live ? animation-tick() : 0ms;
 
-    height: root.compact ? 64px : 200px;
+    // full height: 200 px (the design) on Home and the result scenes; the other pages use less of the
+    // window for the picture, so more of their games and choices are in view
+    in property <length> full-height: 168px;
+    height: root.compact ? 64px : root.full-height;
     animate height { duration: Theme.reduce-motion ? 0ms : 200ms; easing: ease-out; }
     border-radius: root.compact ? 14px : 18px;
     border-width: 1px;

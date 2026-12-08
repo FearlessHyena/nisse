@@ -4,7 +4,7 @@ import { Theme, ArtStyle } from "theme.slint";
 // because the variable font would show only its default (Black) weight.
 import "../assets/fonts/Fraunces72pt-Bold.ttf";
 import "../assets/fonts/Fraunces72pt-SemiBold.ttf";
-import { Heading, Body, Card, Chip, Tone, Pill, Action, NavItem, PageFrame, Warning, SteamDialog, ExitDialog, UmuDialog, PinnedHead, FilterBar, GameTile, TickRow, Tiles, ChoiceGame } from "parts.slint";
+import { Heading, Body, Card, Chip, Tone, Pill, Action, NavItem, PageFrame, Warning, SteamDialog, ExitDialog, UmuDialog, PinnedHead, EmptyState, FilterBar, GameTile, TickRow, Tiles, ChoiceGame } from "parts.slint";
 
 import { Restore, PreviewItem, RestorePage } from "restore.slint";
 import { Migrate, MigrateResult, DriveChoice, TargetChoice, MigratePage } from "migrate.slint";
@@ -62,6 +62,9 @@ export enum Page { home, library, game, copies, migrate, restore, activity, sett
 
 export global Data {
     in property <bool> loading: true;
+    // a migration / a restore went well once (Home's first steps)
+    in property <bool> migrated;
+    in property <bool> restored;
     in property <string> error;
     in property <[GameItem]> games;
     in property <int> total;
@@ -94,9 +97,53 @@ component Notices inherits VerticalLayout {
     for n in Data.notices: Warning { text: n; }
 }
 
+// One of Home's first steps: a round mark (tick, or its number), what to do and how far it is; a click opens
+// the page for it.
+component FirstStep inherits Rectangle {
+    in property <int> number;
+    // the step to do now (0: all done)
+    in property <int> next;
+    in property <bool> done;
+    in property <string> title;
+    in property <string> text;
+    callback clicked;
+    property <bool> now: root.next == root.number;
+    border-radius: 10px;
+    background: area.has-hover ? Theme.button-hover.with-alpha(0.5) : transparent;
+    area := TouchArea { mouse-cursor: pointer; clicked => { root.clicked(); } }
+    HorizontalLayout {
+        padding-top: 10px;
+        padding-bottom: 10px;
+        padding-left: 6px;
+        padding-right: 6px;
+        spacing: 12px;
+        Rectangle {
+            width: 26px;
+            height: 26px;
+            y: 0px;
+            border-radius: 13px;
+            background: root.done ? Theme.good : root.now ? Theme.accent : transparent;
+            border-width: root.done || root.now ? 0px : 1px;
+            border-color: Theme.border-strong;
+            Text {
+                text: root.done ? "✓" : root.number;
+                color: root.done ? Theme.on-good : root.now ? Theme.on-accent : Theme.text-muted;
+                font-weight: 700;
+                font-size: 13px;
+            }
+        }
+        VerticalLayout {
+            spacing: 2px;
+            Text { text: root.title; color: Theme.text; font-size: Theme.body; font-weight: 600; wrap: word-wrap; }
+            Text { text: root.text; color: Theme.text-muted; font-size: 13px; wrap: word-wrap; }
+        }
+    }
+}
+
 component Home inherits PageFrame {
     callback go(Page);
     NisseBanner {
+        full-height: 200px;
         eyebrow: "";
         title: @tr("Welcome home");
         art: Art.home;
@@ -107,23 +154,41 @@ component Home inherits PageFrame {
     }
     Notices { }
     Heading { text: @tr("Getting started"); }
+    // the design's three first steps: done ones are ticked, the next one is in the accent colour
+    property <int> next: Data.helpers-missing > 0 ? 1 : !Data.migrated ? 2 : !Data.restored ? 3 : 0;
     Card {
         VerticalLayout {
-            padding: 20px;
-            spacing: 14px;
-            Body {
-                color: Theme.text;
-                text: Data.helpers-missing == 0 ? @tr("✓ All helpers are installed") : @tr("{n} helper is missing - see Settings" | "{n} helpers are missing - see Settings" % Data.helpers-missing);
+            padding-left: 18px;
+            padding-right: 18px;
+            padding-top: 8px;
+            padding-bottom: 8px;
+            FirstStep {
+                number: 1;
+                next: root.next;
+                done: Data.helpers-missing == 0;
+                title: @tr("Install the helpers");
+                text: Data.helpers-missing == 0 ? @tr("All installed") : @tr("{n} missing - see Settings" | "{n} missing - see Settings" % Data.helpers-missing);
+                clicked => { root.go(Page.settings); }
             }
-            Body { color: Theme.text; text: Data.loading ? @tr("Looking for your games…") : @tr("{n} game in Steam" | "{n} games in Steam" % Data.total); }
-            HorizontalLayout {
-                spacing: 10px;
-                alignment: start;
-                Pill { text: @tr("Open library"); clicked => { root.go(Page.library); } }
-                Pill { text: @tr("Settings"); clicked => { root.go(Page.settings); } }
+            FirstStep {
+                number: 2;
+                next: root.next;
+                done: Data.migrated;
+                title: @tr("Migrate your games");
+                text: Data.migrated ? @tr("Done - Activity lists what was copied") : @tr("Copy installed games from a Windows drive, no re-download needed");
+                clicked => { root.go(Page.migrate); }
+            }
+            FirstStep {
+                number: 3;
+                next: root.next;
+                done: Data.restored;
+                title: @tr("Restore your saves");
+                text: Data.restored ? @tr("Done - Activity lists what was restored") : @tr("Put saves from a Ludusavi backup where your Linux games look for them");
+                clicked => { root.go(Page.restore); }
             }
         }
     }
+    Body { text: Data.loading ? @tr("Looking for your games…") : @tr("{n} game in Steam" | "{n} games in Steam" % Data.total); }
     Heading { text: @tr("What's a nisse?"); }
     // in the colours of the chosen page in the sidebar
     Rectangle {
@@ -171,7 +236,9 @@ component Library inherits VerticalLayout {
     }
     frame := PageFrame {
     vertical-stretch: 1;
-    Notices { }
+    top: 16px;
+    // only when there is something to say: an empty one would still take a gap
+    if Data.error != "" || Data.notices.length > 0: Notices { }
     if Data.safety-copies > 0: HorizontalLayout {
         alignment: end;
         Action { text: @tr("Review safety copies"); clicked => { root.review(); } }
@@ -217,6 +284,7 @@ component Library inherits VerticalLayout {
 }
 
 component Activity inherits VerticalLayout {
+    callback go(Page);
     // the entry that is open (its run id)
     property <string> open-run;
     // banner and filters stay on top; the runs scroll under them
@@ -243,8 +311,16 @@ component Activity inherits VerticalLayout {
     }
     frame := PageFrame {
     vertical-stretch: 1;
+    top: 16px;
     if Data.runs-error != "": Body { color: Theme.warn-text; text: Data.runs-error; }
-    if Data.runs-error == "" && Data.runs.length == 0: Body { text: Data.run-filter == "all" ? @tr("Nothing yet.") : @tr("None of these yet."); }
+    if Data.runs-error == "" && Data.runs.length == 0 && Data.run-filter != "all": Body { text: @tr("None of these yet."); }
+    if Data.runs-error == "" && Data.runs.length == 0 && Data.run-filter == "all": EmptyState {
+        icon: @image-url("images/icons/nav-activity.svg");
+        title: @tr("Nothing changed yet");
+        text: @tr("Every change Nisse makes is listed here, and most can be undone. Start by copying your games from Windows, or by restoring saves from a backup.");
+        action: @tr("Migrate games");
+        clicked => { root.go(Page.migrate); }
+    }
     VerticalLayout {
     spacing: 10px;
     for r in Data.runs: Card {
@@ -351,7 +427,7 @@ export component App inherits Window {
             if root.page == Page.game: GamePage { width: 100%; height: 100%; back => { root.page = Page.library; } }
             if root.page == Page.migrate: MigratePage { width: 100%; height: 100%; }
             if root.page == Page.restore: RestorePage { width: 100%; height: 100%; go-activity => { root.page = Page.activity; } }
-            if root.page == Page.activity: Activity { width: 100%; height: 100%; }
+            if root.page == Page.activity: Activity { width: 100%; height: 100%; go(p) => { root.page = p; } }
             if root.page == Page.settings: SettingsPage { width: 100%; height: 100%; helpers: Data.helpers; missing: Data.helpers-missing; version: Data.version; check-again => { Data.reload(); } }
         }
     }

@@ -318,6 +318,14 @@ pub fn read_only(p: &Path) -> Option<bool> {
 }
 
 /// A day in the local time zone ("2024-03-18"), from seconds since 1970; None for 0 or a time out of range.
+/// How many calendar days ago (here, in local time) this was: 0 today, 1 yesterday. None: never (0) or
+/// not a time.
+pub fn days_ago(secs: u64) -> Option<i64> {
+    let t = chrono::DateTime::from_timestamp(i64::try_from(secs).ok().filter(|&s| s > 0)?, 0)?;
+    let then = t.with_timezone(&chrono::Local).date_naive();
+    Some((chrono::Local::now().date_naive() - then).num_days())
+}
+
 pub fn day(secs: u64) -> Option<String> {
     let t = chrono::DateTime::from_timestamp(i64::try_from(secs).ok().filter(|&s| s > 0)?, 0)?;
     Some(

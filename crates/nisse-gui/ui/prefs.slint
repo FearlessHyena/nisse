@@ -127,6 +127,7 @@ export component SettingsPage inherits VerticalLayout {
     }
     frame := PageFrame {
     vertical-stretch: 1;
+    top: 16px;
     if Prefs.error != "": Warning { text: Prefs.error; }
     HorizontalLayout {
         alignment: space-between;

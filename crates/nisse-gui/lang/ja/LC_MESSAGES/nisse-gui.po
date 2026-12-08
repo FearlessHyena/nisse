@@ -129,6 +129,9 @@ msgstr "アクティビティ"
 msgid "All"
 msgstr "すべて"
 
+msgid "All installed"
+msgstr "すべてインストール済み"
+
 msgid "All {0}"
 msgstr "すべて {0}"
 
@@ -177,6 +180,12 @@ msgstr "インストール済みのゲームをすべて調べるため、数秒
 msgid "Choose a Windows drive above."
 msgstr "上でWindowsドライブを選んでください。"
 
+msgid "Choose the folder where Ludusavi keeps its backup. Nisse then lists the games with saves there and shows what would change. Nothing changes until you press Restore."
+msgstr "Ludusavi がバックアップを保存しているフォルダーを選んでください。Nisse はセーブがあるゲームを一覧にし、何が変わるかを表示します。「復元」を押すまで何も変わりません。"
+
+msgid "Choose where your games are"
+msgstr "ゲームのある場所を選ぶ"
+
 msgid "Clean up…"
 msgstr "片付ける…"
 
@@ -212,6 +221,9 @@ msgstr "コピー元: Windowsドライブ"
 
 msgid "Copy installed games from Windows to Linux, no re-download needed"
 msgstr "インストール済みのゲームをWindowsからLinuxへコピー。再ダウンロードは不要です"
+
+msgid "Copy installed games from a Windows drive, no re-download needed"
+msgstr "Windows ドライブからインストール済みのゲームをコピー（再ダウンロード不要）"
 
 msgid "Copy to: Steam library"
 msgstr "コピー先: Steamライブラリ"
@@ -258,6 +270,12 @@ msgstr "まだゲームを起動しないでください：Windows式のファ�
 msgid "Done"
 msgstr "完了"
 
+msgid "Done - Activity lists what was copied"
+msgstr "完了 - コピーした内容はアクティビティにあります"
+
+msgid "Done - Activity lists what was restored"
+msgstr "完了 - 復元した内容はアクティビティにあります"
+
 msgid "Done, but something is missing"
 msgstr "完了しましたが、一部足りません"
 
@@ -275,6 +293,9 @@ msgstr "ドライブは読み取るだけで、書き込むことはありませ
 
 msgid "Each game has its own Windows folder, where its saves live."
 msgstr "ゲームごとに専用のWindowsフォルダーがあり、セーブはそこにあります。"
+
+msgid "Every change Nisse makes is listed here, and most can be undone. Start by copying your games from Windows, or by restoring saves from a backup."
+msgstr "Nisse が行った変更はすべてここに表示され、ほとんどは元に戻せます。まずは Windows からゲームをコピーするか、バックアップからセーブを復元しましょう。"
 
 msgid "Everything Nisse has changed"
 msgstr "Nisseが変更したすべて"
@@ -371,6 +392,9 @@ msgstr "北欧の民話に出てくるニッセは、赤い帽子をかぶった
 
 msgid "Install migrated games to"
 msgstr "移行したゲームのインストール先"
+
+msgid "Install the helpers"
+msgstr "ヘルパーをインストール"
 
 msgid "Install the package \"%0\"."
 msgstr "パッケージ「%0」をインストールしてください。"
@@ -492,11 +516,17 @@ msgstr "唯一のコピーかもしれません。片付けの対象外です。
 msgid "Migrate Games"
 msgstr "ゲームの移行"
 
+msgid "Migrate games"
+msgstr "ゲームを移行"
+
 msgid "Migrate games and restore saves on Linux · GPL-3.0"
 msgstr "Linuxでゲームを移行し、セーブを復元 · GPL-3.0"
 
 msgid "Migrate more"
 msgstr "さらに移行"
+
+msgid "Migrate your games"
+msgstr "ゲームを移行する"
 
 msgid "Migrated games"
 msgstr "ゲームを移行しました"
@@ -515,6 +545,9 @@ msgstr "ほかの言語も追加予定です。"
 
 msgid "Mount read-only"
 msgstr "読み取り専用でマウント"
+
+msgid "Mount your Windows drive above (read-only), or pick another folder. Nisse lists the games it finds there. Nothing is copied until you start."
+msgstr "上で Windows ドライブを（読み取り専用で）マウントするか、別のフォルダーを選んでください。Nisse は見つかったゲームを一覧にします。開始するまで何もコピーされません。"
 
 msgid "Move to the Trash"
 msgstr "ゴミ箱に移す"
@@ -637,6 +670,9 @@ msgstr "Linuxで未起動 {0}"
 msgid "Not undone"
 msgstr "元に戻せませんでした"
 
+msgid "Nothing changed yet"
+msgstr "まだ何も変更していません"
+
 msgid "Nothing is deleted: the current folder is set aside."
 msgstr "何も削除しません：今のフォルダーは脇に置かれます。"
 
@@ -651,9 +687,6 @@ msgstr "何も削除していません。"
 
 msgid "Nothing was moved."
 msgstr "何も移していません。"
-
-msgid "Nothing yet."
-msgstr "まだありません。"
 
 msgid "Old Windows folder, from before switching to Windows-style file names"
 msgstr "Windows形式のファイル名に切り替える前の古いWindowsフォルダー"
@@ -682,11 +715,11 @@ msgstr "アクティビティを開く"
 msgid "Open Windows folder"
 msgstr "Windowsフォルダーを開く"
 
-msgid "Open library"
-msgstr "ライブラリを開く"
-
 msgid "Open save folder"
 msgstr "セーブフォルダーを開く"
+
+msgid "Pick your Ludusavi backup"
+msgstr "Ludusavi のバックアップを選ぶ"
 
 msgid "Picture style"
 msgstr "イラストのスタイル"
@@ -727,6 +760,9 @@ msgstr "ゲームごとの設定がないときのProton"
 
 msgid "Put it back"
 msgstr "戻す"
+
+msgid "Put saves from a Ludusavi backup where your Linux games look for them"
+msgstr "Ludusavi のバックアップのセーブを、Linux のゲームが探す場所に置きます"
 
 msgid "Put the old Windows folder back?"
 msgstr "古いWindowsフォルダーに戻しますか？"
@@ -769,6 +805,9 @@ msgstr "セーブを復元…"
 
 msgid "Restore undone"
 msgstr "復元を元に戻しました"
+
+msgid "Restore your saves"
+msgstr "セーブを復元する"
 
 msgid "Restored save, removed by an undo"
 msgstr "元に戻す操作で外した、復元したセーブ"
@@ -1224,6 +1263,30 @@ msgstr "Nisseが選択"
 msgid "played %0"
 msgstr "%0 にプレイ"
 
+msgid "played %0 day ago"
+msgstr "%0 日前にプレイ"
+
+msgid "played %0 days ago"
+msgstr "%0 日前にプレイ"
+
+msgid "played %0 month ago"
+msgstr "%0 か月前にプレイ"
+
+msgid "played %0 months ago"
+msgstr "%0 か月前にプレイ"
+
+msgid "played %0 week ago"
+msgstr "%0 週間前にプレイ"
+
+msgid "played %0 weeks ago"
+msgstr "%0 週間前にプレイ"
+
+msgid "played today"
+msgstr "今日プレイ"
+
+msgid "played yesterday"
+msgstr "昨日プレイ"
+
 msgid "problem - see preview"
 msgstr "問題あり - プレビューを確認"
 
@@ -1315,13 +1378,13 @@ msgid "{n} game you selected hasn't been started on Linux yet, so it has no Wind
 msgid_plural "{n} games you selected haven't been started on Linux yet, so they have no Windows folder for their saves. Nisse sets them up with umu-launcher, the tool game launchers like Heroic and Lutris use for that, without starting the games."
 msgstr[0] "選択したゲームのうち{n}本はまだLinuxで起動されていないため、セーブ用のWindowsフォルダーがありません。Nisseはumu-launcher（HeroicやLutrisなどのランチャーが使うツール）で、ゲームを起動せずにフォルダーを用意します。"
 
-msgid "{n} helper is missing - see Settings"
-msgid_plural "{n} helpers are missing - see Settings"
-msgstr[0] "ヘルパーが{n}個足りません - 設定を参照"
-
 msgid "{n} helper missing"
 msgid_plural "{n} helpers missing"
 msgstr[0] "ヘルパー{n}個不足"
+
+msgid "{n} missing - see Settings"
+msgid_plural "{n} missing - see Settings"
+msgstr[0] "{n}個不足 - 設定を参照"
 
 msgid "{n} of them is needed by Undo."
 msgid_plural "{n} of them are needed by Undo."
@@ -1351,9 +1414,6 @@ msgstr "▼ Linuxのセーブが新しい"
 
 msgid "▾ Technical details"
 msgstr "▾ 技術的な詳細"
-
-msgid "✓ All helpers are installed"
-msgstr "✓ ヘルパーはすべてインストール済み"
 
 msgid "✓ Linux"
 msgstr "✓ Linux"

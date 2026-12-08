@@ -19,11 +19,14 @@ export component Body inherits Text {
 }
 
 export component Card inherits Rectangle {
+    // the design's inner frame line, only for cards that stand out (a game's header, summaries, the start
+    // checklist); plain cards and cards in lists have one border
+    in property <bool> framed: false;
     background: Theme.surface;
     border-color: Theme.border;
     border-width: 1px;
     border-radius: 16px;
-    Rectangle {
+    if root.framed: Rectangle {
         x: 5px;
         y: 5px;
         width: parent.width - 10px;
@@ -87,6 +90,7 @@ export component Chip inherits Rectangle {
 }
 
 export component Tile inherits Card {
+    framed: true;
     in property <string> label;
     in property <string> value;
     in property <color> value-color: Theme.text;
@@ -185,6 +189,8 @@ export component PageFrame inherits ScrollView {
     // Set to true to go back to the top. After a preview, the list shows only the ticked games (see
     // TickedOnly), so they are in view at the top and the preview follows right under them.
     in property <bool> to-top;
+    // space above the first item: less under a pinned top, which has its own space above
+    in property <length> top: 24px;
     changed to-top => {
         if (self.to-top) {
             self.content-y = 0px;
@@ -193,6 +199,7 @@ export component PageFrame inherits ScrollView {
     VerticalLayout {
         width: root.visible-width;
         padding: 24px;
+        padding-top: root.top;
         spacing: 20px;
         alignment: start;
         @children
@@ -860,8 +867,8 @@ export component GameTile inherits Rectangle {
         y: 0;
         width: root.width;
         height: root.width * 1.5;
-        background: Theme.hills;
-        Text { text: root.initials; color: Theme.text; font-size: 28px; font-weight: 700; }
+        background: Theme.tile-color(root.appid);
+        Text { text: root.initials; color: Theme.night-text; font-family: "Fraunces 72pt"; font-size: 30px; font-weight: 700; }
         if root.has-cover && root.shown: Image {
             width: 100%;
             height: 100%;
@@ -973,6 +980,42 @@ export component GameChoices inherits VerticalLayout {
             ticked: g.ticked;
             enabled: root.enabled;
             clicked => { root.toggled(i); }
+        }
+    }
+}
+
+// A page or section with nothing to show yet: a small picture, what will be here, and the next step.
+export component EmptyState inherits Rectangle {
+    in property <image> icon;
+    in property <string> title;
+    in property <string> text;
+    in property <string> action;
+    callback clicked;
+    border-radius: 16px;
+    border-width: 1px;
+    border-color: Theme.border;
+    background: Theme.surface.with-alpha(0.5);
+    VerticalLayout {
+        padding: 28px;
+        spacing: 10px;
+        alignment: center;
+        if root.icon.width > 0: HorizontalLayout {
+            alignment: center;
+            Image { source: root.icon; width: 40px; height: 40px; colorize: Theme.accent; accessible-role: none; }
+        }
+        if root.title != "": Text {
+            text: root.title;
+            color: Theme.text;
+            font-size: 17px;
+            font-weight: 700;
+            horizontal-alignment: center;
+            wrap: word-wrap;
+        }
+        Body { text: root.text; horizontal-alignment: center; }
+        if root.action != "": HorizontalLayout {
+            alignment: center;
+            padding-top: 6px;
+            Action { text: root.action; kind: ActionKind.primary; clicked => { root.clicked(); } }
         }
     }
 }
