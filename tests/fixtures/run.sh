@@ -464,7 +464,7 @@ msetup; c=$(md5sum < "$CF"); MG 500001 500002 --to "$L2"; rc=$?
 check "Linux version: dry run says Proton would be chosen, settings unchanged" "[[ $rc == 0 && \"\$(md5sum < $CF)\" == '$c' ]] && grep -q 'run this Windows version with Proton Experimental' $W/out && [[ \$(grep -c 'has a Linux version' $W/out) == 1 ]]"
 MG 500001 500002 500003 --to "$L2" --apply; rc=$?
 check "  ... apply: chosen for both games that have one, old settings kept" "[[ $rc == 0 && \$(tool 500001) == proton_experimental && \$(tool 500003) == proton_experimental && -z \$(tool 500002) ]] && ls $ST/config/config.vdf.before-nisse-* && grep -q 'Steam set to run 2 game(s) with Proton Experimental' $W/out && grep -q '\"999001\"' $CF"
-id=$(ls "$HOME/.local/state/nisse/runs" | grep migrate | tail -1); "$BIN" history "${id%.jsonl}" > "$W/out" 2>&1
+id=$(grep -l tool_chosen "$HOME/.local/state/nisse/runs/"*migrate* | tail -1); id=$(basename "$id"); "$BIN" history "${id%.jsonl}" > "$W/out" 2>&1
 check "  ... history shows it" "grep -q 'Alpha Game: Steam set to run it with Proton Experimental' $W/out"
 msetup; MG 500001 --to "$L2" --linux-version 500001; rc=$?
 check "--linux-version: dry run says what Steam downloads" "[[ $rc == 0 ]] && grep -q 'Linux version chosen: Steam downloads it .*at most 5.0M' $W/out"
