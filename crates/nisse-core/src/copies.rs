@@ -138,6 +138,24 @@ pub fn list(sizes: bool) -> Result<Vec<Copy>> {
 }
 
 fn list_of(steam: &Steam, runs: &[Run], sizes: bool) -> Result<Vec<Copy>> {
+    let mut out = copies_of(steam, runs);
+    let played = steam.play_dates();
+    for c in &mut out {
+        if let (Some(id), Some(t)) = (c.appid, c.time) {
+            let last = played.get(&id).copied();
+            c.played_since =
+                last.map(|last| i64::try_from(last).is_ok_and(|last| last > t.timestamp()));
+        }
+        if sizes {
+            c.bytes = size(&c.path);
+        }
+    }
+    out.sort_by(|a, b| b.time.cmp(&a.time).then_with(|| a.path.cmp(&b.path)));
+    Ok(out)
+}
+
+/// All of them, from a Steam and run history already read: unsorted, without sizes or play dates.
+pub fn copies_of(steam: &Steam, runs: &[Run]) -> Vec<Copy> {
     let mut out = Vec::new();
     let name = |appid: u64| steam.games.get(&appid).map(|g| g.name.clone());
     let needed = undo::kept_for_undo(runs);
@@ -175,19 +193,7 @@ fn list_of(steam: &Steam, runs: &[Run], sizes: bool) -> Result<Vec<Copy>> {
             path,
         });
     }
-    let played = steam.play_dates();
-    for c in &mut out {
-        if let (Some(id), Some(t)) = (c.appid, c.time) {
-            let last = played.get(&id).copied();
-            c.played_since =
-                last.map(|last| i64::try_from(last).is_ok_and(|last| last > t.timestamp()));
-        }
-        if sizes {
-            c.bytes = size(&c.path);
-        }
-    }
-    out.sort_by(|a, b| b.time.cmp(&a.time).then_with(|| a.path.cmp(&b.path)));
-    Ok(out)
+    out
 }
 
 #[derive(Debug, Clone)]

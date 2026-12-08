@@ -13,7 +13,7 @@ use crate::report::{Join, Text, Tone};
 use crate::runlog::{self, Change, Run};
 use crate::{ui, util};
 use anyhow::{Result, bail};
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
 pub struct Options {
@@ -420,8 +420,8 @@ fn run_logged(o: &Options) -> Result<Report> {
 }
 
 /// How many saves of this run (and this game, if given) weren't undone yet, going by the run log.
-pub fn open_saves(runs: &[Run], run: &Run, only: Option<u64>) -> usize {
-    let undone = undone_files(runs, &run.id);
+pub fn open_saves(undone: &Undone, run: &Run, only: Option<u64>) -> usize {
+    let undone = undone.of(&run.id);
     let wanted = |c: &&Change| only.is_none() || c.appid() == only;
     let saves = run.changes.iter().filter(wanted).filter(|c| match c {
         Change::SaveCopied { file, kept, .. } => {
@@ -433,8 +433,8 @@ pub fn open_saves(runs: &[Run], run: &Run, only: Option<u64>) -> usize {
 }
 
 /// How many folders that this run set aside weren't put back yet.
-pub fn open_folders(runs: &[Run], run: &Run, only: Option<u64>) -> usize {
-    let undone = undone_files(runs, &run.id);
+pub fn open_folders(undone: &Undone, run: &Run, only: Option<u64>) -> usize {
+    let undone = undone.of(&run.id);
     let wanted = |c: &&Change| only.is_none() || c.appid() == only;
     let folders = run.changes.iter().filter(wanted).filter_map(folder_change);
     folders
@@ -445,8 +445,9 @@ pub fn open_folders(runs: &[Run], run: &Run, only: Option<u64>) -> usize {
 /// Everything kept that an undo would put back.
 pub(crate) fn kept_for_undo(runs: &[Run]) -> HashSet<&Path> {
     let mut out = HashSet::new();
+    let all = Undone::new(runs);
     for r in runs {
-        let undone = undone_files(runs, &r.id);
+        let undone = all.of(&r.id);
         for c in &r.changes {
             let (place, kept) = match (c, folder_change(c)) {
                 (Change::SaveCopied { file, kept, .. }, _) => (file.as_path(), kept.as_deref()),
@@ -461,21 +462,42 @@ pub(crate) fn kept_for_undo(runs: &[Run]) -> HashSet<&Path> {
     out
 }
 
-/// What an earlier undo of this run already put back: file and kept copy. (One run can have changed the
-/// same file twice, each time keeping another copy.)
-fn undone_files<'a>(runs: &'a [Run], id: &str) -> HashSet<(&'a Path, Option<&'a Path>)> {
-    runs.iter()
-        .flat_map(|r| &r.changes)
-        .filter_map(|c| match c {
-            Change::SaveUndone {
-                run, file, back, ..
-            } if run == id => Some((file.as_path(), back.as_deref())),
-            Change::FolderUndone {
-                run, place, back, ..
-            } if run == id => Some((place.as_path(), Some(back.as_path()))),
-            _ => None,
-        })
-        .collect()
+/// File (or folder) and kept copy that an undo put back.
+type Back<'a> = (&'a Path, Option<&'a Path>);
+
+/// What earlier undos put back, for every run, from one pass over the history (asking per run would go
+/// through all runs each time).
+#[derive(Default)]
+pub struct Undone<'a>(HashMap<&'a str, HashSet<Back<'a>>>);
+
+impl<'a> Undone<'a> {
+    pub fn new(runs: &'a [Run]) -> Undone<'a> {
+        let mut all: HashMap<&str, HashSet<Back>> = HashMap::new();
+        for c in runs.iter().flat_map(|r| &r.changes) {
+            let (run, back) = match c {
+                Change::SaveUndone {
+                    run, file, back, ..
+                } => (run, (file.as_path(), back.as_deref())),
+                Change::FolderUndone {
+                    run, place, back, ..
+                } => (run, (place.as_path(), Some(back.as_path()))),
+                _ => continue,
+            };
+            all.entry(run.as_str()).or_default().insert(back);
+        }
+        Undone(all)
+    }
+
+    /// What was put back of this run. (One run can have changed the same file twice, each time keeping
+    /// another copy.)
+    fn of(&self, id: &str) -> HashSet<Back<'a>> {
+        self.0.get(id).cloned().unwrap_or_default()
+    }
+}
+
+/// What an earlier undo of this run already put back: file and kept copy.
+fn undone_files<'a>(runs: &'a [Run], id: &str) -> HashSet<Back<'a>> {
+    Undone::new(runs).of(id)
 }
 
 #[cfg(test)]
@@ -650,8 +672,8 @@ mod tests {
         }
         assert_eq!(
             (
-                open_folders(&runs, &one, None),
-                open_folders(&runs, &one, Some(9))
+                open_folders(&Undone::new(&runs), &one, None),
+                open_folders(&Undone::new(&runs), &one, Some(9))
             ),
             (1, 0)
         );

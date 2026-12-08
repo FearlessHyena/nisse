@@ -85,7 +85,7 @@ fn fetch(url: &str, file: &Path, download: Download, good: impl Fn(&[u8]) -> boo
     let Some(folder) = file.parent() else {
         return false;
     };
-    let part = util::with_suffix(file, &format!(".part-{}", std::process::id()));
+    let part = util::with_suffix(file, &util::temp_suffix("part"));
     let done = std::fs::create_dir_all(folder).is_ok()
         && download(url, &part)
         && std::fs::read(&part).is_ok_and(|b| good(&b))

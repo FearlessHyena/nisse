@@ -158,7 +158,7 @@ fn refresh(file: &Path, download: impl Fn(&Path) -> bool) -> bool {
 
 /// Download `file` anew; it replaces the old one only if it is complete and `good`.
 fn fetch(file: &Path, download: impl Fn(&Path) -> bool, good: impl Fn(&Path) -> bool) -> bool {
-    let part = crate::util::with_suffix(file, &format!(".part-{}", std::process::id()));
+    let part = crate::util::with_suffix(file, &crate::util::temp_suffix("part"));
     let done = file
         .parent()
         .is_some_and(|d| std::fs::create_dir_all(d).is_ok())

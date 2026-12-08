@@ -147,9 +147,9 @@ pub fn download(release: &Release, get: impl Fn(&str, &Path) -> bool) -> Result<
         bail!(Msg::UmuNeedsPython);
     }
     let dir = own_dir().ok_or_else(|| anyhow::anyhow!(Msg::HomeNotSet))?;
-    let part = util::with_suffix(&dir, &format!(".part-{}", std::process::id()));
+    let part = util::with_suffix(&dir, &util::temp_suffix("part"));
     let result = unpack(release, &get, &part).and_then(|()| {
-        let old = util::with_suffix(&dir, &format!(".old-{}", std::process::id()));
+        let old = util::with_suffix(&dir, &util::temp_suffix("old"));
         let had = dir.exists();
         if had && let Err(e) = fs::rename(&dir, &old) {
             bail!(Msg::UmuNotSaved {

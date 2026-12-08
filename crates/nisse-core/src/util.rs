@@ -14,6 +14,14 @@ pub fn install_ctrlc() {
     let _ = ctrlc::set_handler(cancel);
 }
 
+/// Ctrl+C cancels, then runs `then` (on the handler's own thread, not in a signal handler).
+pub fn install_ctrlc_then(then: impl Fn() + Send + 'static) {
+    let _ = ctrlc::set_handler(move || {
+        cancel();
+        then();
+    });
+}
+
 pub fn interrupted() -> bool {
     INTERRUPTED.load(Ordering::SeqCst)
 }
@@ -109,6 +117,14 @@ pub fn is_executable(p: &Path) -> bool {
 }
 
 /// `path` with `-x` suffixes added until nothing with that name exists.
+/// A suffix for a temporary name that no other run, and no other thread of this one, uses:
+/// `.part-<process>-<count>`.
+pub fn temp_suffix(tag: &str) -> String {
+    static COUNT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    let n = COUNT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    format!(".{tag}-{}-{n}", std::process::id())
+}
+
 pub fn unique(path: PathBuf) -> PathBuf {
     let mut p = path;
     while p.symlink_metadata().is_ok() {
@@ -227,6 +243,11 @@ pub fn copy_keep_time(src: &Path, dst: &Path) -> std::io::Result<()> {
         return Err(std::io::Error::last_os_error());
     }
     Ok(())
+}
+
+/// Write a folder's entries (new names, renames) to the drive. Best effort: some file systems refuse.
+pub fn sync_dir(dir: &Path) {
+    let _ = fs::File::open(dir).and_then(|d| d.sync_all());
 }
 
 /// Same size and modification time, without reading them: a file copied before with its time kept (as
@@ -518,6 +539,13 @@ mod tests {
         copy_keep_time(&src, &dst).unwrap();
         assert_eq!(fs::read_to_string(&dst).unwrap(), "save");
         assert_eq!(fs::metadata(&dst).unwrap().modified().unwrap(), old);
+    }
+
+    #[test]
+    fn temp_names_differ_within_one_run() {
+        let (a, b) = (temp_suffix("part"), temp_suffix("part"));
+        assert_ne!(a, b);
+        assert!(a.starts_with(&format!(".part-{}-", std::process::id())));
     }
 
     #[test]

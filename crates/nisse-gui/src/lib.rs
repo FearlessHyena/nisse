@@ -68,8 +68,11 @@ mod text {
     }
 }
 
+/// Everything the window shows, read once: Steam and the run history are each read one time here.
 fn load() -> Loaded {
-    let overview = overview::load().map_err(|e| format!("{e:#}"));
+    let steam = nisse_core::steam::Steam::locate().map_err(|e| format!("{e:#}"));
+    let overview = steam.as_ref().map(overview::of).map_err(Clone::clone);
+    let runs = runlog::runs().map_err(|e| format!("{e:#}"));
     let appids = overview
         .iter()
         .flat_map(|o| o.games.iter().map(|g| g.appid));
@@ -78,10 +81,11 @@ fn load() -> Loaded {
         nisse_core::compat::update_anticheat(compat::DOWNLOAD.get());
     }
     let compat = compat::cached(appids.collect::<Vec<_>>().into_iter());
-    let played = match (&overview, nisse_core::steam::Steam::locate()) {
+    let played = match (&overview, &steam) {
         (Ok(o), Ok(steam)) => {
+            let shown: std::collections::HashSet<u64> = o.games.iter().map(|g| g.appid).collect();
             let mut dates = steam.play_dates();
-            dates.retain(|id, _| o.games.iter().any(|g| g.appid == *id));
+            dates.retain(|id, _| shown.contains(id));
             dates
         }
         _ => Default::default(),
@@ -90,11 +94,15 @@ fn load() -> Loaded {
         compat,
         played,
         overview,
-        runs: runlog::runs()
-            .map(|runs| runs.iter().map(|r| run_item(&runs, r)).collect())
-            .map_err(|e| format!("{e:#}")),
         // an error shows up in the overview already
-        safety_copies: nisse_core::copies::list(false).map_or(0, |c| c.len()),
+        safety_copies: match (&steam, &runs) {
+            (Ok(steam), Ok(runs)) => nisse_core::copies::copies_of(steam, runs).len(),
+            _ => 0,
+        },
+        runs: runs.map(|runs| {
+            let undone = nisse_core::undo::Undone::new(&runs);
+            runs.iter().map(|r| run_item(&undone, r)).collect()
+        }),
         // made into texts on the window's thread, in its language
         helpers: vec![
             (
@@ -168,7 +176,7 @@ fn kind(command: &str) -> (&'static str, &'static str) {
     }
 }
 
-fn run_item(runs: &[runlog::Run], r: &runlog::Run) -> RunItem {
+fn run_item(undone: &nisse_core::undo::Undone, r: &runlog::Run) -> RunItem {
     let (kind, letter) = kind(&r.header.command);
     let done = r.end.as_ref().is_some_and(|e| e.exit_code == 0);
     RunItem {
@@ -178,7 +186,7 @@ fn run_item(runs: &[runlog::Run], r: &runlog::Run) -> RunItem {
         tone: if done { Tone::Good } else { Tone::Warning },
         when: runlog::short_time(&r.header.started).into(),
         id: r.id.as_str().into(),
-        can_undo: can_undo(runs, r, None),
+        can_undo: can_undo(undone, r, None),
         kind: kind.into(),
         letter: letter.into(),
         games: run_games(r).into(),
@@ -253,10 +261,10 @@ fn undoes_folders(r: &runlog::Run) -> bool {
     r.header.command.starts_with("prefix ")
 }
 
-fn can_undo(runs: &[runlog::Run], r: &runlog::Run, only: Option<u64>) -> bool {
+fn can_undo(undone: &nisse_core::undo::Undone, r: &runlog::Run, only: Option<u64>) -> bool {
     !r.is_newer()
-        && (nisse_core::undo::open_saves(runs, r, only) > 0
-            || undoes_folders(r) && nisse_core::undo::open_folders(runs, r, only) > 0)
+        && (nisse_core::undo::open_saves(undone, r, only) > 0
+            || undoes_folders(r) && nisse_core::undo::open_folders(undone, r, only) > 0)
 }
 
 /// A picture that can't be read is no picture.
@@ -667,11 +675,13 @@ pub fn create() -> Result<App, slint::PlatformError> {
 
 thread_local! {
     static CHOOSER: Cell<FolderChooser> = const { Cell::new(folder_dialog::choose) };
-    /// Close the window as soon as the running copy has stopped.
-    static CLOSING: Cell<bool> = const { Cell::new(false) };
     static CLOSED: Cell<bool> = const { Cell::new(false) };
     /// Run jobs right here instead of in the background (pictures and tests have no event loop).
     static INLINE: Cell<bool> = const { Cell::new(false) };
+    /// How many reloads were started (only the window's thread counts).
+    static RELOADS: Cell<u64> = const { Cell::new(0) };
+    /// Watches for the moment the window can close, once closing was asked for.
+    static CLOSE_WATCH: RefCell<Option<slint::Timer>> = const { RefCell::new(None) };
     /// All runs; the filter of Activity shows some of them.
     static RUNS: RefCell<Vec<RunItem>> = const { RefCell::new(Vec::new()) };
     /// What was loaded last, for filtering. (Only the user interface's thread uses it.)
@@ -714,10 +724,10 @@ fn connect(app: &App) {
         };
         if app.global::<Shared>().get_changing() {
             util::cancel();
-            CLOSING.set(true);
+            close_when_idle(&app);
             slint::CloseRequestResponse::KeepWindowShown
         } else if migrate::ours_left() {
-            CLOSING.set(true);
+            close_when_idle(&app);
             migrate::unmount_on_exit(&app);
             slint::CloseRequestResponse::KeepWindowShown
         } else {
@@ -767,7 +777,13 @@ fn connect(app: &App) {
 }
 
 fn reload(app: &App) {
-    job(app, load, |app, loaded| {
+    // reloads can end in another order than they started: only the newest one is shown
+    let n = RELOADS.get() + 1;
+    RELOADS.set(n);
+    job(app, load, move |app, loaded| {
+        if RELOADS.get() != n {
+            return;
+        }
         let o = show(app, loaded);
         CURRENT.with(|c| *c.borrow_mut() = o);
     });
@@ -848,8 +864,20 @@ pub fn run() -> Result<(), slint::PlatformError> {
     reload(&app);
     // the moving pictures rest while the window is minimized or covered; kept until the window closes
     let _watch = window_state::watch(&app);
-    // Ctrl+C in the terminal stops a running copy safely instead of killing it halfway.
-    util::install_ctrlc();
+    // Ctrl+C in the terminal stops a running copy safely instead of killing it halfway, then closes.
+    let weak = app.as_weak();
+    util::install_ctrlc_then(move || {
+        let _ = weak.upgrade_in_event_loop(|app| close_when_idle(&app));
+    });
+    app.run()
+}
+
+/// Close once nothing runs any more (a copy stops safely first). Checked 5 times a second, but only from
+/// now on: an open window that isn't closing doesn't wake up for it.
+fn close_when_idle(app: &App) {
+    if CLOSE_WATCH.with_borrow(Option::is_some) {
+        return;
+    }
     let weak = app.as_weak();
     let timer = slint::Timer::default();
     timer.start(
@@ -857,8 +885,7 @@ pub fn run() -> Result<(), slint::PlatformError> {
         std::time::Duration::from_millis(200),
         move || {
             let Some(app) = weak.upgrade() else { return };
-            let busy = app.global::<Shared>().get_busy();
-            if !busy && (CLOSING.get() || util::interrupted()) {
+            if !app.global::<Shared>().get_busy() {
                 if migrate::ours_left() {
                     // once; the window asks if a drive is in use
                     migrate::unmount_on_exit(&app);
@@ -868,7 +895,7 @@ pub fn run() -> Result<(), slint::PlatformError> {
             }
         },
     );
-    app.run()
+    CLOSE_WATCH.set(Some(timer));
 }
 
 #[cfg(test)]
@@ -910,7 +937,13 @@ mod tests {
             damaged: 0,
         };
         let kept = Some("/c/1.before-umu-1");
-        let can = |r: runlog::Run| can_undo(std::slice::from_ref(&r), &r, None);
+        let can = |r: runlog::Run| {
+            can_undo(
+                &nisse_core::undo::Undone::new(std::slice::from_ref(&r)),
+                &r,
+                None,
+            )
+        };
         assert!(can(run("prefix create", kept)));
         assert!(!can(run("prefix create", None)), "nothing was there before");
         assert!(!can(run("restore", kept)), "keeps what it prepared");

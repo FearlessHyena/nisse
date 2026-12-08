@@ -1144,6 +1144,8 @@ fn apply_copy(src: &Path, dst: &Path) -> Result<Option<PathBuf>> {
     if copied.is_err() {
         // only the unfinished copy made above
         let _ = fs::remove_file(&part);
+    } else {
+        util::sync_dir(parent); // the new names, too
     }
     copied
 }
@@ -1160,6 +1162,10 @@ fn copy_checked(src: &Path, part: &Path) -> Result<()> {
         perm.set_mode(perm.mode() | 0o600);
         fs::set_permissions(part, perm)?;
     }
+    // on the drive before it takes the save's place: a power cut must not leave an empty save there
+    fs::File::open(part)
+        .and_then(|f| f.sync_all())
+        .context(Msg::BusyCopying)?;
     Ok(())
 }
 

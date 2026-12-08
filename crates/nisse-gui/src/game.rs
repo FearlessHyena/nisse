@@ -32,6 +32,8 @@ struct State {
     /// What "Open ... folder" opens.
     folder: Option<PathBuf>,
     previewed: Option<Plan>,
+    /// Loads started for this game: only the newest one is shown.
+    loads: u64,
 }
 
 thread_local! {
@@ -54,14 +56,23 @@ struct Loaded {
     runs: Result<Vec<Run>, String>,
 }
 
+/// Steam and the run history are each read once.
 fn load(appid: u64) -> Loaded {
+    let steam = nisse_core::steam::Steam::locate().map_err(|e| format!("{e:#}"));
+    let runs = runlog::runs().map_err(|e| format!("{e:#}"));
+    let proton = crate::proton_choice();
     Loaded {
-        details: overview::details(appid, crate::proton_choice().as_deref())
-            .map_err(|e| format!("{e:#}")),
-        safety_copies: copies::list(false).map_or(0, |all| {
-            all.iter().filter(|c| c.appid == Some(appid)).count()
+        details: steam.as_ref().map_err(Clone::clone).and_then(|steam| {
+            overview::details_of(steam, appid, proton.as_deref()).map_err(|e| format!("{e:#}"))
         }),
-        runs: runlog::runs().map_err(|e| format!("{e:#}")),
+        safety_copies: match (&steam, &runs) {
+            (Ok(steam), Ok(runs)) => copies::copies_of(steam, runs)
+                .iter()
+                .filter(|c| c.appid == Some(appid))
+                .count(),
+            _ => 0,
+        },
+        runs,
     }
 }
 
@@ -80,6 +91,7 @@ fn save_folder(runs: &[Run], appid: u64) -> Option<PathBuf> {
 
 fn history(runs: &[Run], appid: u64) -> Vec<GameRun> {
     let mut out = Vec::new();
+    let undone = nisse_core::undo::Undone::new(runs);
     for r in runs {
         let mine = r.changes.iter().filter(|c| c.appid() == Some(appid));
         let mine: Vec<Change> = mine.cloned().collect();
@@ -98,7 +110,7 @@ fn history(runs: &[Run], appid: u64) -> Vec<GameRun> {
             result: runlog::result(r).to_string().into(),
             tone: if done { Tone::Good } else { Tone::Warning },
             id: r.id.as_str().into(),
-            can_undo: crate::can_undo(runs, r, Some(appid)),
+            can_undo: crate::can_undo(&undone, r, Some(appid)),
         });
     }
     out
@@ -191,9 +203,9 @@ fn clear(app: &App) {
     g.set_compat(SharedString::new());
 }
 
-fn show(app: &App, appid: u64, loaded: Loaded) {
-    // another game was opened meanwhile
-    if STATE.with_borrow(|s| s.appid) != Some(appid) {
+fn show(app: &App, appid: u64, n: u64, loaded: Loaded) {
+    // another game was opened meanwhile, or a newer load started
+    if STATE.with_borrow(|s| s.appid != Some(appid) || s.loads != n) {
         return;
     }
     clear(app);
@@ -278,8 +290,16 @@ fn look_up(app: &App, appid: u64) {
 
 /// What is shown may have changed.
 pub(crate) fn reload(app: &App) {
-    if let Some(appid) = STATE.with_borrow(|s| s.appid) {
-        job(app, move || load(appid), move |app, l| show(app, appid, l));
+    let started = STATE.with_borrow_mut(|s| {
+        s.loads += 1;
+        s.appid.map(|appid| (appid, s.loads))
+    });
+    if let Some((appid, n)) = started {
+        job(
+            app,
+            move || load(appid),
+            move |app, l| show(app, appid, n, l),
+        );
     }
 }
 
