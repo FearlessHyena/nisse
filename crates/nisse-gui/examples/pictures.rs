@@ -214,13 +214,25 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         draw(name)?;
         x.invoke_close();
     }
-    // compatibility badges, with made-up answers instead of the network
+    // compatibility badges, never from the network: saved ProtonDB summaries (COMPAT_DIR/APPID.json, no
+    // anti-cheat list), else made-up answers
     if std::env::var_os("COMPAT").is_some() {
         nisse_gui::set_compat_download(|url, dst| {
-            let text = if url.ends_with("games.json") {
-                r#"[{"status":"Denied","anticheats":["BattlEye"],"storeIds":{"steam":"102"}}]"#
-            } else {
-                r#"{"tier":"gold","total":1536}"#
+            let saved = std::env::var_os("COMPAT_DIR").map(std::path::PathBuf::from);
+            let text = match (&saved, url.ends_with("games.json")) {
+                (Some(_), true) => "[]".to_string(),
+                (Some(dir), false) => {
+                    let file = url.rsplit('/').next().unwrap_or_default();
+                    match std::fs::read_to_string(dir.join(file)) {
+                        Ok(t) => t,
+                        Err(_) => return false,
+                    }
+                }
+                (None, true) => {
+                    r#"[{"status":"Denied","anticheats":["BattlEye"],"storeIds":{"steam":"102"}}]"#
+                        .to_string()
+                }
+                (None, false) => r#"{"tier":"gold","total":1536}"#.to_string(),
             };
             std::fs::write(dst, text).is_ok()
         });
