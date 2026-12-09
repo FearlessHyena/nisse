@@ -13,7 +13,7 @@ use nisse_core::report::{self, Event};
 use nisse_core::{util, windrive};
 use slint::{ComponentHandle, SharedString};
 use std::cell::{Cell, RefCell};
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashMap};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
@@ -37,6 +37,8 @@ struct State {
     /// Games switched to their Linux version in the preview.
     linux: BTreeSet<u64>,
     previewed: Option<Plan>,
+    /// What the last preview found per game (by appid), shown on its tile: ribbon, its tone, faded, hover text.
+    preview: HashMap<u64, (String, Tone, bool, String)>,
     /// Copied in the last run, for "Verify in Steam".
     copied: Vec<u64>,
     /// The games that the last run copied.
@@ -340,10 +342,15 @@ fn show(app: &App, s: &State) {
         let (status, tone) = status(g);
         let known = s.compat.get(&g.appid).cloned().unwrap_or_default();
         let (badge, badge_tone) = crate::compat::badge(&known);
+        let (ribbon, ribbon_tone, dim, tip) = s.preview.get(&g.appid).cloned().unwrap_or_default();
         crate::ChoiceGame {
             right: right(g, m.get_sort()).into(),
             status: status.into(),
             tone,
+            ribbon: ribbon.into(),
+            ribbon_tone,
+            dim,
+            tip: tip.into(),
             ticked: s.ticked.contains(&g.appid),
             badge: badge.into(),
             badge_tone,
@@ -396,6 +403,7 @@ fn show(app: &App, s: &State) {
 
 fn forget_preview(app: &App, s: &mut State) {
     s.previewed = None;
+    s.preview.clear();
     let m = app.global::<Migrate>();
     m.set_previewed(false);
     m.set_no_space(SharedString::new());
@@ -1068,6 +1076,39 @@ fn row(g: &GameResult) -> MigrateResult {
     }
 }
 
+/// A preview's result for a game's tile: a few words on its picture, their tone, whether it is faded (nothing
+/// to do), and the whole result for the hover box.
+fn on_tile(g: &GameResult, r: &MigrateResult) -> (String, Tone, bool, String) {
+    let size = util::human(g.bytes);
+    let (ribbon, tone, dim) = match g.outcome {
+        GameOutcome::WouldCopy => (
+            crate::tf("✓ Will be copied · %0", &[&size]),
+            Tone::Good,
+            false,
+        ),
+        GameOutcome::WouldContinue => (
+            crate::tf("✓ Copy continues · %0", &[&size]),
+            Tone::Good,
+            false,
+        ),
+        GameOutcome::WouldAdd => (crate::t("✓ Only added to Steam"), Tone::Good, false),
+        GameOutcome::AlreadyOnLinux => (crate::t("Already on Linux"), Tone::Neutral, true),
+        _ => (crate::t("⚠ Not copied"), Tone::Warning, false),
+    };
+    // a warning (or a choice about its Linux version) is in the sheet above too
+    let (ribbon, tone) = if !r.note.is_empty() && tone != Tone::Warning {
+        (
+            format!("⚠ {}", ribbon.trim_start_matches("✓ ")),
+            Tone::Warning,
+        )
+    } else {
+        (ribbon, tone)
+    };
+    let tip = [r.line.as_str(), r.linux.as_str(), r.note.as_str()];
+    let tip: Vec<&str> = tip.into_iter().filter(|l| !l.is_empty()).collect();
+    (ribbon, tone, dim, tip.join("\n"))
+}
+
 /// What Steam runs for a game that has a Linux version: a line, whether the preview can switch it, and
 /// whether its Linux version is chosen.
 fn runs(g: &GameResult) -> (String, bool, bool) {
@@ -1142,7 +1183,16 @@ fn preview(app: &App) {
             return;
         }
         let m = app.global::<Migrate>();
-        m.set_preview(model(report.games.iter().map(row).collect()));
+        // each game's result is on its tile; the sheet keeps only the games with a choice or a warning
+        let rows: Vec<MigrateResult> = report.games.iter().map(row).collect();
+        let asks = rows.iter().filter(|r| r.can_switch || !r.note.is_empty());
+        m.set_preview(model(asks.cloned().collect()));
+        let found = report
+            .games
+            .iter()
+            .zip(&rows)
+            .map(|(g, r)| (g.appid, on_tile(g, r)));
+        let found: HashMap<u64, (String, Tone, bool, String)> = found.collect();
         m.set_preview_need(util::human(report.need).into());
         m.set_preview_left(util::human(report.free.saturating_sub(report.need)).into());
         m.set_can_start(report.games.iter().any(|g| {
@@ -1152,7 +1202,11 @@ fn preview(app: &App) {
             )
         }));
         m.set_previewed(true);
-        STATE.with_borrow_mut(|s| s.previewed = Some(p));
+        STATE.with_borrow_mut(|s| {
+            s.previewed = Some(p);
+            s.preview = found;
+            show(app, s);
+        });
     });
 }
 

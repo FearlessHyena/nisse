@@ -4,11 +4,11 @@ import { Theme, ArtStyle } from "theme.slint";
 // because the variable font would show only its default (Black) weight.
 import "../assets/fonts/Fraunces72pt-Bold.ttf";
 import "../assets/fonts/Fraunces72pt-SemiBold.ttf";
-import { Heading, Body, Card, Chip, Tone, Pill, Action, NavItem, PageFrame, Warning, SteamDialog, ExitDialog, UmuDialog, PinnedHead, EmptyState, FilterBar, GameTile, TickRow, Tiles, ChoiceGame, TipPopup } from "parts.slint";
+import { Heading, Body, Card, Chip, Tone, Pill, Action, NavItem, PageFrame, Warning, SteamDialog, ExitDialog, UmuDialog, PinnedHead, EmptyState, FilterBar, GameTile, TickRow, Tiles, ChoiceGame, TipLayer } from "parts.slint";
 
 import { Restore, PreviewItem, RestorePage } from "restore.slint";
 import { Migrate, MigrateResult, DriveChoice, TargetChoice, MigratePage } from "migrate.slint";
-import { Shared } from "shared.slint";
+import { Shared, Tip } from "shared.slint";
 import { Words } from "words.slint";
 import { NavIconKind, Logo, MotionArt } from "art.slint";
 import { NisseBanner } from "components/nisse_banner.slint";
@@ -19,7 +19,7 @@ import { Copies, CopyItem, CopiesPage, CleanUpDialog } from "copies.slint";
 import { Undo, UndoItem, UndoDialog } from "undo.slint";
 import { Game, DetailRow, GameRun, FixLine, FileNamesState, FixKind, FixOutcome, Fix, GamePage, FixDialog } from "game.slint";
 
-export { Words, Theme, ArtStyle, Tone, Shared, Prefs, HelperItem, Copies, CopyItem, Undo, UndoItem, Game, DetailRow, GameRun, FixLine, FileNamesState, FixKind, FixOutcome, Fix, Restore, PreviewItem, Migrate, ChoiceGame, MigrateResult, DriveChoice, TargetChoice }
+export { Words, Theme, ArtStyle, Tone, Shared, Tip, Prefs, HelperItem, Copies, CopyItem, Undo, UndoItem, Game, DetailRow, GameRun, FixLine, FileNamesState, FixKind, FixOutcome, Fix, Restore, PreviewItem, Migrate, ChoiceGame, MigrateResult, DriveChoice, TargetChoice }
 
 export struct GameItem {
     name: string,
@@ -45,12 +45,26 @@ export struct GameItem {
 
 export struct RunItem {
     title: string,
+    // when the run an undo undid ran (Rust fills it into the title)
+    title-of: string,
     detail: string,
     result: string,
     tone: Tone,
+    // more words for the result, shown while the pointer is over it (undone when; why a migration can't be)
+    tip: string,
     when: string,
+    // the day it ran (2026-12-08)
+    day: string,
     id: string,
     can-undo: bool,
+    // of its games that can be undone: how many a later undo put back, and how many there are
+    undone: int,
+    undoable: int,
+    undone-when: string,
+    // how many games it touched
+    count: int,
+    // the first games by name ("Hades, Celeste +3")
+    names: string,
     // migrate, restore or fix
     kind: string,
     letter: string,
@@ -68,6 +82,19 @@ export struct RunGame {
     did: string,
     // its size on the drive, or that it isn't installed now (empty: not known)
     size: string,
+    // what was done to it can still be undone, for this game alone; a later undo put some of it back
+    can-undo: bool,
+    undone: bool,
+}
+
+// One day of Activity: its heading, and its entries (all, or two rows until it is opened)
+export struct RunDay {
+    key: string,
+    heading: string,
+    // "3 changes · 7 games"
+    counts: string,
+    expanded: bool,
+    runs: [RunItem],
 }
 
 export enum Page { home, library, game, copies, migrate, restore, activity, settings }
@@ -85,6 +112,11 @@ export global Data {
     in property <int> safety-copies;
     in property <[string]> notices;
     in property <[RunItem]> runs;
+    // the same, by day (Activity's grid)
+    in property <[RunDay]> run-days;
+    in-out property <bool> run-grid: true;
+    // a day shown in full, or folded again
+    callback expand-day(string);
     in property <string> runs-error;
     in property <[HelperItem]> helpers;
     in property <int> helpers-missing;
@@ -93,6 +125,8 @@ export global Data {
     in-out property <string> filter: "all";
     in-out property <string> search;
     in-out property <string> run-filter: "all";
+    // Activity's search: an entry's title, details or one of its games
+    in-out property <string> run-search;
     in property <string> last-run;
     callback refilter();
     // Library's Sort by menu (0 name, 1 name backwards, 2 last played, 3 played longest ago) and its view
@@ -122,7 +156,7 @@ component SmallPoster inherits Rectangle {
     accessible-role: image;
     accessible-label: root.game.name;
     accessible-description: root.game.did;
-    Text { text: root.game.initials; color: Theme.night-text; font-family: "Fraunces 72pt"; font-size: 11px; font-weight: 700; }
+    Text { text: root.game.initials; color: Theme.night-text; font-family: "Fraunces 72pt"; font-size: root.width * 0.38; font-weight: 700; }
     if root.game.has-cover && root.shown: Image {
         width: 100%;
         height: 100%;
@@ -133,15 +167,14 @@ component SmallPoster inherits Rectangle {
     area := TouchArea {
         clicked => { root.clicked(); }
         changed has-hover => {
-            if (self.has-hover) { tip.show(); } else { tip.close(); }
+            if (self.has-hover) {
+                Tip.show(root.game.name, root.tip, self.absolute-position.x, self.absolute-position.y, self.width, self.height, false);
+            } else {
+                Tip.hide(root.game.name, root.tip);
+            }
         }
     }
-    tip := TipPopup {
-        x: 0px;
-        y: root.height + 6px;
-        title: root.game.name;
-        text: root.game.size == "" ? root.game.did : root.game.did + "\n" + root.game.size;
-    }
+    property <string> tip: root.game.size == "" ? root.game.did : root.game.did + "\n" + root.game.size;
 }
 
 // An entry's games as small posters in a row, as many as fit; the rest are counted in a last "+N" box.
@@ -203,10 +236,13 @@ component FoldButton inherits Rectangle {
     area := TouchArea {
         clicked => { root.toggle(); }
         changed has-hover => {
-            if (self.has-hover && root.folded) { fold-tip.show(); } else { fold-tip.close(); }
+            if (self.has-hover && root.folded) {
+                Tip.show("", root.label, self.absolute-position.x, self.absolute-position.y, self.width + 2px, self.height, true);
+            } else {
+                Tip.hide("", root.label);
+            }
         }
     }
-    fold-tip := TipPopup { x: root.width + 10px; y: 2px; text: root.label; }
     HorizontalLayout {
         padding-left: root.folded ? 0px : 14px;
         spacing: 12px;
@@ -373,7 +409,7 @@ component Library inherits VerticalLayout {
         Action { text: @tr("Review safety copies"); clicked => { root.review(); } }
     }
     if Data.grid: tiles := Rectangle {
-        height: Tiles.height(Data.games.length, self.width);
+        height: Tiles.height(Data.games.length, self.width, false);
         for g[i] in Data.games: GameTile {
             index: i;
             area: tiles.width;
@@ -412,10 +448,162 @@ component Library inherits VerticalLayout {
     }
 }
 
+// One game of an opened Activity entry: its poster, what was done to it, and Undo for this game alone.
+component RunGameLine inherits HorizontalLayout {
+    in property <RunGame> game;
+    in property <string> run;
+    spacing: 12px;
+    SmallPoster { game: root.game; }
+    VerticalLayout {
+        alignment: center;
+        horizontal-stretch: 1;
+        spacing: 1px;
+        Text { text: root.game.name; color: Theme.text; font-size: 13px; font-weight: 600; overflow: elide; }
+        Text { text: root.game.size == "" ? root.game.did : root.game.did + " · " + root.game.size; color: Theme.text-muted; font-size: 13px; overflow: elide; }
+    }
+    if root.game.can-undo: VerticalLayout {
+        alignment: center;
+        Action { height: 32px; text: @tr("Undo…"); enabled: !Shared.busy; clicked => { Undo.ask-game(root.run, root.game.appid); } }
+    }
+    if !root.game.can-undo && root.game.undone: VerticalLayout { alignment: center; Chip { text: @tr("Undone"); } }
+}
+
+// An entry of Activity's grid: its games as fanned posters, what it was, when, and Undo or how it went.
+component RunCard inherits Rectangle {
+    in property <RunItem> run;
+    in property <bool> open;
+    callback clicked;
+    property <[RunGame]> games: Data.run-games(root.run.id);
+    // up to three posters, a little apart and turned; the rest are counted
+    property <int> fanned: min(3, root.games.length);
+    border-radius: 14px;
+    border-width: root.open ? 2px : 1px;
+    border-color: root.open ? Theme.accent : area.has-hover ? Theme.border-strong : Theme.border;
+    background: Theme.surface;
+    accessible-role: button;
+    accessible-label: root.run.title;
+    accessible-description: root.run.when + " · " + root.run.detail;
+    accessible-action-default => { root.clicked(); }
+    area := TouchArea {
+        mouse-cursor: root.games.length > 0 ? pointer : default;
+        clicked => { root.clicked(); }
+    }
+    HorizontalLayout {
+        padding: 14px;
+        spacing: 14px;
+        // the posters, or the entry's letter when it touched no game
+        Rectangle {
+            width: 100px;
+            if root.games.length == 0: Rectangle {
+                width: 44px;
+                height: 44px;
+                border-radius: 22px;
+                background: Theme.hills;
+                Text { text: root.run.letter; color: Theme.text; font-size: 17px; font-weight: 700; }
+            }
+            for g[i] in root.games: SmallPoster {
+                visible: i < root.fanned;
+                shown: self.visible;
+                // the first one in front, the others peeking out behind it; together in the middle
+                x: (parent.width - 52px - (root.fanned - 1) * 20px) / 2 + (root.fanned - 1 - i) * 20px;
+                y: (parent.height - 78px) / 2 + (i == 0 ? 4px : i == 1 ? 0px : 2px);
+                z: 3 - i;
+                width: 52px;
+                height: 78px;
+                transform-rotation: i == 0 ? 0deg : i == 1 ? -7deg : 7deg;
+                game: g;
+                clicked => { root.clicked(); }
+            }
+            if root.games.length > root.fanned: Rectangle {
+                x: parent.width - 26px;
+                y: parent.height - 22px;
+                z: 5;
+                width: 30px;
+                height: 20px;
+                border-radius: 10px;
+                background: Theme.bg;
+                border-width: 1px;
+                border-color: Theme.border;
+                Text { text: "+" + (root.games.length - root.fanned); color: Theme.text-muted; font-size: 11px; font-weight: 600; }
+            }
+        }
+        VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: center;
+            spacing: 3px;
+            Text { text: root.run.title; color: Theme.text; font-size: 15px; font-weight: 600; wrap: word-wrap; max-height: 40px; overflow: elide; }
+            if root.run.names != "": Text { text: root.run.names; color: Theme.accent; font-size: 13px; font-weight: 600; overflow: elide; }
+            Text { text: root.run.when + (root.run.detail == "" ? "" : " · " + root.run.detail); color: Theme.text-muted; font-size: 13px; wrap: word-wrap; max-height: 36px; overflow: elide; }
+            if Shared.technical: Text { text: root.run.id; color: Theme.text-hint; font-size: Theme.small; overflow: elide; }
+            HorizontalLayout {
+                padding-top: 6px;
+                spacing: 8px;
+                alignment: start;
+                if root.run.can-undo: Action { height: 32px; text: @tr("Undo…"); enabled: !Shared.busy; clicked => { Undo.ask(root.run.id); } }
+                Chip { text: root.run.result; tone: root.run.tone; tip: root.run.tip; clicked => { root.clicked(); } }
+            }
+        }
+    }
+}
+
+// One day of Activity's grid: as many cards side by side as fit; after two rows the rest fold away. An opened
+// card lists its games across the whole width, under its row.
+component RunDayGrid inherits Rectangle {
+    in property <RunDay> day;
+    // the opened entry of this day (-1: none)
+    in property <int> open: -1;
+    callback opened(int);
+    property <length> gap: 12px;
+    property <length> card-h: 148px;
+    out property <int> cols: max(1, floor((self.width + self.gap) / (340px + self.gap)));
+    property <length> card-w: (self.width - (self.cols - 1) * self.gap) / self.cols;
+    property <int> limit: root.day.expanded ? root.day.runs.length : min(root.day.runs.length, root.cols * 2);
+    property <int> rows: Math.ceil(root.limit / root.cols);
+    property <int> open-row: root.open >= 0 && root.open < root.limit ? floor(root.open / root.cols) : -1;
+    property <[RunGame]> open-games: root.open-row >= 0 ? Data.run-games(root.day.runs[root.open].id) : [];
+    // the opened entry's games, in columns too
+    property <int> game-cols: max(1, floor((self.width - 32px + 16px) / (320px + 16px)));
+    property <length> game-w: (self.width - 32px - (self.game-cols - 1) * 16px) / self.game-cols;
+    property <length> line-h: 52px;
+    property <length> panel-h: 32px + Math.ceil(root.open-games.length / root.game-cols) * root.line-h;
+    property <length> panel-space: root.open-row >= 0 ? root.panel-h + root.gap : 0px;
+    height: root.rows * root.card-h + max(0, root.rows - 1) * root.gap + root.panel-space;
+    for r[i] in root.day.runs: RunCard {
+        visible: i < root.limit;
+        x: mod(i, root.cols) * (root.card-w + root.gap);
+        y: floor(i / root.cols) * (root.card-h + root.gap) + (root.open-row >= 0 && floor(i / root.cols) > root.open-row ? root.panel-space : 0px);
+        width: root.card-w;
+        height: root.card-h;
+        run: r;
+        open: i == root.open;
+        clicked => { root.opened(i == root.open ? -1 : i); }
+    }
+    if root.open-row >= 0: Rectangle {
+        x: 0px;
+        y: (root.open-row + 1) * (root.card-h + root.gap);
+        width: root.width;
+        height: root.panel-h;
+        border-radius: 14px;
+        border-width: 1px;
+        border-color: Theme.accent.with-alpha(0.5);
+        background: Theme.bg;
+        for g[j] in root.open-games: RunGameLine {
+            x: 16px + mod(j, root.game-cols) * (root.game-w + 16px);
+            y: 16px + floor(j / root.game-cols) * root.line-h;
+            width: root.game-w;
+            height: root.line-h - 8px;
+            game: g;
+            run: root.day.runs[root.open].id;
+        }
+    }
+}
+
 component Activity inherits VerticalLayout {
     callback go(Page);
-    // the entry that is open (its run id)
+    // the entry that is open (its run id; the grid: its day and place in that day)
     property <string> open-run;
+    property <string> open-day;
+    property <int> open-index: -1;
     // banner and filters stay on top; the runs scroll under them
     PinnedHead {
         NisseBanner {
@@ -433,24 +621,68 @@ component Activity inherits VerticalLayout {
                 { key: "restore", text: @tr("Restores") },
                 { key: "fix", text: @tr("Fixes") },
             ];
-            searchable: false;
+            placeholder: @tr("Search by game");
+            search <=> Data.run-search;
             chosen <=> Data.run-filter;
-            changed => { Data.refilter-runs(); }
+            can-switch: true;
+            grid <=> Data.run-grid;
+            switched => { Shared.view-switched("activity", Data.run-grid); }
+            changed => {
+                // the places in the list change
+                root.open-day = "";
+                root.open-index = -1;
+                Data.refilter-runs();
+            }
         }
     }
     frame := PageFrame {
     vertical-stretch: 1;
     top: 16px;
     if Data.runs-error != "": Body { color: Theme.warn-text; text: Data.runs-error; }
-    if Data.runs-error == "" && Data.runs.length == 0 && Data.run-filter != "all": Body { text: @tr("None of these yet."); }
-    if Data.runs-error == "" && Data.runs.length == 0 && Data.run-filter == "all": EmptyState {
+    if Data.runs-error == "" && Data.runs.length == 0 && (Data.run-filter != "all" || Data.run-search != ""): Body { text: @tr("None of these yet."); }
+    if Data.runs-error == "" && Data.runs.length == 0 && Data.run-filter == "all" && Data.run-search == "": EmptyState {
         icon: @image-url("images/icons/nav-activity.svg");
         title: @tr("Nothing changed yet");
         text: @tr("Every change Nisse makes is listed here, and most can be undone. Start by copying your games from Windows, or by restoring saves from a backup.");
         action: @tr("Migrate games");
         clicked => { root.go(Page.migrate); }
     }
-    VerticalLayout {
+    if Data.run-grid: VerticalLayout {
+    spacing: 10px;
+    for d in Data.run-days: VerticalLayout {
+        spacing: 10px;
+        padding-bottom: 14px;
+        HorizontalLayout {
+            spacing: 10px;
+            Text { text: d.heading; color: Theme.text; font-size: 16px; font-weight: 700; vertical-alignment: center; }
+            Text { text: d.counts; color: Theme.text-hint; font-size: 13px; vertical-alignment: center; horizontal-stretch: 1; }
+        }
+        days := RunDayGrid {
+            day: d;
+            open: root.open-day == d.key ? root.open-index : -1;
+            opened(i) => {
+                root.open-day = i < 0 ? "" : d.key;
+                root.open-index = i;
+            }
+        }
+        if d.runs.length > days.cols * 2: HorizontalLayout {
+            alignment: start;
+            Action {
+                height: 34px;
+                text: d.expanded ? @tr("Show fewer") : @tr("Show {0} more from {1}", d.runs.length - days.cols * 2, d.heading);
+                clicked => {
+                    // a folded entry can't stay open
+                    if (d.expanded && root.open-day == d.key && root.open-index >= days.cols * 2) {
+                        root.open-day = "";
+                        root.open-index = -1;
+                    }
+                    Data.expand-day(d.key);
+                }
+            }
+        }
+    }
+    }
+    if !Data.run-grid: VerticalLayout {
     spacing: 10px;
     for r in Data.runs: Card {
         property <[RunGame]> games: Data.run-games(r.id);
@@ -492,7 +724,7 @@ component Activity inherits VerticalLayout {
                 RunPosters { games: games; clicked => { root.open-run = root.open-run == r.id ? "" : r.id; } }
             }
             // result and time in columns of their own width, so that they line up from row to row
-            HorizontalLayout { width: 130px; alignment: end; VerticalLayout { alignment: center; Chip { text: r.result; tone: r.tone; } } }
+            HorizontalLayout { width: 130px; alignment: end; VerticalLayout { alignment: center; Chip { text: r.result; tone: r.tone; tip: r.tip; clicked => { root.open-run = root.open-run == r.id ? "" : r.id; } } } }
             Text { width: 120px; text: r.when; color: Theme.text-hint; font-size: 13px; vertical-alignment: center; horizontal-alignment: right; }
             if r.can-undo: VerticalLayout { alignment: center; Action { text: @tr("Undo…"); enabled: !Shared.busy; clicked => { Undo.ask(r.id); } } }
             Text { width: 14px; text: games.length == 0 ? "" : root.open-run == r.id ? "▾" : "▸"; color: Theme.text-hint; vertical-alignment: center; }
@@ -502,16 +734,7 @@ component Activity inherits VerticalLayout {
             padding-right: 20px;
             padding-bottom: 16px;
             spacing: 8px;
-            for g in games: HorizontalLayout {
-                spacing: 12px;
-                SmallPoster { game: g; }
-                VerticalLayout {
-                    alignment: center;
-                    spacing: 1px;
-                    Text { text: g.name; color: Theme.text; font-size: 13px; font-weight: 600; wrap: word-wrap; }
-                    Text { text: g.size == "" ? g.did : g.did + " · " + g.size; color: Theme.text-muted; font-size: 13px; wrap: word-wrap; }
-                }
-            }
+            for g in games: RunGameLine { game: g; run: r.id; }
         }
         }
     }
@@ -522,6 +745,8 @@ component Activity inherits VerticalLayout {
 export component App inherits Window {
     in-out property <Page> page: Page.home;
     changed page => {
+        // the thing it was about is gone
+        Tip.shown = false;
         if (root.page == Page.restore) { Restore.opened(); } else { Restore.left(); }
         if (root.page == Page.migrate) { Migrate.opened(); }
         if (root.page == Page.copies) { Copies.opened(); }
@@ -583,6 +808,8 @@ export component App inherits Window {
             if root.page == Page.settings: SettingsPage { width: 100%; height: 100%; helpers: Data.helpers; missing: Data.helpers-missing; version: Data.version; check-again => { Data.reload(); } }
         }
     }
+    // the hover box, over everything else but the dialogs
+    TipLayer { x: 0px; y: 0px; width: 100%; height: 100%; }
     if Undo.open: UndoDialog {
         x: 0px;
         y: 0px;

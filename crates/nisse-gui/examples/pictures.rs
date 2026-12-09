@@ -155,6 +155,35 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         scroll(800.0);
     }
+    // Activity as a list, and its grid with an entry opened (a click on the first card)
+    app.set_page(Page::Activity);
+    let data = app.global::<Data>();
+    data.set_run_grid(false);
+    draw("activity-list")?;
+    data.set_run_grid(true);
+    let click = |x: f32, y: f32| {
+        use slint::platform::{PointerEventButton, WindowEvent};
+        let position = slint::LogicalPosition::new(x, y);
+        let button = PointerEventButton::Left;
+        for e in [
+            WindowEvent::PointerMoved { position },
+            WindowEvent::PointerPressed { position, button },
+            WindowEvent::PointerReleased { position, button },
+        ] {
+            let _ = window.dispatch_event_with_result(e);
+        }
+    };
+    // a card of the second day (window 1100 wide)
+    let at = |name: &str, or: f32| {
+        std::env::var(name)
+            .ok()
+            .and_then(|v| v.parse().ok())
+            .unwrap_or(or)
+    };
+    let (cx, cy) = (at("CLICK_X", 900.0), at("CLICK_Y", 660.0));
+    click(cx, cy);
+    draw("activity-open")?;
+    click(cx, cy);
     // the menu folded to its icons
     app.set_page(Page::Home);
     app.global::<nisse_gui::Shared>().set_nav_folded(true);
@@ -270,6 +299,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         // the result on the tiles
         r.set_grid(true);
         draw("restore-2-preview-grid")?;
+        // the hover box of the first tile (where the pointer would be: the grid's first tile)
+        let first = r.get_games().iter().next();
+        if let Some(g) = first {
+            let tip = app.global::<nisse_gui::Tip>();
+            tip.invoke_show(g.name, g.tip, 244.0, 560.0, 150.0, 300.0, true);
+            draw("restore-2-tip")?;
+            tip.set_shown(false);
+        }
         r.set_grid(false);
         r.set_steam_ask(true);
         draw("restore-3-steam")?;
@@ -355,6 +392,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         m.invoke_toggle(1);
         m.invoke_preview_now();
         draw("migrate-2-preview")?;
+        m.set_grid(true);
+        draw("migrate-2-preview-grid")?;
+        m.set_grid(false);
         m.set_steam_ask(true);
         draw("migrate-3-steam")?;
         m.set_steam_ask(false);

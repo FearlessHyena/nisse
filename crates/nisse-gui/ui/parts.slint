@@ -1,6 +1,6 @@
 import { ScrollView, LineEdit, ComboBox } from "std-widgets.slint";
 import { Theme } from "theme.slint";
-import { Shared } from "shared.slint";
+import { Shared, Tip } from "shared.slint";
 import { NavIcon, NavIconKind, MotionArt } from "art.slint";
 import { Art } from "components/nisse_theme.slint";
 
@@ -49,25 +49,142 @@ export component LabelRow inherits HorizontalLayout {
     Text { horizontal-stretch: 1; min-width: 0px; text: root.value; color: Theme.text; font-size: 13px; wrap: char-wrap; }
 }
 
-// More words in a box under something, while the pointer is over it: a bold first line (optional), then the
-// rest. Shown and closed by its owner (show() / close()).
-export component TipPopup inherits PopupWindow {
-    in property <string> title;
-    in property <string> text;
-    width: min(360px, max(title-text.preferred-width, tip-text.preferred-width) + 24px);
-    close-policy: no-auto-close;
+// The hover box (Tip): drawn over the whole window, beside or under the thing it is about, kept inside the
+// window. It has no TouchArea, so the pointer goes through it.
+export component TipLayer inherits Rectangle {
+    property <length> bw: min(360px, max(title-text.preferred-width, tip-text.preferred-width) + 24px);
+    property <length> bh: lay.preferred-height;
+    property <length> right-x: Tip.ax + Tip.aw + 8px;
     Rectangle {
+        visible: Tip.shown;
+        width: root.bw;
+        height: root.bh;
+        x: Tip.beside
+            ? (root.right-x + root.bw > root.width - 4px ? max(4px, Tip.ax - root.bw - 8px) : root.right-x)
+            : max(4px, min(Tip.ax, root.width - root.bw - 4px));
+        y: Tip.beside
+            ? max(4px, min(Tip.ay, root.height - root.bh - 4px))
+            : (Tip.ay + Tip.ah + 6px + root.bh > root.height - 4px ? max(4px, Tip.ay - root.bh - 6px) : Tip.ay + Tip.ah + 6px);
         background: Theme.surface;
         border-color: Theme.border-strong;
         border-width: 1px;
         border-radius: 10px;
-        VerticalLayout {
+        lay := VerticalLayout {
+            width: root.bw;
             padding: 10px;
             padding-left: 12px;
             padding-right: 12px;
             spacing: 2px;
-            title-text := Text { visible: root.title != ""; height: self.visible ? self.preferred-height : 0px; text: root.title; color: Theme.text; font-size: Theme.small; font-weight: 600; wrap: word-wrap; }
-            tip-text := Text { text: root.text; color: root.title != "" ? Theme.text-muted : Theme.text; font-size: Theme.small; wrap: word-wrap; }
+            title-text := Text { visible: Tip.title != ""; height: self.visible ? self.preferred-height : 0px; text: Tip.title; color: Theme.text; font-size: Theme.small; font-weight: 600; wrap: word-wrap; }
+            tip-text := Text { text: Tip.text; color: Tip.title != "" ? Theme.text-muted : Theme.text; font-size: Theme.small; wrap: word-wrap; }
+        }
+    }
+}
+
+// A choice from a list that opens under it (Migrate Games' drives). Unlike Slint's ComboBox it shows that the
+// list holds more: the count on the closed field, six and a half rows when there are more than seven (the cut
+// row says "more below"), and a scroll bar that is easy to see.
+export component DropDown inherits Rectangle {
+    in property <[string]> model;
+    in-out property <int> current-index;
+    in property <bool> enabled: true;
+    // a few words at the right of the closed field, e.g. "7 drives"
+    in property <string> count;
+    callback selected(int);
+    property <length> row-height: 40px;
+    property <length> list-height: root.model.length > 7 ? 6.5 * root.row-height : root.model.length * root.row-height;
+    function pick(i: int) {
+        if (i >= 0 && i < root.model.length && i != root.current-index) {
+            root.current-index = i;
+            root.selected(i);
+        }
+    }
+    height: 42px;
+    border-radius: 10px;
+    border-width: focus.has-focus ? 2px : 1px;
+    border-color: focus.has-focus ? Theme.text : area.has-hover && root.enabled ? Theme.accent.with-alpha(0.6) : Theme.border-strong;
+    background: Theme.surface;
+    accessible-role: combobox;
+    accessible-value: root.model[root.current-index];
+    accessible-enabled: root.enabled;
+    accessible-action-default => { if (root.enabled) { list.show(); } }
+    focus := FocusScope {
+        enabled: root.enabled;
+        key-pressed(e) => {
+            if (e.text == " " || e.text == "\n") { list.show(); return accept; }
+            if (e.text == Key.UpArrow) { root.pick(root.current-index - 1); return accept; }
+            if (e.text == Key.DownArrow) { root.pick(root.current-index + 1); return accept; }
+            reject
+        }
+    }
+    area := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: pointer;
+        clicked => { focus.focus(); list.show(); }
+    }
+    HorizontalLayout {
+        padding-left: 14px;
+        padding-right: 14px;
+        spacing: 10px;
+        Text {
+            horizontal-stretch: 1;
+            min-width: 0px;
+            text: root.model[root.current-index];
+            color: root.enabled ? Theme.text : Theme.on-disabled;
+            font-size: Theme.body;
+            vertical-alignment: center;
+            overflow: elide;
+        }
+        if root.count != "": Text { text: root.count; color: Theme.text-hint; font-size: Theme.small; vertical-alignment: center; }
+        Text { text: "▾"; color: Theme.text-muted; font-size: 16px; vertical-alignment: center; }
+    }
+    list := PopupWindow {
+        x: 0px;
+        y: root.height + 4px;
+        width: root.width;
+        height: root.list-height + 2px;
+        Rectangle {
+            background: Theme.surface;
+            border-color: Theme.border-strong;
+            border-width: 1px;
+            border-radius: 10px;
+            clip: true;
+            rows := Flickable {
+                x: 1px;
+                y: 1px;
+                width: parent.width - 2px;
+                height: parent.height - 2px;
+                content-height: root.model.length * root.row-height;
+                for t[i] in root.model: Rectangle {
+                    y: i * root.row-height;
+                    height: root.row-height;
+                    width: rows.width;
+                    background: i == root.current-index ? Theme.accent.with-alpha(0.16) : row-area.has-hover ? Theme.button-hover : transparent;
+                    row-area := TouchArea { mouse-cursor: pointer; clicked => { root.pick(i); } }
+                    HorizontalLayout {
+                        padding-left: 14px;
+                        padding-right: 22px;
+                        spacing: 8px;
+                        Text { horizontal-stretch: 1; min-width: 0px; text: t; color: Theme.text; font-size: Theme.body; vertical-alignment: center; overflow: elide; }
+                        if i == root.current-index: Text { text: "✓"; color: Theme.accent; font-size: 15px; font-weight: 700; vertical-alignment: center; }
+                    }
+                }
+            }
+            // the scroll bar: wide and bright enough to notice
+            if root.model.length > 7: Rectangle {
+                x: parent.width - 11px;
+                y: 6px;
+                width: 6px;
+                height: parent.height - 12px;
+                border-radius: 3px;
+                background: Theme.border;
+                Rectangle {
+                    y: -rows.content-y / rows.content-height * parent.height;
+                    height: rows.height / rows.content-height * parent.height;
+                    border-radius: 3px;
+                    background: Theme.text-muted;
+                }
+            }
         }
     }
 }
@@ -98,13 +215,12 @@ export component Chip inherits Rectangle {
     if root.tip != "": area := TouchArea {
         clicked => { root.clicked(); }
         changed has-hover => {
-            if (self.has-hover) { tip-popup.show(); } else { tip-popup.close(); }
+            if (self.has-hover) {
+                Tip.show("", root.tip, self.absolute-position.x, self.absolute-position.y, self.width, self.height, false);
+            } else {
+                Tip.hide("", root.tip);
+            }
         }
-    }
-    tip-popup := TipPopup {
-        x: 0px;
-        y: root.height + 6px;
-        text: root.tip;
     }
 }
 
@@ -183,14 +299,14 @@ export component NavItem inherits Rectangle {
     area := TouchArea {
         clicked => { root.clicked(); }
         changed has-hover => {
-            if (self.has-hover && root.folded) { name-tip.show(); } else { name-tip.close(); }
+            if (self.has-hover && root.folded) {
+                Tip.show("", root.tip, self.absolute-position.x, self.absolute-position.y + 5px, self.width + 2px, self.height, true);
+            } else {
+                Tip.hide("", root.tip);
+            }
         }
     }
-    name-tip := TipPopup {
-        x: root.width + 10px;
-        y: (root.height - 36px) / 2;
-        text: root.badge > 0 ? root.text + " (" + root.badge + ")" : root.text;
-    }
+    property <string> tip: root.badge > 0 ? root.text + " (" + root.badge + ")" : root.text;
     if root.folded: NavIcon {
         kind: root.icon;
         tint: root.current ? Theme.on-accent : Theme.text;
@@ -836,6 +952,7 @@ export component FilterBar inherits VerticalLayout {
             text <=> root.search;
             edited => { root.changed(); }
         }
+        if root.can-switch && !root.stacked: ViewSwitch { grid <=> root.grid; switched => { root.switched(); } }
     }
 }
 
@@ -849,11 +966,13 @@ export global Tiles {
         return (area - (Tiles.columns(area) - 1) * 14px) / Tiles.columns(area);
     }
     // a whole row: the tile (poster, then name in two lines, chips and a small line: 112 px) and the gap under it
-    public pure function row(area: length) -> length {
-        return Tiles.width(area) * 1.5 + 112px + 14px;
+    // compact (Migrate Games, Restore Saves): what the chips said is on the picture, so only the name and the
+    // small line are under it (80 px)
+    public pure function row(area: length, compact: bool) -> length {
+        return Tiles.width(area) * 1.5 + (compact ? 80px : 112px) + 14px;
     }
-    public pure function height(count: int, area: length) -> length {
-        return Math.ceil(count / Tiles.columns(area)) * Tiles.row(area);
+    public pure function height(count: int, area: length, compact: bool) -> length {
+        return Math.ceil(count / Tiles.columns(area)) * Tiles.row(area, compact);
     }
 }
 
@@ -878,6 +997,11 @@ export component GameTile inherits Rectangle {
     in property <bool> dim;
     // the game's name and this, in a box beside the tile while the pointer is over it
     in property <string> tip;
+    // the status as a ribbon on the picture (the ribbon's own text if there is one), the badge in its corner,
+    // and no chips under the name (Tiles.row)
+    in property <bool> compact;
+    property <string> band: root.ribbon != "" ? root.ribbon : root.compact ? root.status : "";
+    property <Tone> band-tone: root.ribbon != "" ? root.ribbon-tone : root.tone;
     in property <bool> tickable;
     in property <bool> ticked;
     in property <bool> enabled: true;
@@ -890,9 +1014,9 @@ export component GameTile inherits Rectangle {
     callback clicked;
     property <int> columns: Tiles.columns(root.area);
     width: Tiles.width(root.area);
-    height: Tiles.row(root.area) - 14px;
+    height: Tiles.row(root.area, root.compact) - 14px;
     x: Math.mod(root.index, root.columns) * (root.width + 14px);
-    y: floor(root.index / root.columns) * Tiles.row(root.area);
+    y: floor(root.index / root.columns) * Tiles.row(root.area, root.compact);
     // a screen's height before and after counts as on screen, for smooth scrolling
     property <bool> shown: root.y + root.height > root.view-top - root.view-height
         && root.y < root.view-top + 2 * root.view-height;
@@ -920,14 +1044,12 @@ export component GameTile inherits Rectangle {
         mouse-cursor: pointer;
         clicked => { root.clicked(); }
         changed has-hover => {
-            if (self.has-hover && root.tip != "") { tip-box.show(); } else { tip-box.close(); }
+            if (self.has-hover && root.tip != "") {
+                Tip.show(root.name, root.tip, self.absolute-position.x, self.absolute-position.y, self.width, self.height, true);
+            } else {
+                Tip.hide(root.name, root.tip);
+            }
         }
-    }
-    tip-box := TipPopup {
-        x: root.width + 8px;
-        y: 0px;
-        title: root.name;
-        text: root.tip;
     }
     opacity: root.dim && !root.ticked && !area.has-hover ? 0.55 : 1;
     poster := Rectangle {
@@ -944,15 +1066,24 @@ export component GameTile inherits Rectangle {
             image-fit: cover;
             accessible-role: none;
         }
-        if root.ribbon != "": Rectangle {
+        if root.band != "": Rectangle {
             y: parent.height - self.height;
             height: 26px;
-            background: root.ribbon-tone == Tone.warning ? #a8492cee : root.ribbon-tone == Tone.good ? #2f5a3be6 : #14243ad9;
+            background: root.band-tone == Tone.warning ? #a8492cee : root.band-tone == Tone.good ? #2f5a3be6 : #14243ad9;
             HorizontalLayout {
                 padding-left: 8px;
                 padding-right: 8px;
-                Text { text: root.ribbon; color: #fff4e6; font-size: Theme.small; font-weight: 600; vertical-alignment: center; overflow: elide; }
+                Text { text: root.band; color: #fff4e6; font-size: Theme.small; font-weight: 600; vertical-alignment: center; overflow: elide; }
             }
+        }
+        if root.compact && root.badge != "": Chip {
+            x: parent.width - self.width - 8px;
+            y: 8px;
+            max-width: parent.width - 46px;
+            text: root.badge;
+            tone: root.badge-tone;
+            tip: root.badge-tip;
+            clicked => { if (root.enabled) { root.clicked(); } }
         }
         if root.tickable: Rectangle {
             x: 10px;
@@ -982,13 +1113,15 @@ export component GameTile inherits Rectangle {
             height: 36px;
             vertical-alignment: top;
         }
-        HorizontalLayout {
+        // compact: nothing between the name and the small line
+        if root.compact && root.right != "": Text { text: root.right; color: Theme.text-hint; font-size: Theme.small; overflow: elide; }
+        if !root.compact: HorizontalLayout {
             alignment: start;
             spacing: 6px;
             if root.status != "" && root.ribbon == "": Chip { text: root.status; tone: root.tone; }
             if root.badge != "": Chip { text: root.badge; tone: root.badge-tone; tip: root.badge-tip; clicked => { if (root.enabled) { root.clicked(); } } }
         }
-        if root.right != "": Text { text: root.right; color: Theme.text-hint; font-size: Theme.small; overflow: elide; }
+        if !root.compact && root.right != "": Text { text: root.right; color: Theme.text-hint; font-size: Theme.small; overflow: elide; }
         Rectangle { vertical-stretch: 1; }
     }
 }
@@ -1044,7 +1177,7 @@ export component GameChoices inherits VerticalLayout {
         }
     }
     if root.grid: tiles := Rectangle {
-        height: Tiles.height(root.only ? root.ticked : root.games.length, self.width);
+        height: Tiles.height(root.only ? root.ticked : root.games.length, self.width, true);
         for g[i] in root.games: GameTile {
             visible: !root.only || g.ticked;
             index: i;
@@ -1065,6 +1198,7 @@ export component GameChoices inherits VerticalLayout {
             ribbon-tone: g.ribbon-tone;
             dim: g.dim;
             tip: g.tip;
+            compact: true;
             tickable: true;
             ticked: g.ticked;
             enabled: root.enabled;

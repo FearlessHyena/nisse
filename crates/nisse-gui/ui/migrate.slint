@@ -1,11 +1,11 @@
-import { ComboBox, Switch } from "std-widgets.slint";
+import { Switch } from "std-widgets.slint";
 import { Theme } from "theme.slint";
 import { Shared } from "shared.slint";
 import { MotionArt } from "art.slint";
 import { NisseBanner } from "components/nisse_banner.slint";
 import { Art } from "components/nisse_theme.slint";
 import { NisseProgress, SwingingLantern } from "components/nisse_motion.slint";
-import { Heading, Body, Card, Tone, Tile, Action, ActionKind, PageFrame, Warning, TickRow, Choice, Progress, ActionBar, Sheet, SheetGame, PinnedHead, EmptyState, ListHeader, TickedOnly, FilterBar, FilterPill, ChoiceGame, GameChoices } from "parts.slint";
+import { Heading, Body, Card, Tone, Tile, Action, ActionKind, PageFrame, Warning, TickRow, Choice, Progress, ActionBar, Sheet, SheetGame, PinnedHead, EmptyState, ListHeader, TickedOnly, FilterBar, FilterPill, ChoiceGame, GameChoices, DropDown } from "parts.slint";
 
 // A drive to copy from: mounted (Nisse's own can be unmounted), or not yet (index: to mount it)
 export struct DriveChoice { place: string, path: string, chosen: bool, mounted: bool, ours: bool, index: int }
@@ -147,7 +147,7 @@ component Actions inherits ActionBar {
     on-top: true;
     text: Migrate.hint != "" ? Migrate.hint
         : Migrate.selected == 0 ? @tr("Tick the games to copy.")
-        : Migrate.previewed ? @tr("{0} selected · {1} to copy, {2} free after. You can stop at any time.", Migrate.selected, Migrate.preview-need, Migrate.preview-left)
+        : Migrate.previewed ? @tr("Preview: {0} to copy, {1} free after · every file is checked after copying · you can stop at any time", Migrate.preview-need, Migrate.preview-left)
         : @tr("{0} selected · {1}. Run a preview to enable Start migration.", Migrate.selected, Migrate.selected-size);
     Action { text: @tr("Preview"); enabled: !Shared.busy && Migrate.selected > 0; clicked => { Migrate.preview-now(); } }
     Action { text: @tr("Start migration"); kind: ActionKind.go; enabled: !Shared.busy && Migrate.previewed && Migrate.can-start; clicked => { Migrate.start-now(); } }
@@ -266,13 +266,14 @@ export component MigratePage inherits VerticalLayout {
             if Migrate.drives.length > 0: HorizontalLayout {
                 spacing: 10px;
                 property <DriveChoice> d: Migrate.drives[Migrate.picked];
-                ComboBox {
+                DropDown {
                     horizontal-stretch: 1;
                     model: Migrate.drive-labels;
+                    count: @tr("{n} drive" | "{n} drives" % Migrate.drives.length);
                     current-index <=> Migrate.picked;
                     enabled: !Shared.busy && !Migrate.looking;
-                    selected => {
-                        if (d.mounted && !d.chosen) { Migrate.use-drive(d.path); }
+                    selected(i) => {
+                        if (Migrate.drives[i].mounted && !Migrate.drives[i].chosen) { Migrate.use-drive(Migrate.drives[i].path); }
                     }
                 }
                 if !d.mounted: Action { text: @tr("Mount read-only"); kind: ActionKind.primary; enabled: !Shared.busy && !Migrate.looking; clicked => { Migrate.mount-disk(d.index); } }
@@ -310,10 +311,10 @@ export component MigratePage inherits VerticalLayout {
     if !Migrate.done && Migrate.warning != "": Warning { text: Migrate.warning; }
     if Migrate.busy: Busy { }
     if !Migrate.done && Migrate.listed && !root.pinned && Migrate.games.length > 0: Actions { }
-    if !Migrate.done && Migrate.previewed: Results {
+    // the result is on each game's tile; here only the games with a choice to make or a warning
+    if !Migrate.done && Migrate.previewed && Migrate.preview.length > 0: Results {
         items: Migrate.preview;
-        title: @tr("Preview · {0} to copy, {1} free after", Migrate.preview-need, Migrate.preview-left);
-        note: @tr("Preview only. Every file is checked after copying.");
+        title: @tr("Before you start");
     }
     if !Migrate.done && Migrate.no-space != "": HorizontalLayout {
         spacing: 14px;

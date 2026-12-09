@@ -4,6 +4,18 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
+msgid "%0"
+msgstr "[%0]"
+
+msgid "%0 %1"
+msgstr "[%0 %1]"
+
+msgid "%0 %1 %2"
+msgstr "[%0 %1 %2]"
+
+msgid "%0 %1 %2 %3"
+msgstr "[%0 %1 %2 %3]"
+
 msgid "%0 (not mounted)"
 msgstr "[%0 (ñöt möüñtéd)]"
 
@@ -22,8 +34,14 @@ msgstr "[%0 Wïñdöwš šéttïñgš léft öüt]"
 msgid "%0 already the same"
 msgstr "[%0 ålréådy thé šåmé]"
 
+msgid "%0 change"
+msgstr "[%0 çhåñgé]"
+
 msgid "%0 change by a newer Nisse"
 msgstr "[%0 çhåñgé by å ñéwér Nïššé]"
+
+msgid "%0 changes"
+msgstr "[%0 çhåñgéš]"
 
 msgid "%0 changes by a newer Nisse"
 msgstr "[%0 çhåñgéš by å ñéwér Nïššé]"
@@ -73,11 +91,17 @@ msgstr "[%0 földérš püt båçk]"
 msgid "%0 folders set aside"
 msgstr "[%0 földérš šét åšïdé]"
 
+msgid "%0 game"
+msgstr "[%0 gåmé]"
+
 msgid "%0 game copied"
 msgstr "[%0 gåmé çöpïéd]"
 
 msgid "%0 game needs a look"
 msgstr "[%0 gåmé ñéédš å löök]"
+
+msgid "%0 games"
+msgstr "[%0 gåméš]"
 
 msgid "%0 games copied"
 msgstr "[%0 gåméš çöpïéd]"
@@ -124,6 +148,9 @@ msgstr "[%0 · %1 fréé]"
 msgid "%0 · ProtonDB: %1 (%2 reports)"
 msgstr "[%0 · PrötöñDB: %1 (%2 répörtš)]"
 
+msgid "%1 %0 %2"
+msgstr "[%1 %0 %2]"
+
 msgid "1 copy is in the Trash now."
 msgstr "[1 çöpy ïš ïñ thé Tråšh ñöw.]"
 
@@ -169,6 +196,9 @@ msgstr "[Åll ïñštålléd]"
 msgid "All {0}"
 msgstr "[Åll {0}]"
 
+msgid "Already on Linux"
+msgstr "[Ålréådy öñ Lïñüx]"
+
 msgid "Another folder…"
 msgstr "[Åñöthér földér…]"
 
@@ -184,6 +214,12 @@ msgstr "[Åñtï-çhéåt lïšt: ñöt döwñlöådéd yét.]"
 msgid "Anti-cheat list: updated today."
 msgstr "[Åñtï-çhéåt lïšt: üpdåtéd tödåy.]"
 
+msgid "April"
+msgstr "[Åprïl]"
+
+msgid "August"
+msgstr "[Åügüšt]"
+
 msgid "Back to library"
 msgstr "[Båçk tö lïbråry]"
 
@@ -192,6 +228,9 @@ msgstr "[Båçküp]"
 
 msgid "Backup: saved %0 · %1"
 msgstr "[Båçküp: šåvéd %0 · %1]"
+
+msgid "Before you start"
+msgstr "[Béföré yöü štårt]"
 
 msgid "Built with"
 msgstr "[Büïlt wïth]"
@@ -256,6 +295,9 @@ msgstr "[Cömpåtïbïlïty dåtå]"
 msgid "Copied and checked"
 msgstr "[Cöpïéd åñd çhéçkéd]"
 
+msgid "Copied games can't be undone here: Nisse never removes a game. Uninstall it in Steam if you don't want it."
+msgstr "[Cöpïéd gåméš çåñ't bé üñdöñé héré: Nïššé ñévér rémövéš å gåmé. Uñïñštåll ït ïñ Štéåm ïf yöü döñ't wåñt ït.]"
+
 msgid "Copy from: Windows drive"
 msgstr "[Cöpy fröm: Wïñdöwš drïvé]"
 
@@ -294,6 +336,9 @@ msgstr "[Cöüldñ't šåvé yöür çhöïçé tö kéép thïš çöpy.]"
 
 msgid "Couldn't unmount (%0). Close what uses the drive, then try again."
 msgstr "[Cöüldñ't üñmöüñt (%0). Clöšé whåt üšéš thé drïvé, théñ try ågåïñ.]"
+
+msgid "December"
+msgstr "[Déçémbér]"
 
 msgid "Defaults"
 msgstr "[Défåültš]"
@@ -337,6 +382,9 @@ msgstr "[Évéry çhåñgé Nïššé måkéš ïš lïštéd héré, åñd mö�
 msgid "Everything Nisse has changed"
 msgstr "[Évérythïñg Nïššé håš çhåñgéd]"
 
+msgid "February"
+msgstr "[Fébrüåry]"
+
 msgid "File-name tools (e2fsprogs)"
 msgstr "[Fïlé-ñåmé töölš (é2fšprögš)]"
 
@@ -363,6 +411,9 @@ msgstr "[För prépårïñg gåméš. Å gåmé'š öwñ çhöïçé ïñ Šté�
 
 msgid "Found"
 msgstr "[Föüñd]"
+
+msgid "Friday"
+msgstr "[Frïdåy]"
 
 msgid "From"
 msgstr "[Fröm]"
@@ -453,6 +504,15 @@ msgstr "[It'š réåd-öñly: ñöthïñg öñ ït çhåñgéš éïthér wåy.]
 
 msgid "Its saves may be in another place there."
 msgstr "[Itš šåvéš måy bé ïñ åñöthér plåçé théré.]"
+
+msgid "January"
+msgstr "[Jåñüåry]"
+
+msgid "July"
+msgstr "[Jüly]"
+
+msgid "June"
+msgstr "[Jüñé]"
 
 msgid "Keep"
 msgstr "[Kéép]"
@@ -556,6 +616,12 @@ msgstr "[Mådé by]"
 msgid "Made by a newer Nisse"
 msgstr "[Mådé by å ñéwér Nïššé]"
 
+msgid "March"
+msgstr "[Mårçh]"
+
+msgid "May"
+msgstr "[Måy]"
+
 msgid "May need tweaks"
 msgstr "[Måy ñééd twéåkš]"
 
@@ -588,6 +654,9 @@ msgstr "[Mïgråtïöñ çömplété]"
 
 msgid "Migrations"
 msgstr "[Mïgråtïöñš]"
+
+msgid "Monday"
+msgstr "[Möñdåy]"
 
 msgid "More languages to come."
 msgstr "[Möré låñgüågéš tö çömé.]"
@@ -741,6 +810,12 @@ msgstr "[Nöthïñg wåš délétéd.]"
 msgid "Nothing was moved."
 msgstr "[Nöthïñg wåš mövéd.]"
 
+msgid "November"
+msgstr "[Növémbér]"
+
+msgid "October"
+msgstr "[Öçtöbér]"
+
 msgid "Old Windows folder, from before switching to Windows-style file names"
 msgstr "[Öld Wïñdöwš földér, fröm béföré šwïtçhïñg tö Wïñdöwš-štylé fïlé ñåméš]"
 
@@ -771,6 +846,9 @@ msgstr "[Öpéñ Wïñdöwš földér]"
 msgid "Open save folder"
 msgstr "[Öpéñ šåvé földér]"
 
+msgid "Partly undone · %0 of %1"
+msgstr "[Pårtly üñdöñé · %0 öf %1]"
+
 msgid "Pick your Ludusavi backup"
 msgstr "[Pïçk yöür Lüdüšåvï båçküp]"
 
@@ -783,12 +861,6 @@ msgstr "[Prépåréd å gåmé]"
 msgid "Preview"
 msgstr "[Prévïéw]"
 
-msgid "Preview only. Every file is checked after copying."
-msgstr "[Prévïéw öñly. Évéry fïlé ïš çhéçkéd åftér çöpyïñg.]"
-
-msgid "Preview · {0} to copy, {1} free after"
-msgstr "[Prévïéw · {0} tö çöpy, {1} fréé åftér]"
-
 msgid "Preview: %0 file to restore"
 msgstr "[Prévïéw: %0 fïlé tö réštöré]"
 
@@ -797,6 +869,9 @@ msgstr "[Prévïéw: %0 fïléš tö réštöré]"
 
 msgid "Preview: nothing new to restore"
 msgstr "[Prévïéw: ñöthïñg ñéw tö réštöré]"
+
+msgid "Preview: {0} to copy, {1} free after · every file is checked after copying · you can stop at any time"
+msgstr "[Prévïéw: {0} tö çöpy, {1} fréé åftér · évéry fïlé ïš çhéçkéd åftér çöpyïñg · yöü çåñ štöp åt åñy tïmé]"
 
 msgid "Problems"
 msgstr "[Pröblémš]"
@@ -894,6 +969,9 @@ msgstr "[Šåféty çöpy]"
 msgid "Same as Steam (%0)"
 msgstr "[Šåmé åš Štéåm (%0)]"
 
+msgid "Saturday"
+msgstr "[Šåtürdåy]"
+
 msgid "Save files only. Windows settings excluded (Recommended)"
 msgstr "[Šåvé fïléš öñly. Wïñdöwš šéttïñgš éxçlüdéd (Réçömméñdéd)]"
 
@@ -902,6 +980,9 @@ msgstr "[Šåvéš fröm thé ñéwér földér åré ïñ thé šét-åšïdé 
 
 msgid "Saves made since then stay in the current folder, which is set aside."
 msgstr "[Šåvéš mådé šïñçé théñ štåy ïñ thé çürréñt földér, whïçh ïš šét åšïdé.]"
+
+msgid "Search by game"
+msgstr "[Šéårçh by gåmé]"
 
 msgid "Search games"
 msgstr "[Šéårçh gåméš]"
@@ -933,6 +1014,9 @@ msgstr "[Šéléçt yöür Wïñdöwš drïvé]"
 msgid "Selected {0}"
 msgstr "[Šéléçtéd {0}]"
 
+msgid "September"
+msgstr "[Šéptémbér]"
+
 msgid "Set up first"
 msgstr "[Šét üp fïršt]"
 
@@ -945,11 +1029,17 @@ msgstr "[Šhöw åll]"
 msgid "Show all games"
 msgstr "[Šhöw åll gåméš]"
 
+msgid "Show fewer"
+msgstr "[Šhöw féwér]"
+
 msgid "Show technical terms"
 msgstr "[Šhöw téçhñïçål térmš]"
 
 msgid "Show the menu"
 msgstr "[Šhöw thé méñü]"
+
+msgid "Show {0} more from {1}"
+msgstr "[Šhöw {0} möré fröm {1}]"
 
 msgid "Simple, calm drawings. Swedish for 'just enough'."
 msgstr "[Šïmplé, çålm dråwïñgš. Šwédïšh för 'jüšt éñöügh'.]"
@@ -959,6 +1049,12 @@ msgstr "[Šïzé, lårgéšt fïršt]"
 
 msgid "Size, smallest first"
 msgstr "[Šïzé, šmålléšt fïršt]"
+
+msgid "Some of its games were undone, last on %0"
+msgstr "[Šömé öf ïtš gåméš wéré üñdöñé, låšt öñ %0]"
+
+msgid "Some time ago"
+msgstr "[Šömé tïmé ågö]"
 
 msgid "Something changed since the preview. Nothing was done; try again."
 msgstr "[Šöméthïñg çhåñgéd šïñçé thé prévïéw. Nöthïñg wåš döñé; try ågåïñ.]"
@@ -1050,6 +1146,9 @@ msgstr "[Štöppéd šåfély]"
 msgid "Stops animations. Progress still shows."
 msgstr "[Štöpš åñïmåtïöñš. Prögréšš štïll šhöwš.]"
 
+msgid "Sunday"
+msgstr "[Šüñdåy]"
+
 msgid "Takes a few minutes. The first time, umu-launcher may download what it needs."
 msgstr "[Tåkéš å féw mïñütéš. Thé fïršt tïmé, ümü-låüñçhér måy döwñlöåd whåt ït ñéédš.]"
 
@@ -1128,6 +1227,9 @@ msgstr "[Thïš gåmé ïšñ't šét üp öñ Lïñüx yét, šö ït wåš lé
 msgid "This language can't be shown (%0)."
 msgstr "[Thïš låñgüågé çåñ't bé šhöwñ (%0).]"
 
+msgid "Thursday"
+msgstr "[Thüršdåy]"
+
 msgid "Tick the games to copy."
 msgstr "[Tïçk thé gåméš tö çöpy.]"
 
@@ -1146,11 +1248,17 @@ msgstr "[Tö]"
 msgid "To restore {0}"
 msgstr "[Tö réštöré {0}]"
 
+msgid "Today"
+msgstr "[Tödåy]"
+
 msgid "Treat him well - a bowl of porridge with butter on Christmas Eve - and the home does well."
 msgstr "[Tréåt hïm wéll - å böwl öf pörrïdgé wïth büttér öñ Chrïštmåš Évé - åñd thé hömé döéš wéll.]"
 
 msgid "Try again"
 msgstr "[Try ågåïñ]"
+
+msgid "Tuesday"
+msgstr "[Tüéšdåy]"
 
 msgid "Turn on"
 msgstr "[Türñ öñ]"
@@ -1164,8 +1272,20 @@ msgstr "[Türñ öñ…]"
 msgid "Turned on Windows-style file names"
 msgstr "[Türñéd öñ Wïñdöwš-štylé fïlé ñåméš]"
 
+msgid "Undid Windows-style file names from %0"
+msgstr "[Uñdïd Wïñdöwš-štylé fïlé ñåméš fröm %0]"
+
 msgid "Undid a change"
 msgstr "[Uñdïd å çhåñgé]"
+
+msgid "Undid a change from %0"
+msgstr "[Uñdïd å çhåñgé fröm %0]"
+
+msgid "Undid a prepared game from %0"
+msgstr "[Uñdïd å prépåréd gåmé fröm %0]"
+
+msgid "Undid restored saves from %0"
+msgstr "[Uñdïd réštöréd šåvéš fröm %0]"
 
 msgid "Undo restore"
 msgstr "[Uñdö réštöré]"
@@ -1181,6 +1301,12 @@ msgstr "[Uñdö thïš réštöré?]"
 
 msgid "Undoing…"
 msgstr "[Uñdöïñg…]"
+
+msgid "Undone"
+msgstr "[Uñdöñé]"
+
+msgid "Undone on %0"
+msgstr "[Uñdöñé öñ %0]"
 
 msgid "Undone, except some files"
 msgstr "[Uñdöñé, éxçépt šömé fïléš]"
@@ -1221,6 +1347,9 @@ msgstr "[Véršïöñ {0}]"
 msgid "Warm painted scenes with a little snow and glowing lights. Danish for 'cosy'."
 msgstr "[Wårm påïñtéd šçéñéš wïth å lïttlé šñöw åñd glöwïñg lïghtš. Dåñïšh för 'çöšy'.]"
 
+msgid "Wednesday"
+msgstr "[Wédñéšdåy]"
+
 msgid "Welcome home"
 msgstr "[Wélçömé hömé]"
 
@@ -1241,6 +1370,9 @@ msgstr "[Wïth pröblémš]"
 
 msgid "Working… Stopping waits until the current step is done."
 msgstr "[Wörkïñg… Štöppïñg wåïtš üñtïl thé çürréñt štép ïš döñé.]"
+
+msgid "Yesterday"
+msgstr "[Yéštérdåy]"
 
 msgid "You can put them back from the Trash until you empty it."
 msgstr "[Yöü çåñ püt thém båçk fröm thé Tråšh üñtïl yöü émpty ït.]"
@@ -1359,6 +1491,9 @@ msgstr "[šåmé åš Štéåm]"
 msgid "started on Linux"
 msgstr "[štårtéd öñ Lïñüx]"
 
+msgid "today"
+msgstr "[tödåy]"
+
 msgid "umu-launcher is needed"
 msgstr "[ümü-låüñçhér ïš ñéédéd]"
 
@@ -1371,11 +1506,11 @@ msgstr "[üpdåtéd tödåy]"
 msgid "works"
 msgstr "[wörkš]"
 
+msgid "yesterday"
+msgstr "[yéštérdåy]"
+
 msgid "{0} free"
 msgstr "[{0} fréé]"
-
-msgid "{0} selected · {1} to copy, {2} free after. You can stop at any time."
-msgstr "[{0} šéléçtéd · {1} tö çöpy, {2} fréé åftér. Yöü çåñ štöp åt åñy tïmé.]"
 
 msgid "{0} selected · {1}. Run a preview to enable Start migration."
 msgstr "[{0} šéléçtéd · {1}. Rüñ å prévïéw tö éñåblé Štårt mïgråtïöñ.]"
@@ -1406,6 +1541,11 @@ msgid "{n} copy of a game that isn't installed is hidden."
 msgid_plural "{n} copies of games that aren't installed are hidden."
 msgstr[0] "[{n} çöpy öf å gåmé thåt ïšñ't ïñštålléd ïš hïddéñ.]"
 msgstr[1] "[{n} çöpïéš öf gåméš thåt åréñ't ïñštålléd åré hïddéñ.]"
+
+msgid "{n} drive"
+msgid_plural "{n} drives"
+msgstr[0] "[{n} drïvé]"
+msgstr[1] "[{n} drïvéš]"
 
 msgid "{n} file goes back to how it was. Nothing is deleted."
 msgid_plural "{n} files go back to how they were. Nothing is deleted."
@@ -1493,6 +1633,9 @@ msgstr "[▼ Lïñüx šåvé ïš ñéwér]"
 msgid "▾ Technical details"
 msgstr "[▾ Téçhñïçål détåïlš]"
 
+msgid "⚠ Not copied"
+msgstr "[⚠ Nöt çöpïéd]"
+
 msgid "⚠ Not set up yet"
 msgstr "[⚠ Nöt šét üp yét]"
 
@@ -1508,6 +1651,9 @@ msgstr "[✓ %0 fïlé tö réštöré]"
 msgid "✓ %0 files to restore"
 msgstr "[✓ %0 fïléš tö réštöré]"
 
+msgid "✓ Copy continues · %0"
+msgstr "[✓ Cöpy çöñtïñüéš · %0]"
+
 msgid "✓ Linux"
 msgstr "[✓ Lïñüx]"
 
@@ -1516,6 +1662,12 @@ msgstr "[✓ Lïñüx {0}]"
 
 msgid "✓ On"
 msgstr "[✓ Öñ]"
+
+msgid "✓ Only added to Steam"
+msgstr "[✓ Öñly åddéd tö Štéåm]"
+
+msgid "✓ Will be copied · %0"
+msgstr "[✓ Wïll bé çöpïéd · %0]"
 
 msgid "✗ Anti-cheat"
 msgstr "[✗ Åñtï-çhéåt]"

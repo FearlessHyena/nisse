@@ -6,6 +6,18 @@ msgstr ""
 "Language: ja\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
+msgid "%0"
+msgstr ""
+
+msgid "%0 %1"
+msgstr "%1%0日"
+
+msgid "%0 %1 %2"
+msgstr "%2%1日（%0）"
+
+msgid "%0 %1 %2 %3"
+msgstr "%3年%2%1日（%0）"
+
 msgid "%0 (not mounted)"
 msgstr "%0（未マウント）"
 
@@ -24,8 +36,14 @@ msgstr "Windows の設定 %0 件を除外"
 msgid "%0 already the same"
 msgstr "%0 件は同じ"
 
+msgid "%0 change"
+msgstr "%0件の変更"
+
 msgid "%0 change by a newer Nisse"
 msgstr "新しいNisseによる変更%0件"
+
+msgid "%0 changes"
+msgstr "%0件の変更"
 
 msgid "%0 changes by a newer Nisse"
 msgstr "新しいNisseによる変更%0件"
@@ -75,11 +93,17 @@ msgstr "フォルダー%0個を元に戻しました"
 msgid "%0 folders set aside"
 msgstr "フォルダー%0個を退避"
 
+msgid "%0 game"
+msgstr "%0本のゲーム"
+
 msgid "%0 game copied"
 msgstr "ゲーム%0本をコピー"
 
 msgid "%0 game needs a look"
 msgstr "%0 本のゲームを確認してください"
+
+msgid "%0 games"
+msgstr "%0本のゲーム"
 
 msgid "%0 games copied"
 msgstr "ゲーム%0本をコピー"
@@ -126,6 +150,9 @@ msgstr "%0 · 空き%1"
 msgid "%0 · ProtonDB: %1 (%2 reports)"
 msgstr "%0 · ProtonDB: %1（報告%2件）"
 
+msgid "%1 %0 %2"
+msgstr "%2年%0%1日"
+
 msgid "1 copy is in the Trash now."
 msgstr "1個のコピーをゴミ箱に移しました。"
 
@@ -171,6 +198,9 @@ msgstr "すべてインストール済み"
 msgid "All {0}"
 msgstr "すべて {0}"
 
+msgid "Already on Linux"
+msgstr "すでに Linux にあります"
+
 msgid "Another folder…"
 msgstr "別のフォルダー…"
 
@@ -186,6 +216,12 @@ msgstr "アンチチートリスト：未ダウンロード。"
 msgid "Anti-cheat list: updated today."
 msgstr "アンチチートリスト：今日更新。"
 
+msgid "April"
+msgstr "4月"
+
+msgid "August"
+msgstr "8月"
+
 msgid "Back to library"
 msgstr "ライブラリに戻る"
 
@@ -194,6 +230,9 @@ msgstr "バックアップ"
 
 msgid "Backup: saved %0 · %1"
 msgstr "バックアップ：%0 に保存 · %1"
+
+msgid "Before you start"
+msgstr "始める前に"
 
 msgid "Built with"
 msgstr "使用技術"
@@ -258,6 +297,9 @@ msgstr "互換性データ"
 msgid "Copied and checked"
 msgstr "コピー・確認済み"
 
+msgid "Copied games can't be undone here: Nisse never removes a game. Uninstall it in Steam if you don't want it."
+msgstr "コピーしたゲームはここでは元に戻せません。Nisseはゲームを削除しません。不要な場合はSteamでアンインストールしてください。"
+
 msgid "Copy from: Windows drive"
 msgstr "コピー元: Windowsドライブ"
 
@@ -296,6 +338,9 @@ msgstr "このコピーを残す設定を保存できませんでした。"
 
 msgid "Couldn't unmount (%0). Close what uses the drive, then try again."
 msgstr "アンマウントできませんでした（%0）。ドライブを使っているものを閉じてから再試行してください。"
+
+msgid "December"
+msgstr "12月"
 
 msgid "Defaults"
 msgstr "デフォルト"
@@ -339,6 +384,9 @@ msgstr "Nisse が行った変更はすべてここに表示され、ほとんど
 msgid "Everything Nisse has changed"
 msgstr "Nisseが変更したすべて"
 
+msgid "February"
+msgstr "2月"
+
 msgid "File-name tools (e2fsprogs)"
 msgstr "ファイル名ツール（e2fsprogs）"
 
@@ -365,6 +413,9 @@ msgstr "ゲームの準備に使います。Steamでのゲームごとの設定�
 
 msgid "Found"
 msgstr "あり"
+
+msgid "Friday"
+msgstr "金曜日"
 
 msgid "From"
 msgstr "コピー元"
@@ -455,6 +506,15 @@ msgstr "読み取り専用なので、どちらを選んでも中身は変わり
 
 msgid "Its saves may be in another place there."
 msgstr "Linux版ではセーブデータの場所が違う場合があります。"
+
+msgid "January"
+msgstr "1月"
+
+msgid "July"
+msgstr "7月"
+
+msgid "June"
+msgstr "6月"
 
 msgid "Keep"
 msgstr "保持"
@@ -558,6 +618,12 @@ msgstr "作者"
 msgid "Made by a newer Nisse"
 msgstr "新しいNisseによる記録"
 
+msgid "March"
+msgstr "3月"
+
+msgid "May"
+msgstr "5月"
+
 msgid "May need tweaks"
 msgstr "調整が必要かも"
 
@@ -590,6 +656,9 @@ msgstr "移行完了"
 
 msgid "Migrations"
 msgstr "移行"
+
+msgid "Monday"
+msgstr "月曜日"
 
 msgid "More languages to come."
 msgstr "ほかの言語も追加予定です。"
@@ -742,6 +811,12 @@ msgstr "何も削除していません。"
 msgid "Nothing was moved."
 msgstr "何も移していません。"
 
+msgid "November"
+msgstr "11月"
+
+msgid "October"
+msgstr "10月"
+
 msgid "Old Windows folder, from before switching to Windows-style file names"
 msgstr "Windows形式のファイル名に切り替える前の古いWindowsフォルダー"
 
@@ -772,6 +847,9 @@ msgstr "Windowsフォルダーを開く"
 msgid "Open save folder"
 msgstr "セーブフォルダーを開く"
 
+msgid "Partly undone · %0 of %1"
+msgstr "一部を元に戻しました · %1件中%0件"
+
 msgid "Pick your Ludusavi backup"
 msgstr "Ludusavi のバックアップを選ぶ"
 
@@ -784,12 +862,6 @@ msgstr "ゲームを準備しました"
 msgid "Preview"
 msgstr "プレビュー"
 
-msgid "Preview only. Every file is checked after copying."
-msgstr "プレビューのみ。コピー後に全ファイルを確認します。"
-
-msgid "Preview · {0} to copy, {1} free after"
-msgstr "プレビュー · コピー{0}、残り{1}"
-
 msgid "Preview: %0 file to restore"
 msgstr "プレビュー：復元するファイル %0 件"
 
@@ -798,6 +870,9 @@ msgstr "プレビュー：復元するファイル %0 件"
 
 msgid "Preview: nothing new to restore"
 msgstr "プレビュー：新しく復元するものはありません"
+
+msgid "Preview: {0} to copy, {1} free after · every file is checked after copying · you can stop at any time"
+msgstr "プレビュー：コピーするのは {0}、コピー後の空きは {1} · コピー後にすべてのファイルを確認します · いつでも止められます"
 
 msgid "Problems"
 msgstr "問題"
@@ -895,6 +970,9 @@ msgstr "セーフティコピー"
 msgid "Same as Steam (%0)"
 msgstr "Steamと同じ（%0）"
 
+msgid "Saturday"
+msgstr "土曜日"
+
 msgid "Save files only. Windows settings excluded (Recommended)"
 msgstr "セーブファイルのみ。Windowsの設定は除外（推奨）"
 
@@ -903,6 +981,9 @@ msgstr "新しいフォルダーのセーブは脇に置いたコピーにあり
 
 msgid "Saves made since then stay in the current folder, which is set aside."
 msgstr "その後のセーブは今のフォルダーに残り、それは脇に置かれます。"
+
+msgid "Search by game"
+msgstr "ゲームで検索"
 
 msgid "Search games"
 msgstr "ゲームを検索"
@@ -934,6 +1015,9 @@ msgstr "Windowsドライブを選択"
 msgid "Selected {0}"
 msgstr "選択済み {0}"
 
+msgid "September"
+msgstr "9月"
+
 msgid "Set up first"
 msgstr "先にセットアップ"
 
@@ -946,11 +1030,17 @@ msgstr "すべて表示"
 msgid "Show all games"
 msgstr "すべてのゲームを表示"
 
+msgid "Show fewer"
+msgstr "表示を減らす"
+
 msgid "Show technical terms"
 msgstr "技術用語を表示"
 
 msgid "Show the menu"
 msgstr "メニューを表示"
+
+msgid "Show {0} more from {1}"
+msgstr "{1}の残り{0}件を表示"
 
 msgid "Simple, calm drawings. Swedish for 'just enough'."
 msgstr "シンプルで落ち着いたイラスト。スウェーデン語で「ちょうどいい」という意味です。"
@@ -960,6 +1050,12 @@ msgstr "サイズ（大きい順）"
 
 msgid "Size, smallest first"
 msgstr "サイズ（小さい順）"
+
+msgid "Some of its games were undone, last on %0"
+msgstr "一部のゲームを元に戻しました（最後は%0）"
+
+msgid "Some time ago"
+msgstr "以前"
 
 msgid "Something changed since the preview. Nothing was done; try again."
 msgstr "プレビュー後に変更がありました。何もしていません。再試行してください。"
@@ -1051,6 +1147,9 @@ msgstr "安全に停止しました"
 msgid "Stops animations. Progress still shows."
 msgstr "アニメーションを止めます。進行状況は表示されます。"
 
+msgid "Sunday"
+msgstr "日曜日"
+
 msgid "Takes a few minutes. The first time, umu-launcher may download what it needs."
 msgstr "数分かかります。初回はumu-launcherが必要なものをダウンロードすることがあります。"
 
@@ -1129,6 +1228,9 @@ msgstr "このゲームはまだLinuxで準備されていないため、除外�
 msgid "This language can't be shown (%0)."
 msgstr "この言語は表示できません（%0）。"
 
+msgid "Thursday"
+msgstr "木曜日"
+
 msgid "Tick the games to copy."
 msgstr "コピーするゲームにチェックを入れてください。"
 
@@ -1147,11 +1249,17 @@ msgstr "コピー先"
 msgid "To restore {0}"
 msgstr "復元できる {0}"
 
+msgid "Today"
+msgstr "今日"
+
 msgid "Treat him well - a bowl of porridge with butter on Christmas Eve - and the home does well."
 msgstr "大切にすれば（クリスマスイブにバター入りのおかゆを一杯）、家は栄えます。"
 
 msgid "Try again"
 msgstr "再試行"
+
+msgid "Tuesday"
+msgstr "火曜日"
 
 msgid "Turn on"
 msgstr "オンにする"
@@ -1165,8 +1273,20 @@ msgstr "オンにする…"
 msgid "Turned on Windows-style file names"
 msgstr "Windows式のファイル名をオンにしました"
 
+msgid "Undid Windows-style file names from %0"
+msgstr "%0のWindows形式のファイル名を元に戻しました"
+
 msgid "Undid a change"
 msgstr "変更を元に戻しました"
+
+msgid "Undid a change from %0"
+msgstr "%0の変更を元に戻しました"
+
+msgid "Undid a prepared game from %0"
+msgstr "%0に準備したゲームを元に戻しました"
+
+msgid "Undid restored saves from %0"
+msgstr "%0に復元したセーブを元に戻しました"
 
 msgid "Undo restore"
 msgstr "復元を元に戻す"
@@ -1182,6 +1302,12 @@ msgstr "この復元を元に戻しますか？"
 
 msgid "Undoing…"
 msgstr "元に戻しています…"
+
+msgid "Undone"
+msgstr "元に戻しました"
+
+msgid "Undone on %0"
+msgstr "%0に元に戻しました"
 
 msgid "Undone, except some files"
 msgstr "元に戻しました（一部のファイルを除く）"
@@ -1222,6 +1348,9 @@ msgstr "バージョン {0}"
 msgid "Warm painted scenes with a little snow and glowing lights. Danish for 'cosy'."
 msgstr "雪が少し舞い、明かりがほのかに光る温かな絵。デンマーク語で「心地よい」という意味です。"
 
+msgid "Wednesday"
+msgstr "水曜日"
+
 msgid "Welcome home"
 msgstr "おかえりなさい"
 
@@ -1242,6 +1371,9 @@ msgstr "問題あり"
 
 msgid "Working… Stopping waits until the current step is done."
 msgstr "処理中… 中止は今の手順が終わるまで待ちます。"
+
+msgid "Yesterday"
+msgstr "昨日"
 
 msgid "You can put them back from the Trash until you empty it."
 msgstr "ゴミ箱を空にするまでは元に戻せます。"
@@ -1360,6 +1492,9 @@ msgstr "Steamと同じ"
 msgid "started on Linux"
 msgstr "Linux で起動済み"
 
+msgid "today"
+msgstr "今日"
+
 msgid "umu-launcher is needed"
 msgstr "umu-launcherが必要です"
 
@@ -1372,11 +1507,11 @@ msgstr "今日更新"
 msgid "works"
 msgstr "動作する"
 
+msgid "yesterday"
+msgstr "昨日"
+
 msgid "{0} free"
 msgstr "空き{0}"
-
-msgid "{0} selected · {1} to copy, {2} free after. You can stop at any time."
-msgstr "{0}本を選択 · コピー量{1}、コピー後の空き{2}。いつでも中止できます。"
 
 msgid "{0} selected · {1}. Run a preview to enable Start migration."
 msgstr "{0}本を選択 · {1}。プレビューを実行すると移行を開始できます。"
@@ -1404,6 +1539,10 @@ msgstr[0] "{n}個はインストールされていないゲームのものです
 msgid "{n} copy of a game that isn't installed is hidden."
 msgid_plural "{n} copies of games that aren't installed are hidden."
 msgstr[0] "インストールされていないゲームのコピー{n}個は非表示です。"
+
+msgid "{n} drive"
+msgid_plural "{n} drives"
+msgstr[0] "{n} 台のドライブ"
 
 msgid "{n} file goes back to how it was. Nothing is deleted."
 msgid_plural "{n} files go back to how they were. Nothing is deleted."
@@ -1478,6 +1617,9 @@ msgstr "▼ Linuxのセーブが新しい"
 msgid "▾ Technical details"
 msgstr "▾ 技術的な詳細"
 
+msgid "⚠ Not copied"
+msgstr "⚠ コピーされません"
+
 msgid "⚠ Not set up yet"
 msgstr "⚠ まだセットアップされていません"
 
@@ -1493,6 +1635,9 @@ msgstr "✓ 復元するファイル %0 件"
 msgid "✓ %0 files to restore"
 msgstr "✓ 復元するファイル %0 件"
 
+msgid "✓ Copy continues · %0"
+msgstr "✓ コピーを続けます · %0"
+
 msgid "✓ Linux"
 msgstr "✓ Linux"
 
@@ -1501,6 +1646,12 @@ msgstr "✓ Linux {0}"
 
 msgid "✓ On"
 msgstr "✓ オン"
+
+msgid "✓ Only added to Steam"
+msgstr "✓ Steam に追加するだけ"
+
+msgid "✓ Will be copied · %0"
+msgstr "✓ コピーします · %0"
 
 msgid "✗ Anti-cheat"
 msgstr "✗ アンチチート"

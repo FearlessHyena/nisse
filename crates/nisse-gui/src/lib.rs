@@ -70,6 +70,44 @@ mod text {
             other => other,
         }
     }
+
+    /// An undo, by what it undid ("%0": when that ran).
+    pub fn undid(c: &str) -> &'static str {
+        match c {
+            "restore" => "Undid restored saves from %0",
+            "restore-drive" => "Undid restored saves from %0",
+            "prefix create" => "Undid a prepared game from %0",
+            "prefix casefold" => "Undid Windows-style file names from %0",
+            _ => "Undid a change from %0",
+        }
+    }
+
+    /// Activity's day headings.
+    pub const TODAY: &str = "Today";
+    pub const YESTERDAY: &str = "Yesterday";
+    pub const DAYS: [&str; 7] = [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+        "Sunday",
+    ];
+    pub const MONTHS: [&str; 12] = [
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December",
+    ];
 }
 
 /// Everything the window shows, read once: Steam and the run history are each read one time here.
@@ -110,11 +148,27 @@ fn load() -> Loaded {
         },
         run_games: runs.as_ref().map_or_else(
             |_| Default::default(),
-            |runs| runs.iter().map(|r| (r.id.clone(), run_games(r))).collect(),
+            |runs| {
+                let undone = nisse_core::undo::Undone::new(runs);
+                let undos = undos(runs);
+                let games = |r: &runlog::Run| {
+                    let mut games = run_games(r);
+                    let gone = undos.get(r.id.as_str());
+                    for g in &mut games {
+                        g.undone = gone.is_some_and(|u| u.games.contains(&g.name));
+                        g.can_undo = g.appid.is_some() && can_undo(&undone, r, g.appid);
+                    }
+                    (r.id.clone(), games)
+                };
+                runs.iter().map(games).collect()
+            },
         ),
         runs: runs.map(|runs| {
             let undone = nisse_core::undo::Undone::new(&runs);
-            runs.iter().map(|r| run_item(&undone, r)).collect()
+            let undos = undos(&runs);
+            runs.iter()
+                .map(|r| run_item(&undone, &undos, &runs, r))
+                .collect()
         }),
         // made into texts on the window's thread, in its language
         helpers: vec![
@@ -189,35 +243,141 @@ fn kind(command: &str) -> (&'static str, &'static str) {
     }
 }
 
-fn run_item(undone: &nisse_core::undo::Undone, r: &runlog::Run) -> RunItem {
+fn run_item(
+    undone: &nisse_core::undo::Undone,
+    undos: &Undos,
+    runs: &[runlog::Run],
+    r: &runlog::Run,
+) -> RunItem {
     let (kind, letter) = kind(&r.header.command);
     let done = r.end.as_ref().is_some_and(|e| e.exit_code == 0);
+    let games = run_games(r);
+    // an undo says what it undid: "Undid restored saves from 6 Dec"
+    let target = (r.header.command == "undo")
+        .then(|| undid(r))
+        .flatten()
+        .and_then(|id| runs.iter().find(|t| t.id == id));
+    let (title, title_of) = match target {
+        // its day; made into words on the window's thread
+        Some(t) => (text::undid(&t.header.command), day_of(&t.header.started)),
+        None => (text::command(&r.header.command), String::new()),
+    };
+    // undone by a later undo: all of it, or some of its games
+    let gone = undos.get(r.id.as_str());
+    let undone_games = gone.map_or(0, |u| u.games.len());
+    let undoable = games
+        .iter()
+        .filter(|g| g.undoable)
+        .count()
+        .max(undone_games);
+    let can = can_undo(undone, r, None);
     RunItem {
-        title: text::command(&r.header.command).into(),
+        title: title.into(),
+        title_of: title_of.into(),
         detail: run_detail(&runlog::counts(&r.changes)).into(),
         result: run_result(r).into(),
         tone: if done { Tone::Good } else { Tone::Warning },
+        tip: SharedString::new(),
         when: runlog::short_time(&r.header.started).into(),
+        day: day_of(&r.header.started).into(),
         id: r.id.as_str().into(),
-        can_undo: can_undo(undone, r, None),
+        can_undo: can,
+        // all games undone, but a game can have saves left that weren't undone: then it is only partly
+        undone: undone_games as i32,
+        undoable: if can {
+            undoable as i32
+        } else {
+            undone_games as i32
+        },
+        undone_when: gone.map(|u| u.when.clone()).unwrap_or_default().into(),
         kind: kind.into(),
         letter: letter.into(),
-        games: run_games(r)
+        count: games.len() as i32,
+        // the first two by name, so that the card is known at a glance: "Hades, Celeste +3"
+        names: {
+            let first: Vec<&str> = games.iter().take(2).map(|g| g.name.as_str()).collect();
+            let rest = games.len().saturating_sub(2);
+            let first = first.join(", ");
+            if rest > 0 {
+                format!("{first} +{rest}")
+            } else {
+                first
+            }
+        }
+        .into(),
+        games: games
             .into_iter()
-            .map(|(_, name, did)| format!("{name} · {did}"))
+            .map(|g| format!("{} · {}", g.name, g.did))
             .collect::<Vec<_>>()
             .join("\n")
             .into(),
     }
 }
 
-/// What a run did to each game, one line each ("Hades · 2 saves restored · 1 older save kept"), with the
-/// game's App ID when the log has it.
-/// Each run's games, by run id: App ID if known, name, what was done to it.
-type RunGames = std::collections::HashMap<String, Vec<(Option<u64>, String, String)>>;
+/// The local day a run started on ("2026-12-08"), for Activity's day headings.
+fn day_of(started: &str) -> String {
+    nisse_core::util::log_day(started).unwrap_or_default()
+}
 
-/// Each game of a run: its App ID if known, its name and what was done to it.
-fn run_games(r: &runlog::Run) -> Vec<(Option<u64>, String, String)> {
+/// The run an undo put things back for.
+fn undid(r: &runlog::Run) -> Option<&str> {
+    r.changes.iter().find_map(|c| match c {
+        runlog::Change::SaveUndone { run, .. } | runlog::Change::FolderUndone { run, .. } => {
+            Some(run.as_str())
+        }
+        _ => None,
+    })
+}
+
+/// What later undos put back of a run: which games, and when last.
+#[derive(Default)]
+struct UndoneBy {
+    games: std::collections::BTreeSet<String>,
+    when: String,
+}
+
+/// By the id of the run that was undone.
+type Undos = std::collections::HashMap<String, UndoneBy>;
+
+fn undos(runs: &[runlog::Run]) -> Undos {
+    let mut out = Undos::new();
+    // oldest first, so that the newest undo's time is the one kept
+    let mut runs: Vec<&runlog::Run> = runs.iter().collect();
+    runs.sort_by(|a, b| a.header.started.cmp(&b.header.started));
+    for r in runs {
+        for c in &r.changes {
+            let (run, game) = match c {
+                runlog::Change::SaveUndone { run, game, .. }
+                | runlog::Change::FolderUndone { run, game, .. } => (run, game),
+                _ => continue,
+            };
+            let u = out.entry(run.clone()).or_default();
+            u.games.insert(game.clone());
+            u.when = runlog::short_time(&r.header.started);
+        }
+    }
+    out
+}
+
+/// Each run's games, by run id.
+type RunGames = std::collections::HashMap<String, Vec<GameDid>>;
+
+/// One game of a run and what was done to it ("copied · 3 saves restored").
+#[derive(Clone, Debug, PartialEq)]
+struct GameDid {
+    appid: Option<u64>,
+    name: String,
+    did: String,
+    /// It has changes an undo could put back (saves; Windows folders of a run about them).
+    undoable: bool,
+    /// Some of it can still be undone, on its own.
+    can_undo: bool,
+    /// A later undo put some of it back.
+    undone: bool,
+}
+
+/// Each game of a run, in the order the run first touched it.
+fn run_games(r: &runlog::Run) -> Vec<GameDid> {
     use runlog::Change as C;
     let mut games: Vec<(String, runlog::Counts, Option<u64>)> = Vec::new();
     for c in &r.changes {
@@ -273,7 +433,15 @@ fn run_games(r: &runlog::Run) -> Vec<(Option<u64>, String, String)> {
         } else {
             name.clone()
         };
-        (*appid, name, parts.join(" · "))
+        let undoable = c.saves > 0 || undoes_folders(r) && c.prefixes + c.casefold > 0;
+        GameDid {
+            appid: *appid,
+            name,
+            did: parts.join(" · "),
+            undoable,
+            can_undo: false,
+            undone: false,
+        }
     };
     games.iter().map(line).collect()
 }
@@ -647,16 +815,119 @@ fn show(app: &App, loaded: Loaded) -> Overview {
 fn show_runs(app: &App) {
     let data = app.global::<Data>();
     let filter = data.get_run_filter();
-    let shown = RUNS.with_borrow(|runs| {
-        let wanted = |r: &&RunItem| filter == "all" || r.kind == filter;
-        let shown = runs.iter().filter(wanted).cloned();
-        let item = |r: RunItem| RunItem {
-            title: crate::t(&r.title).into(),
-            ..r
+    let search = data.get_run_search();
+    let shown: Vec<RunItem> = RUNS.with_borrow(|runs| {
+        let found = |r: &RunItem| {
+            [&r.title, &r.detail, &r.games]
+                .iter()
+                .any(|t| crate::filter::name_matches(t, &search))
         };
-        shown.map(item).collect()
+        let wanted = |r: &&RunItem| (filter == "all" || r.kind == filter) && found(r);
+        runs.iter().filter(wanted).cloned().map(shown_run).collect()
     });
+    let open = OPEN_DAYS.with_borrow(Clone::clone);
+    let mut days: Vec<RunDay> = Vec::new();
+    for (key, runs) in shown
+        .chunk_by(|a, b| a.day == b.day)
+        .map(|d| (d[0].day.clone(), d))
+    {
+        let games: i32 = runs.iter().map(|r| r.count).sum();
+        let runs_n = plural(runs.len() as u64, "%0 change", "%0 changes");
+        let counts = if games > 0 {
+            format!("{runs_n} · {}", plural(games as u64, "%0 game", "%0 games"))
+        } else {
+            runs_n
+        };
+        days.push(RunDay {
+            heading: day_heading(&key).into(),
+            counts: counts.into(),
+            expanded: open.contains(key.as_str()),
+            key,
+            runs: model(runs.to_vec()),
+        });
+    }
+    data.set_run_days(model(days));
     data.set_runs(model(shown));
+}
+
+/// An entry as Activity shows it: its title in the window's language, and what became of it since.
+fn shown_run(r: RunItem) -> RunItem {
+    let title = if r.title_of.is_empty() {
+        crate::t(&r.title)
+    } else {
+        crate::tf(&r.title, &[&short_day(&r.title_of)])
+    };
+    let (result, tone, tip) = if r.undone > 0 && r.undone < r.undoable {
+        (
+            crate::tf("Partly undone · %0 of %1", &[&r.undone, &r.undoable]),
+            Tone::Neutral,
+            crate::tf(
+                "Some of its games were undone, last on %0",
+                &[&r.undone_when],
+            ),
+        )
+    } else if r.undone > 0 {
+        (
+            crate::t("Undone"),
+            Tone::Neutral,
+            crate::tf("Undone on %0", &[&r.undone_when]),
+        )
+    } else if r.kind == "migrate" {
+        (
+            crate::t(&r.result),
+            r.tone,
+            crate::t(
+                "Copied games can't be undone here: Nisse never removes a game. Uninstall it in Steam if you don't want it.",
+            ),
+        )
+    } else {
+        (crate::t(&r.result), r.tone, String::new())
+    };
+    RunItem {
+        title: title.into(),
+        result: result.into(),
+        tone,
+        tip: tip.into(),
+        ..r
+    }
+}
+
+/// A day inside a sentence: "today", "yesterday", "6 December" ("6 December 2025" for another year).
+fn short_day(key: &str) -> String {
+    let Some(d) = nisse_core::util::day_parts(key) else {
+        return key.to_string();
+    };
+    match d.days_ago {
+        0 => crate::t("today"),
+        1 => crate::t("yesterday"),
+        _ => {
+            let month = crate::t(text::MONTHS[d.month]);
+            match d.year {
+                None => crate::tf("%0 %1", &[&d.day, &month]),
+                // its own text (the heading's "%0 %1 %2" is weekday, day, month): month, day, year
+                Some(year) => crate::tf("%1 %0 %2", &[&month, &d.day, &year]),
+            }
+        }
+    }
+}
+
+/// "Today", "Yesterday", "Monday 8 December" ("... 2025" for another year).
+fn day_heading(key: &str) -> String {
+    let Some(d) = nisse_core::util::day_parts(key) else {
+        return crate::t("Some time ago");
+    };
+    match d.days_ago {
+        0 => crate::t(text::TODAY),
+        1 => crate::t(text::YESTERDAY),
+        _ => {
+            let weekday = crate::t(text::DAYS[d.weekday]);
+            let month = crate::t(text::MONTHS[d.month]);
+            match d.year {
+                None => crate::tf("%0 %1 %2", &[&weekday, &d.day, &month]),
+                Some(year) => crate::tf("%0 %1 %2 %3", &[&weekday, &d.day, &month, &year]),
+            }
+        }
+    }
 }
 
 /// The Steam numbers of the library's games, as last loaded.
@@ -717,6 +988,8 @@ thread_local! {
     static SIZES: RefCell<std::collections::HashMap<u64, u64>> = RefCell::default();
     /// All runs; the filter of Activity shows some of them.
     static RUNS: RefCell<Vec<RunItem>> = const { RefCell::new(Vec::new()) };
+    /// Activity's days shown in full (the rest fold after two rows).
+    static OPEN_DAYS: RefCell<std::collections::HashSet<SharedString>> = RefCell::default();
     /// What was loaded last, for filtering. (Only the user interface's thread uses it.)
     static CURRENT: Rc<RefCell<Overview>> = Rc::default();
 }
@@ -797,9 +1070,9 @@ fn connect(app: &App) {
     // Activity: the games of one run, as small posters with what was done to each
     app.global::<Data>().on_run_games(|id| {
         let games = RUN_GAMES.with_borrow(|all| all.get(id.as_str()).cloned().unwrap_or_default());
-        let item = |(appid, name, did): (Option<u64>, String, String)| {
+        let item = |g: GameDid| {
             // Steam's own note of its size; no folder is read for it
-            let size = appid.map(|id| SIZES.with_borrow(|s| s.get(&id).copied()));
+            let size = g.appid.map(|id| SIZES.with_borrow(|s| s.get(&id).copied()));
             let size = match size {
                 Some(Some(0)) | None => String::new(),
                 Some(Some(bytes)) => {
@@ -808,12 +1081,14 @@ fn connect(app: &App) {
                 Some(None) => crate::t("Not installed now"),
             };
             RunGame {
-                appid: appid.map(|id| id.to_string()).unwrap_or_default().into(),
-                initials: initials(&name),
-                has_cover: appid.is_some_and(covers::has),
-                name: name.into(),
-                did: did.into(),
+                appid: g.appid.map(|id| id.to_string()).unwrap_or_default().into(),
+                initials: initials(&g.name),
+                has_cover: g.appid.is_some_and(covers::has),
+                name: g.name.into(),
+                did: g.did.into(),
                 size: size.into(),
+                can_undo: g.can_undo,
+                undone: g.undone,
             }
         };
         model(games.into_iter().map(item).collect())
@@ -823,6 +1098,19 @@ fn connect(app: &App) {
             .parse()
             .map_or_else(|_| slint::Image::default(), covers::tile)
     });
+    let weak = app.as_weak();
+    app.global::<Data>().on_expand_day(move |key| {
+        OPEN_DAYS.with_borrow_mut(|open| {
+            if !open.remove(&key) {
+                open.insert(key);
+            }
+        });
+        if let Some(app) = weak.upgrade() {
+            show_runs(&app);
+        }
+    });
+    app.global::<Data>()
+        .set_run_grid(settings::flag(&grid_key("activity")).unwrap_or(true));
     let weak = app.as_weak();
     app.global::<Data>().on_refilter_runs(move || {
         if let Some(app) = weak.upgrade() {
@@ -962,6 +1250,133 @@ fn close_when_idle(app: &App) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// A run as the log has it, started at that time, with these changes.
+    fn logged(id: &str, command: &str, started: &str, changes: Vec<runlog::Change>) -> runlog::Run {
+        runlog::Run {
+            id: id.into(),
+            header: runlog::Header {
+                version: 1,
+                nisse: "0".into(),
+                command: command.into(),
+                started: started.into(),
+            },
+            changes,
+            end: Some(runlog::End {
+                finished: started.into(),
+                exit_code: 0,
+            }),
+            damaged: 0,
+        }
+    }
+
+    fn save(game: &str, appid: u64) -> runlog::Change {
+        runlog::Change::SaveCopied {
+            game: game.into(),
+            appid,
+            file: format!("/s/{appid}.sav").into(),
+            kept: None,
+            sha1: None,
+        }
+    }
+
+    fn save_undone(run: &str, game: &str, appid: u64) -> runlog::Change {
+        runlog::Change::SaveUndone {
+            run: run.into(),
+            game: game.into(),
+            appid,
+            file: format!("/s/{appid}.sav").into(),
+            aside: None,
+            back: None,
+        }
+    }
+
+    #[test]
+    fn undone_runs_and_undo_titles() {
+        let restore = logged(
+            "r",
+            "restore",
+            "2026-12-06T10:00:00+01:00",
+            vec![save("Alpha", 1), save("Beta", 2), save("Gamma", 3)],
+        );
+        let undo = logged(
+            "u",
+            "undo",
+            "2026-12-07T12:30:00+01:00",
+            vec![save_undone("r", "Beta", 2)],
+        );
+        let runs = vec![undo, restore];
+        let undone = nisse_core::undo::Undone::new(&runs);
+        let by = undos(&runs);
+        let items: Vec<RunItem> = runs
+            .iter()
+            .map(|r| run_item(&undone, &by, &runs, r))
+            .collect();
+        // the undo says what it undid, and when that ran
+        assert_eq!(items[0].title, "Undid restored saves from %0");
+        assert_eq!(items[0].title_of, "2026-12-06");
+        assert_eq!(
+            shown_run(items[0].clone()).title,
+            "Undid restored saves from 6 December 2026"
+                .replace(" 2026", if this_year() { "" } else { " 2026" })
+        );
+        assert_eq!(items[0].day, "2026-12-07");
+        // the restore: one of three games undone, the other two still can be
+        assert_eq!((items[1].undone, items[1].undoable), (1, 3));
+        assert!(items[1].can_undo);
+        let shown = shown_run(items[1].clone());
+        assert_eq!(shown.result, "Partly undone · 1 of 3");
+        assert!(shown.tip.contains("2026-12-07 12:30"), "{}", shown.tip);
+        // each game: undone or still undoable on its own
+        let mut games = run_games(&runs[1]);
+        for g in &mut games {
+            g.undone = by["r"].games.contains(&g.name);
+            g.can_undo = can_undo(&undone, &runs[1], g.appid);
+        }
+        let flags: Vec<(bool, bool)> = games.iter().map(|g| (g.can_undo, g.undone)).collect();
+        assert_eq!(flags, [(true, false), (false, true), (true, false)]);
+
+        // all of it undone
+        let all = logged(
+            "u2",
+            "undo",
+            "2026-12-08T09:00:00+01:00",
+            vec![save_undone("r", "Alpha", 1), save_undone("r", "Gamma", 3)],
+        );
+        let runs = vec![all, runs[0].clone(), runs[1].clone()];
+        let undone = nisse_core::undo::Undone::new(&runs);
+        let by = undos(&runs);
+        let item = run_item(&undone, &by, &runs, &runs[2]);
+        assert!(!item.can_undo);
+        let shown = shown_run(item);
+        assert_eq!(shown.result, "Undone");
+        // the newest undo's time
+        assert!(shown.tip.contains("2026-12-08 09:00"), "{}", shown.tip);
+
+        // a migration can't be undone, and says why
+        let migrate = logged("m", "migrate", "2026-12-08T09:00:00+01:00", vec![]);
+        let item = shown_run(run_item(&undone, &by, &runs, &migrate));
+        assert!(item.tip.contains("Steam"), "{}", item.tip);
+    }
+
+    fn this_year() -> bool {
+        nisse_core::util::day_parts("2026-01-01").is_some_and(|d| d.year.is_none())
+    }
+
+    #[test]
+    fn day_headings() {
+        assert_eq!(day_heading("not a day"), "Some time ago");
+        let today = nisse_core::util::day(
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_secs(),
+        )
+        .unwrap();
+        assert_eq!(day_heading(&today), "Today");
+        assert_eq!(day_heading("2020-03-02"), "Monday 2 March 2020");
+    }
+
     use nisse_core::msg::Msg;
 
     #[test]

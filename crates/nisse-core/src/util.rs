@@ -317,7 +317,6 @@ pub fn read_only(p: &Path) -> Option<bool> {
     (rc == 0).then_some(st.f_flag & libc::ST_RDONLY != 0)
 }
 
-/// A day in the local time zone ("2024-03-18"), from seconds since 1970; None for 0 or a time out of range.
 /// How many calendar days ago (here, in local time) this was: 0 today, 1 yesterday. None: never (0) or
 /// not a time.
 pub fn days_ago(secs: u64) -> Option<i64> {
@@ -326,6 +325,7 @@ pub fn days_ago(secs: u64) -> Option<i64> {
     Some((chrono::Local::now().date_naive() - then).num_days())
 }
 
+/// A day in the local time zone ("2024-03-18"), from seconds since 1970; None for 0 or a time out of range.
 pub fn day(secs: u64) -> Option<String> {
     let t = chrono::DateTime::from_timestamp(i64::try_from(secs).ok().filter(|&s| s > 0)?, 0)?;
     Some(
@@ -333,6 +333,40 @@ pub fn day(secs: u64) -> Option<String> {
             .format("%Y-%m-%d")
             .to_string(),
     )
+}
+
+/// The day of a time as the run log writes it (RFC 3339, local time with its offset): "2024-03-18". The
+/// time's own offset, like the time shown next to it (runlog::short_time).
+pub fn log_day(rfc3339: &str) -> Option<String> {
+    let t = chrono::DateTime::parse_from_rfc3339(rfc3339).ok()?;
+    Some(t.format("%Y-%m-%d").to_string())
+}
+
+/// A day ("2024-03-18") in parts, for writing it out in words.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct DayParts {
+    /// 0 today, 1 yesterday (local time)
+    pub days_ago: i64,
+    /// 0 Monday
+    pub weekday: usize,
+    pub day: u32,
+    /// 0 January
+    pub month: usize,
+    /// None: this year
+    pub year: Option<i32>,
+}
+
+pub fn day_parts(day: &str) -> Option<DayParts> {
+    use chrono::Datelike;
+    let d = chrono::NaiveDate::parse_from_str(day, "%Y-%m-%d").ok()?;
+    let today = chrono::Local::now().date_naive();
+    Some(DayParts {
+        days_ago: (today - d).num_days(),
+        weekday: d.weekday().num_days_from_monday() as usize,
+        day: d.day(),
+        month: d.month0() as usize,
+        year: (d.year() != today.year()).then_some(d.year()),
+    })
 }
 
 pub fn human(bytes: u64) -> String {
@@ -441,6 +475,16 @@ pub fn shq(p: &Path) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn days_of_logged_times() {
+        // the time's own day, whatever the time zone here
+        assert_eq!(log_day("2026-12-06T23:30:00+01:00").unwrap(), "2026-12-06");
+        assert_eq!(log_day("2026-12-06T00:10:00-08:00").unwrap(), "2026-12-06");
+        assert!(log_day("yesterday").is_none());
+        let d = day_parts("2020-03-02").unwrap();
+        assert_eq!((d.weekday, d.day, d.month, d.year), (0, 2, 2, Some(2020)));
+    }
     use std::fs::{File, FileTimes};
     use std::time::{Duration, SystemTime};
 

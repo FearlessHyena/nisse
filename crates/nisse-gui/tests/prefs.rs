@@ -205,6 +205,32 @@ fn whole_flow() {
     assert_eq!(data.get_runs().row_count(), 2, "the filter stays");
     assert!(data.get_last_run().starts_with("2026-01-04"));
     shown("all");
+    // and its search: titles, details and game names
+    let found = |search: &str| {
+        data.set_run_search(search.into());
+        data.invoke_refilter_runs();
+        data.get_runs().row_count()
+    };
+    let migrated = data
+        .get_runs()
+        .iter()
+        .find(|r| r.kind == "migrate")
+        .unwrap()
+        .title;
+    assert_eq!(found(&migrated.to_uppercase()), 1, "{migrated}");
+    assert_eq!(found("no such game"), 0);
+    assert_eq!(found(""), 4);
+    // the grid: the same entries by day, newest day first; a day opens in full and folds again
+    let days: Vec<_> = data.get_run_days().iter().collect();
+    let in_days: usize = days.iter().map(|d| d.runs.row_count()).sum();
+    assert_eq!(in_days, 4);
+    assert!(days.windows(2).all(|w| w[0].key > w[1].key), "newest first");
+    assert!(days.iter().all(|d| !d.expanded && !d.counts.is_empty()));
+    let key = days[0].key.clone();
+    data.invoke_expand_day(key.clone());
+    assert!(data.get_run_days().row_data(0).unwrap().expanded);
+    data.invoke_expand_day(key);
+    assert!(!data.get_run_days().row_data(0).unwrap().expanded);
     // updating it: never without the button; a failure keeps the old one
     assert!(p.get_can_update());
     nisse_gui::set_database_updater(|| Err("offline".into()));

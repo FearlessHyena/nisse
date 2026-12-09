@@ -485,7 +485,14 @@ fn whole_flow() {
     let alpha = preview("Alpha");
     assert!(alpha.can_switch && !alpha.linux_on, "{}", alpha.linux);
     assert!(alpha.linux.contains("with GE, so nothing is downloaded"));
-    assert!(!preview("Beta").can_switch && preview("Beta").linux.is_empty());
+    // Beta has nothing to choose: not in the sheet, its result is on its tile (and in its hover box)
+    assert!(m.get_preview().iter().all(|r| r.name != "Beta"));
+    let beta = m.get_games().iter().find(|g| g.name == "Beta").unwrap();
+    assert!(
+        beta.ribbon.contains("Will be copied") && beta.tip.contains("will be copied"),
+        "{}",
+        beta.ribbon
+    );
     m.invoke_toggle_linux(1);
     let alpha = preview("Alpha");
     assert!(m.get_previewed() && alpha.can_switch && alpha.linux_on);

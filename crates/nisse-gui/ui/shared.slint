@@ -25,3 +25,33 @@ export global Shared {
     callback get-umu();
     callback skip-umu();
 }
+
+// The one hover box of the window (TipLayer draws it, on top of everything): what it says, and the thing it is
+// about in window coordinates. Beside it (menu, tiles) or under it (chips, small posters). It never catches the
+// pointer, so what is under it keeps its hover: no flicker, and clicks always reach the button.
+export global Tip {
+    in-out property <string> title;
+    in-out property <string> text;
+    in-out property <length> ax;
+    in-out property <length> ay;
+    in-out property <length> aw;
+    in-out property <length> ah;
+    in-out property <bool> beside;
+    in-out property <bool> shown;
+    public function show(title: string, text: string, x: length, y: length, w: length, h: length, beside: bool) {
+        self.title = title;
+        self.text = text;
+        self.ax = x;
+        self.ay = y;
+        self.aw = w;
+        self.ah = h;
+        self.beside = beside;
+        self.shown = text != "" || title != "";
+    }
+    // only if it still shows this one (the pointer may already be over the next)
+    public function hide(title: string, text: string) {
+        if (self.title == title && self.text == text) {
+            self.shown = false;
+        }
+    }
+}

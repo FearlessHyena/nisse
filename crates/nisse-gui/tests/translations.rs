@@ -45,15 +45,34 @@ fn rust_texts() -> Vec<String> {
     out.into_iter().collect()
 }
 
+/// Slint nests each `? :` one level deeper and stops at 256 levels: the texts go in parts of 200, each part
+/// passing what it doesn't know on to the next.
 fn words(texts: &[String]) -> String {
     let mut out = String::from(
-        "// Texts that Rust code shows, made translatable: Rust passes the English text and gets it in the chosen\n// language. Made by tests/translations.rs from the Rust sources; don't edit.\nexport global Words {\n    public pure function text(text: string) -> string {\n        return false ? \"\"\n",
+        "// Texts that Rust code shows, made translatable: Rust passes the English text and gets it in the chosen\n// language. Made by tests/translations.rs from the Rust sources; don't edit.\nexport global Words {\n    public pure function text(text: string) -> string {\n        return Words.part0(text);\n    }\n",
     );
-    for t in texts {
-        // %0, %1 are filled in by Rust after translating
-        out.push_str(&format!("            : text == \"{t}\" ? @tr(\"{t}\")\n"));
+    let parts: Vec<&[String]> = texts.chunks(200).collect();
+    for (i, part) in parts.iter().enumerate() {
+        out.push_str(&format!(
+            "    public pure function part{i}(text: string) -> string {{\n        return false ? \"\"\n"
+        ));
+        for t in *part {
+            // %0, %1 are filled in by Rust after translating
+            out.push_str(&format!("            : text == \"{t}\" ? @tr(\"{t}\")\n"));
+        }
+        if i + 1 < parts.len() {
+            out.push_str(&format!(
+                "            : Words.part{}(text);\n    }}\n",
+                i + 1
+            ));
+        } else {
+            out.push_str("            : text;\n    }\n");
+        }
     }
-    out.push_str("            : text;\n    }\n}\n");
+    if parts.is_empty() {
+        out.push_str("    public pure function part0(text: string) -> string {\n        return text;\n    }\n");
+    }
+    out.push_str("}\n");
     out
 }
 

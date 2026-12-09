@@ -101,13 +101,14 @@ fn history(runs: &[Run], appid: u64) -> Vec<GameRun> {
         let done = r.end.as_ref().is_some_and(|e| e.exit_code == 0);
         out.push(GameRun {
             when: runlog::short_time(&r.header.started).into(),
+            // in the same words as Activity
             what: format!(
                 "{} · {}",
                 crate::text::command(&r.header.command),
-                runlog::summary(&mine)
+                crate::run_detail(&runlog::counts(&mine))
             )
             .into(),
-            result: runlog::result(r).to_string().into(),
+            result: crate::run_result(r).into(),
             tone: if done { Tone::Good } else { Tone::Warning },
             id: r.id.as_str().into(),
             can_undo: crate::can_undo(&undone, r, Some(appid)),
@@ -116,7 +117,7 @@ fn history(runs: &[Run], appid: u64) -> Vec<GameRun> {
     out
 }
 
-/// "Restored saves · 2 save(s)": the first part is a text of `text::command`.
+/// "Restored saves · 2 saves restored": the first part is a text of `text::command`.
 fn translated_what(what: &str) -> SharedString {
     match what.split_once(" · ") {
         Some((command, rest)) => format!("{} · {rest}", crate::t(command)).into(),
