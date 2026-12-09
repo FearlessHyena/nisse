@@ -62,8 +62,10 @@ fn start(
     job(
         app,
         move || {
-            let folders = nisse_core::runlog::runs()
-                .is_ok_and(|runs| runs.iter().any(|r| r.id == run && crate::undoes_folders(r)));
+            let folders = nisse_core::runlog::runs().is_ok_and(|runs| {
+                runs.iter()
+                    .any(|r| r.id == run && crate::activity::undoes_folders(r))
+            });
             let o = Options {
                 run,
                 only,

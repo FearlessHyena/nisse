@@ -3,7 +3,7 @@
 
 use crate::{
     App, Data, DetailRow, FileNamesState, Fix, FixKind, FixLine, FixOutcome, Game, GameRun, Page,
-    Shared, Tone, game_item, initials, job, migrate, model, restore, settings, steam,
+    Shared, Tone, initials, job, migrate, model, restore, settings, steam,
 };
 use nisse_core::copies;
 use nisse_core::msg::Msg;
@@ -104,20 +104,20 @@ fn history(runs: &[Run], appid: u64) -> Vec<GameRun> {
             // in the same words as Activity
             what: format!(
                 "{} · {}",
-                crate::text::command(&r.header.command),
-                crate::run_detail(&runlog::counts(&mine))
+                crate::activity::command(&r.header.command),
+                crate::activity::run_detail(&runlog::counts(&mine))
             )
             .into(),
-            result: crate::run_result(r).into(),
+            result: crate::activity::run_result(r).into(),
             tone: if done { Tone::Good } else { Tone::Warning },
             id: r.id.as_str().into(),
-            can_undo: crate::can_undo(&undone, r, Some(appid)),
+            can_undo: crate::activity::can_undo(&undone, r, Some(appid)),
         });
     }
     out
 }
 
-/// "Restored saves · 2 saves restored": the first part is a text of `text::command`.
+/// "Restored saves · 2 saves restored": the first part is a text of `activity::command`.
 fn translated_what(what: &str) -> SharedString {
     match what.split_once(" · ") {
         Some((command, rest)) => format!("{} · {rest}", crate::t(command)).into(),
@@ -221,7 +221,7 @@ fn show(app: &App, appid: u64, n: u64, loaded: Loaded) {
     let past = history(&runs, appid);
     match loaded.details {
         Ok(d) => {
-            let item = game_item(&d.info);
+            let item = crate::library::game_item(&d.info);
             g.set_name(item.name);
             g.set_initials(initials(&d.info.name));
             let picture = d.info.cover.as_deref();
@@ -279,7 +279,7 @@ fn look_up(app: &App, appid: u64) {
                 return;
             }
             let known = found.remove(&appid).unwrap_or_default();
-            crate::compat_found(app, [(appid, known.clone())].into());
+            crate::library::compat_found(app, [(appid, known.clone())].into());
             let (badge, tone) = crate::compat::badge(&known);
             let g = app.global::<Game>();
             g.set_badge(badge.into());

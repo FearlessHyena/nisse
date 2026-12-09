@@ -93,7 +93,7 @@ fn look_up_all(app: &App) {
             let line = crate::tf("%0 games looked up.", &[&found.len()]);
             p.set_compat_progress(line.into());
             p.set_compat_age(compat_age().into());
-            crate::compat_found(app, found);
+            crate::library::compat_found(app, found);
         },
     );
 }
