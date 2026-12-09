@@ -179,6 +179,7 @@ export global Words {
             : text == "Stopped" ? @tr("Stopped")
             : text == "Stopped before the rest." ? @tr("Stopped before the rest.")
             : text == "Sunday" ? @tr("Sunday")
+            : text == "System language" ? @tr("System language")
             : text == "The choice changed. Run the preview again." ? @tr("The choice changed. Run the preview again.")
             : text == "The library %0 could not be read" ? @tr("The library %0 could not be read")
             : text == "The original is still in place" ? @tr("The original is still in place")
@@ -205,11 +206,11 @@ export global Words {
             : text == "Undid a prepared game from %0" ? @tr("Undid a prepared game from %0")
             : text == "Undid restored saves from %0" ? @tr("Undid restored saves from %0")
             : text == "Undone" ? @tr("Undone")
-            : text == "Undone on %0" ? @tr("Undone on %0")
             : Words.part1(text);
     }
     public pure function part1(text: string) -> string {
         return false ? ""
+            : text == "Undone on %0" ? @tr("Undone on %0")
             : text == "Unknown whether the game was started since then" ? @tr("Unknown whether the game was started since then")
             : text == "Update" ? @tr("Update")
             : text == "Wednesday" ? @tr("Wednesday")

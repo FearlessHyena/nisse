@@ -209,10 +209,14 @@ fn whole_flow() {
     assert!(status("Same").contains("same"));
     // another language: the list follows when the screen is shown again, and back
     let prefs = app.global::<nisse_gui::Prefs>();
-    prefs.invoke_select_language(2);
+    let at = |name: &str| {
+        let langs = prefs.get_languages();
+        langs.iter().position(|l| l.place.contains(name)).unwrap() as i32
+    };
+    prefs.invoke_select_language(at("Japanese"));
     r.invoke_opened();
     assert_eq!(status("Same"), "= バックアップと同じ");
-    prefs.invoke_select_language(1);
+    prefs.invoke_select_language(at("English"));
     r.invoke_opened();
     assert_eq!(status("Same"), "= same as backup");
     // read: the backup folds into one line

@@ -1,0 +1,1663 @@
+# Traditional Chinese for Nisse. Machine-made by Claude, not checked by a native speaker yet.
+# Kept in sync with the texts by tests/translations.rs; an empty msgstr shows the English text.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: zh_TW\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "%0"
+msgstr ""
+
+msgid "%0 %1"
+msgstr "%1%0日"
+
+msgid "%0 %1 %2"
+msgstr "%2%1日 %0"
+
+msgid "%0 %1 %2 %3"
+msgstr "%3年%2%1日 %0"
+
+msgid "%0 (not mounted)"
+msgstr "%0（未掛載）"
+
+msgid "%0 Windows folder made"
+msgstr "已建立 %0 個 Windows 資料夾"
+
+msgid "%0 Windows folders made"
+msgstr "已建立 %0 個 Windows 資料夾"
+
+msgid "%0 Windows setting left out"
+msgstr "已略過 %0 項 Windows 設定"
+
+msgid "%0 Windows settings left out"
+msgstr "已略過 %0 項 Windows 設定"
+
+msgid "%0 already the same"
+msgstr "%0 個已相同"
+
+msgid "%0 change"
+msgstr "%0 項變更"
+
+msgid "%0 change by a newer Nisse"
+msgstr "%0 項來自新版 Nisse 的變更"
+
+msgid "%0 changes"
+msgstr "%0 項變更"
+
+msgid "%0 changes by a newer Nisse"
+msgstr "%0 項來自新版 Nisse 的變更"
+
+msgid "%0 copies are in the Trash now."
+msgstr "現在垃圾桶裡有 %0 個副本。"
+
+msgid "%0 could not be opened: %1"
+msgstr "無法開啟 %0：%1"
+
+msgid "%0 days old"
+msgstr "%0 天前"
+
+msgid "%0 failed"
+msgstr "%0 個失敗"
+
+msgid "%0 file"
+msgstr "%0 個檔案"
+
+msgid "%0 file to restore"
+msgstr "%0 個檔案待還原"
+
+msgid "%0 files"
+msgstr "%0 個檔案"
+
+msgid "%0 files to restore"
+msgstr "%0 個檔案待還原"
+
+msgid "%0 files: %1"
+msgstr "%0 個檔案：%1"
+
+msgid "%0 folder got Windows-style file names"
+msgstr "%0 個資料夾已使用 Windows 式檔名"
+
+msgid "%0 folder put back"
+msgstr "%0 個資料夾已放回"
+
+msgid "%0 folder set aside"
+msgstr "%0 個資料夾已移到一旁"
+
+msgid "%0 folders got Windows-style file names"
+msgstr "%0 個資料夾已使用 Windows 式檔名"
+
+msgid "%0 folders put back"
+msgstr "%0 個資料夾已放回"
+
+msgid "%0 folders set aside"
+msgstr "%0 個資料夾已移到一旁"
+
+msgid "%0 game"
+msgstr "%0 款遊戲"
+
+msgid "%0 game copied"
+msgstr "已複製 %0 款遊戲"
+
+msgid "%0 game needs a look"
+msgstr "%0 款遊戲需要查看"
+
+msgid "%0 games"
+msgstr "%0 款遊戲"
+
+msgid "%0 games copied"
+msgstr "已複製 %0 款遊戲"
+
+msgid "%0 games looked up."
+msgstr "已查詢 %0 款遊戲。"
+
+msgid "%0 games need a look"
+msgstr "%0 款遊戲需要查看"
+
+msgid "%0 older save kept"
+msgstr "保留了 %0 個舊存檔"
+
+msgid "%0 older saves kept"
+msgstr "保留了 %0 個舊存檔"
+
+msgid "%0 on the drive"
+msgstr "佔用 %0"
+
+msgid "%0 safety copies"
+msgstr "%0 個安全副本"
+
+msgid "%0 safety copies moved to the Trash"
+msgstr "%0 個安全副本已移到垃圾桶"
+
+msgid "%0 safety copy moved to the Trash"
+msgstr "%0 個安全副本已移到垃圾桶"
+
+msgid "%0 save restored"
+msgstr "已還原 %0 個存檔"
+
+msgid "%0 save undone"
+msgstr "已復原 %0 個存檔"
+
+msgid "%0 saves restored"
+msgstr "已還原 %0 個存檔"
+
+msgid "%0 saves undone"
+msgstr "已復原 %0 個存檔"
+
+msgid "%0 · %1 free"
+msgstr "%0 · 剩餘 %1"
+
+msgid "%0 · ProtonDB: %1 (%2 reports)"
+msgstr "%0 · ProtonDB：%1（%2 份回報）"
+
+msgid "%1 %0 %2"
+msgstr "%2年%0%1日"
+
+msgid "1 copy is in the Trash now."
+msgstr "現在垃圾桶裡有 1 個副本。"
+
+msgid "1 day old"
+msgstr "1 天前"
+
+msgid "1 file: %0"
+msgstr "1 個檔案：%0"
+
+msgid "1 safety copy"
+msgstr "1 個安全副本"
+
+msgid "= Already the same"
+msgstr "= 已相同"
+
+msgid "= same as backup"
+msgstr "= 與備份相同"
+
+msgid "A drive is still in use"
+msgstr "磁碟仍在使用中"
+
+msgid "A game is running. Quit it, then try again."
+msgstr "有遊戲正在執行。請先結束遊戲，然後重試。"
+
+msgid "A new, empty Windows folder is made. The current one is kept."
+msgstr "將建立一個新的空白 Windows 資料夾。目前的資料夾會保留。"
+
+msgid "A newer save isn't always further in the game. Not sure? Start the game and look."
+msgstr "較新的存檔不一定進度較多。不確定嗎？啟動遊戲看看。"
+
+msgid "About"
+msgstr "關於"
+
+msgid "Activity"
+msgstr "活動"
+
+msgid "All"
+msgstr "全部"
+
+msgid "All installed"
+msgstr "已全部安裝"
+
+msgid "All {0}"
+msgstr "全部 {0}"
+
+msgid "Already on Linux"
+msgstr "已在 Linux 上"
+
+msgid "Another folder…"
+msgstr "其他資料夾…"
+
+msgid "Anti-cheat (%0): %1"
+msgstr "反作弊（%0）：%1"
+
+msgid "Anti-cheat list: %0 days old."
+msgstr "反作弊清單：%0 天前。"
+
+msgid "Anti-cheat list: not downloaded yet."
+msgstr "反作弊清單：尚未下載。"
+
+msgid "Anti-cheat list: updated today."
+msgstr "反作弊清單：今天已更新。"
+
+msgid "April"
+msgstr "4月"
+
+msgid "August"
+msgstr "8月"
+
+msgid "Back to library"
+msgstr "返回收藏庫"
+
+msgid "Backup"
+msgstr "備份"
+
+msgid "Backup: saved %0 · %1"
+msgstr "備份：儲存於 %0 · %1"
+
+msgid "Before you start"
+msgstr "開始之前"
+
+msgid "Built with"
+msgstr "使用技術"
+
+msgid "Cancel"
+msgstr "取消"
+
+msgid "Change"
+msgstr "變更"
+
+msgid "Check again"
+msgstr "重新檢查"
+
+msgid "Checking sizes and free space…"
+msgstr "正在檢查大小和可用空間…"
+
+msgid "Checking what can be undone…"
+msgstr "正在檢查可復原的內容…"
+
+msgid "Checking…"
+msgstr "正在檢查…"
+
+msgid "Checks each of your installed games, so it might take a few seconds. Results are kept for a week."
+msgstr "會逐一檢查已安裝的遊戲，可能需要幾秒鐘。結果保留一週。"
+
+msgid "Choose a Windows drive above."
+msgstr "請在上方選擇 Windows 磁碟。"
+
+msgid "Choose the folder where Ludusavi keeps its backup. Nisse then lists the games with saves there and shows what would change. Nothing changes until you press Restore."
+msgstr "請選擇 Ludusavi 存放備份的資料夾。Nisse 會列出其中有存檔的遊戲，並顯示將會變更的內容。在你按下「還原」之前不會變更任何內容。"
+
+msgid "Choose where your games are"
+msgstr "選擇遊戲所在位置"
+
+msgid "Clean up…"
+msgstr "清理…"
+
+msgid "Close"
+msgstr "關閉"
+
+msgid "Close Steam and go on"
+msgstr "關閉 Steam 並繼續"
+
+msgid "Close Steam and migrate"
+msgstr "關閉 Steam 並遷移"
+
+msgid "Close Steam and restore"
+msgstr "關閉 Steam 並還原"
+
+msgid "Close Steam and undo"
+msgstr "關閉 Steam 並復原"
+
+msgid "Closing Steam…"
+msgstr "正在關閉 Steam…"
+
+msgid "Comparing every byte"
+msgstr "正在逐位元組比對"
+
+msgid "Compatibility data"
+msgstr "相容性資料"
+
+msgid "Copied and checked"
+msgstr "已複製並檢查"
+
+msgid "Copied games can't be undone here: Nisse never removes a game. Uninstall it in Steam if you don't want it."
+msgstr "複製的遊戲無法在此復原：Nisse 從不刪除遊戲。如果不需要，請在 Steam 中解除安裝。"
+
+msgid "Copy from: Windows drive"
+msgstr "複製來源：Windows 磁碟"
+
+msgid "Copy installed games from Windows to Linux, no re-download needed"
+msgstr "將已安裝的遊戲從 Windows 複製到 Linux，無需重新下載"
+
+msgid "Copy installed games from a Windows drive, no re-download needed"
+msgstr "從 Windows 磁碟複製已安裝的遊戲，無需重新下載"
+
+msgid "Copy to: Steam library"
+msgstr "複製到：Steam 收藏庫"
+
+msgid "Copying"
+msgstr "正在複製"
+
+msgid "Couldn't close Steam (%0). Quit it yourself, then press Try again."
+msgstr "無法關閉 Steam（%0）。請手動結束，然後按「重試」。"
+
+msgid "Couldn't download the anti-cheat list. Check your internet connection. Nisse keeps using the list it already has."
+msgstr "無法下載反作弊清單。請檢查網路連線。Nisse 會繼續使用已有的清單。"
+
+msgid "Couldn't look for other drives (%0). Mount the drive in your file manager."
+msgstr "無法尋找其他磁碟（%0）。請在檔案管理員中掛載磁碟。"
+
+msgid "Couldn't mount (%0)."
+msgstr "無法掛載（%0）。"
+
+msgid "Couldn't open Steam (%0). In Steam: Properties > Installed Files > Verify integrity."
+msgstr "無法開啟 Steam（%0）。在 Steam 中：內容 > 已安裝的檔案 > 驗證遊戲檔案完整性。"
+
+msgid "Couldn't remember this for next time: %0"
+msgstr "無法記住此設定：%0"
+
+msgid "Couldn't save your choice to keep this copy."
+msgstr "無法儲存保留此副本的選擇。"
+
+msgid "Couldn't unmount (%0). Close what uses the drive, then try again."
+msgstr "無法取消掛載（%0）。請關閉正在使用該磁碟的程式，然後重試。"
+
+msgid "December"
+msgstr "12月"
+
+msgid "Defaults"
+msgstr "預設值"
+
+msgid "Doesn't run"
+msgstr "無法執行"
+
+msgid "Don't start the game yet: Windows-style file names are missing. Undo in the history puts the old folder back."
+msgstr "先別啟動遊戲：缺少 Windows 式檔名。在歷史記錄中復原可放回舊資料夾。"
+
+msgid "Done"
+msgstr "完成"
+
+msgid "Done - Activity lists what was copied"
+msgstr "完成 - 活動中列出了複製的內容"
+
+msgid "Done - Activity lists what was restored"
+msgstr "完成 - 活動中列出了還原的內容"
+
+msgid "Done, but something is missing"
+msgstr "已完成，但缺少一些內容"
+
+msgid "Download"
+msgstr "下載"
+
+msgid "Download umu-launcher"
+msgstr "下載 umu-launcher"
+
+msgid "Downloading…"
+msgstr "正在下載…"
+
+msgid "Drives will only be read from and never written to. Mounting may ask for your password."
+msgstr "磁碟只會被讀取，絕不會寫入。掛載時可能會要求輸入密碼。"
+
+msgid "Each game has its own Windows folder, where its saves live."
+msgstr "每款遊戲都有自己的 Windows 資料夾，存檔就在裡面。"
+
+msgid "Every change Nisse makes is listed here, and most can be undone. Start by copying your games from Windows, or by restoring saves from a backup."
+msgstr "Nisse 做的每項變更都會列在這裡，大多可以復原。先從 Windows 複製遊戲，或從備份還原存檔吧。"
+
+msgid "Everything Nisse has changed"
+msgstr "Nisse 做過的所有變更"
+
+msgid "February"
+msgstr "2月"
+
+msgid "File-name tools (e2fsprogs)"
+msgstr "檔名工具（e2fsprogs）"
+
+msgid "Files restored"
+msgstr "已還原檔案"
+
+msgid "Finished games are ready. Migrate again for the rest."
+msgstr "已完成的遊戲可以使用了。再次遷移以處理其餘遊戲。"
+
+msgid "Fixes"
+msgstr "修正"
+
+msgid "Folder of the backup, e.g. ~/ludusavi-backup"
+msgstr "備份資料夾，例如 ~/ludusavi-backup"
+
+msgid "For Windows-style file names"
+msgstr "用於 Windows 式檔名"
+
+msgid "For checking details or asking for help: Steam's numbers for games (App IDs), folder paths on the game page, run numbers in Activity, and a test language."
+msgstr "用於查看細節或求助：遊戲的 Steam 編號（App ID）、遊戲頁面上的資料夾路徑、活動中的執行編號，以及測試語言。"
+
+msgid "For preparing games. A game's own choice in Steam comes first."
+msgstr "用於準備遊戲。遊戲在 Steam 中的個別設定優先。"
+
+msgid "Found"
+msgstr "已找到"
+
+msgid "Friday"
+msgstr "星期五"
+
+msgid "From"
+msgstr "來源"
+
+msgid "From ProtonDB and AreWeAntiCheatYet. Each game you look up sends its Steam number to ProtonDB."
+msgstr "來自 ProtonDB 和 AreWeAntiCheatYet。查詢的每款遊戲都會把它的 Steam 編號傳送給 ProtonDB。"
+
+msgid "From your Ludusavi backup, with a preview first. Their Windows folders are prepared with umu-launcher."
+msgstr "從你的 Ludusavi 備份還原，先預覽。它們的 Windows 資料夾會用 umu-launcher 準備。"
+
+msgid "GPL-3.0: free to use, share and change"
+msgstr "GPL-3.0：可自由使用、分享和修改"
+
+msgid "Game not started since then"
+msgstr "此後未啟動過遊戲"
+
+msgid "Game save database"
+msgstr "遊戲存檔資料庫"
+
+msgid "Game started since then"
+msgstr "此後啟動過遊戲"
+
+msgid "Games"
+msgstr "遊戲"
+
+msgid "Games migrated"
+msgstr "已遷移的遊戲"
+
+msgid "Games with \"Linux save is newer\" start unticked. Point at a game to see more."
+msgstr "標有「Linux 存檔較新」的遊戲預設不勾選。將滑鼠指向遊戲可查看詳情。"
+
+msgid "Getting started"
+msgstr "入門"
+
+msgid "Grid"
+msgstr "格狀"
+
+msgid "Helpers"
+msgstr "輔助工具"
+
+msgid "Helpers, defaults, look and about"
+msgstr "輔助工具、預設值、外觀和關於"
+
+msgid "Hide the menu"
+msgstr "隱藏選單"
+
+msgid "Hide them"
+msgstr "隱藏"
+
+msgid "History"
+msgstr "歷史記錄"
+
+msgid "Home"
+msgstr "首頁"
+
+msgid "How the banners and moving pictures look on every page. Changes at once."
+msgstr "每個頁面上橫幅和動畫的樣式。立即生效。"
+
+msgid "Hygge"
+msgstr "Hygge"
+
+msgid "If something's wrong"
+msgstr "如果出了問題"
+
+msgid "If the game won't start. The old folder is kept and can be put back."
+msgstr "如果遊戲無法啟動。舊資料夾會保留，可以放回。"
+
+msgid "In Nordic folklore, a nisse is a small house spirit in a red cap. He quietly looks after the farm and keeps its people and animals safe."
+msgstr "在北歐民間傳說中，nisse 是一位戴紅帽子的小家靈。他默默照看農場，守護那裡的人和動物。"
+
+msgid "Install migrated games to"
+msgstr "遷移的遊戲安裝到"
+
+msgid "Install the helpers"
+msgstr "安裝輔助工具"
+
+msgid "Install the package \"%0\"."
+msgstr "請安裝套件「%0」。"
+
+msgid "It has a Linux version, but no Proton is installed, so Steam will download and run the Linux version. To keep the Windows version, install Proton Experimental in Steam first."
+msgstr "它有 Linux 版本，但沒有安裝 Proton，所以 Steam 會下載並執行 Linux 版本。若要保留 Windows 版本，請先在 Steam 中安裝 Proton Experimental。"
+
+msgid "It has a Linux version. Nisse sets Steam to run this Windows version with %0, so nothing is downloaded."
+msgstr "它有 Linux 版本。Nisse 會讓 Steam 用 %0 執行這個 Windows 版本，因此無需下載。"
+
+msgid "It's read-only: nothing on it changes either way."
+msgstr "它是唯讀的：無論如何都不會變更其中的內容。"
+
+msgid "Its saves may be in another place there."
+msgstr "它的存檔可能在那裡的其他位置。"
+
+msgid "January"
+msgstr "1月"
+
+msgid "July"
+msgstr "7月"
+
+msgid "June"
+msgstr "6月"
+
+msgid "Keep"
+msgstr "保留"
+
+msgid "Keep the Windows copy until each game has started once."
+msgstr "在每款遊戲都啟動過一次之前，請保留 Windows 上的副本。"
+
+msgid "Keep your backup until each game has started once."
+msgstr "在每款遊戲都啟動過一次之前，請保留你的備份。"
+
+msgid "Kept"
+msgstr "已保留"
+
+msgid "Kept by you. Never cleaned up."
+msgstr "由你保留。不會被清理。"
+
+msgid "Lagom"
+msgstr "Lagom"
+
+msgid "Language"
+msgstr "語言"
+
+msgid "Last played on this PC: %0"
+msgstr "在此電腦上最後遊玩：%0"
+
+msgid "Last played, newest first"
+msgstr "最後遊玩，最近的在前"
+
+msgid "Last played, oldest first"
+msgstr "最後遊玩，最早的在前"
+
+msgid "Last run {0}"
+msgstr "上次執行 {0}"
+
+msgid "Leave it mounted and close"
+msgstr "保持掛載並關閉"
+
+msgid "Leave them out"
+msgstr "略過它們"
+
+msgid "Leftover from a failed or stopped attempt"
+msgstr "失敗或中斷的嘗試留下的"
+
+msgid "Let Steam verify each game once. It fixes damaged files without a full download."
+msgstr "讓 Steam 驗證每款遊戲一次。它會修復損壞的檔案，無需完整下載。"
+
+msgid "Library"
+msgstr "收藏庫"
+
+msgid "License"
+msgstr "授權"
+
+msgid "Linux compatibility"
+msgstr "Linux 相容性"
+
+msgid "Linux version"
+msgstr "Linux 版本"
+
+msgid "List"
+msgstr "清單"
+
+msgid "Look & language"
+msgstr "外觀和語言"
+
+msgid "Look for drives again"
+msgstr "重新尋找磁碟"
+
+msgid "Look up all my games"
+msgstr "查詢我的所有遊戲"
+
+msgid "Look up compatibility online"
+msgstr "線上查詢相容性"
+
+msgid "Looked up %0 of %1 games…"
+msgstr "已查詢 %0 / %1 款遊戲…"
+
+msgid "Looking for drives…"
+msgstr "正在尋找磁碟…"
+
+msgid "Looking for safety copies…"
+msgstr "正在尋找安全副本…"
+
+msgid "Looking for your games…"
+msgstr "正在尋找你的遊戲…"
+
+msgid "Looking up…"
+msgstr "正在查詢…"
+
+msgid "Looking…"
+msgstr "正在尋找…"
+
+msgid "Ludusavi backup"
+msgstr "Ludusavi 備份"
+
+msgid "Ludusavi's copy"
+msgstr "Ludusavi 的副本"
+
+msgid "Made by"
+msgstr "作者"
+
+msgid "Made by a newer Nisse"
+msgstr "由新版 Nisse 建立"
+
+msgid "March"
+msgstr "3月"
+
+msgid "May"
+msgstr "5月"
+
+msgid "May need tweaks"
+msgstr "可能需要調整"
+
+msgid "Might be the only copy. Never cleaned up."
+msgstr "可能是唯一的副本。不會被清理。"
+
+msgid "Migrate Games"
+msgstr "遷移遊戲"
+
+msgid "Migrate games"
+msgstr "遷移遊戲"
+
+msgid "Migrate more"
+msgstr "遷移更多"
+
+msgid "Migrate your Windows games and saves to Linux."
+msgstr "將你的 Windows 遊戲和存檔遷移到 Linux。"
+
+msgid "Migrate your games"
+msgstr "遷移你的遊戲"
+
+msgid "Migrated games"
+msgstr "已遷移遊戲"
+
+msgid "Migrated with problems"
+msgstr "遷移時出現問題"
+
+msgid "Migration complete"
+msgstr "遷移完成"
+
+msgid "Migrations"
+msgstr "遷移"
+
+msgid "Monday"
+msgstr "星期一"
+
+msgid "More languages to come."
+msgstr "更多語言即將推出。"
+
+msgid "Mount read-only"
+msgstr "以唯讀方式掛載"
+
+msgid "Mount your Windows drive above (read-only), or pick another folder. Nisse lists the games it finds there. Nothing is copied until you start."
+msgstr "請在上方（以唯讀方式）掛載你的 Windows 磁碟，或選擇其他資料夾。Nisse 會列出找到的遊戲。在你開始之前不會複製任何內容。"
+
+msgid "Move to the Trash"
+msgstr "移到垃圾桶"
+
+msgid "Move {n} copy to the Trash?"
+msgid_plural "Move {n} copies to the Trash?"
+msgstr[0] "將 {n} 個副本移到垃圾桶？"
+
+msgid "Moved safety copies to the Trash"
+msgstr "已將安全副本移到垃圾桶"
+
+msgid "Name, A to Z"
+msgstr "名稱，A 到 Z"
+
+msgid "Name, Z to A"
+msgstr "名稱，Z 到 A"
+
+msgid "Needed to prepare games you haven't started yet"
+msgstr "準備尚未啟動過的遊戲時需要"
+
+msgid "Needs %0 plus 1G to spare, but only %1 is free. Untick a game or choose another library."
+msgstr "需要 %0 外加 1G 餘裕，但只剩 %1。請取消勾選一款遊戲或選擇其他收藏庫。"
+
+msgid "Needs attention"
+msgstr "需要注意"
+
+msgid "Needs attention {0}"
+msgstr "需要注意 {0}"
+
+msgid "Needs the file-name tools (e2fsprogs); see Settings."
+msgstr "需要檔名工具（e2fsprogs）；請看設定。"
+
+msgid "Needs umu-launcher; see Settings."
+msgstr "需要 umu-launcher；請看設定。"
+
+msgid "New Windows folder made. Restore the saves from your backup, or let Steam Cloud bring them back."
+msgstr "已建立新的 Windows 資料夾。請從備份還原存檔，或讓 Steam 雲端把它們找回來。"
+
+msgid "Next: their saves"
+msgstr "下一步：它們的存檔"
+
+msgid "Nisse can download it for you from umu-launcher's GitHub page (less than 1 MB, checked before it is used, nothing installed system-wide). The first time it runs, umu-launcher downloads the Steam Runtime it needs, once."
+msgstr "Nisse 可以從 umu-launcher 的 GitHub 頁面為你下載（不到 1 MB，使用前會檢查，不會安裝到系統中）。首次執行時，umu-launcher 會下載一次所需的 Steam Runtime。"
+
+msgid "Nisse can download it for you, or install it yourself: %0"
+msgstr "Nisse 可以為你下載，也可以自行安裝：%0"
+
+msgid "Nisse copies the Windows folder, checks every file and swaps it in. The old one is kept."
+msgstr "Nisse 會複製 Windows 資料夾，檢查每個檔案後替換進去。舊資料夾會保留。"
+
+msgid "Nisse couldn't set this game up on Linux. Start it once in Steam, then preview again."
+msgstr "Nisse 無法在 Linux 上準備這款遊戲。請先在 Steam 中啟動一次，然後重新預覽。"
+
+msgid "Nisse hasn't changed anything for this game yet."
+msgstr "Nisse 還沒有變更過這款遊戲的任何內容。"
+
+msgid "Nisse helps you migrate your Windows games and saves to Linux"
+msgstr "Nisse 幫你把 Windows 遊戲和存檔遷移到 Linux"
+
+msgid "Nisse mounted {0} and wants to unmount it before closing, but something still uses it - maybe a file manager window. Close that, then try again."
+msgstr "Nisse 掛載了 {0}，想在關閉前取消掛載，但它仍在被使用，可能是檔案管理員視窗。請關閉它，然後重試。"
+
+msgid "Nisse's copy %0"
+msgstr "Nisse 的副本 %0"
+
+msgid "Nisse's own copy, updated weekly"
+msgstr "Nisse 自己的副本，每週更新"
+
+msgid "No Proton chosen. Pick one in Settings, or for the game in Steam (Properties > Compatibility)."
+msgstr "未選擇 Proton。請在設定中選擇，或在 Steam 中為該遊戲選擇（內容 > 相容性）。"
+
+msgid "No Steam library found on Linux. Start Steam once, then read again."
+msgstr "在 Linux 上找不到 Steam 收藏庫。請先啟動一次 Steam，然後重新讀取。"
+
+msgid "No Steam library found."
+msgstr "找不到 Steam 收藏庫。"
+
+msgid "No Windows drive found. Connect it, or choose its folder."
+msgstr "找不到 Windows 磁碟。請連接磁碟，或選擇它的資料夾。"
+
+msgid "No backup selected yet"
+msgstr "尚未選擇備份"
+
+msgid "No folder dialog (%0). Pick a mounted drive above."
+msgstr "沒有資料夾對話框（%0）。請在上方選擇已掛載的磁碟。"
+
+msgid "No folder dialog (%0). Type the folder instead."
+msgstr "沒有資料夾對話框（%0）。請直接輸入資料夾。"
+
+msgid "No game matches."
+msgstr "沒有相符的遊戲。"
+
+msgid "No games found."
+msgstr "找不到遊戲。"
+
+msgid "No games match the filter."
+msgstr "沒有符合篩選條件的遊戲。"
+
+msgid "None of these yet."
+msgstr "還沒有。"
+
+msgid "Not downloaded yet; Nisse gets it when needed."
+msgstr "尚未下載；Nisse 會在需要時取得。"
+
+msgid "Not enough space"
+msgstr "空間不足"
+
+msgid "Not finished"
+msgstr "未完成"
+
+msgid "Not installed"
+msgstr "未安裝"
+
+msgid "Not installed now"
+msgstr "目前未安裝"
+
+msgid "Not started on Linux {0}"
+msgstr "未在 Linux 上啟動 {0}"
+
+msgid "Not undone"
+msgstr "未復原"
+
+msgid "Nothing changed yet"
+msgstr "還沒有任何變更"
+
+msgid "Nothing is deleted: the current folder is set aside."
+msgstr "不會刪除任何內容：目前的資料夾會移到一旁。"
+
+msgid "Nothing left to copy from this drive."
+msgstr "這個磁碟上沒有可複製的內容了。"
+
+msgid "Nothing selected."
+msgstr "未選取任何內容。"
+
+msgid "Nothing to restore"
+msgstr "沒有要還原的內容"
+
+msgid "Nothing was deleted."
+msgstr "沒有刪除任何內容。"
+
+msgid "Nothing was moved."
+msgstr "沒有移動任何內容。"
+
+msgid "November"
+msgstr "11月"
+
+msgid "October"
+msgstr "10月"
+
+msgid "Old Windows folder, from before switching to Windows-style file names"
+msgstr "舊 Windows 資料夾，啟用 Windows 式檔名之前的"
+
+msgid "Old Windows folder, replaced when you started fresh"
+msgstr "舊 Windows 資料夾，在重新開始時被替換"
+
+msgid "Old saves and Windows folders Nisse kept for you"
+msgstr "Nisse 為你保留的舊存檔和 Windows 資料夾"
+
+msgid "Older files kept"
+msgstr "已保留舊檔案"
+
+msgid "Older save, replaced by a restore"
+msgstr "舊存檔，被還原操作替換"
+
+msgid "One package for all systems: nothing to download."
+msgstr "所有系統共用一個套件：無需下載。"
+
+msgid "Open"
+msgstr "開啟"
+
+msgid "Open Activity"
+msgstr "開啟活動"
+
+msgid "Open Windows folder"
+msgstr "開啟 Windows 資料夾"
+
+msgid "Open save folder"
+msgstr "開啟存檔資料夾"
+
+msgid "Partly undone · %0 of %1"
+msgstr "部分復原 · %1 個中的 %0 個"
+
+msgid "Pick your Ludusavi backup"
+msgstr "選擇你的 Ludusavi 備份"
+
+msgid "Picture style"
+msgstr "圖片風格"
+
+msgid "Prepared a game"
+msgstr "準備了一款遊戲"
+
+msgid "Preview"
+msgstr "預覽"
+
+msgid "Preview: %0 file to restore"
+msgstr "預覽：%0 個檔案待還原"
+
+msgid "Preview: %0 files to restore"
+msgstr "預覽：%0 個檔案待還原"
+
+msgid "Preview: nothing new to restore"
+msgstr "預覽：沒有新的內容要還原"
+
+msgid "Preview: {0} to copy, {1} free after · every file is checked after copying · you can stop at any time"
+msgstr "預覽：複製 {0}，之後剩餘 {1} · 複製後會檢查每個檔案 · 隨時可以停止"
+
+msgid "Problems"
+msgstr "問題"
+
+msgid "Proton could not be chosen for it, so Steam would switch it to the Linux version. Before starting it, choose Proton in its Properties > Compatibility in Steam."
+msgstr "無法為它選擇 Proton，所以 Steam 會把它切換到 Linux 版本。啟動前，請在 Steam 中它的內容 > 相容性裡選擇 Proton。"
+
+msgid "Proton for games without their own setting"
+msgstr "沒有個別設定的遊戲所用的 Proton"
+
+msgid "Put it back"
+msgstr "放回"
+
+msgid "Put saves from a Ludusavi backup where your Linux games look for them"
+msgstr "把 Ludusavi 備份中的存檔放到 Linux 遊戲會尋找的位置"
+
+msgid "Put the old Windows folder back?"
+msgstr "放回舊的 Windows 資料夾？"
+
+msgid "Read again"
+msgstr "重新讀取"
+
+msgid "Reading the Windows drive…"
+msgstr "正在讀取 Windows 磁碟…"
+
+msgid "Reading…"
+msgstr "正在讀取…"
+
+msgid "Reduce motion"
+msgstr "減少動態效果"
+
+msgid "Restore"
+msgstr "還原"
+
+msgid "Restore Saves"
+msgstr "還原存檔"
+
+msgid "Restore complete"
+msgstr "還原完成"
+
+msgid "Restore more"
+msgstr "還原更多"
+
+msgid "Restore saves"
+msgstr "還原存檔"
+
+msgid "Restore saves from a Windows backup to Linux"
+msgstr "將 Windows 備份中的存檔還原到 Linux"
+
+msgid "Restore stopped"
+msgstr "還原已停止"
+
+msgid "Restore their saves…"
+msgstr "還原它們的存檔…"
+
+msgid "Restore undone"
+msgstr "已復原這次還原"
+
+msgid "Restore your saves"
+msgstr "還原你的存檔"
+
+msgid "Restored save, removed by an undo"
+msgstr "已還原的存檔，被復原移走"
+
+msgid "Restored saves"
+msgstr "已還原存檔"
+
+msgid "Restored saves from a Windows drive"
+msgstr "已從 Windows 磁碟還原存檔"
+
+msgid "Restored with problems"
+msgstr "還原時出現問題"
+
+msgid "Restores"
+msgstr "還原"
+
+msgid "Restoring saves"
+msgstr "正在還原存檔"
+
+msgid "Restoring…"
+msgstr "正在還原…"
+
+msgid "Review safety copies"
+msgstr "查看安全副本"
+
+msgid "Runs well"
+msgstr "執行良好"
+
+msgid "Safety copies"
+msgstr "安全副本"
+
+msgid "Safety copy"
+msgstr "安全副本"
+
+msgid "Same as Steam (%0)"
+msgstr "與 Steam 相同（%0）"
+
+msgid "Saturday"
+msgstr "星期六"
+
+msgid "Save files only. Windows settings excluded (Recommended)"
+msgstr "僅存檔檔案，不含 Windows 設定（建議）"
+
+msgid "Saves from the newer folder are in the set-aside copy."
+msgstr "較新資料夾中的存檔在移到一旁的副本裡。"
+
+msgid "Saves made since then stay in the current folder, which is set aside."
+msgstr "此後產生的存檔留在目前的資料夾中，該資料夾會被移到一旁。"
+
+msgid "Search by game"
+msgstr "依遊戲搜尋"
+
+msgid "Search games"
+msgstr "搜尋遊戲"
+
+msgid "Select Backup"
+msgstr "選擇備份"
+
+msgid "Select all"
+msgstr "全選"
+
+msgid "Select another backup"
+msgstr "選擇其他備份"
+
+msgid "Select none"
+msgstr "全不選"
+
+msgid "Select shown"
+msgstr "選取顯示的項目"
+
+msgid "Select your Ludusavi backup"
+msgstr "選擇你的 Ludusavi 備份"
+
+msgid "Select your Ludusavi backup first."
+msgstr "請先選擇你的 Ludusavi 備份。"
+
+msgid "Select your Windows drive"
+msgstr "選擇你的 Windows 磁碟"
+
+msgid "Selected {0}"
+msgstr "已選 {0}"
+
+msgid "September"
+msgstr "9月"
+
+msgid "Set up first"
+msgstr "先準備"
+
+msgid "Settings"
+msgstr "設定"
+
+msgid "Show all"
+msgstr "顯示全部"
+
+msgid "Show all games"
+msgstr "顯示所有遊戲"
+
+msgid "Show fewer"
+msgstr "收合"
+
+msgid "Show technical terms"
+msgstr "顯示技術術語"
+
+msgid "Show the menu"
+msgstr "顯示選單"
+
+msgid "Show {0} more from {1}"
+msgstr "顯示{1}的其餘 {0} 項"
+
+msgid "Simple, calm drawings. Swedish for 'just enough'."
+msgstr "簡潔、寧靜的畫風。瑞典語，意為「恰到好處」。"
+
+msgid "Size, largest first"
+msgstr "大小，從大到小"
+
+msgid "Size, smallest first"
+msgstr "大小，從小到大"
+
+msgid "Some of its games were undone, last on %0"
+msgstr "部分遊戲已復原，最近一次在 %0"
+
+msgid "Some time ago"
+msgstr "一段時間以前"
+
+msgid "Something changed since the preview. Nothing was done; try again."
+msgstr "預覽之後有內容發生了變化。未執行任何操作；請重試。"
+
+msgid "Something went wrong. Nothing was deleted; Activity shows what was done."
+msgstr "出了點問題。沒有刪除任何內容；活動中顯示了已完成的操作。"
+
+msgid "Something went wrong. The Windows drive wasn't changed; Activity shows what was done."
+msgstr "出了點問題。Windows 磁碟未被變更；活動中顯示了已完成的操作。"
+
+msgid "Sort by"
+msgstr "排序方式"
+
+msgid "Start each game once to check your progress."
+msgstr "請將每款遊戲啟動一次，檢查你的進度。"
+
+msgid "Start fresh"
+msgstr "重新開始"
+
+msgid "Start fresh…"
+msgstr "重新開始…"
+
+msgid "Start migration"
+msgstr "開始遷移"
+
+msgid "Start the Windows folder fresh"
+msgstr "重新開始 Windows 資料夾"
+
+msgid "Start the Windows folder fresh?"
+msgstr "重新開始 Windows 資料夾？"
+
+msgid "Start the game once to check it. The old folder is kept."
+msgstr "請啟動一次遊戲進行檢查。舊資料夾會保留。"
+
+msgid "Steam App %0"
+msgstr "Steam 應用程式 %0"
+
+msgid "Steam downloads the Linux version when the game first starts (at most %0; files that are the same are reused)."
+msgstr "首次啟動遊戲時，Steam 會下載 Linux 版本（最多 %0；相同的檔案會被重複使用）。"
+
+msgid "Steam downloads the Linux version when the game first starts."
+msgstr "首次啟動遊戲時，Steam 會下載 Linux 版本。"
+
+msgid "Steam is already set to run it with %0."
+msgstr "Steam 已設定為用 %0 執行它。"
+
+msgid "Steam is running"
+msgstr "Steam 正在執行"
+
+msgid "Steam is still running. Check its window, then try again."
+msgstr "Steam 仍在執行。請查看它的視窗，然後重試。"
+
+msgid "Steam lists the library %0, but it isn't there. Is its drive mounted?"
+msgstr "Steam 列出了收藏庫 %0，但它不存在。它所在的磁碟掛載了嗎？"
+
+msgid "Steam must be closed during migration, so it doesn't see half-copied games."
+msgstr "遷移期間必須關閉 Steam，以免它看到複製了一半的遊戲。"
+
+msgid "Steam must be closed while a Windows folder is changed."
+msgstr "變更 Windows 資料夾時必須關閉 Steam。"
+
+msgid "Steam must be closed while saves are restored, or it may overwrite them."
+msgstr "還原存檔時必須關閉 Steam，否則它可能會覆寫存檔。"
+
+msgid "Steam must be closed while something is undone, or it may overwrite the saves."
+msgstr "復原時必須關閉 Steam，否則它可能會覆寫存檔。"
+
+msgid "Steam runs it with %0, like on Windows."
+msgstr "Steam 用 %0 執行它，就像在 Windows 上一樣。"
+
+msgid "Steam's default"
+msgstr "Steam 預設"
+
+msgid "Stop"
+msgstr "停止"
+
+msgid "Stop safely"
+msgstr "安全停止"
+
+msgid "Stopped"
+msgstr "已停止"
+
+msgid "Stopped before the rest."
+msgstr "在處理其餘部分之前停止了。"
+
+msgid "Stopped safely"
+msgstr "已安全停止"
+
+msgid "Stops animations. Progress still shows."
+msgstr "停止動畫。進度仍會顯示。"
+
+msgid "Sunday"
+msgstr "星期日"
+
+msgid "System language"
+msgstr "系統語言"
+
+msgid "Takes a few minutes. The first time, umu-launcher may download what it needs."
+msgstr "需要幾分鐘。首次執行時，umu-launcher 可能會下載所需內容。"
+
+msgid "That didn't work"
+msgstr "沒有成功"
+
+msgid "The choice changed. Run the preview again."
+msgstr "選擇已變更。請重新預覽。"
+
+msgid "The library %0 could not be read"
+msgstr "無法讀取收藏庫 %0"
+
+msgid "The old Windows folder is back"
+msgstr "舊的 Windows 資料夾已放回"
+
+msgid "The original is still in place"
+msgstr "原始檔案仍在原處"
+
+msgid "The other changes of this run stay as they are."
+msgstr "這次執行的其他變更保持不變。"
+
+msgid "The save on this PC is newer. It's kept as a safety copy, but check first: a newer save isn't always further in the game."
+msgstr "此電腦上的存檔較新。它會作為安全副本保留，但請先檢查：較新的存檔不一定進度較多。"
+
+msgid "The saves stay in the old folder. Restore them afterwards, or the game starts from zero."
+msgstr "存檔會留在舊資料夾中。之後請還原它們，否則遊戲會從頭開始。"
+
+msgid "The selection changed. Nothing was moved."
+msgstr "選擇已變更。沒有移動任何內容。"
+
+msgid "The selection changed. Run the preview again."
+msgstr "選擇已變更。請重新預覽。"
+
+msgid "The setting could not be saved: %0"
+msgstr "無法儲存設定：%0"
+
+msgid "Theme"
+msgstr "主題"
+
+msgid "There are none."
+msgstr "一個也沒有。"
+
+msgid "There is nothing to undo."
+msgstr "沒有可復原的內容。"
+
+msgid "This PC's save is much smaller: it may be a new game started here. Then the backup has your progress."
+msgstr "此電腦上的存檔小得多：可能是在這裡新開的遊戲。那樣的話，你的進度在備份裡。"
+
+msgid "This PC: saved %0 · %1"
+msgstr "此電腦：儲存於 %0 · %1"
+
+msgid "This backup has no games that are installed here."
+msgstr "此備份中沒有在這裡安裝的遊戲。"
+
+msgid "This backup has no saves for %0."
+msgstr "此備份中沒有 %0 的存檔。"
+
+msgid "This can take half a minute. Nisse continues on its own."
+msgstr "可能需要半分鐘。Nisse 會自動繼續。"
+
+msgid "This drive can't use Windows-style file names. Most games don't need them."
+msgstr "這個磁碟無法使用 Windows 式檔名。大多數遊戲不需要。"
+
+msgid "This drive is writable. Nisse only reads it, but read-only is safer."
+msgstr "這個磁碟可寫入。Nisse 只讀取它，但唯讀更安全。"
+
+msgid "This game isn't set up on Linux yet, and no Proton is installed to set it up with. Install one in Steam (Library > Tools), then preview again."
+msgstr "這款遊戲尚未在 Linux 上準備好，也沒有安裝可用於準備的 Proton。請在 Steam 中安裝一個（收藏庫 > 工具），然後重新預覽。"
+
+msgid "This game isn't set up on Linux yet, so it was left out. Download umu-launcher in Settings so Nisse can set it up, or start the game once in Steam."
+msgstr "這款遊戲尚未在 Linux 上準備好，因此已略過。請在設定中下載 umu-launcher 讓 Nisse 準備它，或在 Steam 中啟動一次遊戲。"
+
+msgid "This game isn't set up on Linux yet, so it was left out. Nisse can set it up once umu-launcher is there (Settings), or start the game once in Steam."
+msgstr "這款遊戲尚未在 Linux 上準備好，因此已略過。有了 umu-launcher（設定）後 Nisse 就能準備它，或者在 Steam 中啟動一次遊戲。"
+
+msgid "This language can't be shown (%0)."
+msgstr "無法顯示這種語言（%0）。"
+
+msgid "Thursday"
+msgstr "星期四"
+
+msgid "Tick the games to copy."
+msgstr "勾選要複製的遊戲。"
+
+msgid "Tick the games to restore."
+msgstr "勾選要還原的遊戲。"
+
+msgid "Tick what you no longer need. Keep protects a copy for good. \"Started since then\" doesn't mean the saves are fine."
+msgstr "勾選不再需要的內容。「保留」會永久保護一個副本。「此後啟動過」並不代表存檔沒問題。"
+
+msgid "Ticked, the backup replaces it and this PC's save is kept as a safety copy. Unticked, this PC's save stays."
+msgstr "勾選後，備份會替換它，此電腦上的存檔作為安全副本保留。不勾選，則保留此電腦上的存檔。"
+
+msgid "To"
+msgstr "目標"
+
+msgid "To restore {0}"
+msgstr "待還原 {0}"
+
+msgid "Today"
+msgstr "今天"
+
+msgid "Treat him well - a bowl of porridge with butter on Christmas Eve - and the home does well."
+msgstr "好好待他——平安夜放一碗加了奶油的粥——家裡就會平安順遂。"
+
+msgid "Try again"
+msgstr "重試"
+
+msgid "Tuesday"
+msgstr "星期二"
+
+msgid "Turn on"
+msgstr "開啟"
+
+msgid "Turn on Windows-style file names?"
+msgstr "開啟 Windows 式檔名？"
+
+msgid "Turn on…"
+msgstr "開啟…"
+
+msgid "Turned on Windows-style file names"
+msgstr "開啟了 Windows 式檔名"
+
+msgid "Undid Windows-style file names from %0"
+msgstr "復原了 %0 的 Windows 式檔名"
+
+msgid "Undid a change"
+msgstr "復原了一項變更"
+
+msgid "Undid a change from %0"
+msgstr "復原了 %0 的一項變更"
+
+msgid "Undid a prepared game from %0"
+msgstr "復原了 %0 準備的遊戲"
+
+msgid "Undid restored saves from %0"
+msgstr "復原了 %0 還原的存檔"
+
+msgid "Undo restore"
+msgstr "復原這次還原"
+
+msgid "Undo restore…"
+msgstr "復原這次還原…"
+
+msgid "Undo stopped"
+msgstr "復原已停止"
+
+msgid "Undo this restore?"
+msgstr "復原這次還原？"
+
+msgid "Undoing…"
+msgstr "正在復原…"
+
+msgid "Undone"
+msgstr "已復原"
+
+msgid "Undone on %0"
+msgstr "已於 %0 復原"
+
+msgid "Undone, except some files"
+msgstr "已復原，部分檔案除外"
+
+msgid "Undo…"
+msgstr "復原…"
+
+msgid "Unknown whether the game was started since then"
+msgstr "不確定此後是否啟動過遊戲"
+
+msgid "Unmount"
+msgstr "取消掛載"
+
+msgid "Unmount {0}"
+msgstr "取消掛載 {0}"
+
+msgid "Unselect shown"
+msgstr "取消選取顯示的項目"
+
+msgid "Update"
+msgstr "更新"
+
+msgid "Update now"
+msgstr "立即更新"
+
+msgid "Use"
+msgstr "使用"
+
+msgid "Use this drive"
+msgstr "使用此磁碟"
+
+msgid "Verify in Steam"
+msgstr "在 Steam 中驗證"
+
+msgid "Version {0}"
+msgstr "版本 {0}"
+
+msgid "Warm painted scenes with a little snow and glowing lights. Danish for 'cosy'."
+msgstr "溫暖的手繪場景，飄著小雪，燈火閃爍。丹麥語，意為「溫馨」。"
+
+msgid "Wednesday"
+msgstr "星期三"
+
+msgid "Welcome home"
+msgstr "歡迎回家"
+
+msgid "What was done"
+msgstr "做了什麼"
+
+msgid "What's a nisse?"
+msgstr "什麼是 nisse？"
+
+msgid "Windows folder replaced by an undo"
+msgstr "被復原替換的 Windows 資料夾"
+
+msgid "Windows-style file names"
+msgstr "Windows 式檔名"
+
+msgid "With problems"
+msgstr "有問題"
+
+msgid "Working… Stopping waits until the current step is done."
+msgstr "正在處理… 停止會等到目前步驟完成。"
+
+msgid "Yesterday"
+msgstr "昨天"
+
+msgid "You can put them back from the Trash until you empty it."
+msgstr "在清空垃圾桶之前，你可以把它們還原回來。"
+
+msgid "You can stop at any time. Migrating again continues where it stopped."
+msgstr "隨時可以停止。再次遷移會從停止的地方繼續。"
+
+msgid "You found your saves!"
+msgstr "找到你的存檔了！"
+
+msgid "Your Windows drive was not changed."
+msgstr "你的 Windows 磁碟沒有被變更。"
+
+msgid "Your library"
+msgstr "你的收藏庫"
+
+msgid "\"Save.dat\" and \"save.dat\" count as one file, like on Windows."
+msgstr "「Save.dat」和「save.dat」算作同一個檔案，和 Windows 一樣。"
+
+msgid "already here, not in Steam yet"
+msgstr "已在此處，尚未加入 Steam"
+
+msgid "blocks online play"
+msgstr "會阻擋線上遊戲"
+
+msgid "can be copied"
+msgstr "可以複製"
+
+msgid "chosen in Settings"
+msgstr "在設定中選擇"
+
+msgid "copied"
+msgstr "已複製"
+
+msgid "differs from backup"
+msgstr "與備份不同"
+
+msgid "is the folder of one game. Choose the folder above it."
+msgstr "是單款遊戲的資料夾。請選擇它的上一層資料夾。"
+
+msgid "isn't a Ludusavi backup. Choose the folder Ludusavi saves its backups to."
+msgstr "不是 Ludusavi 備份。請選擇 Ludusavi 存放備份的資料夾。"
+
+msgid "isn't there. Mount its drive, or select another backup."
+msgstr "不存在。請掛載它所在的磁碟，或選擇其他備份。"
+
+msgid "last changed %0"
+msgstr "上次變更 %0"
+
+msgid "needed by Undo"
+msgstr "復原時需要"
+
+msgid "never played"
+msgstr "從未玩過"
+
+msgid "new"
+msgstr "新"
+
+msgid "nisse (n.) · plural nisser · Norwegian and Danish"
+msgstr "nisse（名詞）· 複數 nisser · 挪威語和丹麥語"
+
+msgid "no Windows folder yet"
+msgstr "尚無 Windows 資料夾"
+
+msgid "not on Linux yet"
+msgstr "尚未在 Linux 上"
+
+msgid "not started on Linux"
+msgstr "未在 Linux 上啟動"
+
+msgid "not started yet"
+msgstr "尚未啟動"
+
+msgid "nothing to restore"
+msgstr "沒有要還原的內容"
+
+msgid "picked by Nisse"
+msgstr "由 Nisse 選擇"
+
+msgid "played %0"
+msgstr "%0 玩過"
+
+msgid "played %0 day ago"
+msgstr "%0 天前玩過"
+
+msgid "played %0 days ago"
+msgstr "%0 天前玩過"
+
+msgid "played %0 month ago"
+msgstr "%0 個月前玩過"
+
+msgid "played %0 months ago"
+msgstr "%0 個月前玩過"
+
+msgid "played %0 week ago"
+msgstr "%0 週前玩過"
+
+msgid "played %0 weeks ago"
+msgstr "%0 週前玩過"
+
+msgid "played today"
+msgstr "今天玩過"
+
+msgid "played yesterday"
+msgstr "昨天玩過"
+
+msgid "problem - see preview"
+msgstr "有問題 - 請看預覽"
+
+msgid "replaced files are kept"
+msgstr "被替換的檔案會保留"
+
+msgid "same as Steam"
+msgstr "與 Steam 相同"
+
+msgid "started on Linux"
+msgstr "已在 Linux 上啟動"
+
+msgid "today"
+msgstr "今天"
+
+msgid "umu-launcher is needed"
+msgstr "需要 umu-launcher"
+
+msgid "unfinished copy, will continue"
+msgstr "未完成的複製，將繼續"
+
+msgid "updated today"
+msgstr "今天已更新"
+
+msgid "works"
+msgstr "可執行"
+
+msgid "yesterday"
+msgstr "昨天"
+
+msgid "{0} free"
+msgstr "剩餘 {0}"
+
+msgid "{0} selected · {1}. Run a preview to enable Start migration."
+msgstr "已選 {0} · {1}。執行預覽後才能開始遷移。"
+
+msgid "{0} selected · {1}. They go to the Trash."
+msgstr "已選 {0} · {1}。它們會被移到垃圾桶。"
+
+msgid "{0} · mounted by Nisse"
+msgstr "{0} · 由 Nisse 掛載"
+
+msgid "{0} · {1} of {2} selected"
+msgstr "{0} · 已選 {1} / {2}"
+
+msgid "{0}, with woofs"
+msgstr "{0}，汪汪"
+
+msgid "{n} copy"
+msgid_plural "{n} copies"
+msgstr[0] "{n} 個副本"
+
+msgid "{n} copy is of a game that isn't installed."
+msgid_plural "{n} copies are of games that aren't installed."
+msgstr[0] "{n} 個副本屬於未安裝的遊戲。"
+
+msgid "{n} copy of a game that isn't installed is hidden."
+msgid_plural "{n} copies of games that aren't installed are hidden."
+msgstr[0] "已隱藏 {n} 個未安裝遊戲的副本。"
+
+msgid "{n} drive"
+msgid_plural "{n} drives"
+msgstr[0] "{n} 個磁碟"
+
+msgid "{n} file goes back to how it was. Nothing is deleted."
+msgid_plural "{n} files go back to how they were. Nothing is deleted."
+msgstr[0] "{n} 個檔案會恢復原樣。不會刪除任何內容。"
+
+msgid "{n} file undone. Nothing was deleted."
+msgid_plural "{n} files undone. Nothing was deleted."
+msgstr[0] "已復原 {n} 個檔案。沒有刪除任何內容。"
+
+msgid "{n} game in Steam"
+msgid_plural "{n} games in Steam"
+msgstr[0] "Steam 中有 {n} 款遊戲"
+
+msgid "{n} game is already on Linux and hidden."
+msgid_plural "{n} games are already on Linux and hidden."
+msgstr[0] "已隱藏 {n} 款已在 Linux 上的遊戲。"
+
+msgid "{n} game not on this PC is hidden."
+msgid_plural "{n} games not on this PC are hidden."
+msgstr[0] "已隱藏 {n} 款不在此電腦上的遊戲。"
+
+msgid "{n} game selected. Run a preview to enable Restore."
+msgid_plural "{n} games selected. Run a preview to enable Restore."
+msgstr[0] "已選擇 {n} 款遊戲。執行預覽後才能還原。"
+
+msgid "{n} game that isn't selected is hidden while the preview is shown."
+msgid_plural "{n} games that aren't selected are hidden while the preview is shown."
+msgstr[0] "顯示預覽時，{n} 款未選擇的遊戲會被隱藏。"
+
+msgid "{n} game without its folder is hidden."
+msgid_plural "{n} games without their folders are hidden."
+msgstr[0] "已隱藏 {n} 款沒有資料夾的遊戲。"
+
+msgid "{n} game you selected hasn't been started on Linux yet, so it has no Windows folder for its saves. Nisse sets one up with umu-launcher, the tool game launchers like Heroic and Lutris use for that, without starting the game."
+msgid_plural "{n} games you selected haven't been started on Linux yet, so they have no Windows folder for their saves. Nisse sets them up with umu-launcher, the tool game launchers like Heroic and Lutris use for that, without starting the games."
+msgstr[0] "你選擇的 {n} 款遊戲尚未在 Linux 上啟動過，所以沒有存放存檔的 Windows 資料夾。Nisse 會用 umu-launcher（Heroic、Lutris 等啟動器也用它）為它們建立資料夾，無需啟動遊戲。"
+
+msgid "{n} helper missing"
+msgid_plural "{n} helpers missing"
+msgstr[0] "缺少 {n} 個輔助工具"
+
+msgid "{n} missing - see Settings"
+msgid_plural "{n} missing - see Settings"
+msgstr[0] "缺少 {n} 個 - 請看設定"
+
+msgid "{n} of them is needed by Undo."
+msgid_plural "{n} of them are needed by Undo."
+msgstr[0] "其中 {n} 個是復原所需的。"
+
+msgid "{n} selected game is hidden by the filter."
+msgid_plural "{n} selected games are hidden by the filter."
+msgstr[0] "已選擇的 {n} 款遊戲被篩選隱藏了。"
+
+msgid "~ Anti-cheat"
+msgstr "~ 反作弊"
+
+msgid "~ Linux"
+msgstr "~ Linux"
+
+msgid "← Library"
+msgstr "← 收藏庫"
+
+msgid "▲ backup is newer"
+msgstr "▲ 備份較新"
+
+msgid "▸ Technical details"
+msgstr "▸ 技術詳情"
+
+msgid "▼ Linux save is newer"
+msgstr "▼ Linux 存檔較新"
+
+msgid "▾ Technical details"
+msgstr "▾ 技術詳情"
+
+msgid "⚠ Not copied"
+msgstr "⚠ 未複製"
+
+msgid "⚠ Not set up yet"
+msgstr "⚠ 尚未準備"
+
+msgid "⚠ PC save is newer"
+msgstr "⚠ 電腦存檔較新"
+
+msgid "⚠ Problem"
+msgstr "⚠ 問題"
+
+msgid "✓ %0 file to restore"
+msgstr "✓ %0 個檔案待還原"
+
+msgid "✓ %0 files to restore"
+msgstr "✓ %0 個檔案待還原"
+
+msgid "✓ Copy continues · %0"
+msgstr "✓ 繼續複製 · %0"
+
+msgid "✓ Linux"
+msgstr "✓ Linux"
+
+msgid "✓ Linux {0}"
+msgstr "✓ Linux {0}"
+
+msgid "✓ On"
+msgstr "✓ 已開啟"
+
+msgid "✓ Only added to Steam"
+msgstr "✓ 僅加入 Steam"
+
+msgid "✓ Will be copied · %0"
+msgstr "✓ 將複製 · %0"
+
+msgid "✗ Anti-cheat"
+msgstr "✗ 反作弊"
+
+msgid "✗ Linux"
+msgstr "✗ Linux"

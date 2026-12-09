@@ -1,0 +1,1681 @@
+# Finnish for Nisse. Machine-made by Claude, not checked by a native speaker yet.
+# Kept in sync with the texts by tests/translations.rs; an empty msgstr shows the English text.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: fi\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "%0"
+msgstr ""
+
+msgid "%0 %1"
+msgstr "%0. %1"
+
+msgid "%0 %1 %2"
+msgstr "%0 %1. %2"
+
+msgid "%0 %1 %2 %3"
+msgstr "%0 %1. %2 %3"
+
+msgid "%0 (not mounted)"
+msgstr "%0 (ei liitetty)"
+
+msgid "%0 Windows folder made"
+msgstr "%0 Windows-kansio tehty"
+
+msgid "%0 Windows folders made"
+msgstr "%0 Windows-kansiota tehty"
+
+msgid "%0 Windows setting left out"
+msgstr "%0 Windows-asetus jätetty pois"
+
+msgid "%0 Windows settings left out"
+msgstr "%0 Windows-asetusta jätetty pois"
+
+msgid "%0 already the same"
+msgstr "%0 jo samoja"
+
+msgid "%0 change"
+msgstr "%0 muutos"
+
+msgid "%0 change by a newer Nisse"
+msgstr "%0 muutos uudemmalta Nisseltä"
+
+msgid "%0 changes"
+msgstr "%0 muutosta"
+
+msgid "%0 changes by a newer Nisse"
+msgstr "%0 muutosta uudemmalta Nisseltä"
+
+msgid "%0 copies are in the Trash now."
+msgstr "%0 kopiota on nyt roskakorissa."
+
+msgid "%0 could not be opened: %1"
+msgstr "Kohdetta %0 ei voitu avata: %1"
+
+msgid "%0 days old"
+msgstr "%0 päivää vanha"
+
+msgid "%0 failed"
+msgstr "%0 epäonnistui"
+
+msgid "%0 file"
+msgstr "%0 tiedosto"
+
+msgid "%0 file to restore"
+msgstr "%0 tiedosto palautettavana"
+
+msgid "%0 files"
+msgstr "%0 tiedostoa"
+
+msgid "%0 files to restore"
+msgstr "%0 tiedostoa palautettavana"
+
+msgid "%0 files: %1"
+msgstr "%0 tiedostoa: %1"
+
+msgid "%0 folder got Windows-style file names"
+msgstr "%0 kansio sai Windows-tyyliset tiedostonimet"
+
+msgid "%0 folder put back"
+msgstr "%0 kansio palautettu paikalleen"
+
+msgid "%0 folder set aside"
+msgstr "%0 kansio siirretty sivuun"
+
+msgid "%0 folders got Windows-style file names"
+msgstr "%0 kansiota sai Windows-tyyliset tiedostonimet"
+
+msgid "%0 folders put back"
+msgstr "%0 kansiota palautettu paikalleen"
+
+msgid "%0 folders set aside"
+msgstr "%0 kansiota siirretty sivuun"
+
+msgid "%0 game"
+msgstr "%0 peli"
+
+msgid "%0 game copied"
+msgstr "%0 peli kopioitu"
+
+msgid "%0 game needs a look"
+msgstr "%0 peli kaipaa katsomista"
+
+msgid "%0 games"
+msgstr "%0 peliä"
+
+msgid "%0 games copied"
+msgstr "%0 peliä kopioitu"
+
+msgid "%0 games looked up."
+msgstr "%0 peliä haettu."
+
+msgid "%0 games need a look"
+msgstr "%0 peliä kaipaa katsomista"
+
+msgid "%0 older save kept"
+msgstr "%0 vanhempi tallennus säilytetty"
+
+msgid "%0 older saves kept"
+msgstr "%0 vanhempaa tallennusta säilytetty"
+
+msgid "%0 on the drive"
+msgstr "%0 asemalla"
+
+msgid "%0 safety copies"
+msgstr "%0 turvakopiota"
+
+msgid "%0 safety copies moved to the Trash"
+msgstr "%0 turvakopiota siirretty roskakoriin"
+
+msgid "%0 safety copy moved to the Trash"
+msgstr "%0 turvakopio siirretty roskakoriin"
+
+msgid "%0 save restored"
+msgstr "%0 tallennus palautettu"
+
+msgid "%0 save undone"
+msgstr "%0 tallennus kumottu"
+
+msgid "%0 saves restored"
+msgstr "%0 tallennusta palautettu"
+
+msgid "%0 saves undone"
+msgstr "%0 tallennusta kumottu"
+
+msgid "%0 · %1 free"
+msgstr "%0 · %1 vapaana"
+
+msgid "%0 · ProtonDB: %1 (%2 reports)"
+msgstr "%0 · ProtonDB: %1 (%2 raporttia)"
+
+msgid "%1 %0 %2"
+msgstr "%1. %0 %2"
+
+msgid "1 copy is in the Trash now."
+msgstr "1 kopio on nyt roskakorissa."
+
+msgid "1 day old"
+msgstr "1 päivä vanha"
+
+msgid "1 file: %0"
+msgstr "1 tiedosto: %0"
+
+msgid "1 safety copy"
+msgstr "1 turvakopio"
+
+msgid "= Already the same"
+msgstr "= Jo sama"
+
+msgid "= same as backup"
+msgstr "= sama kuin varmuuskopiossa"
+
+msgid "A drive is still in use"
+msgstr "Asema on yhä käytössä"
+
+msgid "A game is running. Quit it, then try again."
+msgstr "Peli on käynnissä. Sulje se ja yritä sitten uudelleen."
+
+msgid "A new, empty Windows folder is made. The current one is kept."
+msgstr "Uusi, tyhjä Windows-kansio tehdään. Nykyinen säilytetään."
+
+msgid "A newer save isn't always further in the game. Not sure? Start the game and look."
+msgstr "Uudempi tallennus ei aina ole pidemmällä pelissä. Epävarma? Käynnistä peli ja katso."
+
+msgid "About"
+msgstr "Tietoja"
+
+msgid "Activity"
+msgstr "Toiminta"
+
+msgid "All"
+msgstr "Kaikki"
+
+msgid "All installed"
+msgstr "Kaikki asennettu"
+
+msgid "All {0}"
+msgstr "Kaikki {0}"
+
+msgid "Already on Linux"
+msgstr "Jo Linuxissa"
+
+msgid "Another folder…"
+msgstr "Toinen kansio…"
+
+msgid "Anti-cheat (%0): %1"
+msgstr "Huijauksenesto (%0): %1"
+
+msgid "Anti-cheat list: %0 days old."
+msgstr "Huijauksenestolista: %0 päivää vanha."
+
+msgid "Anti-cheat list: not downloaded yet."
+msgstr "Huijauksenestolista: ei vielä ladattu."
+
+msgid "Anti-cheat list: updated today."
+msgstr "Huijauksenestolista: päivitetty tänään."
+
+msgid "April"
+msgstr "huhtikuuta"
+
+msgid "August"
+msgstr "elokuuta"
+
+msgid "Back to library"
+msgstr "Takaisin kirjastoon"
+
+msgid "Backup"
+msgstr "Varmuuskopio"
+
+msgid "Backup: saved %0 · %1"
+msgstr "Varmuuskopio: tallennettu %0 · %1"
+
+msgid "Before you start"
+msgstr "Ennen kuin aloitat"
+
+msgid "Built with"
+msgstr "Tehty käyttäen"
+
+msgid "Cancel"
+msgstr "Peruuta"
+
+msgid "Change"
+msgstr "Vaihda"
+
+msgid "Check again"
+msgstr "Tarkista uudelleen"
+
+msgid "Checking sizes and free space…"
+msgstr "Tarkistetaan kokoja ja vapaata tilaa…"
+
+msgid "Checking what can be undone…"
+msgstr "Tarkistetaan, mitä voi kumota…"
+
+msgid "Checking…"
+msgstr "Tarkistetaan…"
+
+msgid "Checks each of your installed games, so it might take a few seconds. Results are kept for a week."
+msgstr "Tarkistaa jokaisen asennetun pelisi, joten se voi kestää muutaman sekunnin. Tulokset säilyvät viikon."
+
+msgid "Choose a Windows drive above."
+msgstr "Valitse Windows-asema yltä."
+
+msgid "Choose the folder where Ludusavi keeps its backup. Nisse then lists the games with saves there and shows what would change. Nothing changes until you press Restore."
+msgstr "Valitse kansio, johon Ludusavi tekee varmuuskopionsa. Nisse näyttää sitten pelit, joilla on siellä tallennuksia, ja mitä muuttuisi. Mikään ei muutu, ennen kuin painat Palauta."
+
+msgid "Choose where your games are"
+msgstr "Valitse, missä pelisi ovat"
+
+msgid "Clean up…"
+msgstr "Siivoa…"
+
+msgid "Close"
+msgstr "Sulje"
+
+msgid "Close Steam and go on"
+msgstr "Sulje Steam ja jatka"
+
+msgid "Close Steam and migrate"
+msgstr "Sulje Steam ja siirrä"
+
+msgid "Close Steam and restore"
+msgstr "Sulje Steam ja palauta"
+
+msgid "Close Steam and undo"
+msgstr "Sulje Steam ja kumoa"
+
+msgid "Closing Steam…"
+msgstr "Suljetaan Steamia…"
+
+msgid "Comparing every byte"
+msgstr "Verrataan jokaista tavua"
+
+msgid "Compatibility data"
+msgstr "Yhteensopivuustiedot"
+
+msgid "Copied and checked"
+msgstr "Kopioitu ja tarkistettu"
+
+msgid "Copied games can't be undone here: Nisse never removes a game. Uninstall it in Steam if you don't want it."
+msgstr "Kopioituja pelejä ei voi kumota täällä: Nisse ei koskaan poista peliä. Poista se Steamissa, jos et halua sitä."
+
+msgid "Copy from: Windows drive"
+msgstr "Kopioi: Windows-asemalta"
+
+msgid "Copy installed games from Windows to Linux, no re-download needed"
+msgstr "Kopioi asennetut pelit Windowsista Linuxiin ilman uutta latausta"
+
+msgid "Copy installed games from a Windows drive, no re-download needed"
+msgstr "Kopioi asennetut pelit Windows-asemalta ilman uutta latausta"
+
+msgid "Copy to: Steam library"
+msgstr "Kopioi: Steam-kirjastoon"
+
+msgid "Copying"
+msgstr "Kopioidaan"
+
+msgid "Couldn't close Steam (%0). Quit it yourself, then press Try again."
+msgstr "Steamia ei voitu sulkea (%0). Sulje se itse ja paina sitten Yritä uudelleen."
+
+msgid "Couldn't download the anti-cheat list. Check your internet connection. Nisse keeps using the list it already has."
+msgstr "Huijauksenestolistaa ei voitu ladata. Tarkista internetyhteys. Nisse käyttää edelleen listaa, joka sillä jo on."
+
+msgid "Couldn't look for other drives (%0). Mount the drive in your file manager."
+msgstr "Muita asemia ei voitu etsiä (%0). Liitä asema tiedostonhallinnassa."
+
+msgid "Couldn't mount (%0)."
+msgstr "Liittäminen ei onnistunut (%0)."
+
+msgid "Couldn't open Steam (%0). In Steam: Properties > Installed Files > Verify integrity."
+msgstr "Steamia ei voitu avata (%0). Steamissa: Ominaisuudet > Asennetut tiedostot > Tarkista eheys."
+
+msgid "Couldn't remember this for next time: %0"
+msgstr "Tätä ei voitu muistaa ensi kerralla: %0"
+
+msgid "Couldn't save your choice to keep this copy."
+msgstr "Valintaasi säilyttää tämä kopio ei voitu tallentaa."
+
+msgid "Couldn't unmount (%0). Close what uses the drive, then try again."
+msgstr "Irrottaminen ei onnistunut (%0). Sulje se, mikä käyttää asemaa, ja yritä uudelleen."
+
+msgid "December"
+msgstr "joulukuuta"
+
+msgid "Defaults"
+msgstr "Oletukset"
+
+msgid "Doesn't run"
+msgstr "Ei toimi"
+
+msgid "Don't start the game yet: Windows-style file names are missing. Undo in the history puts the old folder back."
+msgstr "Älä käynnistä peliä vielä: Windows-tyyliset tiedostonimet puuttuvat. Kumoa historiassa palauttaa vanhan kansion."
+
+msgid "Done"
+msgstr "Valmis"
+
+msgid "Done - Activity lists what was copied"
+msgstr "Valmis - Toiminta näyttää, mitä kopioitiin"
+
+msgid "Done - Activity lists what was restored"
+msgstr "Valmis - Toiminta näyttää, mitä palautettiin"
+
+msgid "Done, but something is missing"
+msgstr "Valmis, mutta jotain puuttuu"
+
+msgid "Download"
+msgstr "Lataa"
+
+msgid "Download umu-launcher"
+msgstr "Lataa umu-launcher"
+
+msgid "Downloading…"
+msgstr "Ladataan…"
+
+msgid "Drives will only be read from and never written to. Mounting may ask for your password."
+msgstr "Asemilta vain luetaan, niille ei koskaan kirjoiteta. Liittäminen voi kysyä salasanaasi."
+
+msgid "Each game has its own Windows folder, where its saves live."
+msgstr "Jokaisella pelillä on oma Windows-kansionsa, jossa sen tallennukset ovat."
+
+msgid "Every change Nisse makes is listed here, and most can be undone. Start by copying your games from Windows, or by restoring saves from a backup."
+msgstr "Jokainen Nissen tekemä muutos näkyy tässä, ja useimmat voi kumota. Aloita kopioimalla pelisi Windowsista tai palauttamalla tallennukset varmuuskopiosta."
+
+msgid "Everything Nisse has changed"
+msgstr "Kaikki, mitä Nisse on muuttanut"
+
+msgid "February"
+msgstr "helmikuuta"
+
+msgid "File-name tools (e2fsprogs)"
+msgstr "Tiedostonimityökalut (e2fsprogs)"
+
+msgid "Files restored"
+msgstr "Tiedostot palautettu"
+
+msgid "Finished games are ready. Migrate again for the rest."
+msgstr "Valmiit pelit ovat käyttövalmiita. Siirrä uudelleen loppujen osalta."
+
+msgid "Fixes"
+msgstr "Korjaukset"
+
+msgid "Folder of the backup, e.g. ~/ludusavi-backup"
+msgstr "Varmuuskopion kansio, esim. ~/ludusavi-backup"
+
+msgid "For Windows-style file names"
+msgstr "Windows-tyylisiin tiedostonimiin"
+
+msgid "For checking details or asking for help: Steam's numbers for games (App IDs), folder paths on the game page, run numbers in Activity, and a test language."
+msgstr "Yksityiskohtien tarkistamiseen tai avun pyytämiseen: Steamin numerot peleille (App ID:t), kansiopolut pelin sivulla, ajojen numerot Toiminnassa ja testikieli."
+
+msgid "For preparing games. A game's own choice in Steam comes first."
+msgstr "Pelien valmisteluun. Pelin oma valinta Steamissa menee edelle."
+
+msgid "Found"
+msgstr "Löytyi"
+
+msgid "Friday"
+msgstr "perjantai"
+
+msgid "From"
+msgstr "Mistä"
+
+msgid "From ProtonDB and AreWeAntiCheatYet. Each game you look up sends its Steam number to ProtonDB."
+msgstr "ProtonDB:stä ja AreWeAntiCheatYetistä. Jokainen hakemasi peli lähettää Steam-numeronsa ProtonDB:lle."
+
+msgid "From your Ludusavi backup, with a preview first. Their Windows folders are prepared with umu-launcher."
+msgstr "Ludusavi-varmuuskopiostasi, ensin esikatseluna. Niiden Windows-kansiot valmistellaan umu-launcherilla."
+
+msgid "GPL-3.0: free to use, share and change"
+msgstr "GPL-3.0: vapaa käyttää, jakaa ja muuttaa"
+
+msgid "Game not started since then"
+msgstr "Peliä ei käynnistetty sen jälkeen"
+
+msgid "Game save database"
+msgstr "Tallennusten tietokanta"
+
+msgid "Game started since then"
+msgstr "Peli käynnistetty sen jälkeen"
+
+msgid "Games"
+msgstr "Pelit"
+
+msgid "Games migrated"
+msgstr "Pelejä siirretty"
+
+msgid "Games with \"Linux save is newer\" start unticked. Point at a game to see more."
+msgstr "Pelit, joissa \"Linux-tallennus on uudempi\", ovat aluksi valitsematta. Osoita peliä nähdäksesi lisää."
+
+msgid "Getting started"
+msgstr "Alkuun"
+
+msgid "Grid"
+msgstr "Ruudukko"
+
+msgid "Helpers"
+msgstr "Apuohjelmat"
+
+msgid "Helpers, defaults, look and about"
+msgstr "Apuohjelmat, oletukset, ulkoasu ja tietoja"
+
+msgid "Hide the menu"
+msgstr "Piilota valikko"
+
+msgid "Hide them"
+msgstr "Piilota ne"
+
+msgid "History"
+msgstr "Historia"
+
+msgid "Home"
+msgstr "Koti"
+
+msgid "How the banners and moving pictures look on every page. Changes at once."
+msgstr "Miltä bannerit ja liikkuvat kuvat näyttävät jokaisella sivulla. Muuttuu heti."
+
+msgid "Hygge"
+msgstr "Hygge"
+
+msgid "If something's wrong"
+msgstr "Jos jokin on vialla"
+
+msgid "If the game won't start. The old folder is kept and can be put back."
+msgstr "Jos peli ei käynnisty. Vanha kansio säilytetään ja sen voi palauttaa."
+
+msgid "In Nordic folklore, a nisse is a small house spirit in a red cap. He quietly looks after the farm and keeps its people and animals safe."
+msgstr "Pohjoismaisessa kansanperinteessä nisse on pieni punalakkinen kodinhaltija. Hän huolehtii hiljaa tilasta ja pitää sen ihmiset ja eläimet turvassa."
+
+msgid "Install migrated games to"
+msgstr "Asenna siirretyt pelit kohteeseen"
+
+msgid "Install the helpers"
+msgstr "Asenna apuohjelmat"
+
+msgid "Install the package \"%0\"."
+msgstr "Asenna paketti \"%0\"."
+
+msgid "It has a Linux version, but no Proton is installed, so Steam will download and run the Linux version. To keep the Windows version, install Proton Experimental in Steam first."
+msgstr "Siitä on Linux-versio, mutta Protonia ei ole asennettu, joten Steam lataa ja käynnistää Linux-version. Säilyttääksesi Windows-version asenna ensin Proton Experimental Steamissa."
+
+msgid "It has a Linux version. Nisse sets Steam to run this Windows version with %0, so nothing is downloaded."
+msgstr "Siitä on Linux-versio. Nisse asettaa Steamin ajamaan tätä Windows-versiota %0:llä, joten mitään ei ladata."
+
+msgid "It's read-only: nothing on it changes either way."
+msgstr "Se on vain luku -tilassa: siinä ei muutu mikään kummassakaan tapauksessa."
+
+msgid "Its saves may be in another place there."
+msgstr "Sen tallennukset voivat olla siellä muualla."
+
+msgid "January"
+msgstr "tammikuuta"
+
+msgid "July"
+msgstr "heinäkuuta"
+
+msgid "June"
+msgstr "kesäkuuta"
+
+msgid "Keep"
+msgstr "Säilytä"
+
+msgid "Keep the Windows copy until each game has started once."
+msgstr "Säilytä Windows-kopio, kunnes jokainen peli on käynnistetty kerran."
+
+msgid "Keep your backup until each game has started once."
+msgstr "Säilytä varmuuskopio, kunnes jokainen peli on käynnistetty kerran."
+
+msgid "Kept"
+msgstr "Säilytetty"
+
+msgid "Kept by you. Never cleaned up."
+msgstr "Sinun säilyttämäsi. Ei koskaan siivota."
+
+msgid "Lagom"
+msgstr "Lagom"
+
+msgid "Language"
+msgstr "Kieli"
+
+msgid "Last played on this PC: %0"
+msgstr "Viimeksi pelattu tällä PC:llä: %0"
+
+msgid "Last played, newest first"
+msgstr "Viimeksi pelattu, uusin ensin"
+
+msgid "Last played, oldest first"
+msgstr "Viimeksi pelattu, vanhin ensin"
+
+msgid "Last run {0}"
+msgstr "Viimeisin ajo {0}"
+
+msgid "Leave it mounted and close"
+msgstr "Jätä liitetyksi ja sulje"
+
+msgid "Leave them out"
+msgstr "Jätä ne pois"
+
+msgid "Leftover from a failed or stopped attempt"
+msgstr "Jäänne epäonnistuneesta tai keskeytetystä yrityksestä"
+
+msgid "Let Steam verify each game once. It fixes damaged files without a full download."
+msgstr "Anna Steamin tarkistaa jokainen peli kerran. Se korjaa vioittuneet tiedostot ilman täyttä latausta."
+
+msgid "Library"
+msgstr "Kirjasto"
+
+msgid "License"
+msgstr "Lisenssi"
+
+msgid "Linux compatibility"
+msgstr "Linux-yhteensopivuus"
+
+msgid "Linux version"
+msgstr "Linux-versio"
+
+msgid "List"
+msgstr "Luettelo"
+
+msgid "Look & language"
+msgstr "Ulkoasu ja kieli"
+
+msgid "Look for drives again"
+msgstr "Etsi asemia uudelleen"
+
+msgid "Look up all my games"
+msgstr "Hae kaikki pelini"
+
+msgid "Look up compatibility online"
+msgstr "Hae yhteensopivuus verkosta"
+
+msgid "Looked up %0 of %1 games…"
+msgstr "Haettu %0/%1 peliä…"
+
+msgid "Looking for drives…"
+msgstr "Etsitään asemia…"
+
+msgid "Looking for safety copies…"
+msgstr "Etsitään turvakopioita…"
+
+msgid "Looking for your games…"
+msgstr "Etsitään pelejäsi…"
+
+msgid "Looking up…"
+msgstr "Haetaan…"
+
+msgid "Looking…"
+msgstr "Etsitään…"
+
+msgid "Ludusavi backup"
+msgstr "Ludusavi-varmuuskopio"
+
+msgid "Ludusavi's copy"
+msgstr "Ludusavin kopio"
+
+msgid "Made by"
+msgstr "Tekijä"
+
+msgid "Made by a newer Nisse"
+msgstr "Uudemman Nissen tekemä"
+
+msgid "March"
+msgstr "maaliskuuta"
+
+msgid "May"
+msgstr "toukokuuta"
+
+msgid "May need tweaks"
+msgstr "Voi vaatia säätöä"
+
+msgid "Might be the only copy. Never cleaned up."
+msgstr "Voi olla ainoa kopio. Ei koskaan siivota."
+
+msgid "Migrate Games"
+msgstr "Siirrä pelit"
+
+msgid "Migrate games"
+msgstr "Siirrä pelit"
+
+msgid "Migrate more"
+msgstr "Siirrä lisää"
+
+msgid "Migrate your Windows games and saves to Linux."
+msgstr "Siirrä Windows-pelisi ja tallennuksesi Linuxiin."
+
+msgid "Migrate your games"
+msgstr "Siirrä pelisi"
+
+msgid "Migrated games"
+msgstr "Siirretyt pelit"
+
+msgid "Migrated with problems"
+msgstr "Siirretty ongelmin"
+
+msgid "Migration complete"
+msgstr "Siirto valmis"
+
+msgid "Migrations"
+msgstr "Siirrot"
+
+msgid "Monday"
+msgstr "maanantai"
+
+msgid "More languages to come."
+msgstr "Lisää kieliä on tulossa."
+
+msgid "Mount read-only"
+msgstr "Liitä vain luku -tilassa"
+
+msgid "Mount your Windows drive above (read-only), or pick another folder. Nisse lists the games it finds there. Nothing is copied until you start."
+msgstr "Liitä Windows-asemasi yllä (vain luku) tai valitse toinen kansio. Nisse näyttää sieltä löytämänsä pelit. Mitään ei kopioida, ennen kuin aloitat."
+
+msgid "Move to the Trash"
+msgstr "Siirrä roskakoriin"
+
+msgid "Move {n} copy to the Trash?"
+msgid_plural "Move {n} copies to the Trash?"
+msgstr[0] "Siirretäänkö {n} kopio roskakoriin?"
+msgstr[1] "Siirretäänkö {n} kopiota roskakoriin?"
+
+msgid "Moved safety copies to the Trash"
+msgstr "Turvakopiot siirretty roskakoriin"
+
+msgid "Name, A to Z"
+msgstr "Nimi, A–Ö"
+
+msgid "Name, Z to A"
+msgstr "Nimi, Ö–A"
+
+msgid "Needed to prepare games you haven't started yet"
+msgstr "Tarvitaan pelien valmisteluun, joita et ole vielä käynnistänyt"
+
+msgid "Needs %0 plus 1G to spare, but only %1 is free. Untick a game or choose another library."
+msgstr "Tarvitaan %0 ja 1G varaa, mutta vapaana on vain %1. Poista valinta pelistä tai valitse toinen kirjasto."
+
+msgid "Needs attention"
+msgstr "Vaatii huomiota"
+
+msgid "Needs attention {0}"
+msgstr "Vaatii huomiota {0}"
+
+msgid "Needs the file-name tools (e2fsprogs); see Settings."
+msgstr "Tarvitaan tiedostonimityökalut (e2fsprogs); katso Asetukset."
+
+msgid "Needs umu-launcher; see Settings."
+msgstr "Tarvitaan umu-launcher; katso Asetukset."
+
+msgid "New Windows folder made. Restore the saves from your backup, or let Steam Cloud bring them back."
+msgstr "Uusi Windows-kansio tehty. Palauta tallennukset varmuuskopiosta tai anna Steam Cloudin tuoda ne takaisin."
+
+msgid "Next: their saves"
+msgstr "Seuraavaksi: niiden tallennukset"
+
+msgid "Nisse can download it for you from umu-launcher's GitHub page (less than 1 MB, checked before it is used, nothing installed system-wide). The first time it runs, umu-launcher downloads the Steam Runtime it needs, once."
+msgstr "Nisse voi ladata sen puolestasi umu-launcherin GitHub-sivulta (alle 1 Mt, tarkistetaan ennen käyttöä, ei mitään asennettu koko järjestelmään). Ensimmäisellä kerralla umu-launcher lataa tarvitsemansa Steam Runtimen, kerran."
+
+msgid "Nisse can download it for you, or install it yourself: %0"
+msgstr "Nisse voi ladata sen puolestasi, tai asenna se itse: %0"
+
+msgid "Nisse copies the Windows folder, checks every file and swaps it in. The old one is kept."
+msgstr "Nisse kopioi Windows-kansion, tarkistaa jokaisen tiedoston ja vaihtaa sen tilalle. Vanha säilytetään."
+
+msgid "Nisse couldn't set this game up on Linux. Start it once in Steam, then preview again."
+msgstr "Nisse ei voinut valmistella peliä Linuxissa. Käynnistä se kerran Steamissa ja esikatsele sitten uudelleen."
+
+msgid "Nisse hasn't changed anything for this game yet."
+msgstr "Nisse ei ole vielä muuttanut tälle pelille mitään."
+
+msgid "Nisse helps you migrate your Windows games and saves to Linux"
+msgstr "Nisse auttaa sinua siirtämään Windows-pelisi ja tallennuksesi Linuxiin"
+
+msgid "Nisse mounted {0} and wants to unmount it before closing, but something still uses it - maybe a file manager window. Close that, then try again."
+msgstr "Nisse liitti aseman {0} ja haluaa irrottaa sen ennen sulkemista, mutta jokin käyttää sitä yhä - ehkä tiedostonhallinnan ikkuna. Sulje se ja yritä uudelleen."
+
+msgid "Nisse's copy %0"
+msgstr "Nissen kopio %0"
+
+msgid "Nisse's own copy, updated weekly"
+msgstr "Nissen oma kopio, päivitetään viikoittain"
+
+msgid "No Proton chosen. Pick one in Settings, or for the game in Steam (Properties > Compatibility)."
+msgstr "Protonia ei ole valittu. Valitse se Asetuksissa tai pelille Steamissa (Ominaisuudet > Yhteensopivuus)."
+
+msgid "No Steam library found on Linux. Start Steam once, then read again."
+msgstr "Steam-kirjastoa ei löytynyt Linuxista. Käynnistä Steam kerran ja lue sitten uudelleen."
+
+msgid "No Steam library found."
+msgstr "Steam-kirjastoa ei löytynyt."
+
+msgid "No Windows drive found. Connect it, or choose its folder."
+msgstr "Windows-asemaa ei löytynyt. Liitä se tai valitse sen kansio."
+
+msgid "No backup selected yet"
+msgstr "Varmuuskopiota ei ole vielä valittu"
+
+msgid "No folder dialog (%0). Pick a mounted drive above."
+msgstr "Ei kansioikkunaa (%0). Valitse liitetty asema yltä."
+
+msgid "No folder dialog (%0). Type the folder instead."
+msgstr "Ei kansioikkunaa (%0). Kirjoita kansio sen sijaan."
+
+msgid "No game matches."
+msgstr "Mikään peli ei täsmää."
+
+msgid "No games found."
+msgstr "Pelejä ei löytynyt."
+
+msgid "No games match the filter."
+msgstr "Mikään peli ei vastaa suodatinta."
+
+msgid "None of these yet."
+msgstr "Ei vielä yhtään."
+
+msgid "Not downloaded yet; Nisse gets it when needed."
+msgstr "Ei vielä ladattu; Nisse hakee sen tarvittaessa."
+
+msgid "Not enough space"
+msgstr "Ei tarpeeksi tilaa"
+
+msgid "Not finished"
+msgstr "Ei valmis"
+
+msgid "Not installed"
+msgstr "Ei asennettu"
+
+msgid "Not installed now"
+msgstr "Ei nyt asennettu"
+
+msgid "Not started on Linux {0}"
+msgstr "Ei käynnistetty Linuxissa {0}"
+
+msgid "Not undone"
+msgstr "Ei kumottu"
+
+msgid "Nothing changed yet"
+msgstr "Mitään ei ole vielä muutettu"
+
+msgid "Nothing is deleted: the current folder is set aside."
+msgstr "Mitään ei poisteta: nykyinen kansio siirretään sivuun."
+
+msgid "Nothing left to copy from this drive."
+msgstr "Tältä asemalta ei ole enää mitään kopioitavaa."
+
+msgid "Nothing selected."
+msgstr "Mitään ei ole valittu."
+
+msgid "Nothing to restore"
+msgstr "Ei mitään palautettavaa"
+
+msgid "Nothing was deleted."
+msgstr "Mitään ei poistettu."
+
+msgid "Nothing was moved."
+msgstr "Mitään ei siirretty."
+
+msgid "November"
+msgstr "marraskuuta"
+
+msgid "October"
+msgstr "lokakuuta"
+
+msgid "Old Windows folder, from before switching to Windows-style file names"
+msgstr "Vanha Windows-kansio, ajalta ennen Windows-tyylisiä tiedostonimiä"
+
+msgid "Old Windows folder, replaced when you started fresh"
+msgstr "Vanha Windows-kansio, korvattu kun aloitit alusta"
+
+msgid "Old saves and Windows folders Nisse kept for you"
+msgstr "Vanhat tallennukset ja Windows-kansiot, jotka Nisse säilytti puolestasi"
+
+msgid "Older files kept"
+msgstr "Vanhemmat tiedostot säilytetty"
+
+msgid "Older save, replaced by a restore"
+msgstr "Vanhempi tallennus, korvattu palautuksessa"
+
+msgid "One package for all systems: nothing to download."
+msgstr "Yksi paketti kaikille järjestelmille: ei mitään ladattavaa."
+
+msgid "Open"
+msgstr "Avaa"
+
+msgid "Open Activity"
+msgstr "Avaa Toiminta"
+
+msgid "Open Windows folder"
+msgstr "Avaa Windows-kansio"
+
+msgid "Open save folder"
+msgstr "Avaa tallennuskansio"
+
+msgid "Partly undone · %0 of %1"
+msgstr "Osittain kumottu · %0/%1"
+
+msgid "Pick your Ludusavi backup"
+msgstr "Valitse Ludusavi-varmuuskopiosi"
+
+msgid "Picture style"
+msgstr "Kuvatyyli"
+
+msgid "Prepared a game"
+msgstr "Valmisteli pelin"
+
+msgid "Preview"
+msgstr "Esikatsele"
+
+msgid "Preview: %0 file to restore"
+msgstr "Esikatselu: %0 tiedosto palautettavana"
+
+msgid "Preview: %0 files to restore"
+msgstr "Esikatselu: %0 tiedostoa palautettavana"
+
+msgid "Preview: nothing new to restore"
+msgstr "Esikatselu: ei mitään uutta palautettavaa"
+
+msgid "Preview: {0} to copy, {1} free after · every file is checked after copying · you can stop at any time"
+msgstr "Esikatselu: {0} kopioitavana, {1} vapaana sen jälkeen · jokainen tiedosto tarkistetaan kopioinnin jälkeen · voit pysäyttää milloin tahansa"
+
+msgid "Problems"
+msgstr "Ongelmat"
+
+msgid "Proton could not be chosen for it, so Steam would switch it to the Linux version. Before starting it, choose Proton in its Properties > Compatibility in Steam."
+msgstr "Protonia ei voitu valita sille, joten Steam vaihtaisi sen Linux-versioon. Valitse ennen käynnistystä Proton sen kohdasta Ominaisuudet > Yhteensopivuus Steamissa."
+
+msgid "Proton for games without their own setting"
+msgstr "Proton peleille, joilla ei ole omaa asetusta"
+
+msgid "Put it back"
+msgstr "Palauta paikalleen"
+
+msgid "Put saves from a Ludusavi backup where your Linux games look for them"
+msgstr "Vie tallennukset Ludusavi-varmuuskopiosta sinne, mistä Linux-pelisi niitä etsivät"
+
+msgid "Put the old Windows folder back?"
+msgstr "Palautetaanko vanha Windows-kansio?"
+
+msgid "Read again"
+msgstr "Lue uudelleen"
+
+msgid "Reading the Windows drive…"
+msgstr "Luetaan Windows-asemaa…"
+
+msgid "Reading…"
+msgstr "Luetaan…"
+
+msgid "Reduce motion"
+msgstr "Vähennä liikettä"
+
+msgid "Restore"
+msgstr "Palauta"
+
+msgid "Restore Saves"
+msgstr "Palautus"
+
+msgid "Restore complete"
+msgstr "Palautus valmis"
+
+msgid "Restore more"
+msgstr "Palauta lisää"
+
+msgid "Restore saves"
+msgstr "Palauta tallennukset"
+
+msgid "Restore saves from a Windows backup to Linux"
+msgstr "Palauta tallennukset Windows-varmuuskopiosta Linuxiin"
+
+msgid "Restore stopped"
+msgstr "Palautus pysäytetty"
+
+msgid "Restore their saves…"
+msgstr "Palauta niiden tallennukset…"
+
+msgid "Restore undone"
+msgstr "Palautus kumottu"
+
+msgid "Restore your saves"
+msgstr "Palauta tallennuksesi"
+
+msgid "Restored save, removed by an undo"
+msgstr "Palautettu tallennus, poistettu kumoamalla"
+
+msgid "Restored saves"
+msgstr "Palautti tallennuksia"
+
+msgid "Restored saves from a Windows drive"
+msgstr "Palautti tallennuksia Windows-asemalta"
+
+msgid "Restored with problems"
+msgstr "Palautettu ongelmin"
+
+msgid "Restores"
+msgstr "Palautukset"
+
+msgid "Restoring saves"
+msgstr "Palautetaan tallennuksia"
+
+msgid "Restoring…"
+msgstr "Palautetaan…"
+
+msgid "Review safety copies"
+msgstr "Tarkastele turvakopioita"
+
+msgid "Runs well"
+msgstr "Toimii hyvin"
+
+msgid "Safety copies"
+msgstr "Turvakopiot"
+
+msgid "Safety copy"
+msgstr "Turvakopio"
+
+msgid "Same as Steam (%0)"
+msgstr "Sama kuin Steam (%0)"
+
+msgid "Saturday"
+msgstr "lauantai"
+
+msgid "Save files only. Windows settings excluded (Recommended)"
+msgstr "Vain tallennustiedostot, ei Windows-asetuksia (suositus)"
+
+msgid "Saves from the newer folder are in the set-aside copy."
+msgstr "Uudemman kansion tallennukset ovat sivuun siirretyssä kopiossa."
+
+msgid "Saves made since then stay in the current folder, which is set aside."
+msgstr "Sen jälkeen tehdyt tallennukset jäävät nykyiseen kansioon, joka siirretään sivuun."
+
+msgid "Search by game"
+msgstr "Hae pelin mukaan"
+
+msgid "Search games"
+msgstr "Hae pelejä"
+
+msgid "Select Backup"
+msgstr "Valitse varmuuskopio"
+
+msgid "Select all"
+msgstr "Valitse kaikki"
+
+msgid "Select another backup"
+msgstr "Valitse toinen varmuuskopio"
+
+msgid "Select none"
+msgstr "Älä valitse mitään"
+
+msgid "Select shown"
+msgstr "Valitse näytetyt"
+
+msgid "Select your Ludusavi backup"
+msgstr "Valitse Ludusavi-varmuuskopiosi"
+
+msgid "Select your Ludusavi backup first."
+msgstr "Valitse ensin Ludusavi-varmuuskopiosi."
+
+msgid "Select your Windows drive"
+msgstr "Valitse Windows-asemasi"
+
+msgid "Selected {0}"
+msgstr "Valittu {0}"
+
+msgid "September"
+msgstr "syyskuuta"
+
+msgid "Set up first"
+msgstr "Valmistele ensin"
+
+msgid "Settings"
+msgstr "Asetukset"
+
+msgid "Show all"
+msgstr "Näytä kaikki"
+
+msgid "Show all games"
+msgstr "Näytä kaikki pelit"
+
+msgid "Show fewer"
+msgstr "Näytä vähemmän"
+
+msgid "Show technical terms"
+msgstr "Näytä tekniset termit"
+
+msgid "Show the menu"
+msgstr "Näytä valikko"
+
+msgid "Show {0} more from {1}"
+msgstr "Näytä vielä {0}: {1}"
+
+msgid "Simple, calm drawings. Swedish for 'just enough'."
+msgstr "Yksinkertaisia, rauhallisia piirroksia. Ruotsia, 'juuri sopivasti'."
+
+msgid "Size, largest first"
+msgstr "Koko, suurin ensin"
+
+msgid "Size, smallest first"
+msgstr "Koko, pienin ensin"
+
+msgid "Some of its games were undone, last on %0"
+msgstr "Osa sen peleistä kumottiin, viimeksi %0"
+
+msgid "Some time ago"
+msgstr "Jokin aika sitten"
+
+msgid "Something changed since the preview. Nothing was done; try again."
+msgstr "Jokin muuttui esikatselun jälkeen. Mitään ei tehty; yritä uudelleen."
+
+msgid "Something went wrong. Nothing was deleted; Activity shows what was done."
+msgstr "Jokin meni pieleen. Mitään ei poistettu; Toiminta näyttää, mitä tehtiin."
+
+msgid "Something went wrong. The Windows drive wasn't changed; Activity shows what was done."
+msgstr "Jokin meni pieleen. Windows-asemaa ei muutettu; Toiminta näyttää, mitä tehtiin."
+
+msgid "Sort by"
+msgstr "Järjestys"
+
+msgid "Start each game once to check your progress."
+msgstr "Käynnistä jokainen peli kerran tarkistaaksesi edistymisesi."
+
+msgid "Start fresh"
+msgstr "Aloita alusta"
+
+msgid "Start fresh…"
+msgstr "Aloita alusta…"
+
+msgid "Start migration"
+msgstr "Aloita siirto"
+
+msgid "Start the Windows folder fresh"
+msgstr "Aloita Windows-kansio alusta"
+
+msgid "Start the Windows folder fresh?"
+msgstr "Aloitetaanko Windows-kansio alusta?"
+
+msgid "Start the game once to check it. The old folder is kept."
+msgstr "Käynnistä peli kerran tarkistaaksesi sen. Vanha kansio säilytetään."
+
+msgid "Steam App %0"
+msgstr "Steam-sovellus %0"
+
+msgid "Steam downloads the Linux version when the game first starts (at most %0; files that are the same are reused)."
+msgstr "Steam lataa Linux-version, kun peli käynnistetään ensimmäisen kerran (enintään %0; samat tiedostot käytetään uudelleen)."
+
+msgid "Steam downloads the Linux version when the game first starts."
+msgstr "Steam lataa Linux-version, kun peli käynnistetään ensimmäisen kerran."
+
+msgid "Steam is already set to run it with %0."
+msgstr "Steam on jo asetettu ajamaan sitä %0:llä."
+
+msgid "Steam is running"
+msgstr "Steam on käynnissä"
+
+msgid "Steam is still running. Check its window, then try again."
+msgstr "Steam on yhä käynnissä. Tarkista sen ikkuna ja yritä uudelleen."
+
+msgid "Steam lists the library %0, but it isn't there. Is its drive mounted?"
+msgstr "Steam listaa kirjaston %0, mutta sitä ei ole. Onko sen asema liitetty?"
+
+msgid "Steam must be closed during migration, so it doesn't see half-copied games."
+msgstr "Steamin on oltava suljettuna siirron aikana, jotta se ei näe puoliksi kopioituja pelejä."
+
+msgid "Steam must be closed while a Windows folder is changed."
+msgstr "Steamin on oltava suljettuna, kun Windows-kansiota muutetaan."
+
+msgid "Steam must be closed while saves are restored, or it may overwrite them."
+msgstr "Steamin on oltava suljettuna, kun tallennuksia palautetaan, tai se voi korvata ne."
+
+msgid "Steam must be closed while something is undone, or it may overwrite the saves."
+msgstr "Steamin on oltava suljettuna, kun jotain kumotaan, tai se voi korvata tallennukset."
+
+msgid "Steam runs it with %0, like on Windows."
+msgstr "Steam ajaa sitä %0:llä, kuten Windowsissa."
+
+msgid "Steam's default"
+msgstr "Steamin oletus"
+
+msgid "Stop"
+msgstr "Pysäytä"
+
+msgid "Stop safely"
+msgstr "Pysäytä turvallisesti"
+
+msgid "Stopped"
+msgstr "Pysäytetty"
+
+msgid "Stopped before the rest."
+msgstr "Pysäytetty ennen loppuja."
+
+msgid "Stopped safely"
+msgstr "Pysäytetty turvallisesti"
+
+msgid "Stops animations. Progress still shows."
+msgstr "Pysäyttää animaatiot. Edistyminen näkyy yhä."
+
+msgid "Sunday"
+msgstr "sunnuntai"
+
+msgid "System language"
+msgstr "Järjestelmän kieli"
+
+msgid "Takes a few minutes. The first time, umu-launcher may download what it needs."
+msgstr "Kestää muutaman minuutin. Ensimmäisellä kerralla umu-launcher voi ladata tarvitsemansa."
+
+msgid "That didn't work"
+msgstr "Se ei onnistunut"
+
+msgid "The choice changed. Run the preview again."
+msgstr "Valinta muuttui. Esikatsele uudelleen."
+
+msgid "The library %0 could not be read"
+msgstr "Kirjastoa %0 ei voitu lukea"
+
+msgid "The old Windows folder is back"
+msgstr "Vanha Windows-kansio on palautettu"
+
+msgid "The original is still in place"
+msgstr "Alkuperäinen on yhä paikallaan"
+
+msgid "The other changes of this run stay as they are."
+msgstr "Tämän ajon muut muutokset pysyvät ennallaan."
+
+msgid "The save on this PC is newer. It's kept as a safety copy, but check first: a newer save isn't always further in the game."
+msgstr "Tämän PC:n tallennus on uudempi. Se säilytetään turvakopiona, mutta tarkista ensin: uudempi tallennus ei aina ole pidemmällä pelissä."
+
+msgid "The saves stay in the old folder. Restore them afterwards, or the game starts from zero."
+msgstr "Tallennukset jäävät vanhaan kansioon. Palauta ne jälkeenpäin, tai peli alkaa alusta."
+
+msgid "The selection changed. Nothing was moved."
+msgstr "Valinta muuttui. Mitään ei siirretty."
+
+msgid "The selection changed. Run the preview again."
+msgstr "Valinta muuttui. Esikatsele uudelleen."
+
+msgid "The setting could not be saved: %0"
+msgstr "Asetusta ei voitu tallentaa: %0"
+
+msgid "Theme"
+msgstr "Teema"
+
+msgid "There are none."
+msgstr "Niitä ei ole."
+
+msgid "There is nothing to undo."
+msgstr "Ei ole mitään kumottavaa."
+
+msgid "This PC's save is much smaller: it may be a new game started here. Then the backup has your progress."
+msgstr "Tämän PC:n tallennus on paljon pienempi: se voi olla täällä aloitettu uusi peli. Silloin edistymisesi on varmuuskopiossa."
+
+msgid "This PC: saved %0 · %1"
+msgstr "Tämä PC: tallennettu %0 · %1"
+
+msgid "This backup has no games that are installed here."
+msgstr "Tässä varmuuskopiossa ei ole täällä asennettuja pelejä."
+
+msgid "This backup has no saves for %0."
+msgstr "Tässä varmuuskopiossa ei ole tallennuksia pelille %0."
+
+msgid "This can take half a minute. Nisse continues on its own."
+msgstr "Tämä voi kestää puoli minuuttia. Nisse jatkaa itsestään."
+
+msgid "This drive can't use Windows-style file names. Most games don't need them."
+msgstr "Tämä asema ei tue Windows-tyylisiä tiedostonimiä. Useimmat pelit eivät tarvitse niitä."
+
+msgid "This drive is writable. Nisse only reads it, but read-only is safer."
+msgstr "Tälle asemalle voi kirjoittaa. Nisse vain lukee sitä, mutta vain luku on turvallisempi."
+
+msgid "This game isn't set up on Linux yet, and no Proton is installed to set it up with. Install one in Steam (Library > Tools), then preview again."
+msgstr "Tätä peliä ei ole vielä valmisteltu Linuxissa, eikä Protonia ole asennettu sen valmisteluun. Asenna se Steamissa (Kirjasto > Työkalut) ja esikatsele sitten uudelleen."
+
+msgid "This game isn't set up on Linux yet, so it was left out. Download umu-launcher in Settings so Nisse can set it up, or start the game once in Steam."
+msgstr "Tätä peliä ei ole vielä valmisteltu Linuxissa, joten se jätettiin pois. Lataa umu-launcher Asetuksista, jotta Nisse voi valmistella sen, tai käynnistä peli kerran Steamissa."
+
+msgid "This game isn't set up on Linux yet, so it was left out. Nisse can set it up once umu-launcher is there (Settings), or start the game once in Steam."
+msgstr "Tätä peliä ei ole vielä valmisteltu Linuxissa, joten se jätettiin pois. Nisse voi valmistella sen, kun umu-launcher on olemassa (Asetukset), tai käynnistä peli kerran Steamissa."
+
+msgid "This language can't be shown (%0)."
+msgstr "Tätä kieltä ei voi näyttää (%0)."
+
+msgid "Thursday"
+msgstr "torstai"
+
+msgid "Tick the games to copy."
+msgstr "Valitse kopioitavat pelit."
+
+msgid "Tick the games to restore."
+msgstr "Valitse palautettavat pelit."
+
+msgid "Tick what you no longer need. Keep protects a copy for good. \"Started since then\" doesn't mean the saves are fine."
+msgstr "Valitse, mitä et enää tarvitse. Säilytä suojaa kopion pysyvästi. \"Käynnistetty sen jälkeen\" ei tarkoita, että tallennukset ovat kunnossa."
+
+msgid "Ticked, the backup replaces it and this PC's save is kept as a safety copy. Unticked, this PC's save stays."
+msgstr "Valittuna varmuuskopio korvaa sen, ja tämän PC:n tallennus säilytetään turvakopiona. Valitsematta tämän PC:n tallennus jää."
+
+msgid "To"
+msgstr "Minne"
+
+msgid "To restore {0}"
+msgstr "Palautettavana {0}"
+
+msgid "Today"
+msgstr "Tänään"
+
+msgid "Treat him well - a bowl of porridge with butter on Christmas Eve - and the home does well."
+msgstr "Kohtele häntä hyvin - kulhollinen puuroa voisilmällä jouluaattona - niin kodilla menee hyvin."
+
+msgid "Try again"
+msgstr "Yritä uudelleen"
+
+msgid "Tuesday"
+msgstr "tiistai"
+
+msgid "Turn on"
+msgstr "Ota käyttöön"
+
+msgid "Turn on Windows-style file names?"
+msgstr "Otetaanko Windows-tyyliset tiedostonimet käyttöön?"
+
+msgid "Turn on…"
+msgstr "Ota käyttöön…"
+
+msgid "Turned on Windows-style file names"
+msgstr "Otti Windows-tyyliset tiedostonimet käyttöön"
+
+msgid "Undid Windows-style file names from %0"
+msgstr "Kumosi Windows-tyyliset tiedostonimet ajalta %0"
+
+msgid "Undid a change"
+msgstr "Kumosi muutoksen"
+
+msgid "Undid a change from %0"
+msgstr "Kumosi muutoksen ajalta %0"
+
+msgid "Undid a prepared game from %0"
+msgstr "Kumosi valmistellun pelin ajalta %0"
+
+msgid "Undid restored saves from %0"
+msgstr "Kumosi palautetut tallennukset ajalta %0"
+
+msgid "Undo restore"
+msgstr "Kumoa palautus"
+
+msgid "Undo restore…"
+msgstr "Kumoa palautus…"
+
+msgid "Undo stopped"
+msgstr "Kumoaminen pysäytetty"
+
+msgid "Undo this restore?"
+msgstr "Kumotaanko tämä palautus?"
+
+msgid "Undoing…"
+msgstr "Kumotaan…"
+
+msgid "Undone"
+msgstr "Kumottu"
+
+msgid "Undone on %0"
+msgstr "Kumottu %0"
+
+msgid "Undone, except some files"
+msgstr "Kumottu, paitsi joitakin tiedostoja"
+
+msgid "Undo…"
+msgstr "Kumoa…"
+
+msgid "Unknown whether the game was started since then"
+msgstr "Ei tiedetä, onko peli käynnistetty sen jälkeen"
+
+msgid "Unmount"
+msgstr "Irrota"
+
+msgid "Unmount {0}"
+msgstr "Irrota {0}"
+
+msgid "Unselect shown"
+msgstr "Poista näytettyjen valinta"
+
+msgid "Update"
+msgstr "Päivitä"
+
+msgid "Update now"
+msgstr "Päivitä nyt"
+
+msgid "Use"
+msgstr "Käytä"
+
+msgid "Use this drive"
+msgstr "Käytä tätä asemaa"
+
+msgid "Verify in Steam"
+msgstr "Tarkista Steamissa"
+
+msgid "Version {0}"
+msgstr "Versio {0}"
+
+msgid "Warm painted scenes with a little snow and glowing lights. Danish for 'cosy'."
+msgstr "Lämpimiä maalattuja näkymiä, vähän lunta ja hehkuvia valoja. Tanskaa, 'kodikas'."
+
+msgid "Wednesday"
+msgstr "keskiviikko"
+
+msgid "Welcome home"
+msgstr "Tervetuloa kotiin"
+
+msgid "What was done"
+msgstr "Mitä tehtiin"
+
+msgid "What's a nisse?"
+msgstr "Mikä on nisse?"
+
+msgid "Windows folder replaced by an undo"
+msgstr "Windows-kansio, korvattu kumoamalla"
+
+msgid "Windows-style file names"
+msgstr "Windows-tyyliset tiedostonimet"
+
+msgid "With problems"
+msgstr "Ongelmia"
+
+msgid "Working… Stopping waits until the current step is done."
+msgstr "Työskennellään… Pysäytys odottaa, kunnes nykyinen vaihe on valmis."
+
+msgid "Yesterday"
+msgstr "Eilen"
+
+msgid "You can put them back from the Trash until you empty it."
+msgstr "Voit palauttaa ne roskakorista, kunnes tyhjennät sen."
+
+msgid "You can stop at any time. Migrating again continues where it stopped."
+msgstr "Voit pysäyttää milloin tahansa. Uusi siirto jatkaa siitä, mihin jäätiin."
+
+msgid "You found your saves!"
+msgstr "Löysit tallennuksesi!"
+
+msgid "Your Windows drive was not changed."
+msgstr "Windows-asemaasi ei muutettu."
+
+msgid "Your library"
+msgstr "Kirjastosi"
+
+msgid "\"Save.dat\" and \"save.dat\" count as one file, like on Windows."
+msgstr "\"Save.dat\" ja \"save.dat\" ovat yksi tiedosto, kuten Windowsissa."
+
+msgid "already here, not in Steam yet"
+msgstr "jo täällä, ei vielä Steamissa"
+
+msgid "blocks online play"
+msgstr "estää verkkopelin"
+
+msgid "can be copied"
+msgstr "voi kopioida"
+
+msgid "chosen in Settings"
+msgstr "valittu Asetuksissa"
+
+msgid "copied"
+msgstr "kopioitu"
+
+msgid "differs from backup"
+msgstr "eroaa varmuuskopiosta"
+
+msgid "is the folder of one game. Choose the folder above it."
+msgstr "on yhden pelin kansio. Valitse sen yläkansio."
+
+msgid "isn't a Ludusavi backup. Choose the folder Ludusavi saves its backups to."
+msgstr "ei ole Ludusavi-varmuuskopio. Valitse kansio, johon Ludusavi tallentaa varmuuskopionsa."
+
+msgid "isn't there. Mount its drive, or select another backup."
+msgstr "ei ole olemassa. Liitä sen asema tai valitse toinen varmuuskopio."
+
+msgid "last changed %0"
+msgstr "viimeksi muutettu %0"
+
+msgid "needed by Undo"
+msgstr "tarvitaan kumoamiseen"
+
+msgid "never played"
+msgstr "ei koskaan pelattu"
+
+msgid "new"
+msgstr "uusi"
+
+msgid "nisse (n.) · plural nisser · Norwegian and Danish"
+msgstr "nisse (subst.) · monikko nisser · norjaa ja tanskaa"
+
+msgid "no Windows folder yet"
+msgstr "ei vielä Windows-kansiota"
+
+msgid "not on Linux yet"
+msgstr "ei vielä Linuxissa"
+
+msgid "not started on Linux"
+msgstr "ei käynnistetty Linuxissa"
+
+msgid "not started yet"
+msgstr "ei vielä käynnistetty"
+
+msgid "nothing to restore"
+msgstr "ei mitään palautettavaa"
+
+msgid "picked by Nisse"
+msgstr "Nissen valitsema"
+
+msgid "played %0"
+msgstr "pelattu %0"
+
+msgid "played %0 day ago"
+msgstr "pelattu %0 päivä sitten"
+
+msgid "played %0 days ago"
+msgstr "pelattu %0 päivää sitten"
+
+msgid "played %0 month ago"
+msgstr "pelattu %0 kuukausi sitten"
+
+msgid "played %0 months ago"
+msgstr "pelattu %0 kuukautta sitten"
+
+msgid "played %0 week ago"
+msgstr "pelattu %0 viikko sitten"
+
+msgid "played %0 weeks ago"
+msgstr "pelattu %0 viikkoa sitten"
+
+msgid "played today"
+msgstr "pelattu tänään"
+
+msgid "played yesterday"
+msgstr "pelattu eilen"
+
+msgid "problem - see preview"
+msgstr "ongelma - katso esikatselu"
+
+msgid "replaced files are kept"
+msgstr "korvatut tiedostot säilytetään"
+
+msgid "same as Steam"
+msgstr "sama kuin Steam"
+
+msgid "started on Linux"
+msgstr "ajettu Linuxissa"
+
+msgid "today"
+msgstr "tänään"
+
+msgid "umu-launcher is needed"
+msgstr "umu-launcher tarvitaan"
+
+msgid "unfinished copy, will continue"
+msgstr "keskeneräinen kopio, jatkuu"
+
+msgid "updated today"
+msgstr "päivitetty tänään"
+
+msgid "works"
+msgstr "toimii"
+
+msgid "yesterday"
+msgstr "eilen"
+
+msgid "{0} free"
+msgstr "{0} vapaana"
+
+msgid "{0} selected · {1}. Run a preview to enable Start migration."
+msgstr "{0} valittu · {1}. Esikatsele ensin, jotta voit aloittaa siirron."
+
+msgid "{0} selected · {1}. They go to the Trash."
+msgstr "{0} valittu · {1}. Ne menevät roskakoriin."
+
+msgid "{0} · mounted by Nisse"
+msgstr "{0} · Nissen liittämä"
+
+msgid "{0} · {1} of {2} selected"
+msgstr "{0} · {1}/{2} valittu"
+
+msgid "{0}, with woofs"
+msgstr "{0}, hau hau"
+
+msgid "{n} copy"
+msgid_plural "{n} copies"
+msgstr[0] "{n} kopio"
+msgstr[1] "{n} kopiota"
+
+msgid "{n} copy is of a game that isn't installed."
+msgid_plural "{n} copies are of games that aren't installed."
+msgstr[0] "{n} kopio kuuluu peliin, jota ei ole asennettu."
+msgstr[1] "{n} kopiota kuuluu peleihin, joita ei ole asennettu."
+
+msgid "{n} copy of a game that isn't installed is hidden."
+msgid_plural "{n} copies of games that aren't installed are hidden."
+msgstr[0] "{n} kopio pelistä, jota ei ole asennettu, on piilotettu."
+msgstr[1] "{n} kopiota peleistä, joita ei ole asennettu, on piilotettu."
+
+msgid "{n} drive"
+msgid_plural "{n} drives"
+msgstr[0] "{n} asema"
+msgstr[1] "{n} asemaa"
+
+msgid "{n} file goes back to how it was. Nothing is deleted."
+msgid_plural "{n} files go back to how they were. Nothing is deleted."
+msgstr[0] "{n} tiedosto palaa ennalleen. Mitään ei poisteta."
+msgstr[1] "{n} tiedostoa palaa ennalleen. Mitään ei poisteta."
+
+msgid "{n} file undone. Nothing was deleted."
+msgid_plural "{n} files undone. Nothing was deleted."
+msgstr[0] "{n} tiedosto kumottu. Mitään ei poistettu."
+msgstr[1] "{n} tiedostoa kumottu. Mitään ei poistettu."
+
+msgid "{n} game in Steam"
+msgid_plural "{n} games in Steam"
+msgstr[0] "{n} peli Steamissa"
+msgstr[1] "{n} peliä Steamissa"
+
+msgid "{n} game is already on Linux and hidden."
+msgid_plural "{n} games are already on Linux and hidden."
+msgstr[0] "{n} peli on jo Linuxissa ja piilotettu."
+msgstr[1] "{n} peliä on jo Linuxissa ja piilotettu."
+
+msgid "{n} game not on this PC is hidden."
+msgid_plural "{n} games not on this PC are hidden."
+msgstr[0] "{n} peli, joka ei ole tällä PC:llä, on piilotettu."
+msgstr[1] "{n} peliä, jotka eivät ole tällä PC:llä, on piilotettu."
+
+msgid "{n} game selected. Run a preview to enable Restore."
+msgid_plural "{n} games selected. Run a preview to enable Restore."
+msgstr[0] "{n} peli valittu. Esikatsele ensin, jotta voit palauttaa."
+msgstr[1] "{n} peliä valittu. Esikatsele ensin, jotta voit palauttaa."
+
+msgid "{n} game that isn't selected is hidden while the preview is shown."
+msgid_plural "{n} games that aren't selected are hidden while the preview is shown."
+msgstr[0] "{n} valitsematon peli on piilotettu esikatselun ajan."
+msgstr[1] "{n} valitsematonta peliä on piilotettu esikatselun ajan."
+
+msgid "{n} game without its folder is hidden."
+msgid_plural "{n} games without their folders are hidden."
+msgstr[0] "{n} peli ilman kansiotaan on piilotettu."
+msgstr[1] "{n} peliä ilman kansioitaan on piilotettu."
+
+msgid "{n} game you selected hasn't been started on Linux yet, so it has no Windows folder for its saves. Nisse sets one up with umu-launcher, the tool game launchers like Heroic and Lutris use for that, without starting the game."
+msgid_plural "{n} games you selected haven't been started on Linux yet, so they have no Windows folder for their saves. Nisse sets them up with umu-launcher, the tool game launchers like Heroic and Lutris use for that, without starting the games."
+msgstr[0] "{n} valitsemasi peli ei ole vielä käynnistynyt Linuxissa, joten sillä ei ole Windows-kansiota tallennuksilleen. Nisse valmistelee sen umu-launcherilla, työkalulla, jota Heroicin ja Lutrisin kaltaiset pelikäynnistimet käyttävät siihen, käynnistämättä peliä."
+msgstr[1] "{n} valitsemaasi peliä ei ole vielä käynnistetty Linuxissa, joten niillä ei ole Windows-kansiota tallennuksilleen. Nisse valmistelee ne umu-launcherilla, työkalulla, jota Heroicin ja Lutrisin kaltaiset pelikäynnistimet käyttävät siihen, käynnistämättä pelejä."
+
+msgid "{n} helper missing"
+msgid_plural "{n} helpers missing"
+msgstr[0] "{n} apuohjelma puuttuu"
+msgstr[1] "{n} apuohjelmaa puuttuu"
+
+msgid "{n} missing - see Settings"
+msgid_plural "{n} missing - see Settings"
+msgstr[0] "{n} puuttuu - katso Asetukset"
+msgstr[1] "{n} puuttuu - katso Asetukset"
+
+msgid "{n} of them is needed by Undo."
+msgid_plural "{n} of them are needed by Undo."
+msgstr[0] "{n} niistä tarvitaan kumoamiseen."
+msgstr[1] "{n} niistä tarvitaan kumoamiseen."
+
+msgid "{n} selected game is hidden by the filter."
+msgid_plural "{n} selected games are hidden by the filter."
+msgstr[0] "{n} valittu peli on piilotettu suodattimella."
+msgstr[1] "{n} valittua peliä on piilotettu suodattimella."
+
+msgid "~ Anti-cheat"
+msgstr "~ Huijauksenesto"
+
+msgid "~ Linux"
+msgstr "~ Linux"
+
+msgid "← Library"
+msgstr "← Kirjasto"
+
+msgid "▲ backup is newer"
+msgstr "▲ varmuuskopio on uudempi"
+
+msgid "▸ Technical details"
+msgstr "▸ Tekniset tiedot"
+
+msgid "▼ Linux save is newer"
+msgstr "▼ Linux-tallennus on uudempi"
+
+msgid "▾ Technical details"
+msgstr "▾ Tekniset tiedot"
+
+msgid "⚠ Not copied"
+msgstr "⚠ Ei kopioitu"
+
+msgid "⚠ Not set up yet"
+msgstr "⚠ Ei vielä valmisteltu"
+
+msgid "⚠ PC save is newer"
+msgstr "⚠ PC:n uudempi"
+
+msgid "⚠ Problem"
+msgstr "⚠ Ongelma"
+
+msgid "✓ %0 file to restore"
+msgstr "✓ %0 valmiina"
+
+msgid "✓ %0 files to restore"
+msgstr "✓ %0 valmiina"
+
+msgid "✓ Copy continues · %0"
+msgstr "✓ Kopiointi jatkuu · %0"
+
+msgid "✓ Linux"
+msgstr "✓ Linux"
+
+msgid "✓ Linux {0}"
+msgstr "✓ Linux {0}"
+
+msgid "✓ On"
+msgstr "✓ Päällä"
+
+msgid "✓ Only added to Steam"
+msgstr "✓ Vain lisätty Steamiin"
+
+msgid "✓ Will be copied · %0"
+msgstr "✓ Kopioidaan · %0"
+
+msgid "✗ Anti-cheat"
+msgstr "✗ Huijauksenesto"
+
+msgid "✗ Linux"
+msgstr "✗ Linux"

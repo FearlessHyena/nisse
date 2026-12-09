@@ -1,0 +1,1663 @@
+# Korean for Nisse. Machine-made by Claude, not checked by a native speaker yet.
+# Kept in sync with the texts by tests/translations.rs; an empty msgstr shows the English text.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: ko\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+msgid "%0"
+msgstr ""
+
+msgid "%0 %1"
+msgstr "%1 %0일"
+
+msgid "%0 %1 %2"
+msgstr "%2 %1일 %0"
+
+msgid "%0 %1 %2 %3"
+msgstr "%3년 %2 %1일 %0"
+
+msgid "%0 (not mounted)"
+msgstr "%0 (마운트 안 됨)"
+
+msgid "%0 Windows folder made"
+msgstr "Windows 폴더 %0개 만듦"
+
+msgid "%0 Windows folders made"
+msgstr "Windows 폴더 %0개 만듦"
+
+msgid "%0 Windows setting left out"
+msgstr "Windows 설정 %0개 제외"
+
+msgid "%0 Windows settings left out"
+msgstr "Windows 설정 %0개 제외"
+
+msgid "%0 already the same"
+msgstr "%0개는 이미 같음"
+
+msgid "%0 change"
+msgstr "변경 %0건"
+
+msgid "%0 change by a newer Nisse"
+msgstr "새 버전 Nisse의 변경 %0건"
+
+msgid "%0 changes"
+msgstr "변경 %0건"
+
+msgid "%0 changes by a newer Nisse"
+msgstr "새 버전 Nisse의 변경 %0건"
+
+msgid "%0 copies are in the Trash now."
+msgstr "이제 사본 %0개가 휴지통에 있습니다."
+
+msgid "%0 could not be opened: %1"
+msgstr "%0을(를) 열 수 없습니다: %1"
+
+msgid "%0 days old"
+msgstr "%0일 전 것"
+
+msgid "%0 failed"
+msgstr "%0개 실패"
+
+msgid "%0 file"
+msgstr "파일 %0개"
+
+msgid "%0 file to restore"
+msgstr "복원할 파일 %0개"
+
+msgid "%0 files"
+msgstr "파일 %0개"
+
+msgid "%0 files to restore"
+msgstr "복원할 파일 %0개"
+
+msgid "%0 files: %1"
+msgstr "파일 %0개: %1"
+
+msgid "%0 folder got Windows-style file names"
+msgstr "폴더 %0개에 Windows 방식 파일 이름 적용"
+
+msgid "%0 folder put back"
+msgstr "폴더 %0개 되돌림"
+
+msgid "%0 folder set aside"
+msgstr "폴더 %0개 따로 보관"
+
+msgid "%0 folders got Windows-style file names"
+msgstr "폴더 %0개에 Windows 방식 파일 이름 적용"
+
+msgid "%0 folders put back"
+msgstr "폴더 %0개 되돌림"
+
+msgid "%0 folders set aside"
+msgstr "폴더 %0개 따로 보관"
+
+msgid "%0 game"
+msgstr "게임 %0개"
+
+msgid "%0 game copied"
+msgstr "게임 %0개 복사됨"
+
+msgid "%0 game needs a look"
+msgstr "게임 %0개 확인 필요"
+
+msgid "%0 games"
+msgstr "게임 %0개"
+
+msgid "%0 games copied"
+msgstr "게임 %0개 복사됨"
+
+msgid "%0 games looked up."
+msgstr "게임 %0개를 조회했습니다."
+
+msgid "%0 games need a look"
+msgstr "게임 %0개 확인 필요"
+
+msgid "%0 older save kept"
+msgstr "이전 세이브 %0개 보관"
+
+msgid "%0 older saves kept"
+msgstr "이전 세이브 %0개 보관"
+
+msgid "%0 on the drive"
+msgstr "드라이브에서 %0"
+
+msgid "%0 safety copies"
+msgstr "안전 사본 %0개"
+
+msgid "%0 safety copies moved to the Trash"
+msgstr "안전 사본 %0개를 휴지통으로 옮김"
+
+msgid "%0 safety copy moved to the Trash"
+msgstr "안전 사본 %0개를 휴지통으로 옮김"
+
+msgid "%0 save restored"
+msgstr "세이브 %0개 복원됨"
+
+msgid "%0 save undone"
+msgstr "세이브 %0개 되돌림"
+
+msgid "%0 saves restored"
+msgstr "세이브 %0개 복원됨"
+
+msgid "%0 saves undone"
+msgstr "세이브 %0개 되돌림"
+
+msgid "%0 · %1 free"
+msgstr "%0 · %1 남음"
+
+msgid "%0 · ProtonDB: %1 (%2 reports)"
+msgstr "%0 · ProtonDB: %1 (보고 %2건)"
+
+msgid "%1 %0 %2"
+msgstr "%2년 %0 %1일"
+
+msgid "1 copy is in the Trash now."
+msgstr "이제 사본 1개가 휴지통에 있습니다."
+
+msgid "1 day old"
+msgstr "1일 전 것"
+
+msgid "1 file: %0"
+msgstr "파일 1개: %0"
+
+msgid "1 safety copy"
+msgstr "안전 사본 1개"
+
+msgid "= Already the same"
+msgstr "= 이미 같음"
+
+msgid "= same as backup"
+msgstr "= 백업과 같음"
+
+msgid "A drive is still in use"
+msgstr "드라이브가 아직 사용 중입니다"
+
+msgid "A game is running. Quit it, then try again."
+msgstr "게임이 실행 중입니다. 게임을 종료한 뒤 다시 시도하세요."
+
+msgid "A new, empty Windows folder is made. The current one is kept."
+msgstr "비어 있는 새 Windows 폴더를 만듭니다. 지금 폴더는 보관됩니다."
+
+msgid "A newer save isn't always further in the game. Not sure? Start the game and look."
+msgstr "더 최근 세이브가 항상 더 많이 진행된 것은 아닙니다. 잘 모르겠다면 게임을 실행해 확인하세요."
+
+msgid "About"
+msgstr "정보"
+
+msgid "Activity"
+msgstr "활동"
+
+msgid "All"
+msgstr "전체"
+
+msgid "All installed"
+msgstr "모두 설치됨"
+
+msgid "All {0}"
+msgstr "전체 {0}"
+
+msgid "Already on Linux"
+msgstr "이미 Linux에 있음"
+
+msgid "Another folder…"
+msgstr "다른 폴더…"
+
+msgid "Anti-cheat (%0): %1"
+msgstr "안티치트 (%0): %1"
+
+msgid "Anti-cheat list: %0 days old."
+msgstr "안티치트 목록: %0일 전 것."
+
+msgid "Anti-cheat list: not downloaded yet."
+msgstr "안티치트 목록: 아직 다운로드 안 됨."
+
+msgid "Anti-cheat list: updated today."
+msgstr "안티치트 목록: 오늘 업데이트됨."
+
+msgid "April"
+msgstr "4월"
+
+msgid "August"
+msgstr "8월"
+
+msgid "Back to library"
+msgstr "라이브러리로 돌아가기"
+
+msgid "Backup"
+msgstr "백업"
+
+msgid "Backup: saved %0 · %1"
+msgstr "백업: %0 저장 · %1"
+
+msgid "Before you start"
+msgstr "시작하기 전에"
+
+msgid "Built with"
+msgstr "사용 기술"
+
+msgid "Cancel"
+msgstr "취소"
+
+msgid "Change"
+msgstr "변경"
+
+msgid "Check again"
+msgstr "다시 확인"
+
+msgid "Checking sizes and free space…"
+msgstr "크기와 남은 공간 확인 중…"
+
+msgid "Checking what can be undone…"
+msgstr "되돌릴 수 있는 항목 확인 중…"
+
+msgid "Checking…"
+msgstr "확인 중…"
+
+msgid "Checks each of your installed games, so it might take a few seconds. Results are kept for a week."
+msgstr "설치된 게임을 하나씩 확인하므로 몇 초 걸릴 수 있습니다. 결과는 일주일 동안 보관됩니다."
+
+msgid "Choose a Windows drive above."
+msgstr "위에서 Windows 드라이브를 선택하세요."
+
+msgid "Choose the folder where Ludusavi keeps its backup. Nisse then lists the games with saves there and shows what would change. Nothing changes until you press Restore."
+msgstr "Ludusavi가 백업을 저장하는 폴더를 선택하세요. Nisse가 세이브가 있는 게임과 바뀔 내용을 보여 줍니다. 복원을 누르기 전에는 아무것도 바뀌지 않습니다."
+
+msgid "Choose where your games are"
+msgstr "게임이 있는 곳을 선택하세요"
+
+msgid "Clean up…"
+msgstr "정리…"
+
+msgid "Close"
+msgstr "닫기"
+
+msgid "Close Steam and go on"
+msgstr "Steam 종료 후 계속"
+
+msgid "Close Steam and migrate"
+msgstr "Steam 종료 후 이전"
+
+msgid "Close Steam and restore"
+msgstr "Steam 종료 후 복원"
+
+msgid "Close Steam and undo"
+msgstr "Steam 종료 후 되돌리기"
+
+msgid "Closing Steam…"
+msgstr "Steam 종료 중…"
+
+msgid "Comparing every byte"
+msgstr "모든 바이트 비교 중"
+
+msgid "Compatibility data"
+msgstr "호환성 데이터"
+
+msgid "Copied and checked"
+msgstr "복사 및 확인 완료"
+
+msgid "Copied games can't be undone here: Nisse never removes a game. Uninstall it in Steam if you don't want it."
+msgstr "복사한 게임은 여기서 되돌릴 수 없습니다. Nisse는 게임을 삭제하지 않습니다. 필요 없으면 Steam에서 제거하세요."
+
+msgid "Copy from: Windows drive"
+msgstr "복사 원본: Windows 드라이브"
+
+msgid "Copy installed games from Windows to Linux, no re-download needed"
+msgstr "설치된 게임을 다시 다운로드하지 않고 Windows에서 Linux로 복사합니다"
+
+msgid "Copy installed games from a Windows drive, no re-download needed"
+msgstr "다시 다운로드하지 않고 Windows 드라이브에서 설치된 게임을 복사합니다"
+
+msgid "Copy to: Steam library"
+msgstr "복사 대상: Steam 라이브러리"
+
+msgid "Copying"
+msgstr "복사 중"
+
+msgid "Couldn't close Steam (%0). Quit it yourself, then press Try again."
+msgstr "Steam을 종료할 수 없습니다 (%0). 직접 종료한 뒤 다시 시도를 누르세요."
+
+msgid "Couldn't download the anti-cheat list. Check your internet connection. Nisse keeps using the list it already has."
+msgstr "안티치트 목록을 다운로드할 수 없습니다. 인터넷 연결을 확인하세요. Nisse는 이미 있는 목록을 계속 사용합니다."
+
+msgid "Couldn't look for other drives (%0). Mount the drive in your file manager."
+msgstr "다른 드라이브를 찾을 수 없습니다 (%0). 파일 관리자에서 드라이브를 마운트하세요."
+
+msgid "Couldn't mount (%0)."
+msgstr "마운트할 수 없습니다 (%0)."
+
+msgid "Couldn't open Steam (%0). In Steam: Properties > Installed Files > Verify integrity."
+msgstr "Steam을 열 수 없습니다 (%0). Steam에서: 속성 > 설치된 파일 > 무결성 검사."
+
+msgid "Couldn't remember this for next time: %0"
+msgstr "다음을 위해 기억할 수 없습니다: %0"
+
+msgid "Couldn't save your choice to keep this copy."
+msgstr "이 사본을 보관하는 선택을 저장할 수 없습니다."
+
+msgid "Couldn't unmount (%0). Close what uses the drive, then try again."
+msgstr "마운트를 해제할 수 없습니다 (%0). 드라이브를 사용하는 프로그램을 닫고 다시 시도하세요."
+
+msgid "December"
+msgstr "12월"
+
+msgid "Defaults"
+msgstr "기본값"
+
+msgid "Doesn't run"
+msgstr "실행 안 됨"
+
+msgid "Don't start the game yet: Windows-style file names are missing. Undo in the history puts the old folder back."
+msgstr "아직 게임을 실행하지 마세요. Windows 방식 파일 이름이 없습니다. 기록에서 되돌리기를 하면 이전 폴더로 돌아갑니다."
+
+msgid "Done"
+msgstr "완료"
+
+msgid "Done - Activity lists what was copied"
+msgstr "완료 - 복사한 내용은 활동에 있습니다"
+
+msgid "Done - Activity lists what was restored"
+msgstr "완료 - 복원한 내용은 활동에 있습니다"
+
+msgid "Done, but something is missing"
+msgstr "완료했지만 빠진 것이 있습니다"
+
+msgid "Download"
+msgstr "다운로드"
+
+msgid "Download umu-launcher"
+msgstr "umu-launcher 다운로드"
+
+msgid "Downloading…"
+msgstr "다운로드 중…"
+
+msgid "Drives will only be read from and never written to. Mounting may ask for your password."
+msgstr "드라이브는 읽기만 하고 절대 쓰지 않습니다. 마운트할 때 비밀번호를 물을 수 있습니다."
+
+msgid "Each game has its own Windows folder, where its saves live."
+msgstr "게임마다 세이브가 저장되는 자체 Windows 폴더가 있습니다."
+
+msgid "Every change Nisse makes is listed here, and most can be undone. Start by copying your games from Windows, or by restoring saves from a backup."
+msgstr "Nisse가 한 모든 변경이 여기에 표시되며, 대부분 되돌릴 수 있습니다. Windows에서 게임을 복사하거나 백업에서 세이브를 복원하는 것부터 시작하세요."
+
+msgid "Everything Nisse has changed"
+msgstr "Nisse가 바꾼 모든 것"
+
+msgid "February"
+msgstr "2월"
+
+msgid "File-name tools (e2fsprogs)"
+msgstr "파일 이름 도구 (e2fsprogs)"
+
+msgid "Files restored"
+msgstr "파일 복원됨"
+
+msgid "Finished games are ready. Migrate again for the rest."
+msgstr "끝난 게임은 준비되었습니다. 나머지는 다시 이전하세요."
+
+msgid "Fixes"
+msgstr "수정"
+
+msgid "Folder of the backup, e.g. ~/ludusavi-backup"
+msgstr "백업 폴더, 예: ~/ludusavi-backup"
+
+msgid "For Windows-style file names"
+msgstr "Windows 방식 파일 이름용"
+
+msgid "For checking details or asking for help: Steam's numbers for games (App IDs), folder paths on the game page, run numbers in Activity, and a test language."
+msgstr "자세한 내용을 확인하거나 도움을 요청할 때: 게임의 Steam 번호(App ID), 게임 페이지의 폴더 경로, 활동의 실행 번호, 테스트 언어."
+
+msgid "For preparing games. A game's own choice in Steam comes first."
+msgstr "게임 준비용. Steam에서 게임별로 고른 설정이 우선합니다."
+
+msgid "Found"
+msgstr "찾음"
+
+msgid "Friday"
+msgstr "금요일"
+
+msgid "From"
+msgstr "원본"
+
+msgid "From ProtonDB and AreWeAntiCheatYet. Each game you look up sends its Steam number to ProtonDB."
+msgstr "ProtonDB와 AreWeAntiCheatYet에서 가져옵니다. 조회하는 게임마다 Steam 번호가 ProtonDB로 전송됩니다."
+
+msgid "From your Ludusavi backup, with a preview first. Their Windows folders are prepared with umu-launcher."
+msgstr "Ludusavi 백업에서, 먼저 미리 보기와 함께. Windows 폴더는 umu-launcher로 준비합니다."
+
+msgid "GPL-3.0: free to use, share and change"
+msgstr "GPL-3.0: 자유롭게 사용, 공유, 수정 가능"
+
+msgid "Game not started since then"
+msgstr "그 뒤로 게임을 실행하지 않음"
+
+msgid "Game save database"
+msgstr "게임 세이브 데이터베이스"
+
+msgid "Game started since then"
+msgstr "그 뒤로 게임을 실행함"
+
+msgid "Games"
+msgstr "게임"
+
+msgid "Games migrated"
+msgstr "이전한 게임"
+
+msgid "Games with \"Linux save is newer\" start unticked. Point at a game to see more."
+msgstr "\"Linux 세이브가 더 최근\"인 게임은 선택 해제된 상태로 시작합니다. 게임을 가리키면 자세히 볼 수 있습니다."
+
+msgid "Getting started"
+msgstr "시작하기"
+
+msgid "Grid"
+msgstr "격자"
+
+msgid "Helpers"
+msgstr "도우미"
+
+msgid "Helpers, defaults, look and about"
+msgstr "도우미, 기본값, 모양 및 정보"
+
+msgid "Hide the menu"
+msgstr "메뉴 숨기기"
+
+msgid "Hide them"
+msgstr "숨기기"
+
+msgid "History"
+msgstr "기록"
+
+msgid "Home"
+msgstr "홈"
+
+msgid "How the banners and moving pictures look on every page. Changes at once."
+msgstr "모든 페이지의 배너와 움직이는 그림 모양입니다. 바로 바뀝니다."
+
+msgid "Hygge"
+msgstr "Hygge"
+
+msgid "If something's wrong"
+msgstr "문제가 있을 때"
+
+msgid "If the game won't start. The old folder is kept and can be put back."
+msgstr "게임이 실행되지 않을 때. 이전 폴더는 보관되며 되돌릴 수 있습니다."
+
+msgid "In Nordic folklore, a nisse is a small house spirit in a red cap. He quietly looks after the farm and keeps its people and animals safe."
+msgstr "북유럽 민담에서 니세는 빨간 모자를 쓴 작은 집 요정입니다. 조용히 농장을 돌보며 사람과 동물을 지켜 줍니다."
+
+msgid "Install migrated games to"
+msgstr "이전한 게임 설치 위치"
+
+msgid "Install the helpers"
+msgstr "도우미 설치"
+
+msgid "Install the package \"%0\"."
+msgstr "\"%0\" 패키지를 설치하세요."
+
+msgid "It has a Linux version, but no Proton is installed, so Steam will download and run the Linux version. To keep the Windows version, install Proton Experimental in Steam first."
+msgstr "Linux 버전이 있지만 Proton이 설치되어 있지 않아 Steam이 Linux 버전을 다운로드해 실행합니다. Windows 버전을 유지하려면 먼저 Steam에서 Proton Experimental을 설치하세요."
+
+msgid "It has a Linux version. Nisse sets Steam to run this Windows version with %0, so nothing is downloaded."
+msgstr "Linux 버전이 있습니다. Nisse가 이 Windows 버전을 %0(으)로 실행하도록 Steam을 설정하므로 아무것도 다운로드하지 않습니다."
+
+msgid "It's read-only: nothing on it changes either way."
+msgstr "읽기 전용입니다. 어느 쪽이든 드라이브의 내용은 바뀌지 않습니다."
+
+msgid "Its saves may be in another place there."
+msgstr "거기서는 세이브가 다른 곳에 있을 수 있습니다."
+
+msgid "January"
+msgstr "1월"
+
+msgid "July"
+msgstr "7월"
+
+msgid "June"
+msgstr "6월"
+
+msgid "Keep"
+msgstr "보관"
+
+msgid "Keep the Windows copy until each game has started once."
+msgstr "각 게임을 한 번씩 실행할 때까지 Windows 사본을 보관하세요."
+
+msgid "Keep your backup until each game has started once."
+msgstr "각 게임을 한 번씩 실행할 때까지 백업을 보관하세요."
+
+msgid "Kept"
+msgstr "보관됨"
+
+msgid "Kept by you. Never cleaned up."
+msgstr "직접 보관함. 정리되지 않습니다."
+
+msgid "Lagom"
+msgstr "Lagom"
+
+msgid "Language"
+msgstr "언어"
+
+msgid "Last played on this PC: %0"
+msgstr "이 PC에서 마지막 플레이: %0"
+
+msgid "Last played, newest first"
+msgstr "마지막 플레이, 최근 순"
+
+msgid "Last played, oldest first"
+msgstr "마지막 플레이, 오래된 순"
+
+msgid "Last run {0}"
+msgstr "마지막 실행 {0}"
+
+msgid "Leave it mounted and close"
+msgstr "마운트한 채로 닫기"
+
+msgid "Leave them out"
+msgstr "제외하기"
+
+msgid "Leftover from a failed or stopped attempt"
+msgstr "실패하거나 중단된 시도에서 남은 것"
+
+msgid "Let Steam verify each game once. It fixes damaged files without a full download."
+msgstr "Steam에서 각 게임을 한 번 검사하세요. 전체를 다운로드하지 않고 손상된 파일을 고칩니다."
+
+msgid "Library"
+msgstr "라이브러리"
+
+msgid "License"
+msgstr "라이선스"
+
+msgid "Linux compatibility"
+msgstr "Linux 호환성"
+
+msgid "Linux version"
+msgstr "Linux 버전"
+
+msgid "List"
+msgstr "목록"
+
+msgid "Look & language"
+msgstr "모양 및 언어"
+
+msgid "Look for drives again"
+msgstr "드라이브 다시 찾기"
+
+msgid "Look up all my games"
+msgstr "내 게임 모두 조회"
+
+msgid "Look up compatibility online"
+msgstr "온라인으로 호환성 조회"
+
+msgid "Looked up %0 of %1 games…"
+msgstr "게임 %1개 중 %0개 조회함…"
+
+msgid "Looking for drives…"
+msgstr "드라이브 찾는 중…"
+
+msgid "Looking for safety copies…"
+msgstr "안전 사본 찾는 중…"
+
+msgid "Looking for your games…"
+msgstr "게임 찾는 중…"
+
+msgid "Looking up…"
+msgstr "조회 중…"
+
+msgid "Looking…"
+msgstr "찾는 중…"
+
+msgid "Ludusavi backup"
+msgstr "Ludusavi 백업"
+
+msgid "Ludusavi's copy"
+msgstr "Ludusavi의 사본"
+
+msgid "Made by"
+msgstr "만든 사람"
+
+msgid "Made by a newer Nisse"
+msgstr "새 버전 Nisse가 만듦"
+
+msgid "March"
+msgstr "3월"
+
+msgid "May"
+msgstr "5월"
+
+msgid "May need tweaks"
+msgstr "조정이 필요할 수 있음"
+
+msgid "Might be the only copy. Never cleaned up."
+msgstr "유일한 사본일 수 있습니다. 정리되지 않습니다."
+
+msgid "Migrate Games"
+msgstr "게임 이전"
+
+msgid "Migrate games"
+msgstr "게임 이전"
+
+msgid "Migrate more"
+msgstr "더 이전하기"
+
+msgid "Migrate your Windows games and saves to Linux."
+msgstr "Windows 게임과 세이브를 Linux로 이전하세요."
+
+msgid "Migrate your games"
+msgstr "게임 이전하기"
+
+msgid "Migrated games"
+msgstr "이전한 게임"
+
+msgid "Migrated with problems"
+msgstr "문제가 있는 이전"
+
+msgid "Migration complete"
+msgstr "이전 완료"
+
+msgid "Migrations"
+msgstr "이전"
+
+msgid "Monday"
+msgstr "월요일"
+
+msgid "More languages to come."
+msgstr "더 많은 언어가 추가될 예정입니다."
+
+msgid "Mount read-only"
+msgstr "읽기 전용으로 마운트"
+
+msgid "Mount your Windows drive above (read-only), or pick another folder. Nisse lists the games it finds there. Nothing is copied until you start."
+msgstr "위에서 Windows 드라이브를 (읽기 전용으로) 마운트하거나 다른 폴더를 선택하세요. Nisse가 찾은 게임을 보여 줍니다. 시작하기 전에는 아무것도 복사하지 않습니다."
+
+msgid "Move to the Trash"
+msgstr "휴지통으로 옮기기"
+
+msgid "Move {n} copy to the Trash?"
+msgid_plural "Move {n} copies to the Trash?"
+msgstr[0] "사본 {n}개를 휴지통으로 옮길까요?"
+
+msgid "Moved safety copies to the Trash"
+msgstr "안전 사본을 휴지통으로 옮김"
+
+msgid "Name, A to Z"
+msgstr "이름, 가나다순"
+
+msgid "Name, Z to A"
+msgstr "이름, 역순"
+
+msgid "Needed to prepare games you haven't started yet"
+msgstr "아직 실행하지 않은 게임을 준비하는 데 필요"
+
+msgid "Needs %0 plus 1G to spare, but only %1 is free. Untick a game or choose another library."
+msgstr "%0와 여유 공간 1G가 필요하지만 %1만 남아 있습니다. 게임 선택을 해제하거나 다른 라이브러리를 선택하세요."
+
+msgid "Needs attention"
+msgstr "확인 필요"
+
+msgid "Needs attention {0}"
+msgstr "확인 필요 {0}"
+
+msgid "Needs the file-name tools (e2fsprogs); see Settings."
+msgstr "파일 이름 도구(e2fsprogs)가 필요합니다. 설정을 확인하세요."
+
+msgid "Needs umu-launcher; see Settings."
+msgstr "umu-launcher가 필요합니다. 설정을 확인하세요."
+
+msgid "New Windows folder made. Restore the saves from your backup, or let Steam Cloud bring them back."
+msgstr "새 Windows 폴더를 만들었습니다. 백업에서 세이브를 복원하거나 Steam 클라우드가 가져오게 하세요."
+
+msgid "Next: their saves"
+msgstr "다음: 세이브"
+
+msgid "Nisse can download it for you from umu-launcher's GitHub page (less than 1 MB, checked before it is used, nothing installed system-wide). The first time it runs, umu-launcher downloads the Steam Runtime it needs, once."
+msgstr "Nisse가 umu-launcher의 GitHub 페이지에서 내려받을 수 있습니다 (1MB 미만, 사용 전에 확인, 시스템 전체에 설치하지 않음). 처음 실행할 때 umu-launcher가 필요한 Steam Runtime을 한 번 다운로드합니다."
+
+msgid "Nisse can download it for you, or install it yourself: %0"
+msgstr "Nisse가 내려받거나, 직접 설치할 수 있습니다: %0"
+
+msgid "Nisse copies the Windows folder, checks every file and swaps it in. The old one is kept."
+msgstr "Nisse가 Windows 폴더를 복사하고 모든 파일을 확인한 뒤 바꿔 넣습니다. 이전 폴더는 보관됩니다."
+
+msgid "Nisse couldn't set this game up on Linux. Start it once in Steam, then preview again."
+msgstr "Nisse가 이 게임을 Linux에서 준비하지 못했습니다. Steam에서 한 번 실행한 뒤 다시 미리 보세요."
+
+msgid "Nisse hasn't changed anything for this game yet."
+msgstr "Nisse는 아직 이 게임에서 아무것도 바꾸지 않았습니다."
+
+msgid "Nisse helps you migrate your Windows games and saves to Linux"
+msgstr "Nisse는 Windows 게임과 세이브를 Linux로 이전하도록 도와줍니다"
+
+msgid "Nisse mounted {0} and wants to unmount it before closing, but something still uses it - maybe a file manager window. Close that, then try again."
+msgstr "Nisse가 {0}을(를) 마운트했고 닫기 전에 해제하려 하지만, 무언가가 아직 사용 중입니다. 파일 관리자 창일 수 있습니다. 그 창을 닫고 다시 시도하세요."
+
+msgid "Nisse's copy %0"
+msgstr "Nisse의 사본 %0"
+
+msgid "Nisse's own copy, updated weekly"
+msgstr "Nisse 자체 사본, 매주 업데이트"
+
+msgid "No Proton chosen. Pick one in Settings, or for the game in Steam (Properties > Compatibility)."
+msgstr "선택한 Proton이 없습니다. 설정에서 고르거나 Steam에서 게임별로 고르세요 (속성 > 호환성)."
+
+msgid "No Steam library found on Linux. Start Steam once, then read again."
+msgstr "Linux에서 Steam 라이브러리를 찾을 수 없습니다. Steam을 한 번 실행한 뒤 다시 읽으세요."
+
+msgid "No Steam library found."
+msgstr "Steam 라이브러리를 찾을 수 없습니다."
+
+msgid "No Windows drive found. Connect it, or choose its folder."
+msgstr "Windows 드라이브를 찾을 수 없습니다. 연결하거나 폴더를 선택하세요."
+
+msgid "No backup selected yet"
+msgstr "아직 선택한 백업 없음"
+
+msgid "No folder dialog (%0). Pick a mounted drive above."
+msgstr "폴더 선택 창이 없습니다 (%0). 위에서 마운트된 드라이브를 고르세요."
+
+msgid "No folder dialog (%0). Type the folder instead."
+msgstr "폴더 선택 창이 없습니다 (%0). 폴더를 직접 입력하세요."
+
+msgid "No game matches."
+msgstr "일치하는 게임이 없습니다."
+
+msgid "No games found."
+msgstr "게임을 찾을 수 없습니다."
+
+msgid "No games match the filter."
+msgstr "필터에 맞는 게임이 없습니다."
+
+msgid "None of these yet."
+msgstr "아직 없습니다."
+
+msgid "Not downloaded yet; Nisse gets it when needed."
+msgstr "아직 다운로드 안 됨. 필요할 때 Nisse가 받아 옵니다."
+
+msgid "Not enough space"
+msgstr "공간 부족"
+
+msgid "Not finished"
+msgstr "끝나지 않음"
+
+msgid "Not installed"
+msgstr "설치 안 됨"
+
+msgid "Not installed now"
+msgstr "지금은 설치 안 됨"
+
+msgid "Not started on Linux {0}"
+msgstr "Linux에서 실행 안 함 {0}"
+
+msgid "Not undone"
+msgstr "되돌리지 않음"
+
+msgid "Nothing changed yet"
+msgstr "아직 바뀐 것이 없습니다"
+
+msgid "Nothing is deleted: the current folder is set aside."
+msgstr "아무것도 삭제하지 않습니다. 지금 폴더는 따로 보관됩니다."
+
+msgid "Nothing left to copy from this drive."
+msgstr "이 드라이브에서 더 복사할 것이 없습니다."
+
+msgid "Nothing selected."
+msgstr "선택한 것이 없습니다."
+
+msgid "Nothing to restore"
+msgstr "복원할 것 없음"
+
+msgid "Nothing was deleted."
+msgstr "아무것도 삭제하지 않았습니다."
+
+msgid "Nothing was moved."
+msgstr "아무것도 옮기지 않았습니다."
+
+msgid "November"
+msgstr "11월"
+
+msgid "October"
+msgstr "10월"
+
+msgid "Old Windows folder, from before switching to Windows-style file names"
+msgstr "이전 Windows 폴더, Windows 방식 파일 이름으로 바꾸기 전 것"
+
+msgid "Old Windows folder, replaced when you started fresh"
+msgstr "이전 Windows 폴더, 새로 시작할 때 바뀐 것"
+
+msgid "Old saves and Windows folders Nisse kept for you"
+msgstr "Nisse가 보관해 둔 이전 세이브와 Windows 폴더"
+
+msgid "Older files kept"
+msgstr "이전 파일 보관됨"
+
+msgid "Older save, replaced by a restore"
+msgstr "이전 세이브, 복원으로 바뀐 것"
+
+msgid "One package for all systems: nothing to download."
+msgstr "모든 시스템용 패키지 하나: 다운로드할 것이 없습니다."
+
+msgid "Open"
+msgstr "열기"
+
+msgid "Open Activity"
+msgstr "활동 열기"
+
+msgid "Open Windows folder"
+msgstr "Windows 폴더 열기"
+
+msgid "Open save folder"
+msgstr "세이브 폴더 열기"
+
+msgid "Partly undone · %0 of %1"
+msgstr "일부 되돌림 · %1개 중 %0개"
+
+msgid "Pick your Ludusavi backup"
+msgstr "Ludusavi 백업 고르기"
+
+msgid "Picture style"
+msgstr "그림 스타일"
+
+msgid "Prepared a game"
+msgstr "게임 준비함"
+
+msgid "Preview"
+msgstr "미리 보기"
+
+msgid "Preview: %0 file to restore"
+msgstr "미리 보기: 복원할 파일 %0개"
+
+msgid "Preview: %0 files to restore"
+msgstr "미리 보기: 복원할 파일 %0개"
+
+msgid "Preview: nothing new to restore"
+msgstr "미리 보기: 새로 복원할 것 없음"
+
+msgid "Preview: {0} to copy, {1} free after · every file is checked after copying · you can stop at any time"
+msgstr "미리 보기: {0} 복사, 이후 {1} 남음 · 복사 후 모든 파일 확인 · 언제든 멈출 수 있음"
+
+msgid "Problems"
+msgstr "문제"
+
+msgid "Proton could not be chosen for it, so Steam would switch it to the Linux version. Before starting it, choose Proton in its Properties > Compatibility in Steam."
+msgstr "Proton을 지정하지 못해 Steam이 Linux 버전으로 바꿀 수 있습니다. 실행하기 전에 Steam의 속성 > 호환성에서 Proton을 선택하세요."
+
+msgid "Proton for games without their own setting"
+msgstr "자체 설정이 없는 게임에 쓸 Proton"
+
+msgid "Put it back"
+msgstr "되돌리기"
+
+msgid "Put saves from a Ludusavi backup where your Linux games look for them"
+msgstr "Ludusavi 백업의 세이브를 Linux 게임이 찾는 위치에 넣습니다"
+
+msgid "Put the old Windows folder back?"
+msgstr "이전 Windows 폴더로 되돌릴까요?"
+
+msgid "Read again"
+msgstr "다시 읽기"
+
+msgid "Reading the Windows drive…"
+msgstr "Windows 드라이브 읽는 중…"
+
+msgid "Reading…"
+msgstr "읽는 중…"
+
+msgid "Reduce motion"
+msgstr "움직임 줄이기"
+
+msgid "Restore"
+msgstr "복원"
+
+msgid "Restore Saves"
+msgstr "세이브 복원"
+
+msgid "Restore complete"
+msgstr "복원 완료"
+
+msgid "Restore more"
+msgstr "더 복원하기"
+
+msgid "Restore saves"
+msgstr "세이브 복원"
+
+msgid "Restore saves from a Windows backup to Linux"
+msgstr "Windows 백업의 세이브를 Linux로 복원합니다"
+
+msgid "Restore stopped"
+msgstr "복원 중단됨"
+
+msgid "Restore their saves…"
+msgstr "세이브 복원…"
+
+msgid "Restore undone"
+msgstr "복원을 되돌림"
+
+msgid "Restore your saves"
+msgstr "세이브 복원하기"
+
+msgid "Restored save, removed by an undo"
+msgstr "복원한 세이브, 되돌리기로 치움"
+
+msgid "Restored saves"
+msgstr "세이브 복원함"
+
+msgid "Restored saves from a Windows drive"
+msgstr "Windows 드라이브에서 세이브 복원함"
+
+msgid "Restored with problems"
+msgstr "문제가 있는 복원"
+
+msgid "Restores"
+msgstr "복원"
+
+msgid "Restoring saves"
+msgstr "세이브 복원 중"
+
+msgid "Restoring…"
+msgstr "복원 중…"
+
+msgid "Review safety copies"
+msgstr "안전 사본 살펴보기"
+
+msgid "Runs well"
+msgstr "잘 실행됨"
+
+msgid "Safety copies"
+msgstr "안전 사본"
+
+msgid "Safety copy"
+msgstr "안전 사본"
+
+msgid "Same as Steam (%0)"
+msgstr "Steam과 같음 (%0)"
+
+msgid "Saturday"
+msgstr "토요일"
+
+msgid "Save files only. Windows settings excluded (Recommended)"
+msgstr "세이브 파일만. Windows 설정 제외 (권장)"
+
+msgid "Saves from the newer folder are in the set-aside copy."
+msgstr "더 최근 폴더의 세이브는 따로 보관한 사본에 있습니다."
+
+msgid "Saves made since then stay in the current folder, which is set aside."
+msgstr "그 뒤로 만든 세이브는 지금 폴더에 남고, 그 폴더는 따로 보관됩니다."
+
+msgid "Search by game"
+msgstr "게임으로 검색"
+
+msgid "Search games"
+msgstr "게임 검색"
+
+msgid "Select Backup"
+msgstr "백업 선택"
+
+msgid "Select all"
+msgstr "모두 선택"
+
+msgid "Select another backup"
+msgstr "다른 백업 선택"
+
+msgid "Select none"
+msgstr "선택 해제"
+
+msgid "Select shown"
+msgstr "보이는 항목 선택"
+
+msgid "Select your Ludusavi backup"
+msgstr "Ludusavi 백업을 선택하세요"
+
+msgid "Select your Ludusavi backup first."
+msgstr "먼저 Ludusavi 백업을 선택하세요."
+
+msgid "Select your Windows drive"
+msgstr "Windows 드라이브를 선택하세요"
+
+msgid "Selected {0}"
+msgstr "선택됨 {0}"
+
+msgid "September"
+msgstr "9월"
+
+msgid "Set up first"
+msgstr "먼저 준비"
+
+msgid "Settings"
+msgstr "설정"
+
+msgid "Show all"
+msgstr "모두 보기"
+
+msgid "Show all games"
+msgstr "모든 게임 보기"
+
+msgid "Show fewer"
+msgstr "접기"
+
+msgid "Show technical terms"
+msgstr "기술 용어 보기"
+
+msgid "Show the menu"
+msgstr "메뉴 보이기"
+
+msgid "Show {0} more from {1}"
+msgstr "{1} 항목 {0}개 더 보기"
+
+msgid "Simple, calm drawings. Swedish for 'just enough'."
+msgstr "단순하고 차분한 그림. 스웨덴어로 '딱 알맞게'."
+
+msgid "Size, largest first"
+msgstr "크기, 큰 순"
+
+msgid "Size, smallest first"
+msgstr "크기, 작은 순"
+
+msgid "Some of its games were undone, last on %0"
+msgstr "일부 게임을 되돌림, 마지막: %0"
+
+msgid "Some time ago"
+msgstr "예전"
+
+msgid "Something changed since the preview. Nothing was done; try again."
+msgstr "미리 보기 후 무언가 바뀌었습니다. 아무것도 하지 않았으니 다시 시도하세요."
+
+msgid "Something went wrong. Nothing was deleted; Activity shows what was done."
+msgstr "문제가 생겼습니다. 아무것도 삭제하지 않았으며, 한 일은 활동에 있습니다."
+
+msgid "Something went wrong. The Windows drive wasn't changed; Activity shows what was done."
+msgstr "문제가 생겼습니다. Windows 드라이브는 바뀌지 않았으며, 한 일은 활동에 있습니다."
+
+msgid "Sort by"
+msgstr "정렬"
+
+msgid "Start each game once to check your progress."
+msgstr "진행 상황을 확인하려면 각 게임을 한 번씩 실행하세요."
+
+msgid "Start fresh"
+msgstr "새로 시작"
+
+msgid "Start fresh…"
+msgstr "새로 시작…"
+
+msgid "Start migration"
+msgstr "이전 시작"
+
+msgid "Start the Windows folder fresh"
+msgstr "Windows 폴더 새로 시작"
+
+msgid "Start the Windows folder fresh?"
+msgstr "Windows 폴더를 새로 시작할까요?"
+
+msgid "Start the game once to check it. The old folder is kept."
+msgstr "게임을 한 번 실행해 확인하세요. 이전 폴더는 보관됩니다."
+
+msgid "Steam App %0"
+msgstr "Steam 앱 %0"
+
+msgid "Steam downloads the Linux version when the game first starts (at most %0; files that are the same are reused)."
+msgstr "게임을 처음 실행할 때 Steam이 Linux 버전을 다운로드합니다 (최대 %0, 같은 파일은 재사용)."
+
+msgid "Steam downloads the Linux version when the game first starts."
+msgstr "게임을 처음 실행할 때 Steam이 Linux 버전을 다운로드합니다."
+
+msgid "Steam is already set to run it with %0."
+msgstr "Steam이 이미 %0(으)로 실행하도록 설정되어 있습니다."
+
+msgid "Steam is running"
+msgstr "Steam이 실행 중입니다"
+
+msgid "Steam is still running. Check its window, then try again."
+msgstr "Steam이 아직 실행 중입니다. Steam 창을 확인한 뒤 다시 시도하세요."
+
+msgid "Steam lists the library %0, but it isn't there. Is its drive mounted?"
+msgstr "Steam 목록에 라이브러리 %0이(가) 있지만 실제로는 없습니다. 드라이브가 마운트되어 있나요?"
+
+msgid "Steam must be closed during migration, so it doesn't see half-copied games."
+msgstr "게임 이전 중에는 Steam을 닫아야 반쯤 복사된 게임을 Steam이 보지 않습니다."
+
+msgid "Steam must be closed while a Windows folder is changed."
+msgstr "Windows 폴더를 바꾸는 동안에는 Steam을 닫아야 합니다."
+
+msgid "Steam must be closed while saves are restored, or it may overwrite them."
+msgstr "세이브를 복원하는 동안에는 Steam을 닫아야 합니다. 그렇지 않으면 덮어쓸 수 있습니다."
+
+msgid "Steam must be closed while something is undone, or it may overwrite the saves."
+msgstr "되돌리는 동안에는 Steam을 닫아야 합니다. 그렇지 않으면 세이브를 덮어쓸 수 있습니다."
+
+msgid "Steam runs it with %0, like on Windows."
+msgstr "Steam이 Windows에서처럼 %0(으)로 실행합니다."
+
+msgid "Steam's default"
+msgstr "Steam 기본값"
+
+msgid "Stop"
+msgstr "중지"
+
+msgid "Stop safely"
+msgstr "안전하게 중지"
+
+msgid "Stopped"
+msgstr "중지됨"
+
+msgid "Stopped before the rest."
+msgstr "나머지 전에 중지됨."
+
+msgid "Stopped safely"
+msgstr "안전하게 중지됨"
+
+msgid "Stops animations. Progress still shows."
+msgstr "애니메이션을 멈춥니다. 진행 상황은 계속 보입니다."
+
+msgid "Sunday"
+msgstr "일요일"
+
+msgid "System language"
+msgstr "시스템 언어"
+
+msgid "Takes a few minutes. The first time, umu-launcher may download what it needs."
+msgstr "몇 분 걸립니다. 처음에는 umu-launcher가 필요한 것을 다운로드할 수 있습니다."
+
+msgid "That didn't work"
+msgstr "잘 되지 않았습니다"
+
+msgid "The choice changed. Run the preview again."
+msgstr "선택이 바뀌었습니다. 미리 보기를 다시 실행하세요."
+
+msgid "The library %0 could not be read"
+msgstr "라이브러리 %0을(를) 읽을 수 없습니다"
+
+msgid "The old Windows folder is back"
+msgstr "이전 Windows 폴더로 되돌아갔습니다"
+
+msgid "The original is still in place"
+msgstr "원본은 그대로 있습니다"
+
+msgid "The other changes of this run stay as they are."
+msgstr "이 실행의 다른 변경은 그대로 둡니다."
+
+msgid "The save on this PC is newer. It's kept as a safety copy, but check first: a newer save isn't always further in the game."
+msgstr "이 PC의 세이브가 더 최근입니다. 안전 사본으로 보관되지만 먼저 확인하세요. 더 최근 세이브가 항상 더 많이 진행된 것은 아닙니다."
+
+msgid "The saves stay in the old folder. Restore them afterwards, or the game starts from zero."
+msgstr "세이브는 이전 폴더에 남습니다. 나중에 복원하지 않으면 게임이 처음부터 시작됩니다."
+
+msgid "The selection changed. Nothing was moved."
+msgstr "선택이 바뀌었습니다. 아무것도 옮기지 않았습니다."
+
+msgid "The selection changed. Run the preview again."
+msgstr "선택이 바뀌었습니다. 미리 보기를 다시 실행하세요."
+
+msgid "The setting could not be saved: %0"
+msgstr "설정을 저장할 수 없습니다: %0"
+
+msgid "Theme"
+msgstr "테마"
+
+msgid "There are none."
+msgstr "없습니다."
+
+msgid "There is nothing to undo."
+msgstr "되돌릴 것이 없습니다."
+
+msgid "This PC's save is much smaller: it may be a new game started here. Then the backup has your progress."
+msgstr "이 PC의 세이브가 훨씬 작습니다. 여기서 새로 시작한 게임일 수 있으며, 그렇다면 백업에 진행 상황이 있습니다."
+
+msgid "This PC: saved %0 · %1"
+msgstr "이 PC: %0 저장 · %1"
+
+msgid "This backup has no games that are installed here."
+msgstr "이 백업에는 여기에 설치된 게임이 없습니다."
+
+msgid "This backup has no saves for %0."
+msgstr "이 백업에는 %0의 세이브가 없습니다."
+
+msgid "This can take half a minute. Nisse continues on its own."
+msgstr "30초쯤 걸릴 수 있습니다. Nisse가 알아서 계속합니다."
+
+msgid "This drive can't use Windows-style file names. Most games don't need them."
+msgstr "이 드라이브는 Windows 방식 파일 이름을 쓸 수 없습니다. 대부분의 게임에는 필요하지 않습니다."
+
+msgid "This drive is writable. Nisse only reads it, but read-only is safer."
+msgstr "이 드라이브는 쓰기가 가능합니다. Nisse는 읽기만 하지만 읽기 전용이 더 안전합니다."
+
+msgid "This game isn't set up on Linux yet, and no Proton is installed to set it up with. Install one in Steam (Library > Tools), then preview again."
+msgstr "이 게임은 아직 Linux에서 준비되지 않았고 준비에 쓸 Proton도 설치되어 있지 않습니다. Steam에서 하나 설치한 뒤 (라이브러리 > 도구) 다시 미리 보세요."
+
+msgid "This game isn't set up on Linux yet, so it was left out. Download umu-launcher in Settings so Nisse can set it up, or start the game once in Steam."
+msgstr "이 게임은 아직 Linux에서 준비되지 않아 제외했습니다. 설정에서 umu-launcher를 다운로드해 Nisse가 준비하게 하거나, Steam에서 게임을 한 번 실행하세요."
+
+msgid "This game isn't set up on Linux yet, so it was left out. Nisse can set it up once umu-launcher is there (Settings), or start the game once in Steam."
+msgstr "이 게임은 아직 Linux에서 준비되지 않아 제외했습니다. umu-launcher가 있으면 (설정) Nisse가 준비할 수 있고, Steam에서 게임을 한 번 실행해도 됩니다."
+
+msgid "This language can't be shown (%0)."
+msgstr "이 언어를 표시할 수 없습니다 (%0)."
+
+msgid "Thursday"
+msgstr "목요일"
+
+msgid "Tick the games to copy."
+msgstr "복사할 게임을 선택하세요."
+
+msgid "Tick the games to restore."
+msgstr "복원할 게임을 선택하세요."
+
+msgid "Tick what you no longer need. Keep protects a copy for good. \"Started since then\" doesn't mean the saves are fine."
+msgstr "더 필요 없는 것을 선택하세요. 보관을 누르면 사본이 계속 보호됩니다. \"그 뒤로 실행함\"이 세이브가 괜찮다는 뜻은 아닙니다."
+
+msgid "Ticked, the backup replaces it and this PC's save is kept as a safety copy. Unticked, this PC's save stays."
+msgstr "선택하면 백업으로 바뀌고 이 PC의 세이브는 안전 사본으로 보관됩니다. 선택하지 않으면 이 PC의 세이브가 그대로 남습니다."
+
+msgid "To"
+msgstr "대상"
+
+msgid "To restore {0}"
+msgstr "복원할 것 {0}"
+
+msgid "Today"
+msgstr "오늘"
+
+msgid "Treat him well - a bowl of porridge with butter on Christmas Eve - and the home does well."
+msgstr "잘 대해 주세요. 크리스마스 이브에 버터를 얹은 죽 한 그릇이면 집안이 잘 됩니다."
+
+msgid "Try again"
+msgstr "다시 시도"
+
+msgid "Tuesday"
+msgstr "화요일"
+
+msgid "Turn on"
+msgstr "켜기"
+
+msgid "Turn on Windows-style file names?"
+msgstr "Windows 방식 파일 이름을 켤까요?"
+
+msgid "Turn on…"
+msgstr "켜기…"
+
+msgid "Turned on Windows-style file names"
+msgstr "Windows 방식 파일 이름을 켬"
+
+msgid "Undid Windows-style file names from %0"
+msgstr "%0의 Windows 방식 파일 이름을 되돌림"
+
+msgid "Undid a change"
+msgstr "변경을 되돌림"
+
+msgid "Undid a change from %0"
+msgstr "%0의 변경을 되돌림"
+
+msgid "Undid a prepared game from %0"
+msgstr "%0에 준비한 게임을 되돌림"
+
+msgid "Undid restored saves from %0"
+msgstr "%0에 복원한 세이브를 되돌림"
+
+msgid "Undo restore"
+msgstr "복원 되돌리기"
+
+msgid "Undo restore…"
+msgstr "복원 되돌리기…"
+
+msgid "Undo stopped"
+msgstr "되돌리기 중단됨"
+
+msgid "Undo this restore?"
+msgstr "이 복원을 되돌릴까요?"
+
+msgid "Undoing…"
+msgstr "되돌리는 중…"
+
+msgid "Undone"
+msgstr "되돌림"
+
+msgid "Undone on %0"
+msgstr "%0에 되돌림"
+
+msgid "Undone, except some files"
+msgstr "일부 파일 빼고 되돌림"
+
+msgid "Undo…"
+msgstr "되돌리기…"
+
+msgid "Unknown whether the game was started since then"
+msgstr "그 뒤로 게임을 실행했는지 알 수 없음"
+
+msgid "Unmount"
+msgstr "마운트 해제"
+
+msgid "Unmount {0}"
+msgstr "{0} 마운트 해제"
+
+msgid "Unselect shown"
+msgstr "보이는 항목 선택 해제"
+
+msgid "Update"
+msgstr "업데이트"
+
+msgid "Update now"
+msgstr "지금 업데이트"
+
+msgid "Use"
+msgstr "사용"
+
+msgid "Use this drive"
+msgstr "이 드라이브 사용"
+
+msgid "Verify in Steam"
+msgstr "Steam에서 검사"
+
+msgid "Version {0}"
+msgstr "버전 {0}"
+
+msgid "Warm painted scenes with a little snow and glowing lights. Danish for 'cosy'."
+msgstr "눈이 조금 내리고 불빛이 빛나는 따뜻한 그림. 덴마크어로 '아늑함'."
+
+msgid "Wednesday"
+msgstr "수요일"
+
+msgid "Welcome home"
+msgstr "어서 오세요"
+
+msgid "What was done"
+msgstr "한 일"
+
+msgid "What's a nisse?"
+msgstr "니세가 뭔가요?"
+
+msgid "Windows folder replaced by an undo"
+msgstr "Windows 폴더, 되돌리기로 바뀐 것"
+
+msgid "Windows-style file names"
+msgstr "Windows 방식 파일 이름"
+
+msgid "With problems"
+msgstr "문제 있음"
+
+msgid "Working… Stopping waits until the current step is done."
+msgstr "작업 중… 중지하면 지금 단계가 끝날 때까지 기다립니다."
+
+msgid "Yesterday"
+msgstr "어제"
+
+msgid "You can put them back from the Trash until you empty it."
+msgstr "휴지통을 비우기 전까지는 다시 꺼낼 수 있습니다."
+
+msgid "You can stop at any time. Migrating again continues where it stopped."
+msgstr "언제든 멈출 수 있습니다. 다시 이전하면 멈춘 곳에서 이어집니다."
+
+msgid "You found your saves!"
+msgstr "세이브를 찾았어요!"
+
+msgid "Your Windows drive was not changed."
+msgstr "Windows 드라이브는 바뀌지 않았습니다."
+
+msgid "Your library"
+msgstr "내 라이브러리"
+
+msgid "\"Save.dat\" and \"save.dat\" count as one file, like on Windows."
+msgstr "\"Save.dat\"와 \"save.dat\"를 Windows처럼 같은 파일로 봅니다."
+
+msgid "already here, not in Steam yet"
+msgstr "이미 있음, 아직 Steam에 없음"
+
+msgid "blocks online play"
+msgstr "온라인 플레이 차단"
+
+msgid "can be copied"
+msgstr "복사 가능"
+
+msgid "chosen in Settings"
+msgstr "설정에서 선택"
+
+msgid "copied"
+msgstr "복사됨"
+
+msgid "differs from backup"
+msgstr "백업과 다름"
+
+msgid "is the folder of one game. Choose the folder above it."
+msgstr "게임 하나의 폴더입니다. 그 위 폴더를 선택하세요."
+
+msgid "isn't a Ludusavi backup. Choose the folder Ludusavi saves its backups to."
+msgstr "Ludusavi 백업이 아닙니다. Ludusavi가 백업을 저장하는 폴더를 선택하세요."
+
+msgid "isn't there. Mount its drive, or select another backup."
+msgstr "없습니다. 드라이브를 마운트하거나 다른 백업을 선택하세요."
+
+msgid "last changed %0"
+msgstr "마지막 변경 %0"
+
+msgid "needed by Undo"
+msgstr "되돌리기에 필요"
+
+msgid "never played"
+msgstr "플레이한 적 없음"
+
+msgid "new"
+msgstr "새 파일"
+
+msgid "nisse (n.) · plural nisser · Norwegian and Danish"
+msgstr "nisse (명사) · 복수 nisser · 노르웨이어와 덴마크어"
+
+msgid "no Windows folder yet"
+msgstr "아직 Windows 폴더 없음"
+
+msgid "not on Linux yet"
+msgstr "아직 Linux에 없음"
+
+msgid "not started on Linux"
+msgstr "Linux에서 실행 안 함"
+
+msgid "not started yet"
+msgstr "아직 실행 안 함"
+
+msgid "nothing to restore"
+msgstr "복원할 것 없음"
+
+msgid "picked by Nisse"
+msgstr "Nisse가 고름"
+
+msgid "played %0"
+msgstr "%0 플레이"
+
+msgid "played %0 day ago"
+msgstr "%0일 전 플레이"
+
+msgid "played %0 days ago"
+msgstr "%0일 전 플레이"
+
+msgid "played %0 month ago"
+msgstr "%0개월 전 플레이"
+
+msgid "played %0 months ago"
+msgstr "%0개월 전 플레이"
+
+msgid "played %0 week ago"
+msgstr "%0주 전 플레이"
+
+msgid "played %0 weeks ago"
+msgstr "%0주 전 플레이"
+
+msgid "played today"
+msgstr "오늘 플레이"
+
+msgid "played yesterday"
+msgstr "어제 플레이"
+
+msgid "problem - see preview"
+msgstr "문제 - 미리 보기 확인"
+
+msgid "replaced files are kept"
+msgstr "바뀐 파일은 보관됨"
+
+msgid "same as Steam"
+msgstr "Steam과 같음"
+
+msgid "started on Linux"
+msgstr "Linux에서 실행함"
+
+msgid "today"
+msgstr "오늘"
+
+msgid "umu-launcher is needed"
+msgstr "umu-launcher 필요"
+
+msgid "unfinished copy, will continue"
+msgstr "끝나지 않은 복사, 이어서 진행"
+
+msgid "updated today"
+msgstr "오늘 업데이트됨"
+
+msgid "works"
+msgstr "실행됨"
+
+msgid "yesterday"
+msgstr "어제"
+
+msgid "{0} free"
+msgstr "{0} 남음"
+
+msgid "{0} selected · {1}. Run a preview to enable Start migration."
+msgstr "{0} 선택 · {1}. 이전 시작을 켜려면 미리 보기를 실행하세요."
+
+msgid "{0} selected · {1}. They go to the Trash."
+msgstr "{0} 선택 · {1}. 휴지통으로 갑니다."
+
+msgid "{0} · mounted by Nisse"
+msgstr "{0} · Nisse가 마운트함"
+
+msgid "{0} · {1} of {2} selected"
+msgstr "{0} · {2}개 중 {1}개 선택"
+
+msgid "{0}, with woofs"
+msgstr "{0}, 멍멍과 함께"
+
+msgid "{n} copy"
+msgid_plural "{n} copies"
+msgstr[0] "사본 {n}개"
+
+msgid "{n} copy is of a game that isn't installed."
+msgid_plural "{n} copies are of games that aren't installed."
+msgstr[0] "사본 {n}개는 설치되지 않은 게임의 것입니다."
+
+msgid "{n} copy of a game that isn't installed is hidden."
+msgid_plural "{n} copies of games that aren't installed are hidden."
+msgstr[0] "설치되지 않은 게임의 사본 {n}개를 숨겼습니다."
+
+msgid "{n} drive"
+msgid_plural "{n} drives"
+msgstr[0] "드라이브 {n}개"
+
+msgid "{n} file goes back to how it was. Nothing is deleted."
+msgid_plural "{n} files go back to how they were. Nothing is deleted."
+msgstr[0] "파일 {n}개가 원래대로 돌아갑니다. 아무것도 삭제하지 않습니다."
+
+msgid "{n} file undone. Nothing was deleted."
+msgid_plural "{n} files undone. Nothing was deleted."
+msgstr[0] "파일 {n}개를 되돌렸습니다. 아무것도 삭제하지 않았습니다."
+
+msgid "{n} game in Steam"
+msgid_plural "{n} games in Steam"
+msgstr[0] "Steam의 게임 {n}개"
+
+msgid "{n} game is already on Linux and hidden."
+msgid_plural "{n} games are already on Linux and hidden."
+msgstr[0] "이미 Linux에 있는 게임 {n}개를 숨겼습니다."
+
+msgid "{n} game not on this PC is hidden."
+msgid_plural "{n} games not on this PC are hidden."
+msgstr[0] "이 PC에 없는 게임 {n}개를 숨겼습니다."
+
+msgid "{n} game selected. Run a preview to enable Restore."
+msgid_plural "{n} games selected. Run a preview to enable Restore."
+msgstr[0] "게임 {n}개를 선택했습니다. 복원을 켜려면 미리 보기를 실행하세요."
+
+msgid "{n} game that isn't selected is hidden while the preview is shown."
+msgid_plural "{n} games that aren't selected are hidden while the preview is shown."
+msgstr[0] "미리 보기 중에는 선택하지 않은 게임 {n}개를 숨깁니다."
+
+msgid "{n} game without its folder is hidden."
+msgid_plural "{n} games without their folders are hidden."
+msgstr[0] "폴더가 없는 게임 {n}개를 숨겼습니다."
+
+msgid "{n} game you selected hasn't been started on Linux yet, so it has no Windows folder for its saves. Nisse sets one up with umu-launcher, the tool game launchers like Heroic and Lutris use for that, without starting the game."
+msgid_plural "{n} games you selected haven't been started on Linux yet, so they have no Windows folder for their saves. Nisse sets them up with umu-launcher, the tool game launchers like Heroic and Lutris use for that, without starting the games."
+msgstr[0] "선택한 게임 {n}개는 아직 Linux에서 실행한 적이 없어 세이브를 둘 Windows 폴더가 없습니다. Nisse가 Heroic이나 Lutris 같은 런처가 쓰는 도구인 umu-launcher로 게임을 실행하지 않고 폴더를 만듭니다."
+
+msgid "{n} helper missing"
+msgid_plural "{n} helpers missing"
+msgstr[0] "도우미 {n}개 없음"
+
+msgid "{n} missing - see Settings"
+msgid_plural "{n} missing - see Settings"
+msgstr[0] "{n}개 없음 - 설정 확인"
+
+msgid "{n} of them is needed by Undo."
+msgid_plural "{n} of them are needed by Undo."
+msgstr[0] "그중 {n}개는 되돌리기에 필요합니다."
+
+msgid "{n} selected game is hidden by the filter."
+msgid_plural "{n} selected games are hidden by the filter."
+msgstr[0] "선택한 게임 {n}개가 필터로 숨겨졌습니다."
+
+msgid "~ Anti-cheat"
+msgstr "~ 안티치트"
+
+msgid "~ Linux"
+msgstr "~ Linux"
+
+msgid "← Library"
+msgstr "← 라이브러리"
+
+msgid "▲ backup is newer"
+msgstr "▲ 백업이 더 최근"
+
+msgid "▸ Technical details"
+msgstr "▸ 기술 정보"
+
+msgid "▼ Linux save is newer"
+msgstr "▼ Linux 세이브가 더 최근"
+
+msgid "▾ Technical details"
+msgstr "▾ 기술 정보"
+
+msgid "⚠ Not copied"
+msgstr "⚠ 복사 안 됨"
+
+msgid "⚠ Not set up yet"
+msgstr "⚠ 아직 준비 안 됨"
+
+msgid "⚠ PC save is newer"
+msgstr "⚠ PC 세이브가 더 최근"
+
+msgid "⚠ Problem"
+msgstr "⚠ 문제"
+
+msgid "✓ %0 file to restore"
+msgstr "✓ 복원할 파일 %0개"
+
+msgid "✓ %0 files to restore"
+msgstr "✓ 복원할 파일 %0개"
+
+msgid "✓ Copy continues · %0"
+msgstr "✓ 이어서 복사 · %0"
+
+msgid "✓ Linux"
+msgstr "✓ Linux"
+
+msgid "✓ Linux {0}"
+msgstr "✓ Linux {0}"
+
+msgid "✓ On"
+msgstr "✓ 켜짐"
+
+msgid "✓ Only added to Steam"
+msgstr "✓ Steam에만 추가"
+
+msgid "✓ Will be copied · %0"
+msgstr "✓ 복사 예정 · %0"
+
+msgid "✗ Anti-cheat"
+msgstr "✗ 안티치트"
+
+msgid "✗ Linux"
+msgstr "✗ Linux"

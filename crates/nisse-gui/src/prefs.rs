@@ -152,8 +152,18 @@ fn database_line(which: Option<(PathBuf, std::time::Duration, bool)>) -> String 
 pub(crate) const LANGUAGES: &[(&str, &str)] = &[
     ("", "System language"),
     ("en", "English"),
-    // machine-made, not checked by a native speaker yet
+    // machine-made, not checked by native speakers yet
+    ("da", "Dansk (Danish)"),
+    ("de", "Deutsch (German)"),
+    ("es", "Español (Spanish)"),
+    ("fr", "Français (French)"),
+    ("nb", "Norsk bokmål (Norwegian)"),
+    ("fi", "Suomi (Finnish)"),
+    ("sv", "Svenska (Swedish)"),
     ("ja", "日本語 (Japanese)"),
+    ("ko", "한국어 (Korean)"),
+    ("zh_CN", "简体中文 (Simplified Chinese)"),
+    ("zh_TW", "繁體中文 (Traditional Chinese)"),
     ("qps-ploc", "Test language (accented English)"),
 ];
 
@@ -237,9 +247,13 @@ fn set_theme(app: &App, index: i32) {
 /// Use the remembered language (after the window was made).
 pub(crate) fn use_language() {
     let wanted = settings::text(settings::LANGUAGE).unwrap_or_default();
-    if !wanted.is_empty() {
-        let _ = slint::select_bundled_translation(&wanted);
-    }
+    // the system's: chosen here, not by Slint, which only looks at "zh" and can't tell the two Chinese
+    // apart
+    let wanted = match wanted.as_str() {
+        "" => system_language(|v| std::env::var(v).ok()).to_string(),
+        _ => wanted,
+    };
+    let _ = slint::select_bundled_translation(&wanted);
 }
 
 /// The bundled language for the system's, as Slint picks it when Nisse starts: the first of
@@ -255,6 +269,18 @@ pub(crate) fn system_language(var: impl Fn(&str) -> Option<String>) -> &'static 
         .split(['_', '-', '.', '@'])
         .next()
         .unwrap_or_default();
+    // Chinese by its script: Traditional in Taiwan, Hong Kong and Macau (or when the locale says Hant)
+    if base == "zh" {
+        let rest = locale.to_ascii_lowercase();
+        let traditional = ["tw", "hk", "mo", "hant"]
+            .iter()
+            .any(|r| rest.split(['_', '-', '.', '@']).any(|p| p == *r));
+        return if traditional { "zh_TW" } else { "zh_CN" };
+    }
+    // Norwegian: "no" is the old name of Bokmål; Nynorsk readers read Bokmål too
+    if matches!(base, "no" | "nn") {
+        return "nb";
+    }
     LANGUAGES
         .iter()
         .map(|(code, _)| *code)
@@ -285,7 +311,11 @@ fn set_language(app: &App, index: i32) {
 fn show_languages(app: &App) {
     let now = settings::text(settings::LANGUAGE).unwrap_or_default();
     let rows = LANGUAGES.iter().map(|(code, name)| TargetChoice {
-        place: (*name).into(),
+        // the languages' own names stay as they are, so anyone finds theirs
+        place: match *code {
+            "" => crate::t("System language").into(),
+            _ => (*name).into(),
+        },
         free: SharedString::new(),
         chosen: *code == now,
     });
@@ -537,7 +567,15 @@ mod tests {
     fn system_language_like_slint() {
         assert_eq!(with(&[]), "en");
         assert_eq!(with(&[("LANG", "ja_JP.UTF-8")]), "ja");
-        assert_eq!(with(&[("LANG", "de_DE.UTF-8")]), "en");
+        assert_eq!(with(&[("LANG", "pt_BR.UTF-8")]), "en");
+        assert_eq!(with(&[("LANG", "fr_CA.UTF-8")]), "fr");
+        assert_eq!(with(&[("LANG", "de_AT.UTF-8")]), "de");
+        assert_eq!(with(&[("LANG", "sv_FI.UTF-8")]), "sv");
+        assert_eq!(with(&[("LANG", "fi_FI.UTF-8")]), "fi");
+        assert_eq!(with(&[("LANG", "da_DK.UTF-8")]), "da");
+        assert_eq!(with(&[("LANG", "nb_NO.UTF-8")]), "nb");
+        assert_eq!(with(&[("LANG", "no_NO.UTF-8")]), "nb");
+        assert_eq!(with(&[("LANG", "nn_NO.UTF-8")]), "nb");
         // LANGUAGE first, then LC_ALL, LC_MESSAGES, LANG; empty ones don't count
         assert_eq!(
             with(&[("LANGUAGE", "ja:en"), ("LANG", "en_US.UTF-8")]),
@@ -548,6 +586,14 @@ mod tests {
             "ja"
         );
         assert_eq!(with(&[("LC_MESSAGES", "en_GB"), ("LANG", "ja_JP")]), "en");
+        assert_eq!(with(&[("LANG", "es_MX.UTF-8")]), "es");
+        assert_eq!(with(&[("LANG", "ko_KR.UTF-8")]), "ko");
+        assert_eq!(with(&[("LANG", "zh_CN.UTF-8")]), "zh_CN");
+        assert_eq!(with(&[("LANG", "zh_SG")]), "zh_CN");
+        assert_eq!(with(&[("LANG", "zh")]), "zh_CN");
+        assert_eq!(with(&[("LANG", "zh_TW.UTF-8")]), "zh_TW");
+        assert_eq!(with(&[("LANG", "zh_HK.UTF-8")]), "zh_TW");
+        assert_eq!(with(&[("LANGUAGE", "zh-Hant")]), "zh_TW");
         assert_eq!(
             with(&[("LANG", "qps-ploc")]),
             "en",

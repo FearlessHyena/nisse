@@ -267,9 +267,9 @@ export component SettingsPage inherits VerticalLayout {
     Group {
         title: @tr("Language");
         line: @tr("More languages to come.");
-        // the test language is for checking how translations fit
+        // the test language (the last one) is for checking how translations fit
         for l[i] in Prefs.languages: Choice {
-            visible: i < 3 || Shared.technical;
+            visible: i < Prefs.languages.length - 1 || Shared.technical;
             height: self.visible ? self.preferred-height : 0px;
             text: l.place;
             chosen: l.chosen;

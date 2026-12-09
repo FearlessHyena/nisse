@@ -1149,6 +1149,9 @@ msgstr "[Štöpš åñïmåtïöñš. Prögréšš štïll šhöwš.]"
 msgid "Sunday"
 msgstr "[Šüñdåy]"
 
+msgid "System language"
+msgstr "[Šyštém låñgüågé]"
+
 msgid "Takes a few minutes. The first time, umu-launcher may download what it needs."
 msgstr "[Tåkéš å féw mïñütéš. Thé fïršt tïmé, ümü-låüñçhér måy döwñlöåd whåt ït ñéédš.]"
 

@@ -1,0 +1,1681 @@
+# Spanish for Nisse. Machine-made by Claude, not checked by a native speaker yet.
+# Kept in sync with the texts by tests/translations.rs; an empty msgstr shows the English text.
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: es\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "%0"
+msgstr ""
+
+msgid "%0 %1"
+msgstr "%0 de %1"
+
+msgid "%0 %1 %2"
+msgstr "%0 %1 de %2"
+
+msgid "%0 %1 %2 %3"
+msgstr "%0 %1 de %2 de %3"
+
+msgid "%0 (not mounted)"
+msgstr "%0 (sin montar)"
+
+msgid "%0 Windows folder made"
+msgstr "%0 carpeta de Windows creada"
+
+msgid "%0 Windows folders made"
+msgstr "%0 carpetas de Windows creadas"
+
+msgid "%0 Windows setting left out"
+msgstr "%0 ajuste de Windows omitido"
+
+msgid "%0 Windows settings left out"
+msgstr "%0 ajustes de Windows omitidos"
+
+msgid "%0 already the same"
+msgstr "%0 ya iguales"
+
+msgid "%0 change"
+msgstr "%0 cambio"
+
+msgid "%0 change by a newer Nisse"
+msgstr "%0 cambio de un Nisse más nuevo"
+
+msgid "%0 changes"
+msgstr "%0 cambios"
+
+msgid "%0 changes by a newer Nisse"
+msgstr "%0 cambios de un Nisse más nuevo"
+
+msgid "%0 copies are in the Trash now."
+msgstr "Ahora hay %0 copias en la Papelera."
+
+msgid "%0 could not be opened: %1"
+msgstr "No se pudo abrir %0: %1"
+
+msgid "%0 days old"
+msgstr "de hace %0 días"
+
+msgid "%0 failed"
+msgstr "%0 fallaron"
+
+msgid "%0 file"
+msgstr "%0 archivo"
+
+msgid "%0 file to restore"
+msgstr "%0 archivo para restaurar"
+
+msgid "%0 files"
+msgstr "%0 archivos"
+
+msgid "%0 files to restore"
+msgstr "%0 archivos para restaurar"
+
+msgid "%0 files: %1"
+msgstr "%0 archivos: %1"
+
+msgid "%0 folder got Windows-style file names"
+msgstr "%0 carpeta con nombres de archivo al estilo Windows"
+
+msgid "%0 folder put back"
+msgstr "%0 carpeta devuelta"
+
+msgid "%0 folder set aside"
+msgstr "%0 carpeta apartada"
+
+msgid "%0 folders got Windows-style file names"
+msgstr "%0 carpetas con nombres de archivo al estilo Windows"
+
+msgid "%0 folders put back"
+msgstr "%0 carpetas devueltas"
+
+msgid "%0 folders set aside"
+msgstr "%0 carpetas apartadas"
+
+msgid "%0 game"
+msgstr "%0 juego"
+
+msgid "%0 game copied"
+msgstr "%0 juego copiado"
+
+msgid "%0 game needs a look"
+msgstr "%0 juego necesita revisión"
+
+msgid "%0 games"
+msgstr "%0 juegos"
+
+msgid "%0 games copied"
+msgstr "%0 juegos copiados"
+
+msgid "%0 games looked up."
+msgstr "%0 juegos consultados."
+
+msgid "%0 games need a look"
+msgstr "%0 juegos necesitan revisión"
+
+msgid "%0 older save kept"
+msgstr "%0 partida anterior conservada"
+
+msgid "%0 older saves kept"
+msgstr "%0 partidas anteriores conservadas"
+
+msgid "%0 on the drive"
+msgstr "%0 en el disco"
+
+msgid "%0 safety copies"
+msgstr "%0 copias de reserva"
+
+msgid "%0 safety copies moved to the Trash"
+msgstr "%0 copias de reserva movidas a la Papelera"
+
+msgid "%0 safety copy moved to the Trash"
+msgstr "%0 copia de reserva movida a la Papelera"
+
+msgid "%0 save restored"
+msgstr "%0 partida restaurada"
+
+msgid "%0 save undone"
+msgstr "%0 partida deshecha"
+
+msgid "%0 saves restored"
+msgstr "%0 partidas restauradas"
+
+msgid "%0 saves undone"
+msgstr "%0 partidas deshechas"
+
+msgid "%0 · %1 free"
+msgstr "%0 · %1 libres"
+
+msgid "%0 · ProtonDB: %1 (%2 reports)"
+msgstr "%0 · ProtonDB: %1 (%2 informes)"
+
+msgid "%1 %0 %2"
+msgstr "%1 de %0 de %2"
+
+msgid "1 copy is in the Trash now."
+msgstr "Ahora hay 1 copia en la Papelera."
+
+msgid "1 day old"
+msgstr "de hace 1 día"
+
+msgid "1 file: %0"
+msgstr "1 archivo: %0"
+
+msgid "1 safety copy"
+msgstr "1 copia de reserva"
+
+msgid "= Already the same"
+msgstr "= Ya igual"
+
+msgid "= same as backup"
+msgstr "= igual que la copia de seguridad"
+
+msgid "A drive is still in use"
+msgstr "Una unidad sigue en uso"
+
+msgid "A game is running. Quit it, then try again."
+msgstr "Hay un juego abierto. Ciérralo y vuelve a intentarlo."
+
+msgid "A new, empty Windows folder is made. The current one is kept."
+msgstr "Se crea una carpeta de Windows nueva y vacía. La actual se conserva."
+
+msgid "A newer save isn't always further in the game. Not sure? Start the game and look."
+msgstr "Una partida más reciente no siempre va más avanzada. ¿No estás seguro? Abre el juego y compruébalo."
+
+msgid "About"
+msgstr "Acerca de"
+
+msgid "Activity"
+msgstr "Actividad"
+
+msgid "All"
+msgstr "Todo"
+
+msgid "All installed"
+msgstr "Todo instalado"
+
+msgid "All {0}"
+msgstr "Todos {0}"
+
+msgid "Already on Linux"
+msgstr "Ya está en Linux"
+
+msgid "Another folder…"
+msgstr "Otra carpeta…"
+
+msgid "Anti-cheat (%0): %1"
+msgstr "Antitrampas (%0): %1"
+
+msgid "Anti-cheat list: %0 days old."
+msgstr "Lista antitrampas: de hace %0 días."
+
+msgid "Anti-cheat list: not downloaded yet."
+msgstr "Lista antitrampas: aún no descargada."
+
+msgid "Anti-cheat list: updated today."
+msgstr "Lista antitrampas: actualizada hoy."
+
+msgid "April"
+msgstr "abril"
+
+msgid "August"
+msgstr "agosto"
+
+msgid "Back to library"
+msgstr "Volver a la biblioteca"
+
+msgid "Backup"
+msgstr "Copia de seguridad"
+
+msgid "Backup: saved %0 · %1"
+msgstr "Copia de seguridad: guardada %0 · %1"
+
+msgid "Before you start"
+msgstr "Antes de empezar"
+
+msgid "Built with"
+msgstr "Hecho con"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Change"
+msgstr "Cambiar"
+
+msgid "Check again"
+msgstr "Comprobar de nuevo"
+
+msgid "Checking sizes and free space…"
+msgstr "Comprobando tamaños y espacio libre…"
+
+msgid "Checking what can be undone…"
+msgstr "Comprobando qué se puede deshacer…"
+
+msgid "Checking…"
+msgstr "Comprobando…"
+
+msgid "Checks each of your installed games, so it might take a few seconds. Results are kept for a week."
+msgstr "Revisa cada juego instalado, así que puede tardar unos segundos. Los resultados se guardan una semana."
+
+msgid "Choose a Windows drive above."
+msgstr "Elige una unidad de Windows arriba."
+
+msgid "Choose the folder where Ludusavi keeps its backup. Nisse then lists the games with saves there and shows what would change. Nothing changes until you press Restore."
+msgstr "Elige la carpeta donde Ludusavi guarda su copia de seguridad. Nisse mostrará los juegos con partidas guardadas y lo que cambiaría. No cambia nada hasta que pulses Restaurar."
+
+msgid "Choose where your games are"
+msgstr "Elige dónde están tus juegos"
+
+msgid "Clean up…"
+msgstr "Limpiar…"
+
+msgid "Close"
+msgstr "Cerrar"
+
+msgid "Close Steam and go on"
+msgstr "Cerrar Steam y continuar"
+
+msgid "Close Steam and migrate"
+msgstr "Cerrar Steam y migrar"
+
+msgid "Close Steam and restore"
+msgstr "Cerrar Steam y restaurar"
+
+msgid "Close Steam and undo"
+msgstr "Cerrar Steam y deshacer"
+
+msgid "Closing Steam…"
+msgstr "Cerrando Steam…"
+
+msgid "Comparing every byte"
+msgstr "Comparando cada byte"
+
+msgid "Compatibility data"
+msgstr "Datos de compatibilidad"
+
+msgid "Copied and checked"
+msgstr "Copiado y comprobado"
+
+msgid "Copied games can't be undone here: Nisse never removes a game. Uninstall it in Steam if you don't want it."
+msgstr "Los juegos copiados no se pueden deshacer aquí: Nisse nunca elimina un juego. Desinstálalo en Steam si no lo quieres."
+
+msgid "Copy from: Windows drive"
+msgstr "Copiar desde: unidad de Windows"
+
+msgid "Copy installed games from Windows to Linux, no re-download needed"
+msgstr "Copia los juegos instalados de Windows a Linux, sin volver a descargarlos"
+
+msgid "Copy installed games from a Windows drive, no re-download needed"
+msgstr "Copia los juegos instalados desde una unidad de Windows, sin volver a descargarlos"
+
+msgid "Copy to: Steam library"
+msgstr "Copiar a: biblioteca de Steam"
+
+msgid "Copying"
+msgstr "Copiando"
+
+msgid "Couldn't close Steam (%0). Quit it yourself, then press Try again."
+msgstr "No se pudo cerrar Steam (%0). Ciérralo tú y pulsa Reintentar."
+
+msgid "Couldn't download the anti-cheat list. Check your internet connection. Nisse keeps using the list it already has."
+msgstr "No se pudo descargar la lista antitrampas. Comprueba tu conexión a internet. Nisse seguirá usando la lista que ya tiene."
+
+msgid "Couldn't look for other drives (%0). Mount the drive in your file manager."
+msgstr "No se pudieron buscar otras unidades (%0). Monta la unidad en tu gestor de archivos."
+
+msgid "Couldn't mount (%0)."
+msgstr "No se pudo montar (%0)."
+
+msgid "Couldn't open Steam (%0). In Steam: Properties > Installed Files > Verify integrity."
+msgstr "No se pudo abrir Steam (%0). En Steam: Propiedades > Archivos instalados > Verificar integridad."
+
+msgid "Couldn't remember this for next time: %0"
+msgstr "No se pudo recordar para la próxima vez: %0"
+
+msgid "Couldn't save your choice to keep this copy."
+msgstr "No se pudo guardar tu elección de conservar esta copia."
+
+msgid "Couldn't unmount (%0). Close what uses the drive, then try again."
+msgstr "No se pudo desmontar (%0). Cierra lo que esté usando la unidad y vuelve a intentarlo."
+
+msgid "December"
+msgstr "diciembre"
+
+msgid "Defaults"
+msgstr "Valores predeterminados"
+
+msgid "Doesn't run"
+msgstr "No funciona"
+
+msgid "Don't start the game yet: Windows-style file names are missing. Undo in the history puts the old folder back."
+msgstr "No abras el juego todavía: faltan los nombres de archivo al estilo Windows. Deshacer en el historial devuelve la carpeta anterior."
+
+msgid "Done"
+msgstr "Hecho"
+
+msgid "Done - Activity lists what was copied"
+msgstr "Hecho: Actividad muestra lo que se copió"
+
+msgid "Done - Activity lists what was restored"
+msgstr "Hecho: Actividad muestra lo que se restauró"
+
+msgid "Done, but something is missing"
+msgstr "Hecho, pero falta algo"
+
+msgid "Download"
+msgstr "Descargar"
+
+msgid "Download umu-launcher"
+msgstr "Descargar umu-launcher"
+
+msgid "Downloading…"
+msgstr "Descargando…"
+
+msgid "Drives will only be read from and never written to. Mounting may ask for your password."
+msgstr "Las unidades solo se leen, nunca se escriben. Montar puede pedir tu contraseña."
+
+msgid "Each game has its own Windows folder, where its saves live."
+msgstr "Cada juego tiene su propia carpeta de Windows, donde están sus partidas guardadas."
+
+msgid "Every change Nisse makes is listed here, and most can be undone. Start by copying your games from Windows, or by restoring saves from a backup."
+msgstr "Aquí aparece cada cambio que hace Nisse, y la mayoría se pueden deshacer. Empieza copiando tus juegos de Windows o restaurando partidas desde una copia de seguridad."
+
+msgid "Everything Nisse has changed"
+msgstr "Todo lo que Nisse ha cambiado"
+
+msgid "February"
+msgstr "febrero"
+
+msgid "File-name tools (e2fsprogs)"
+msgstr "Herramientas de nombres de archivo (e2fsprogs)"
+
+msgid "Files restored"
+msgstr "Archivos restaurados"
+
+msgid "Finished games are ready. Migrate again for the rest."
+msgstr "Los juegos terminados están listos. Vuelve a migrar para el resto."
+
+msgid "Fixes"
+msgstr "Arreglos"
+
+msgid "Folder of the backup, e.g. ~/ludusavi-backup"
+msgstr "Carpeta de la copia de seguridad, p. ej. ~/ludusavi-backup"
+
+msgid "For Windows-style file names"
+msgstr "Para nombres de archivo al estilo Windows"
+
+msgid "For checking details or asking for help: Steam's numbers for games (App IDs), folder paths on the game page, run numbers in Activity, and a test language."
+msgstr "Para revisar detalles o pedir ayuda: los números de Steam de los juegos (App IDs), las rutas en la página del juego, los números de ejecución en Actividad y un idioma de prueba."
+
+msgid "For preparing games. A game's own choice in Steam comes first."
+msgstr "Para preparar juegos. Lo que elijas para un juego en Steam tiene prioridad."
+
+msgid "Found"
+msgstr "Encontrado"
+
+msgid "Friday"
+msgstr "viernes"
+
+msgid "From"
+msgstr "Desde"
+
+msgid "From ProtonDB and AreWeAntiCheatYet. Each game you look up sends its Steam number to ProtonDB."
+msgstr "De ProtonDB y AreWeAntiCheatYet. Cada juego que consultes envía su número de Steam a ProtonDB."
+
+msgid "From your Ludusavi backup, with a preview first. Their Windows folders are prepared with umu-launcher."
+msgstr "Desde tu copia de seguridad de Ludusavi, con vista previa. Sus carpetas de Windows se preparan con umu-launcher."
+
+msgid "GPL-3.0: free to use, share and change"
+msgstr "GPL-3.0: libre para usar, compartir y modificar"
+
+msgid "Game not started since then"
+msgstr "Juego no abierto desde entonces"
+
+msgid "Game save database"
+msgstr "Base de datos de partidas guardadas"
+
+msgid "Game started since then"
+msgstr "Juego abierto desde entonces"
+
+msgid "Games"
+msgstr "Juegos"
+
+msgid "Games migrated"
+msgstr "Juegos migrados"
+
+msgid "Games with \"Linux save is newer\" start unticked. Point at a game to see more."
+msgstr "Los juegos con \"La partida de Linux es más reciente\" empiezan sin marcar. Señala un juego para ver más."
+
+msgid "Getting started"
+msgstr "Primeros pasos"
+
+msgid "Grid"
+msgstr "Cuadrícula"
+
+msgid "Helpers"
+msgstr "Herramientas"
+
+msgid "Helpers, defaults, look and about"
+msgstr "Herramientas, valores predeterminados, aspecto e información"
+
+msgid "Hide the menu"
+msgstr "Ocultar el menú"
+
+msgid "Hide them"
+msgstr "Ocultarlos"
+
+msgid "History"
+msgstr "Historial"
+
+msgid "Home"
+msgstr "Inicio"
+
+msgid "How the banners and moving pictures look on every page. Changes at once."
+msgstr "Cómo se ven los banners y las imágenes animadas en cada página. Se aplica al momento."
+
+msgid "Hygge"
+msgstr "Hygge"
+
+msgid "If something's wrong"
+msgstr "Si algo va mal"
+
+msgid "If the game won't start. The old folder is kept and can be put back."
+msgstr "Si el juego no arranca. La carpeta anterior se conserva y se puede devolver."
+
+msgid "In Nordic folklore, a nisse is a small house spirit in a red cap. He quietly looks after the farm and keeps its people and animals safe."
+msgstr "En el folclore nórdico, un nisse es un pequeño espíritu de la casa con gorro rojo. Cuida en silencio de la granja y protege a su gente y sus animales."
+
+msgid "Install migrated games to"
+msgstr "Instalar los juegos migrados en"
+
+msgid "Install the helpers"
+msgstr "Instala las herramientas"
+
+msgid "Install the package \"%0\"."
+msgstr "Instala el paquete \"%0\"."
+
+msgid "It has a Linux version, but no Proton is installed, so Steam will download and run the Linux version. To keep the Windows version, install Proton Experimental in Steam first."
+msgstr "Tiene versión para Linux, pero no hay ningún Proton instalado, así que Steam descargará y abrirá la versión para Linux. Para conservar la versión de Windows, instala antes Proton Experimental en Steam."
+
+msgid "It has a Linux version. Nisse sets Steam to run this Windows version with %0, so nothing is downloaded."
+msgstr "Tiene versión para Linux. Nisse configura Steam para abrir esta versión de Windows con %0, así que no se descarga nada."
+
+msgid "It's read-only: nothing on it changes either way."
+msgstr "Es de solo lectura: no cambia nada en ella de ninguna forma."
+
+msgid "Its saves may be in another place there."
+msgstr "Puede que allí sus partidas estén en otro sitio."
+
+msgid "January"
+msgstr "enero"
+
+msgid "July"
+msgstr "julio"
+
+msgid "June"
+msgstr "junio"
+
+msgid "Keep"
+msgstr "Conservar"
+
+msgid "Keep the Windows copy until each game has started once."
+msgstr "Conserva la copia de Windows hasta haber abierto cada juego una vez."
+
+msgid "Keep your backup until each game has started once."
+msgstr "Conserva tu copia de seguridad hasta haber abierto cada juego una vez."
+
+msgid "Kept"
+msgstr "Conservada"
+
+msgid "Kept by you. Never cleaned up."
+msgstr "Conservada por ti. Nunca se limpia."
+
+msgid "Lagom"
+msgstr "Lagom"
+
+msgid "Language"
+msgstr "Idioma"
+
+msgid "Last played on this PC: %0"
+msgstr "Última partida en este PC: %0"
+
+msgid "Last played, newest first"
+msgstr "Última partida, recientes primero"
+
+msgid "Last played, oldest first"
+msgstr "Última partida, antiguas primero"
+
+msgid "Last run {0}"
+msgstr "Última ejecución {0}"
+
+msgid "Leave it mounted and close"
+msgstr "Dejarla montada y cerrar"
+
+msgid "Leave them out"
+msgstr "Omitirlos"
+
+msgid "Leftover from a failed or stopped attempt"
+msgstr "Restos de un intento fallido o detenido"
+
+msgid "Let Steam verify each game once. It fixes damaged files without a full download."
+msgstr "Deja que Steam verifique cada juego una vez. Repara archivos dañados sin descargarlo entero."
+
+msgid "Library"
+msgstr "Biblioteca"
+
+msgid "License"
+msgstr "Licencia"
+
+msgid "Linux compatibility"
+msgstr "Compatibilidad con Linux"
+
+msgid "Linux version"
+msgstr "Versión para Linux"
+
+msgid "List"
+msgstr "Lista"
+
+msgid "Look & language"
+msgstr "Aspecto e idioma"
+
+msgid "Look for drives again"
+msgstr "Buscar unidades de nuevo"
+
+msgid "Look up all my games"
+msgstr "Consultar todos mis juegos"
+
+msgid "Look up compatibility online"
+msgstr "Consultar la compatibilidad en línea"
+
+msgid "Looked up %0 of %1 games…"
+msgstr "Consultados %0 de %1 juegos…"
+
+msgid "Looking for drives…"
+msgstr "Buscando unidades…"
+
+msgid "Looking for safety copies…"
+msgstr "Buscando copias de reserva…"
+
+msgid "Looking for your games…"
+msgstr "Buscando tus juegos…"
+
+msgid "Looking up…"
+msgstr "Consultando…"
+
+msgid "Looking…"
+msgstr "Buscando…"
+
+msgid "Ludusavi backup"
+msgstr "Copia de seguridad de Ludusavi"
+
+msgid "Ludusavi's copy"
+msgstr "La copia de Ludusavi"
+
+msgid "Made by"
+msgstr "Creado por"
+
+msgid "Made by a newer Nisse"
+msgstr "Hecho por un Nisse más nuevo"
+
+msgid "March"
+msgstr "marzo"
+
+msgid "May"
+msgstr "mayo"
+
+msgid "May need tweaks"
+msgstr "Puede necesitar ajustes"
+
+msgid "Might be the only copy. Never cleaned up."
+msgstr "Puede ser la única copia. Nunca se limpia."
+
+msgid "Migrate Games"
+msgstr "Migrar juegos"
+
+msgid "Migrate games"
+msgstr "Migrar juegos"
+
+msgid "Migrate more"
+msgstr "Migrar más"
+
+msgid "Migrate your Windows games and saves to Linux."
+msgstr "Migra tus juegos y partidas de Windows a Linux."
+
+msgid "Migrate your games"
+msgstr "Migra tus juegos"
+
+msgid "Migrated games"
+msgstr "Juegos migrados"
+
+msgid "Migrated with problems"
+msgstr "Migrado con problemas"
+
+msgid "Migration complete"
+msgstr "Migración completada"
+
+msgid "Migrations"
+msgstr "Migraciones"
+
+msgid "Monday"
+msgstr "lunes"
+
+msgid "More languages to come."
+msgstr "Habrá más idiomas."
+
+msgid "Mount read-only"
+msgstr "Montar en solo lectura"
+
+msgid "Mount your Windows drive above (read-only), or pick another folder. Nisse lists the games it finds there. Nothing is copied until you start."
+msgstr "Monta arriba tu unidad de Windows (en solo lectura) o elige otra carpeta. Nisse mostrará los juegos que encuentre. No se copia nada hasta que empieces."
+
+msgid "Move to the Trash"
+msgstr "Mover a la Papelera"
+
+msgid "Move {n} copy to the Trash?"
+msgid_plural "Move {n} copies to the Trash?"
+msgstr[0] "¿Mover {n} copia a la Papelera?"
+msgstr[1] "¿Mover {n} copias a la Papelera?"
+
+msgid "Moved safety copies to the Trash"
+msgstr "Copias de reserva movidas a la Papelera"
+
+msgid "Name, A to Z"
+msgstr "Nombre, A a Z"
+
+msgid "Name, Z to A"
+msgstr "Nombre, Z a A"
+
+msgid "Needed to prepare games you haven't started yet"
+msgstr "Necesario para preparar juegos que aún no has abierto"
+
+msgid "Needs %0 plus 1G to spare, but only %1 is free. Untick a game or choose another library."
+msgstr "Necesita %0 más 1G de margen, pero solo hay %1 libres. Desmarca un juego o elige otra biblioteca."
+
+msgid "Needs attention"
+msgstr "Necesita atención"
+
+msgid "Needs attention {0}"
+msgstr "Necesitan atención {0}"
+
+msgid "Needs the file-name tools (e2fsprogs); see Settings."
+msgstr "Necesita las herramientas de nombres de archivo (e2fsprogs); ve a Ajustes."
+
+msgid "Needs umu-launcher; see Settings."
+msgstr "Necesita umu-launcher; ve a Ajustes."
+
+msgid "New Windows folder made. Restore the saves from your backup, or let Steam Cloud bring them back."
+msgstr "Se creó una carpeta de Windows nueva. Restaura las partidas desde tu copia de seguridad o deja que Steam Cloud las recupere."
+
+msgid "Next: their saves"
+msgstr "Siguiente: sus partidas"
+
+msgid "Nisse can download it for you from umu-launcher's GitHub page (less than 1 MB, checked before it is used, nothing installed system-wide). The first time it runs, umu-launcher downloads the Steam Runtime it needs, once."
+msgstr "Nisse puede descargarlo por ti desde la página de GitHub de umu-launcher (menos de 1 MB, se comprueba antes de usarlo y no se instala nada en el sistema). La primera vez que se ejecuta, umu-launcher descarga una sola vez el Steam Runtime que necesita."
+
+msgid "Nisse can download it for you, or install it yourself: %0"
+msgstr "Nisse puede descargarlo por ti, o instálalo tú: %0"
+
+msgid "Nisse copies the Windows folder, checks every file and swaps it in. The old one is kept."
+msgstr "Nisse copia la carpeta de Windows, comprueba cada archivo y la sustituye. La anterior se conserva."
+
+msgid "Nisse couldn't set this game up on Linux. Start it once in Steam, then preview again."
+msgstr "Nisse no pudo preparar este juego en Linux. Ábrelo una vez en Steam y vuelve a hacer la vista previa."
+
+msgid "Nisse hasn't changed anything for this game yet."
+msgstr "Nisse aún no ha cambiado nada en este juego."
+
+msgid "Nisse helps you migrate your Windows games and saves to Linux"
+msgstr "Nisse te ayuda a migrar tus juegos y partidas de Windows a Linux"
+
+msgid "Nisse mounted {0} and wants to unmount it before closing, but something still uses it - maybe a file manager window. Close that, then try again."
+msgstr "Nisse montó {0} y quiere desmontarla antes de cerrar, pero algo la sigue usando, quizá una ventana del gestor de archivos. Ciérrala y vuelve a intentarlo."
+
+msgid "Nisse's copy %0"
+msgstr "Copia de Nisse %0"
+
+msgid "Nisse's own copy, updated weekly"
+msgstr "La copia propia de Nisse, actualizada cada semana"
+
+msgid "No Proton chosen. Pick one in Settings, or for the game in Steam (Properties > Compatibility)."
+msgstr "No hay ningún Proton elegido. Elige uno en Ajustes o para el juego en Steam (Propiedades > Compatibilidad)."
+
+msgid "No Steam library found on Linux. Start Steam once, then read again."
+msgstr "No se encontró ninguna biblioteca de Steam en Linux. Abre Steam una vez y vuelve a leer."
+
+msgid "No Steam library found."
+msgstr "No se encontró ninguna biblioteca de Steam."
+
+msgid "No Windows drive found. Connect it, or choose its folder."
+msgstr "No se encontró ninguna unidad de Windows. Conéctala o elige su carpeta."
+
+msgid "No backup selected yet"
+msgstr "Aún no hay copia de seguridad elegida"
+
+msgid "No folder dialog (%0). Pick a mounted drive above."
+msgstr "No hay diálogo de carpetas (%0). Elige arriba una unidad montada."
+
+msgid "No folder dialog (%0). Type the folder instead."
+msgstr "No hay diálogo de carpetas (%0). Escribe la carpeta."
+
+msgid "No game matches."
+msgstr "Ningún juego coincide."
+
+msgid "No games found."
+msgstr "No se encontraron juegos."
+
+msgid "No games match the filter."
+msgstr "Ningún juego coincide con el filtro."
+
+msgid "None of these yet."
+msgstr "Todavía no hay ninguno."
+
+msgid "Not downloaded yet; Nisse gets it when needed."
+msgstr "Aún no descargada; Nisse la obtiene cuando hace falta."
+
+msgid "Not enough space"
+msgstr "No hay espacio suficiente"
+
+msgid "Not finished"
+msgstr "Sin terminar"
+
+msgid "Not installed"
+msgstr "No instalado"
+
+msgid "Not installed now"
+msgstr "No instalado ahora"
+
+msgid "Not started on Linux {0}"
+msgstr "Sin abrir en Linux {0}"
+
+msgid "Not undone"
+msgstr "Sin deshacer"
+
+msgid "Nothing changed yet"
+msgstr "Aún no ha cambiado nada"
+
+msgid "Nothing is deleted: the current folder is set aside."
+msgstr "No se elimina nada: la carpeta actual se aparta."
+
+msgid "Nothing left to copy from this drive."
+msgstr "No queda nada por copiar de esta unidad."
+
+msgid "Nothing selected."
+msgstr "No hay nada seleccionado."
+
+msgid "Nothing to restore"
+msgstr "Nada que restaurar"
+
+msgid "Nothing was deleted."
+msgstr "No se eliminó nada."
+
+msgid "Nothing was moved."
+msgstr "No se movió nada."
+
+msgid "November"
+msgstr "noviembre"
+
+msgid "October"
+msgstr "octubre"
+
+msgid "Old Windows folder, from before switching to Windows-style file names"
+msgstr "Carpeta de Windows anterior, de antes de activar los nombres de archivo al estilo Windows"
+
+msgid "Old Windows folder, replaced when you started fresh"
+msgstr "Carpeta de Windows anterior, sustituida al empezar de cero"
+
+msgid "Old saves and Windows folders Nisse kept for you"
+msgstr "Partidas y carpetas de Windows anteriores que Nisse guardó para ti"
+
+msgid "Older files kept"
+msgstr "Archivos anteriores conservados"
+
+msgid "Older save, replaced by a restore"
+msgstr "Partida anterior, sustituida al restaurar"
+
+msgid "One package for all systems: nothing to download."
+msgstr "Un solo paquete para todos los sistemas: no hay nada que descargar."
+
+msgid "Open"
+msgstr "Abrir"
+
+msgid "Open Activity"
+msgstr "Abrir Actividad"
+
+msgid "Open Windows folder"
+msgstr "Abrir la carpeta de Windows"
+
+msgid "Open save folder"
+msgstr "Abrir la carpeta de partidas"
+
+msgid "Partly undone · %0 of %1"
+msgstr "Deshecho en parte · %0 de %1"
+
+msgid "Pick your Ludusavi backup"
+msgstr "Elige tu copia de seguridad de Ludusavi"
+
+msgid "Picture style"
+msgstr "Estilo de imagen"
+
+msgid "Prepared a game"
+msgstr "Preparó un juego"
+
+msgid "Preview"
+msgstr "Vista previa"
+
+msgid "Preview: %0 file to restore"
+msgstr "Vista previa: %0 archivo para restaurar"
+
+msgid "Preview: %0 files to restore"
+msgstr "Vista previa: %0 archivos para restaurar"
+
+msgid "Preview: nothing new to restore"
+msgstr "Vista previa: nada nuevo que restaurar"
+
+msgid "Preview: {0} to copy, {1} free after · every file is checked after copying · you can stop at any time"
+msgstr "Vista previa: {0} para copiar, {1} libres después · cada archivo se comprueba tras copiarlo · puedes parar cuando quieras"
+
+msgid "Problems"
+msgstr "Problemas"
+
+msgid "Proton could not be chosen for it, so Steam would switch it to the Linux version. Before starting it, choose Proton in its Properties > Compatibility in Steam."
+msgstr "No se pudo elegir Proton para él, así que Steam lo cambiaría a la versión para Linux. Antes de abrirlo, elige Proton en Propiedades > Compatibilidad en Steam."
+
+msgid "Proton for games without their own setting"
+msgstr "Proton para juegos sin ajuste propio"
+
+msgid "Put it back"
+msgstr "Devolverla"
+
+msgid "Put saves from a Ludusavi backup where your Linux games look for them"
+msgstr "Pon las partidas de una copia de seguridad de Ludusavi donde tus juegos de Linux las buscan"
+
+msgid "Put the old Windows folder back?"
+msgstr "¿Devolver la carpeta de Windows anterior?"
+
+msgid "Read again"
+msgstr "Leer de nuevo"
+
+msgid "Reading the Windows drive…"
+msgstr "Leyendo la unidad de Windows…"
+
+msgid "Reading…"
+msgstr "Leyendo…"
+
+msgid "Reduce motion"
+msgstr "Reducir el movimiento"
+
+msgid "Restore"
+msgstr "Restaurar"
+
+msgid "Restore Saves"
+msgstr "Restaurar partidas"
+
+msgid "Restore complete"
+msgstr "Restauración completada"
+
+msgid "Restore more"
+msgstr "Restaurar más"
+
+msgid "Restore saves"
+msgstr "Restaurar partidas"
+
+msgid "Restore saves from a Windows backup to Linux"
+msgstr "Restaura partidas de una copia de seguridad de Windows en Linux"
+
+msgid "Restore stopped"
+msgstr "Restauración detenida"
+
+msgid "Restore their saves…"
+msgstr "Restaurar sus partidas…"
+
+msgid "Restore undone"
+msgstr "Restauración deshecha"
+
+msgid "Restore your saves"
+msgstr "Restaura tus partidas"
+
+msgid "Restored save, removed by an undo"
+msgstr "Partida restaurada, retirada al deshacer"
+
+msgid "Restored saves"
+msgstr "Partidas restauradas"
+
+msgid "Restored saves from a Windows drive"
+msgstr "Partidas restauradas desde una unidad de Windows"
+
+msgid "Restored with problems"
+msgstr "Restaurado con problemas"
+
+msgid "Restores"
+msgstr "Restauraciones"
+
+msgid "Restoring saves"
+msgstr "Restaurando partidas"
+
+msgid "Restoring…"
+msgstr "Restaurando…"
+
+msgid "Review safety copies"
+msgstr "Revisar copias de reserva"
+
+msgid "Runs well"
+msgstr "Funciona bien"
+
+msgid "Safety copies"
+msgstr "Copias de reserva"
+
+msgid "Safety copy"
+msgstr "Copia de reserva"
+
+msgid "Same as Steam (%0)"
+msgstr "Igual que Steam (%0)"
+
+msgid "Saturday"
+msgstr "sábado"
+
+msgid "Save files only. Windows settings excluded (Recommended)"
+msgstr "Solo archivos de partida, sin ajustes de Windows (recomendado)"
+
+msgid "Saves from the newer folder are in the set-aside copy."
+msgstr "Las partidas de la carpeta más reciente están en la copia apartada."
+
+msgid "Saves made since then stay in the current folder, which is set aside."
+msgstr "Las partidas hechas desde entonces se quedan en la carpeta actual, que se aparta."
+
+msgid "Search by game"
+msgstr "Buscar por juego"
+
+msgid "Search games"
+msgstr "Buscar juegos"
+
+msgid "Select Backup"
+msgstr "Elegir copia de seguridad"
+
+msgid "Select all"
+msgstr "Seleccionar todo"
+
+msgid "Select another backup"
+msgstr "Elegir otra copia de seguridad"
+
+msgid "Select none"
+msgstr "No seleccionar nada"
+
+msgid "Select shown"
+msgstr "Seleccionar los mostrados"
+
+msgid "Select your Ludusavi backup"
+msgstr "Elige tu copia de seguridad de Ludusavi"
+
+msgid "Select your Ludusavi backup first."
+msgstr "Elige primero tu copia de seguridad de Ludusavi."
+
+msgid "Select your Windows drive"
+msgstr "Elige tu unidad de Windows"
+
+msgid "Selected {0}"
+msgstr "Seleccionados {0}"
+
+msgid "September"
+msgstr "septiembre"
+
+msgid "Set up first"
+msgstr "Se prepara primero"
+
+msgid "Settings"
+msgstr "Ajustes"
+
+msgid "Show all"
+msgstr "Mostrar todo"
+
+msgid "Show all games"
+msgstr "Mostrar todos los juegos"
+
+msgid "Show fewer"
+msgstr "Mostrar menos"
+
+msgid "Show technical terms"
+msgstr "Mostrar términos técnicos"
+
+msgid "Show the menu"
+msgstr "Mostrar el menú"
+
+msgid "Show {0} more from {1}"
+msgstr "Mostrar {0} más de {1}"
+
+msgid "Simple, calm drawings. Swedish for 'just enough'."
+msgstr "Dibujos sencillos y tranquilos. En sueco, 'lo justo'."
+
+msgid "Size, largest first"
+msgstr "Tamaño, mayor primero"
+
+msgid "Size, smallest first"
+msgstr "Tamaño, menor primero"
+
+msgid "Some of its games were undone, last on %0"
+msgstr "Se deshicieron algunos de sus juegos, la última vez el %0"
+
+msgid "Some time ago"
+msgstr "Hace tiempo"
+
+msgid "Something changed since the preview. Nothing was done; try again."
+msgstr "Algo cambió desde la vista previa. No se hizo nada; vuelve a intentarlo."
+
+msgid "Something went wrong. Nothing was deleted; Activity shows what was done."
+msgstr "Algo salió mal. No se eliminó nada; Actividad muestra lo que se hizo."
+
+msgid "Something went wrong. The Windows drive wasn't changed; Activity shows what was done."
+msgstr "Algo salió mal. La unidad de Windows no cambió; Actividad muestra lo que se hizo."
+
+msgid "Sort by"
+msgstr "Ordenar por"
+
+msgid "Start each game once to check your progress."
+msgstr "Abre cada juego una vez para comprobar tu progreso."
+
+msgid "Start fresh"
+msgstr "Empezar de cero"
+
+msgid "Start fresh…"
+msgstr "Empezar de cero…"
+
+msgid "Start migration"
+msgstr "Empezar la migración"
+
+msgid "Start the Windows folder fresh"
+msgstr "Empezar la carpeta de Windows de cero"
+
+msgid "Start the Windows folder fresh?"
+msgstr "¿Empezar la carpeta de Windows de cero?"
+
+msgid "Start the game once to check it. The old folder is kept."
+msgstr "Abre el juego una vez para comprobarlo. La carpeta anterior se conserva."
+
+msgid "Steam App %0"
+msgstr "App de Steam %0"
+
+msgid "Steam downloads the Linux version when the game first starts (at most %0; files that are the same are reused)."
+msgstr "Steam descarga la versión para Linux la primera vez que se abre el juego (como mucho %0; los archivos iguales se reutilizan)."
+
+msgid "Steam downloads the Linux version when the game first starts."
+msgstr "Steam descarga la versión para Linux la primera vez que se abre el juego."
+
+msgid "Steam is already set to run it with %0."
+msgstr "Steam ya está configurado para abrirlo con %0."
+
+msgid "Steam is running"
+msgstr "Steam está abierto"
+
+msgid "Steam is still running. Check its window, then try again."
+msgstr "Steam sigue abierto. Revisa su ventana y vuelve a intentarlo."
+
+msgid "Steam lists the library %0, but it isn't there. Is its drive mounted?"
+msgstr "Steam indica la biblioteca %0, pero no está ahí. ¿Está montada su unidad?"
+
+msgid "Steam must be closed during migration, so it doesn't see half-copied games."
+msgstr "Steam debe estar cerrado durante la migración para que no vea juegos copiados a medias."
+
+msgid "Steam must be closed while a Windows folder is changed."
+msgstr "Steam debe estar cerrado mientras se cambia una carpeta de Windows."
+
+msgid "Steam must be closed while saves are restored, or it may overwrite them."
+msgstr "Steam debe estar cerrado mientras se restauran las partidas, o podría sobrescribirlas."
+
+msgid "Steam must be closed while something is undone, or it may overwrite the saves."
+msgstr "Steam debe estar cerrado mientras se deshace algo, o podría sobrescribir las partidas."
+
+msgid "Steam runs it with %0, like on Windows."
+msgstr "Steam lo abre con %0, como en Windows."
+
+msgid "Steam's default"
+msgstr "Predeterminado de Steam"
+
+msgid "Stop"
+msgstr "Detener"
+
+msgid "Stop safely"
+msgstr "Detener con seguridad"
+
+msgid "Stopped"
+msgstr "Detenido"
+
+msgid "Stopped before the rest."
+msgstr "Detenido antes del resto."
+
+msgid "Stopped safely"
+msgstr "Detenido con seguridad"
+
+msgid "Stops animations. Progress still shows."
+msgstr "Detiene las animaciones. El progreso se sigue mostrando."
+
+msgid "Sunday"
+msgstr "domingo"
+
+msgid "System language"
+msgstr "Idioma del sistema"
+
+msgid "Takes a few minutes. The first time, umu-launcher may download what it needs."
+msgstr "Tarda unos minutos. La primera vez, umu-launcher puede descargar lo que necesita."
+
+msgid "That didn't work"
+msgstr "Eso no funcionó"
+
+msgid "The choice changed. Run the preview again."
+msgstr "La elección cambió. Vuelve a hacer la vista previa."
+
+msgid "The library %0 could not be read"
+msgstr "No se pudo leer la biblioteca %0"
+
+msgid "The old Windows folder is back"
+msgstr "La carpeta de Windows anterior ha vuelto"
+
+msgid "The original is still in place"
+msgstr "El original sigue en su sitio"
+
+msgid "The other changes of this run stay as they are."
+msgstr "Los demás cambios de esta ejecución se quedan como están."
+
+msgid "The save on this PC is newer. It's kept as a safety copy, but check first: a newer save isn't always further in the game."
+msgstr "La partida de este PC es más reciente. Se conserva como copia de reserva, pero compruébalo antes: una partida más reciente no siempre va más avanzada."
+
+msgid "The saves stay in the old folder. Restore them afterwards, or the game starts from zero."
+msgstr "Las partidas se quedan en la carpeta anterior. Restáuralas después o el juego empezará desde cero."
+
+msgid "The selection changed. Nothing was moved."
+msgstr "La selección cambió. No se movió nada."
+
+msgid "The selection changed. Run the preview again."
+msgstr "La selección cambió. Vuelve a hacer la vista previa."
+
+msgid "The setting could not be saved: %0"
+msgstr "No se pudo guardar el ajuste: %0"
+
+msgid "Theme"
+msgstr "Tema"
+
+msgid "There are none."
+msgstr "No hay ninguna."
+
+msgid "There is nothing to undo."
+msgstr "No hay nada que deshacer."
+
+msgid "This PC's save is much smaller: it may be a new game started here. Then the backup has your progress."
+msgstr "La partida de este PC es mucho más pequeña: puede ser una partida nueva empezada aquí. En ese caso, tu progreso está en la copia de seguridad."
+
+msgid "This PC: saved %0 · %1"
+msgstr "Este PC: guardada %0 · %1"
+
+msgid "This backup has no games that are installed here."
+msgstr "Esta copia de seguridad no tiene juegos instalados aquí."
+
+msgid "This backup has no saves for %0."
+msgstr "Esta copia de seguridad no tiene partidas de %0."
+
+msgid "This can take half a minute. Nisse continues on its own."
+msgstr "Puede tardar medio minuto. Nisse continúa por su cuenta."
+
+msgid "This drive can't use Windows-style file names. Most games don't need them."
+msgstr "Esta unidad no admite nombres de archivo al estilo Windows. La mayoría de los juegos no los necesitan."
+
+msgid "This drive is writable. Nisse only reads it, but read-only is safer."
+msgstr "Esta unidad tiene permiso de escritura. Nisse solo la lee, pero en solo lectura es más seguro."
+
+msgid "This game isn't set up on Linux yet, and no Proton is installed to set it up with. Install one in Steam (Library > Tools), then preview again."
+msgstr "Este juego aún no está preparado en Linux y no hay ningún Proton instalado para prepararlo. Instala uno en Steam (Biblioteca > Herramientas) y vuelve a hacer la vista previa."
+
+msgid "This game isn't set up on Linux yet, so it was left out. Download umu-launcher in Settings so Nisse can set it up, or start the game once in Steam."
+msgstr "Este juego aún no está preparado en Linux, así que se omitió. Descarga umu-launcher en Ajustes para que Nisse pueda prepararlo, o abre el juego una vez en Steam."
+
+msgid "This game isn't set up on Linux yet, so it was left out. Nisse can set it up once umu-launcher is there (Settings), or start the game once in Steam."
+msgstr "Este juego aún no está preparado en Linux, así que se omitió. Nisse puede prepararlo cuando umu-launcher esté instalado (Ajustes), o abre el juego una vez en Steam."
+
+msgid "This language can't be shown (%0)."
+msgstr "No se puede mostrar este idioma (%0)."
+
+msgid "Thursday"
+msgstr "jueves"
+
+msgid "Tick the games to copy."
+msgstr "Marca los juegos que quieres copiar."
+
+msgid "Tick the games to restore."
+msgstr "Marca los juegos que quieres restaurar."
+
+msgid "Tick what you no longer need. Keep protects a copy for good. \"Started since then\" doesn't mean the saves are fine."
+msgstr "Marca lo que ya no necesites. Conservar protege una copia para siempre. \"Abierto desde entonces\" no significa que las partidas estén bien."
+
+msgid "Ticked, the backup replaces it and this PC's save is kept as a safety copy. Unticked, this PC's save stays."
+msgstr "Si está marcado, la copia de seguridad la sustituye y la partida de este PC se conserva como copia de reserva. Si no, la partida de este PC se queda."
+
+msgid "To"
+msgstr "A"
+
+msgid "To restore {0}"
+msgstr "Para restaurar {0}"
+
+msgid "Today"
+msgstr "Hoy"
+
+msgid "Treat him well - a bowl of porridge with butter on Christmas Eve - and the home does well."
+msgstr "Trátalo bien (un cuenco de gachas con mantequilla en Nochebuena) y al hogar le irá bien."
+
+msgid "Try again"
+msgstr "Reintentar"
+
+msgid "Tuesday"
+msgstr "martes"
+
+msgid "Turn on"
+msgstr "Activar"
+
+msgid "Turn on Windows-style file names?"
+msgstr "¿Activar los nombres de archivo al estilo Windows?"
+
+msgid "Turn on…"
+msgstr "Activar…"
+
+msgid "Turned on Windows-style file names"
+msgstr "Activó los nombres de archivo al estilo Windows"
+
+msgid "Undid Windows-style file names from %0"
+msgstr "Deshizo los nombres de archivo al estilo Windows del %0"
+
+msgid "Undid a change"
+msgstr "Deshizo un cambio"
+
+msgid "Undid a change from %0"
+msgstr "Deshizo un cambio del %0"
+
+msgid "Undid a prepared game from %0"
+msgstr "Deshizo un juego preparado del %0"
+
+msgid "Undid restored saves from %0"
+msgstr "Deshizo las partidas restauradas del %0"
+
+msgid "Undo restore"
+msgstr "Deshacer la restauración"
+
+msgid "Undo restore…"
+msgstr "Deshacer la restauración…"
+
+msgid "Undo stopped"
+msgstr "Deshacer detenido"
+
+msgid "Undo this restore?"
+msgstr "¿Deshacer esta restauración?"
+
+msgid "Undoing…"
+msgstr "Deshaciendo…"
+
+msgid "Undone"
+msgstr "Deshecho"
+
+msgid "Undone on %0"
+msgstr "Deshecho el %0"
+
+msgid "Undone, except some files"
+msgstr "Deshecho, salvo algunos archivos"
+
+msgid "Undo…"
+msgstr "Deshacer…"
+
+msgid "Unknown whether the game was started since then"
+msgstr "No se sabe si el juego se abrió desde entonces"
+
+msgid "Unmount"
+msgstr "Desmontar"
+
+msgid "Unmount {0}"
+msgstr "Desmontar {0}"
+
+msgid "Unselect shown"
+msgstr "Desmarcar los mostrados"
+
+msgid "Update"
+msgstr "Actualizar"
+
+msgid "Update now"
+msgstr "Actualizar ahora"
+
+msgid "Use"
+msgstr "Usar"
+
+msgid "Use this drive"
+msgstr "Usar esta unidad"
+
+msgid "Verify in Steam"
+msgstr "Verificar en Steam"
+
+msgid "Version {0}"
+msgstr "Versión {0}"
+
+msgid "Warm painted scenes with a little snow and glowing lights. Danish for 'cosy'."
+msgstr "Escenas pintadas y cálidas con un poco de nieve y luces encendidas. En danés, 'acogedor'."
+
+msgid "Wednesday"
+msgstr "miércoles"
+
+msgid "Welcome home"
+msgstr "Bienvenido a casa"
+
+msgid "What was done"
+msgstr "Qué se hizo"
+
+msgid "What's a nisse?"
+msgstr "¿Qué es un nisse?"
+
+msgid "Windows folder replaced by an undo"
+msgstr "Carpeta de Windows sustituida al deshacer"
+
+msgid "Windows-style file names"
+msgstr "Nombres de archivo al estilo Windows"
+
+msgid "With problems"
+msgstr "Con problemas"
+
+msgid "Working… Stopping waits until the current step is done."
+msgstr "Trabajando… Detener espera a que termine el paso actual."
+
+msgid "Yesterday"
+msgstr "Ayer"
+
+msgid "You can put them back from the Trash until you empty it."
+msgstr "Puedes recuperarlas de la Papelera hasta que la vacíes."
+
+msgid "You can stop at any time. Migrating again continues where it stopped."
+msgstr "Puedes parar cuando quieras. Al migrar de nuevo se sigue donde se paró."
+
+msgid "You found your saves!"
+msgstr "¡Has encontrado tus partidas!"
+
+msgid "Your Windows drive was not changed."
+msgstr "Tu unidad de Windows no cambió."
+
+msgid "Your library"
+msgstr "Tu biblioteca"
+
+msgid "\"Save.dat\" and \"save.dat\" count as one file, like on Windows."
+msgstr "\"Save.dat\" y \"save.dat\" cuentan como un solo archivo, como en Windows."
+
+msgid "already here, not in Steam yet"
+msgstr "ya aquí, aún no en Steam"
+
+msgid "blocks online play"
+msgstr "bloquea el juego en línea"
+
+msgid "can be copied"
+msgstr "se puede copiar"
+
+msgid "chosen in Settings"
+msgstr "elegido en Ajustes"
+
+msgid "copied"
+msgstr "copiado"
+
+msgid "differs from backup"
+msgstr "distinta de la copia de seguridad"
+
+msgid "is the folder of one game. Choose the folder above it."
+msgstr "es la carpeta de un solo juego. Elige la carpeta superior."
+
+msgid "isn't a Ludusavi backup. Choose the folder Ludusavi saves its backups to."
+msgstr "no es una copia de seguridad de Ludusavi. Elige la carpeta donde Ludusavi guarda sus copias."
+
+msgid "isn't there. Mount its drive, or select another backup."
+msgstr "no está. Monta su unidad o elige otra copia de seguridad."
+
+msgid "last changed %0"
+msgstr "último cambio %0"
+
+msgid "needed by Undo"
+msgstr "necesaria para Deshacer"
+
+msgid "never played"
+msgstr "nunca jugado"
+
+msgid "new"
+msgstr "nuevo"
+
+msgid "nisse (n.) · plural nisser · Norwegian and Danish"
+msgstr "nisse (sust.) · plural nisser · noruego y danés"
+
+msgid "no Windows folder yet"
+msgstr "aún sin carpeta de Windows"
+
+msgid "not on Linux yet"
+msgstr "aún no en Linux"
+
+msgid "not started on Linux"
+msgstr "sin abrir en Linux"
+
+msgid "not started yet"
+msgstr "aún sin abrir"
+
+msgid "nothing to restore"
+msgstr "nada que restaurar"
+
+msgid "picked by Nisse"
+msgstr "elegido por Nisse"
+
+msgid "played %0"
+msgstr "jugado el %0"
+
+msgid "played %0 day ago"
+msgstr "jugado hace %0 día"
+
+msgid "played %0 days ago"
+msgstr "jugado hace %0 días"
+
+msgid "played %0 month ago"
+msgstr "jugado hace %0 mes"
+
+msgid "played %0 months ago"
+msgstr "jugado hace %0 meses"
+
+msgid "played %0 week ago"
+msgstr "jugado hace %0 semana"
+
+msgid "played %0 weeks ago"
+msgstr "jugado hace %0 semanas"
+
+msgid "played today"
+msgstr "jugado hoy"
+
+msgid "played yesterday"
+msgstr "jugado ayer"
+
+msgid "problem - see preview"
+msgstr "problema: ver vista previa"
+
+msgid "replaced files are kept"
+msgstr "los archivos sustituidos se conservan"
+
+msgid "same as Steam"
+msgstr "igual que Steam"
+
+msgid "started on Linux"
+msgstr "abierto en Linux"
+
+msgid "today"
+msgstr "hoy"
+
+msgid "umu-launcher is needed"
+msgstr "se necesita umu-launcher"
+
+msgid "unfinished copy, will continue"
+msgstr "copia sin terminar, continuará"
+
+msgid "updated today"
+msgstr "actualizada hoy"
+
+msgid "works"
+msgstr "funciona"
+
+msgid "yesterday"
+msgstr "ayer"
+
+msgid "{0} free"
+msgstr "{0} libres"
+
+msgid "{0} selected · {1}. Run a preview to enable Start migration."
+msgstr "{0} seleccionados · {1}. Haz una vista previa para activar Empezar la migración."
+
+msgid "{0} selected · {1}. They go to the Trash."
+msgstr "{0} seleccionadas · {1}. Van a la Papelera."
+
+msgid "{0} · mounted by Nisse"
+msgstr "{0} · montada por Nisse"
+
+msgid "{0} · {1} of {2} selected"
+msgstr "{0} · {1} de {2} seleccionados"
+
+msgid "{0}, with woofs"
+msgstr "{0}, con ladridos"
+
+msgid "{n} copy"
+msgid_plural "{n} copies"
+msgstr[0] "{n} copia"
+msgstr[1] "{n} copias"
+
+msgid "{n} copy is of a game that isn't installed."
+msgid_plural "{n} copies are of games that aren't installed."
+msgstr[0] "{n} copia es de un juego que no está instalado."
+msgstr[1] "{n} copias son de juegos que no están instalados."
+
+msgid "{n} copy of a game that isn't installed is hidden."
+msgid_plural "{n} copies of games that aren't installed are hidden."
+msgstr[0] "{n} copia de un juego que no está instalado está oculta."
+msgstr[1] "{n} copias de juegos que no están instalados están ocultas."
+
+msgid "{n} drive"
+msgid_plural "{n} drives"
+msgstr[0] "{n} unidad"
+msgstr[1] "{n} unidades"
+
+msgid "{n} file goes back to how it was. Nothing is deleted."
+msgid_plural "{n} files go back to how they were. Nothing is deleted."
+msgstr[0] "{n} archivo vuelve a como estaba. No se elimina nada."
+msgstr[1] "{n} archivos vuelven a como estaban. No se elimina nada."
+
+msgid "{n} file undone. Nothing was deleted."
+msgid_plural "{n} files undone. Nothing was deleted."
+msgstr[0] "{n} archivo deshecho. No se eliminó nada."
+msgstr[1] "{n} archivos deshechos. No se eliminó nada."
+
+msgid "{n} game in Steam"
+msgid_plural "{n} games in Steam"
+msgstr[0] "{n} juego en Steam"
+msgstr[1] "{n} juegos en Steam"
+
+msgid "{n} game is already on Linux and hidden."
+msgid_plural "{n} games are already on Linux and hidden."
+msgstr[0] "{n} juego ya está en Linux y está oculto."
+msgstr[1] "{n} juegos ya están en Linux y están ocultos."
+
+msgid "{n} game not on this PC is hidden."
+msgid_plural "{n} games not on this PC are hidden."
+msgstr[0] "{n} juego que no está en este PC está oculto."
+msgstr[1] "{n} juegos que no están en este PC están ocultos."
+
+msgid "{n} game selected. Run a preview to enable Restore."
+msgid_plural "{n} games selected. Run a preview to enable Restore."
+msgstr[0] "{n} juego seleccionado. Haz una vista previa para activar Restaurar."
+msgstr[1] "{n} juegos seleccionados. Haz una vista previa para activar Restaurar."
+
+msgid "{n} game that isn't selected is hidden while the preview is shown."
+msgid_plural "{n} games that aren't selected are hidden while the preview is shown."
+msgstr[0] "{n} juego sin seleccionar está oculto mientras se muestra la vista previa."
+msgstr[1] "{n} juegos sin seleccionar están ocultos mientras se muestra la vista previa."
+
+msgid "{n} game without its folder is hidden."
+msgid_plural "{n} games without their folders are hidden."
+msgstr[0] "{n} juego sin su carpeta está oculto."
+msgstr[1] "{n} juegos sin sus carpetas están ocultos."
+
+msgid "{n} game you selected hasn't been started on Linux yet, so it has no Windows folder for its saves. Nisse sets one up with umu-launcher, the tool game launchers like Heroic and Lutris use for that, without starting the game."
+msgid_plural "{n} games you selected haven't been started on Linux yet, so they have no Windows folder for their saves. Nisse sets them up with umu-launcher, the tool game launchers like Heroic and Lutris use for that, without starting the games."
+msgstr[0] "{n} juego que elegiste aún no se ha abierto en Linux, así que no tiene carpeta de Windows para sus partidas. Nisse le prepara una con umu-launcher, la herramienta que usan lanzadores como Heroic y Lutris, sin abrir el juego."
+msgstr[1] "{n} juegos que elegiste aún no se han abierto en Linux, así que no tienen carpeta de Windows para sus partidas. Nisse les prepara una con umu-launcher, la herramienta que usan lanzadores como Heroic y Lutris, sin abrir los juegos."
+
+msgid "{n} helper missing"
+msgid_plural "{n} helpers missing"
+msgstr[0] "Falta {n} herramienta"
+msgstr[1] "Faltan {n} herramientas"
+
+msgid "{n} missing - see Settings"
+msgid_plural "{n} missing - see Settings"
+msgstr[0] "Falta {n}: ve a Ajustes"
+msgstr[1] "Faltan {n}: ve a Ajustes"
+
+msgid "{n} of them is needed by Undo."
+msgid_plural "{n} of them are needed by Undo."
+msgstr[0] "{n} de ellas la necesita Deshacer."
+msgstr[1] "{n} de ellas las necesita Deshacer."
+
+msgid "{n} selected game is hidden by the filter."
+msgid_plural "{n} selected games are hidden by the filter."
+msgstr[0] "{n} juego seleccionado está oculto por el filtro."
+msgstr[1] "{n} juegos seleccionados están ocultos por el filtro."
+
+msgid "~ Anti-cheat"
+msgstr "~ Antitrampas"
+
+msgid "~ Linux"
+msgstr "~ Linux"
+
+msgid "← Library"
+msgstr "← Biblioteca"
+
+msgid "▲ backup is newer"
+msgstr "▲ la copia de seguridad es más reciente"
+
+msgid "▸ Technical details"
+msgstr "▸ Detalles técnicos"
+
+msgid "▼ Linux save is newer"
+msgstr "▼ la partida de Linux es más reciente"
+
+msgid "▾ Technical details"
+msgstr "▾ Detalles técnicos"
+
+msgid "⚠ Not copied"
+msgstr "⚠ No copiado"
+
+msgid "⚠ Not set up yet"
+msgstr "⚠ Aún sin preparar"
+
+msgid "⚠ PC save is newer"
+msgstr "⚠ PC más reciente"
+
+msgid "⚠ Problem"
+msgstr "⚠ Problema"
+
+msgid "✓ %0 file to restore"
+msgstr "✓ %0 por restaurar"
+
+msgid "✓ %0 files to restore"
+msgstr "✓ %0 por restaurar"
+
+msgid "✓ Copy continues · %0"
+msgstr "✓ La copia continúa · %0"
+
+msgid "✓ Linux"
+msgstr "✓ Linux"
+
+msgid "✓ Linux {0}"
+msgstr "✓ Linux {0}"
+
+msgid "✓ On"
+msgstr "✓ Activado"
+
+msgid "✓ Only added to Steam"
+msgstr "✓ Solo se añade a Steam"
+
+msgid "✓ Will be copied · %0"
+msgstr "✓ Se copiará · %0"
+
+msgid "✗ Anti-cheat"
+msgstr "✗ Antitrampas"
+
+msgid "✗ Linux"
+msgstr "✗ Linux"

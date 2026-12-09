@@ -278,25 +278,54 @@ fn whole_flow() {
         l.iter().map(|l| l.chosen).collect::<Vec<_>>()
     };
     let first = || protons()[0].0.clone();
-    assert_eq!(langs(), [true, false, false, false]);
-    p.invoke_select_language(2);
+    // where a language is in the list, and the list with only that one chosen
+    let names: Vec<String> = p
+        .get_languages()
+        .iter()
+        .map(|l| l.place.to_string())
+        .collect();
+    let at = |name: &str| names.iter().position(|n| n.contains(name)).unwrap() as i32;
+    let only = |i: i32| (0..names.len() as i32).map(|j| j == i).collect::<Vec<_>>();
+    assert_eq!(langs(), only(0));
+    p.invoke_select_language(at("Japanese"));
     assert_eq!(first(), "Steamのデフォルト");
+    // "System language" follows; the languages' own names don't
+    let places = p.get_languages();
+    assert_eq!(places.row_data(0).unwrap().place, "システムの言語");
+    assert!(places.iter().any(|l| l.place == "English"));
     assert!(p.get_error().is_empty(), "{}", p.get_error());
     // back to English: nothing stays in Japanese
-    p.invoke_select_language(1);
-    assert_eq!(langs(), [false, true, false, false]);
+    p.invoke_select_language(at("English"));
+    assert_eq!(langs(), only(at("English")));
     assert_eq!(first(), "Steam's default");
-    p.invoke_select_language(3);
-    assert_eq!(langs(), [false, false, false, true]);
+    for (name, default) in [
+        ("Spanish", "Predeterminado de Steam"),
+        ("Korean", "Steam 기본값"),
+        ("Simplified Chinese", "Steam 默认"),
+        ("Traditional Chinese", "Steam 預設"),
+        ("Danish", "Steams standard"),
+        ("German", "Steams Standard"),
+        ("French", "Choix de Steam"),
+        ("Norwegian", "Steams standard"),
+        ("Finnish", "Steamin oletus"),
+        ("Swedish", "Steams standard"),
+    ] {
+        p.invoke_select_language(at(name));
+        assert_eq!(first(), default, "{name}");
+        assert!(p.get_error().is_empty(), "{name}: {}", p.get_error());
+    }
+    let test = at("Test language");
+    p.invoke_select_language(test);
+    assert_eq!(langs(), only(test));
     assert!(first().starts_with("[Štéåm"), "{}", first());
     assert!(read(&root.join("home/.config/nisse/settings.json")).contains("qps-ploc"));
-    p.invoke_select_language(9);
-    assert_eq!(langs(), [false, false, false, true]);
+    p.invoke_select_language(99);
+    assert_eq!(langs(), only(test));
     // the system's language right away (never the test language: no system has it)
     p.invoke_select_language(0);
     assert!(langs()[0] && p.get_error().is_empty(), "{}", p.get_error());
     assert!(!first().starts_with('['), "{}", first());
-    p.invoke_select_language(1);
+    p.invoke_select_language(at("English"));
 
     // a settings file that can't be written: says so
     let config = root.join("home/.config/nisse");

@@ -1150,6 +1150,9 @@ msgstr "アニメーションを止めます。進行状況は表示されます
 msgid "Sunday"
 msgstr "日曜日"
 
+msgid "System language"
+msgstr "システムの言語"
+
 msgid "Takes a few minutes. The first time, umu-launcher may download what it needs."
 msgstr "数分かかります。初回はumu-launcherが必要なものをダウンロードすることがあります。"
 
