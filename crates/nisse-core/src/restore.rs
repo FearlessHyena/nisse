@@ -283,16 +283,28 @@ pub(crate) fn backed_up_files(gdir: &Path, m: &Mapping) -> Vec<(String, Option<P
         .collect()
 }
 
+/// The Windows user's own folder in a backed-up path ("C:/Users/alex/..."); made once per game.
+fn user_folder(user: &str) -> Regex {
+    Regex::new(&format!(
+        r"(?i)^[A-Za-z]:/Users/{}/(.*)$",
+        regex::escape(user)
+    ))
+    .unwrap()
+}
+
+/// Where a backed-up file goes and which rule says so, or why it can't go anywhere.
+type Place = std::result::Result<(PathBuf, Msg), Msg>;
+
 /// Linux destination for one backed-up Windows file and which rule gave it, or why there is none.
 fn target_for(
     win_path: &str,
     prefix: Option<&Path>,
     game: &Game,
     steam_root: &Path,
-    winuser: Option<&str>,
+    user_dir: Option<&Regex>,
     name: &str,
     man: &Manifest,
-) -> std::result::Result<(PathBuf, Msg), Msg> {
+) -> Place {
     let p = win_path.replace('\\', "/");
     if unsafe_path(&p) {
         return Err(Msg::UnsafePath);
@@ -318,19 +330,18 @@ fn target_for(
     if let Some((t, why)) = man.target(name, &p, prefix, &game.installdir) {
         return Ok((t, why));
     }
-    if let Some(u) = winuser {
-        let re = Regex::new(&format!(r"(?i)^[A-Za-z]:/Users/{}/(.*)$", regex::escape(u))).unwrap();
-        if let Some(m) = re.captures(&p) {
-            let mut rest = m[1].to_string();
-            let base = prefix.join("drive_c/users/steamuser");
-            if rest.starts_with("Documents/")
-                && !base.join("Documents").is_dir()
-                && base.join("My Documents").is_dir()
-            {
-                rest = format!("My Documents/{}", &rest["Documents/".len()..]);
-            }
-            return Ok((base.join(rest), Msg::PlaceUserFolder));
+    if let Some(re) = user_dir
+        && let Some(m) = re.captures(&p)
+    {
+        let mut rest = m[1].to_string();
+        let base = prefix.join("drive_c/users/steamuser");
+        if rest.starts_with("Documents/")
+            && !base.join("Documents").is_dir()
+            && base.join("My Documents").is_dir()
+        {
+            rest = format!("My Documents/{}", &rest["Documents/".len()..]);
         }
+        return Ok((base.join(rest), Msg::PlaceUserFolder));
     }
     if let Some(m) = DRIVE_C.captures(&p) {
         return Ok((prefix.join("drive_c").join(&m[1]), Msg::PlaceC));
@@ -341,7 +352,8 @@ fn target_for(
 /// Path with each missing component replaced by an existing entry that differs only in
 /// upper/lower case (if exactly one exists). Components that exist as written are kept.
 pub fn ci_path(path: &Path) -> PathBuf {
-    if !path.is_absolute() {
+    // there as written: nothing to look up (most files, and one check instead of one per folder)
+    if !path.is_absolute() || path.symlink_metadata().is_ok() {
         return path.to_path_buf();
     }
     let parts: Vec<_> = path
@@ -349,8 +361,19 @@ pub fn ci_path(path: &Path) -> PathBuf {
         .skip(1)
         .map(|c| c.as_os_str().to_owned())
         .collect();
-    let mut cur = PathBuf::from("/");
-    for (i, part) in parts.iter().enumerate() {
+    // The folders down to the deepest one that is there as written stay as they are; the search
+    // starts below it.
+    let mut start = parts.len() - 1;
+    while start > 0
+        && Path::new("/")
+            .join(parts[..start].iter().collect::<PathBuf>())
+            .symlink_metadata()
+            .is_err()
+    {
+        start -= 1;
+    }
+    let mut cur = Path::new("/").join(parts[..start].iter().collect::<PathBuf>());
+    for (i, part) in parts.iter().enumerate().skip(start) {
         let next = cur.join(part);
         if next.symlink_metadata().is_ok() {
             cur = next;
@@ -782,30 +805,41 @@ fn run_logged(o: Options) -> Result<Report> {
 
         let mut missing_prefix = false;
         let key = |dst: &Path| dst.to_string_lossy().to_lowercase(); // Windows ignores case
+        // Where each file is in the backup (None: unsafe path) and where it goes: worked out once, it is
+        // the slow part (a folder lookup that ignores upper/lower case).
+        let user_dir = winuser.as_deref().map(user_folder);
+        let places: Vec<(Option<PathBuf>, Place)> = files
+            .iter()
+            .map(|wp| {
+                let src = source_of(&gdir, &bname, &drives, wp)
+                    .map(|src| if src.is_file() { src } else { ci_path(&src) });
+                let target = target_for(
+                    wp,
+                    prefix.as_deref(),
+                    game,
+                    &steam.root,
+                    user_dir.as_ref(),
+                    &name,
+                    &man,
+                )
+                .map(|(dst, rule)| (ci_path(&dst), rule));
+                (src, target)
+            })
+            .collect();
         // Where this game's files go, and from where. Normally one file per place.
         let mut sources: HashMap<String, Vec<PathBuf>> = HashMap::new();
-        for wp in &files {
-            let target = target_for(
-                wp,
-                prefix.as_deref(),
-                game,
-                &steam.root,
-                winuser.as_deref(),
-                &name,
-                &man,
-            );
-            if let (Some(src), Ok((dst, _))) = (source_of(&gdir, &bname, &drives, wp), target) {
-                let src = if src.is_file() { src } else { ci_path(&src) };
-                let from = sources.entry(key(&ci_path(&dst))).or_default();
-                if src.is_file() && !from.contains(&src) {
-                    from.push(src);
+        for (src, target) in &places {
+            if let (Some(src), Ok((dst, _))) = (src, target) {
+                let from = sources.entry(key(dst)).or_default();
+                if src.is_file() && !from.contains(src) {
+                    from.push(src.clone());
                 }
             }
         }
         let mut taken: HashSet<String> = HashSet::new();
         let mut clashing = false;
         let same_before = totals.same;
-        for wp in &files {
+        for (wp, (src, target)) in files.iter().zip(places) {
             if util::interrupted() {
                 break 'games;
             }
@@ -845,7 +879,7 @@ fn run_logged(o: Options) -> Result<Report> {
                     kind = Some(Msg::KindUnknown);
                 }
             }
-            let Some(mut src) = source_of(&gdir, &bname, &drives, wp) else {
+            let Some(src) = src else {
                 totals.skipped += 1;
                 totals.failed += 1;
                 ui::fail(Text::list(
@@ -854,20 +888,8 @@ fn run_logged(o: Options) -> Result<Report> {
                 ));
                 continue;
             };
-            let target = target_for(
-                wp,
-                prefix.as_deref(),
-                game,
-                &steam.root,
-                winuser.as_deref(),
-                &name,
-                &man,
-            );
-            if !src.is_file() {
-                src = ci_path(&src);
-            }
             let (dst, rule) = match target {
-                Ok((d, rule)) => (ci_path(&d), rule),
+                Ok(place) => place,
                 Err(why) => {
                     totals.skipped += 1;
                     missing_prefix |= why == Msg::NoPrefixYet;
@@ -1233,6 +1255,25 @@ mod tests {
     }
 
     #[test]
+    fn ci_path_starts_below_the_deepest_folder_there() {
+        let d = tempfile::tempdir().unwrap();
+        fs::create_dir_all(d.path().join("a/Saves")).unwrap();
+        fs::write(d.path().join("a/Saves/s.sav"), "x").unwrap();
+        // there as written
+        let p = d.path().join("a/Saves/s.sav");
+        assert_eq!(ci_path(&p), p);
+        // other case deep down, then folders that aren't there at all
+        let p = ci_path(&d.path().join("a/saves/S.SAV"));
+        assert_eq!(p, d.path().join("a/Saves/s.sav"));
+        let p = ci_path(&d.path().join("a/SAVES/new/x.sav"));
+        assert_eq!(p, d.path().join("a/Saves/new/x.sav"));
+        let p = ci_path(&d.path().join("b/c/d"));
+        assert_eq!(p, d.path().join("b/c/d"));
+        assert_eq!(ci_path(Path::new("rel/x")), Path::new("rel/x"));
+        assert_eq!(ci_path(Path::new("/")), Path::new("/"));
+    }
+
+    #[test]
     fn windows_user_skips_public() {
         let v = vec![
             "C:/Users/Public/x".to_string(),
@@ -1268,7 +1309,7 @@ mod tests {
             Some(pfx),
             &game(),
             Path::new("/steam"),
-            Some("alex"),
+            Some(&user_folder("alex")),
             "Foo",
             &man(),
         )

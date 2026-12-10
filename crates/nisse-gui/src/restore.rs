@@ -9,9 +9,10 @@ use nisse_core::report::{Event, Level};
 use nisse_core::restore::{self, GameReport, GameState, Report, Source};
 use nisse_core::{msg::Msg, report, util};
 use slint::{ComponentHandle, Global, SharedString};
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
+use std::time::{Duration, Instant};
 
 /// Everything that decides what a run does.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -631,11 +632,19 @@ fn start(
         app,
         move || {
             let now = RefCell::new(Progress::new(&p.only));
+            let shown = Cell::new(None::<Instant>);
             let reporter = move |e: Event| {
                 let mut now = now.borrow_mut();
+                let game = now.started;
                 if !now.event(&e) {
                     return;
                 }
+                // a new game is shown at once, the file count at most ten times a second
+                let soon = Duration::from_millis(100);
+                if now.started == game && shown.get().is_some_and(|t| t.elapsed() < soon) {
+                    return;
+                }
+                shown.set(Some(Instant::now()));
                 let (line, part) = (now.line(&what), now.part());
                 let _ = weak.upgrade_in_event_loop(move |app| {
                     let r = app.global::<Restore>();
