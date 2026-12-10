@@ -412,20 +412,24 @@ export component Sheet inherits Rectangle {
     in property <string> note;
     background: Theme.parchment;
     border-radius: 14px;
+    // only as tall as what it says, also on a page with room to spare
+    vertical-stretch: 0;
     VerticalLayout {
-        padding: 16px;
+        padding: 12px;
         padding-left: 18px;
-        spacing: 10px;
+        padding-right: 18px;
+        spacing: 8px;
         VerticalLayout {
             spacing: 2px;
-            if root.title != "": Text { text: root.title; color: Theme.ink; font-size: 17px; font-weight: 700; wrap: word-wrap; }
+            if root.title != "": Text { text: root.title; color: Theme.ink; font-size: 15px; font-weight: 700; wrap: word-wrap; }
             if root.note != "": Text { text: root.note; color: Theme.ink-muted; font-size: 13px; font-italic: true; wrap: word-wrap; }
         }
         @children
     }
 }
 
-// One game on a Sheet: its name, what happens to it, and a note if something needs doing.
+// One game on a Sheet: its name and what happens to it side by side, and under both a note if something
+// needs doing.
 export component SheetGame inherits VerticalLayout {
     in property <string> name;
     in property <string> lines;
@@ -433,8 +437,20 @@ export component SheetGame inherits VerticalLayout {
     horizontal-stretch: 1;
     min-width: 0px;
     spacing: 2px;
-    Text { text: root.name; color: Theme.ink; font-size: 15px; font-weight: 700; wrap: word-wrap; }
-    if root.lines != "": Text { text: root.lines; color: Theme.ink; font-size: 13px; wrap: word-wrap; }
+    HorizontalLayout {
+        spacing: 14px;
+        // one width for every name, so the results line up in a column
+        Text {
+            width: 180px;
+            text: root.name;
+            color: Theme.ink;
+            font-size: 14px;
+            font-weight: 700;
+            wrap: word-wrap;
+        }
+        if root.lines != "": Text { horizontal-stretch: 1; min-width: 0px; text: root.lines; color: Theme.ink; font-size: 13px; wrap: word-wrap; }
+        if root.lines == "": Rectangle { horizontal-stretch: 1; }
+    }
     if root.note != "": Text { text: root.note; color: #8a3a26; font-size: 13px; wrap: word-wrap; }
 }
 
@@ -997,8 +1013,8 @@ export component GameTile inherits Rectangle {
     in property <bool> dim;
     // the game's name and this, in a box beside the tile while the pointer is over it
     in property <string> tip;
-    // the status as a ribbon on the picture (the ribbon's own text if there is one), the badge in its corner,
-    // and no chips under the name (Tiles.row)
+    // the status as a ribbon on the picture (the ribbon's own text if there is one) and no chips under the
+    // name (Tiles.row). The badge is always in the picture's corner: two chips don't fit side by side.
     in property <bool> compact;
     property <string> band: root.ribbon != "" ? root.ribbon : root.compact ? root.status : "";
     property <Tone> band-tone: root.ribbon != "" ? root.ribbon-tone : root.tone;
@@ -1076,10 +1092,11 @@ export component GameTile inherits Rectangle {
                 Text { text: root.band; color: #fff4e6; font-size: Theme.small; font-weight: 600; vertical-alignment: center; overflow: elide; }
             }
         }
-        if root.compact && root.badge != "": Chip {
+        if root.badge != "": Chip {
+            // as wide as its text (a chip outside a layout would take the picture's width)
+            width: min(self.preferred-width, parent.width - 46px);
             x: parent.width - self.width - 8px;
             y: 8px;
-            max-width: parent.width - 46px;
             text: root.badge;
             tone: root.badge-tone;
             tip: root.badge-tip;
@@ -1119,7 +1136,6 @@ export component GameTile inherits Rectangle {
             alignment: start;
             spacing: 6px;
             if root.status != "" && root.ribbon == "": Chip { text: root.status; tone: root.tone; }
-            if root.badge != "": Chip { text: root.badge; tone: root.badge-tone; tip: root.badge-tip; clicked => { if (root.enabled) { root.clicked(); } } }
         }
         if !root.compact && root.right != "": Text { text: root.right; color: Theme.text-hint; font-size: Theme.small; overflow: elide; }
         Rectangle { vertical-stretch: 1; }

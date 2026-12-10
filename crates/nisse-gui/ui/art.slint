@@ -5,7 +5,8 @@ import { Theme } from "theme.slint";
 export component Logo inherits Image {
     width: 34px;
     height: 34px;
-    source: @image-url("images/icons/logo.svg");
+    // light theme: the face is outlined, its cream is the sidebar's colour
+    source: Theme.light ? @image-url("images/icons/logo-light.svg") : @image-url("images/icons/logo.svg");
     accessible-role: none;
 }
 

@@ -48,6 +48,9 @@ msgstr "%0 Änderungen"
 msgid "%0 changes by a newer Nisse"
 msgstr "%0 Änderungen von einem neueren Nisse"
 
+msgid "%0 compared, all the same · %1"
+msgstr "%0 verglichen, alle gleich · %1"
+
 msgid "%0 copies are in the Trash now."
 msgstr "%0 Kopien sind jetzt im Papierkorb."
 
@@ -63,11 +66,47 @@ msgstr "%0 fehlgeschlagen"
 msgid "%0 file"
 msgstr "%0 Datei"
 
+msgid "%0 file already the same"
+msgstr "%0 Datei bereits gleich"
+
+msgid "%0 file failed"
+msgstr "%0 Datei fehlgeschlagen"
+
+msgid "%0 file left out (Windows settings)"
+msgstr "%0 Datei ausgelassen (Windows-Einstellungen)"
+
+msgid "%0 file replaced, the old one is kept"
+msgstr "%0 Datei ersetzt, die alte bleibt erhalten"
+
+msgid "%0 file restored"
+msgstr "%0 Datei wiederhergestellt"
+
+msgid "%0 file skipped"
+msgstr "%0 Datei übersprungen"
+
 msgid "%0 file to restore"
 msgstr "%0 Datei zum Wiederherstellen"
 
 msgid "%0 files"
 msgstr "%0 Dateien"
+
+msgid "%0 files already the same"
+msgstr "%0 Dateien bereits gleich"
+
+msgid "%0 files failed"
+msgstr "%0 Dateien fehlgeschlagen"
+
+msgid "%0 files left out (Windows settings)"
+msgstr "%0 Dateien ausgelassen (Windows-Einstellungen)"
+
+msgid "%0 files replaced, the old ones are kept"
+msgstr "%0 Dateien ersetzt, die alten bleiben erhalten"
+
+msgid "%0 files restored"
+msgstr "%0 Dateien wiederhergestellt"
+
+msgid "%0 files skipped"
+msgstr "%0 Dateien übersprungen"
 
 msgid "%0 files to restore"
 msgstr "%0 Dateien zum Wiederherstellen"
@@ -1367,6 +1406,12 @@ msgstr "Was ist ein Nisse?"
 msgid "Windows folder replaced by an undo"
 msgstr "Windows-Ordner, ersetzt durch Rückgängig"
 
+msgid "Windows folder set up"
+msgstr "Windows-Ordner eingerichtet"
+
+msgid "Windows folder set up first (a few minutes)"
+msgstr "Windows-Ordner wird zuerst eingerichtet (ein paar Minuten)"
+
 msgid "Windows-style file names"
 msgstr "Windows-Dateinamen"
 
@@ -1400,6 +1445,9 @@ msgstr "\"Save.dat\" und \"save.dat\" zählen als eine Datei, wie unter Windows.
 msgid "already here, not in Steam yet"
 msgstr "schon hier, noch nicht in Steam"
 
+msgid "already on Linux"
+msgstr "schon unter Linux"
+
 msgid "blocks online play"
 msgstr "blockiert Online-Spiel"
 
@@ -1415,6 +1463,9 @@ msgstr "kopiert"
 msgid "differs from backup"
 msgstr "anders als die Sicherung"
 
+msgid "game %0 of %1"
+msgstr "Spiel %0 von %1"
+
 msgid "is the folder of one game. Choose the folder above it."
 msgstr "ist der Ordner eines Spiels. Wähle den Ordner darüber."
 
@@ -1423,6 +1474,9 @@ msgstr "ist keine Ludusavi-Sicherung. Wähle den Ordner, in dem Ludusavi seine S
 
 msgid "isn't there. Mount its drive, or select another backup."
 msgstr "ist nicht da. Hänge sein Laufwerk ein oder wähle eine andere Sicherung."
+
+msgid "its path isn't plain text"
+msgstr "sein Pfad ist kein einfacher Text"
 
 msgid "last changed %0"
 msgstr "zuletzt geändert %0"
@@ -1442,6 +1496,12 @@ msgstr "Nisse (Subst.) · Plural Nisser · Norwegisch und Dänisch"
 msgid "no Windows folder yet"
 msgstr "noch kein Windows-Ordner"
 
+msgid "not copied"
+msgstr "nicht kopiert"
+
+msgid "not finished - migrate it again to continue"
+msgstr "nicht fertig - erneut migrieren, um fortzufahren"
+
 msgid "not on Linux yet"
 msgstr "noch nicht auf Linux"
 
@@ -1453,6 +1513,9 @@ msgstr "noch nicht gestartet"
 
 msgid "nothing to restore"
 msgstr "nichts wiederherzustellen"
+
+msgid "only compared and added to Steam"
+msgstr "nur verglichen und zu Steam hinzugefügt"
 
 msgid "picked by Nisse"
 msgstr "von Nisse gewählt"
@@ -1496,6 +1559,9 @@ msgstr "wie in Steam"
 msgid "started on Linux"
 msgstr "auf Linux gestartet"
 
+msgid "the unfinished copy continues · %0, %1"
+msgstr "die unfertige Kopie wird fortgesetzt · %0, %1"
+
 msgid "today"
 msgstr "heute"
 
@@ -1507,6 +1573,9 @@ msgstr "unfertige Kopie, geht weiter"
 
 msgid "updated today"
 msgstr "heute aktualisiert"
+
+msgid "will be copied · %0, %1"
+msgstr "wird kopiert · %0, %1"
 
 msgid "works"
 msgstr "läuft"

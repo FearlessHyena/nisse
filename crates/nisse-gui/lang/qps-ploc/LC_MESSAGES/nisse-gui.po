@@ -46,6 +46,9 @@ msgstr "[%0 çhåñgéš]"
 msgid "%0 changes by a newer Nisse"
 msgstr "[%0 çhåñgéš by å ñéwér Nïššé]"
 
+msgid "%0 compared, all the same · %1"
+msgstr "[%0 çömpåréd, åll thé šåmé · %1]"
+
 msgid "%0 copies are in the Trash now."
 msgstr "[%0 çöpïéš åré ïñ thé Tråšh ñöw.]"
 
@@ -61,11 +64,47 @@ msgstr "[%0 fåïléd]"
 msgid "%0 file"
 msgstr "[%0 fïlé]"
 
+msgid "%0 file already the same"
+msgstr "[%0 fïlé ålréådy thé šåmé]"
+
+msgid "%0 file failed"
+msgstr "[%0 fïlé fåïléd]"
+
+msgid "%0 file left out (Windows settings)"
+msgstr "[%0 fïlé léft öüt (Wïñdöwš šéttïñgš)]"
+
+msgid "%0 file replaced, the old one is kept"
+msgstr "[%0 fïlé réplåçéd, thé öld öñé ïš képt]"
+
+msgid "%0 file restored"
+msgstr "[%0 fïlé réštöréd]"
+
+msgid "%0 file skipped"
+msgstr "[%0 fïlé škïppéd]"
+
 msgid "%0 file to restore"
 msgstr "[%0 fïlé tö réštöré]"
 
 msgid "%0 files"
 msgstr "[%0 fïléš]"
+
+msgid "%0 files already the same"
+msgstr "[%0 fïléš ålréådy thé šåmé]"
+
+msgid "%0 files failed"
+msgstr "[%0 fïléš fåïléd]"
+
+msgid "%0 files left out (Windows settings)"
+msgstr "[%0 fïléš léft öüt (Wïñdöwš šéttïñgš)]"
+
+msgid "%0 files replaced, the old ones are kept"
+msgstr "[%0 fïléš réplåçéd, thé öld öñéš åré képt]"
+
+msgid "%0 files restored"
+msgstr "[%0 fïléš réštöréd]"
+
+msgid "%0 files skipped"
+msgstr "[%0 fïléš škïppéd]"
 
 msgid "%0 files to restore"
 msgstr "[%0 fïléš tö réštöré]"
@@ -1365,6 +1404,12 @@ msgstr "[Whåt'š å ñïššé?]"
 msgid "Windows folder replaced by an undo"
 msgstr "[Wïñdöwš földér réplåçéd by åñ üñdö]"
 
+msgid "Windows folder set up"
+msgstr "[Wïñdöwš földér šét üp]"
+
+msgid "Windows folder set up first (a few minutes)"
+msgstr "[Wïñdöwš földér šét üp fïršt (å féw mïñütéš)]"
+
 msgid "Windows-style file names"
 msgstr "[Wïñdöwš-štylé fïlé ñåméš]"
 
@@ -1398,6 +1443,9 @@ msgstr "[\"Šåvé.dåt\" åñd \"šåvé.dåt\" çöüñt åš öñé fïlé, l
 msgid "already here, not in Steam yet"
 msgstr "[ålréådy héré, ñöt ïñ Štéåm yét]"
 
+msgid "already on Linux"
+msgstr "[ålréådy öñ Lïñüx]"
+
 msgid "blocks online play"
 msgstr "[blöçkš öñlïñé plåy]"
 
@@ -1413,6 +1461,9 @@ msgstr "[çöpïéd]"
 msgid "differs from backup"
 msgstr "[dïfférš fröm båçküp]"
 
+msgid "game %0 of %1"
+msgstr "[gåmé %0 öf %1]"
+
 msgid "is the folder of one game. Choose the folder above it."
 msgstr "[ïš thé földér öf öñé gåmé. Chööšé thé földér åbövé ït.]"
 
@@ -1421,6 +1472,9 @@ msgstr "[ïšñ't å Lüdüšåvï båçküp. Chööšé thé földér Lüdüš�
 
 msgid "isn't there. Mount its drive, or select another backup."
 msgstr "[ïšñ't théré. Möüñt ïtš drïvé, ör šéléçt åñöthér båçküp.]"
+
+msgid "its path isn't plain text"
+msgstr "[ïtš påth ïšñ't plåïñ téxt]"
 
 msgid "last changed %0"
 msgstr "[låšt çhåñgéd %0]"
@@ -1440,6 +1494,12 @@ msgstr "[ñïššé (ñ.) · plürål ñïššér · Nörwégïåñ åñd Dåñ�
 msgid "no Windows folder yet"
 msgstr "[ñö Wïñdöwš földér yét]"
 
+msgid "not copied"
+msgstr "[ñöt çöpïéd]"
+
+msgid "not finished - migrate it again to continue"
+msgstr "[ñöt fïñïšhéd - mïgråté ït ågåïñ tö çöñtïñüé]"
+
 msgid "not on Linux yet"
 msgstr "[ñöt öñ Lïñüx yét]"
 
@@ -1451,6 +1511,9 @@ msgstr "[ñöt štårtéd yét]"
 
 msgid "nothing to restore"
 msgstr "[ñöthïñg tö réštöré]"
+
+msgid "only compared and added to Steam"
+msgstr "[öñly çömpåréd åñd åddéd tö Štéåm]"
 
 msgid "picked by Nisse"
 msgstr "[pïçkéd by Nïššé]"
@@ -1494,6 +1557,9 @@ msgstr "[šåmé åš Štéåm]"
 msgid "started on Linux"
 msgstr "[štårtéd öñ Lïñüx]"
 
+msgid "the unfinished copy continues · %0, %1"
+msgstr "[thé üñfïñïšhéd çöpy çöñtïñüéš · %0, %1]"
+
 msgid "today"
 msgstr "[tödåy]"
 
@@ -1505,6 +1571,9 @@ msgstr "[üñfïñïšhéd çöpy, wïll çöñtïñüé]"
 
 msgid "updated today"
 msgstr "[üpdåtéd tödåy]"
+
+msgid "will be copied · %0, %1"
+msgstr "[wïll bé çöpïéd · %0, %1]"
 
 msgid "works"
 msgstr "[wörkš]"

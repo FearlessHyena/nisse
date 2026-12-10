@@ -48,6 +48,9 @@ msgstr "%0 項變更"
 msgid "%0 changes by a newer Nisse"
 msgstr "%0 項來自新版 Nisse 的變更"
 
+msgid "%0 compared, all the same · %1"
+msgstr "已比對 %0，全部相同 · %1"
+
 msgid "%0 copies are in the Trash now."
 msgstr "現在垃圾桶裡有 %0 個副本。"
 
@@ -63,11 +66,47 @@ msgstr "%0 個失敗"
 msgid "%0 file"
 msgstr "%0 個檔案"
 
+msgid "%0 file already the same"
+msgstr "%0 個檔案已相同"
+
+msgid "%0 file failed"
+msgstr "%0 個檔案失敗"
+
+msgid "%0 file left out (Windows settings)"
+msgstr "已略過 %0 個檔案（Windows 設定）"
+
+msgid "%0 file replaced, the old one is kept"
+msgstr "已取代 %0 個檔案，舊檔案已保留"
+
+msgid "%0 file restored"
+msgstr "已還原 %0 個檔案"
+
+msgid "%0 file skipped"
+msgstr "已跳過 %0 個檔案"
+
 msgid "%0 file to restore"
 msgstr "%0 個檔案待還原"
 
 msgid "%0 files"
 msgstr "%0 個檔案"
+
+msgid "%0 files already the same"
+msgstr "%0 個檔案已相同"
+
+msgid "%0 files failed"
+msgstr "%0 個檔案失敗"
+
+msgid "%0 files left out (Windows settings)"
+msgstr "已略過 %0 個檔案（Windows 設定）"
+
+msgid "%0 files replaced, the old ones are kept"
+msgstr "已取代 %0 個檔案，舊檔案已保留"
+
+msgid "%0 files restored"
+msgstr "已還原 %0 個檔案"
+
+msgid "%0 files skipped"
+msgstr "已跳過 %0 個檔案"
 
 msgid "%0 files to restore"
 msgstr "%0 個檔案待還原"
@@ -1366,6 +1405,12 @@ msgstr "什麼是 nisse？"
 msgid "Windows folder replaced by an undo"
 msgstr "被復原替換的 Windows 資料夾"
 
+msgid "Windows folder set up"
+msgstr "Windows 資料夾已準備好"
+
+msgid "Windows folder set up first (a few minutes)"
+msgstr "先準備 Windows 資料夾（幾分鐘）"
+
 msgid "Windows-style file names"
 msgstr "Windows 式檔名"
 
@@ -1399,6 +1444,9 @@ msgstr "「Save.dat」和「save.dat」算作同一個檔案，和 Windows 一�
 msgid "already here, not in Steam yet"
 msgstr "已在此處，尚未加入 Steam"
 
+msgid "already on Linux"
+msgstr "已在 Linux 上"
+
 msgid "blocks online play"
 msgstr "會阻擋線上遊戲"
 
@@ -1414,6 +1462,9 @@ msgstr "已複製"
 msgid "differs from backup"
 msgstr "與備份不同"
 
+msgid "game %0 of %1"
+msgstr "第 %0 個遊戲，共 %1 個"
+
 msgid "is the folder of one game. Choose the folder above it."
 msgstr "是單款遊戲的資料夾。請選擇它的上一層資料夾。"
 
@@ -1422,6 +1473,9 @@ msgstr "不是 Ludusavi 備份。請選擇 Ludusavi 存放備份的資料夾。"
 
 msgid "isn't there. Mount its drive, or select another backup."
 msgstr "不存在。請掛載它所在的磁碟，或選擇其他備份。"
+
+msgid "its path isn't plain text"
+msgstr "其路徑不是純文字"
 
 msgid "last changed %0"
 msgstr "上次變更 %0"
@@ -1441,6 +1495,12 @@ msgstr "nisse（名詞）· 複數 nisser · 挪威語和丹麥語"
 msgid "no Windows folder yet"
 msgstr "尚無 Windows 資料夾"
 
+msgid "not copied"
+msgstr "未複製"
+
+msgid "not finished - migrate it again to continue"
+msgstr "未完成 - 再次遷移即可繼續"
+
 msgid "not on Linux yet"
 msgstr "尚未在 Linux 上"
 
@@ -1452,6 +1512,9 @@ msgstr "尚未啟動"
 
 msgid "nothing to restore"
 msgstr "沒有要還原的內容"
+
+msgid "only compared and added to Steam"
+msgstr "僅比對並加入 Steam"
 
 msgid "picked by Nisse"
 msgstr "由 Nisse 選擇"
@@ -1495,6 +1558,9 @@ msgstr "與 Steam 相同"
 msgid "started on Linux"
 msgstr "已在 Linux 上啟動"
 
+msgid "the unfinished copy continues · %0, %1"
+msgstr "繼續未完成的複製 · %0，%1"
+
 msgid "today"
 msgstr "今天"
 
@@ -1506,6 +1572,9 @@ msgstr "未完成的複製，將繼續"
 
 msgid "updated today"
 msgstr "今天已更新"
+
+msgid "will be copied · %0, %1"
+msgstr "將複製 · %0，%1"
 
 msgid "works"
 msgstr "可執行"

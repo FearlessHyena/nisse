@@ -48,6 +48,9 @@ msgstr "%0 muutosta"
 msgid "%0 changes by a newer Nisse"
 msgstr "%0 muutosta uudemmalta Nisseltä"
 
+msgid "%0 compared, all the same · %1"
+msgstr "%0 verrattu, kaikki samoja · %1"
+
 msgid "%0 copies are in the Trash now."
 msgstr "%0 kopiota on nyt roskakorissa."
 
@@ -63,11 +66,47 @@ msgstr "%0 epäonnistui"
 msgid "%0 file"
 msgstr "%0 tiedosto"
 
+msgid "%0 file already the same"
+msgstr "%0 tiedosto jo sama"
+
+msgid "%0 file failed"
+msgstr "%0 tiedosto epäonnistui"
+
+msgid "%0 file left out (Windows settings)"
+msgstr "%0 tiedosto jätetty pois (Windows-asetukset)"
+
+msgid "%0 file replaced, the old one is kept"
+msgstr "%0 tiedosto korvattu, vanha säilytetään"
+
+msgid "%0 file restored"
+msgstr "%0 tiedosto palautettu"
+
+msgid "%0 file skipped"
+msgstr "%0 tiedosto ohitettu"
+
 msgid "%0 file to restore"
 msgstr "%0 tiedosto palautettavana"
 
 msgid "%0 files"
 msgstr "%0 tiedostoa"
+
+msgid "%0 files already the same"
+msgstr "%0 tiedostoa jo samoja"
+
+msgid "%0 files failed"
+msgstr "%0 tiedostoa epäonnistui"
+
+msgid "%0 files left out (Windows settings)"
+msgstr "%0 tiedostoa jätetty pois (Windows-asetukset)"
+
+msgid "%0 files replaced, the old ones are kept"
+msgstr "%0 tiedostoa korvattu, vanhat säilytetään"
+
+msgid "%0 files restored"
+msgstr "%0 tiedostoa palautettu"
+
+msgid "%0 files skipped"
+msgstr "%0 tiedostoa ohitettu"
 
 msgid "%0 files to restore"
 msgstr "%0 tiedostoa palautettavana"
@@ -1367,6 +1406,12 @@ msgstr "Mikä on nisse?"
 msgid "Windows folder replaced by an undo"
 msgstr "Windows-kansio, korvattu kumoamalla"
 
+msgid "Windows folder set up"
+msgstr "Windows-kansio luotu"
+
+msgid "Windows folder set up first (a few minutes)"
+msgstr "Windows-kansio luodaan ensin (muutama minuutti)"
+
 msgid "Windows-style file names"
 msgstr "Windows-tyyliset tiedostonimet"
 
@@ -1400,6 +1445,9 @@ msgstr "\"Save.dat\" ja \"save.dat\" ovat yksi tiedosto, kuten Windowsissa."
 msgid "already here, not in Steam yet"
 msgstr "jo täällä, ei vielä Steamissa"
 
+msgid "already on Linux"
+msgstr "jo Linuxissa"
+
 msgid "blocks online play"
 msgstr "estää verkkopelin"
 
@@ -1415,6 +1463,9 @@ msgstr "kopioitu"
 msgid "differs from backup"
 msgstr "eroaa varmuuskopiosta"
 
+msgid "game %0 of %1"
+msgstr "peli %0/%1"
+
 msgid "is the folder of one game. Choose the folder above it."
 msgstr "on yhden pelin kansio. Valitse sen yläkansio."
 
@@ -1423,6 +1474,9 @@ msgstr "ei ole Ludusavi-varmuuskopio. Valitse kansio, johon Ludusavi tallentaa v
 
 msgid "isn't there. Mount its drive, or select another backup."
 msgstr "ei ole olemassa. Liitä sen asema tai valitse toinen varmuuskopio."
+
+msgid "its path isn't plain text"
+msgstr "sen polku ei ole tavallista tekstiä"
 
 msgid "last changed %0"
 msgstr "viimeksi muutettu %0"
@@ -1442,6 +1496,12 @@ msgstr "nisse (subst.) · monikko nisser · norjaa ja tanskaa"
 msgid "no Windows folder yet"
 msgstr "ei vielä Windows-kansiota"
 
+msgid "not copied"
+msgstr "ei kopioitu"
+
+msgid "not finished - migrate it again to continue"
+msgstr "kesken - siirrä se uudelleen jatkaaksesi"
+
 msgid "not on Linux yet"
 msgstr "ei vielä Linuxissa"
 
@@ -1453,6 +1513,9 @@ msgstr "ei vielä käynnistetty"
 
 msgid "nothing to restore"
 msgstr "ei mitään palautettavaa"
+
+msgid "only compared and added to Steam"
+msgstr "vain verrattu ja lisätty Steamiin"
 
 msgid "picked by Nisse"
 msgstr "Nissen valitsema"
@@ -1496,6 +1559,9 @@ msgstr "sama kuin Steam"
 msgid "started on Linux"
 msgstr "ajettu Linuxissa"
 
+msgid "the unfinished copy continues · %0, %1"
+msgstr "keskeneräinen kopio jatkuu · %0, %1"
+
 msgid "today"
 msgstr "tänään"
 
@@ -1507,6 +1573,9 @@ msgstr "keskeneräinen kopio, jatkuu"
 
 msgid "updated today"
 msgstr "päivitetty tänään"
+
+msgid "will be copied · %0, %1"
+msgstr "kopioidaan · %0, %1"
 
 msgid "works"
 msgstr "toimii"

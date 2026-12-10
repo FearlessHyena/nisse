@@ -456,41 +456,56 @@ fn forget_preview(app: &App, s: &mut State) {
 /// One game of a preview or a result. `prepare`: games without a Windows folder were to get one.
 fn item(g: &GameReport, done: bool, prepare: bool) -> PreviewItem {
     let mut lines = Vec::new();
-    let files = |n: usize| crate::plural(n as u64, "%0 file", "%0 files");
+    let n = |count: usize| count as u64;
     if g.state == GameState::Prepare {
-        lines.push(
-            if done {
-                "✓ Windows folder set up"
-            } else {
-                "Windows folder set up first (a few minutes)"
-            }
-            .to_string(),
-        );
+        lines.push(if done {
+            format!("✓ {}", crate::t("Windows folder set up"))
+        } else {
+            crate::t("Windows folder set up first (a few minutes)")
+        });
     }
     if g.copied > 0 {
-        let what = if done { "restored" } else { "to restore" };
-        lines.push(format!("✓ {} {what}", files(g.copied)));
+        let copied = if done {
+            crate::plural(n(g.copied), "%0 file restored", "%0 files restored")
+        } else {
+            crate::plural(n(g.copied), "%0 file to restore", "%0 files to restore")
+        };
+        lines.push(format!("✓ {copied}"));
     }
     if g.replaced > 0 {
-        lines.push(format!(
-            "{} replaced, old files are kept",
-            files(g.replaced)
+        lines.push(crate::plural(
+            n(g.replaced),
+            "%0 file replaced, the old one is kept",
+            "%0 files replaced, the old ones are kept",
         ));
     }
     if g.same > 0 {
-        lines.push(format!("= {} already the same", files(g.same)));
+        let same = crate::plural(
+            n(g.same),
+            "%0 file already the same",
+            "%0 files already the same",
+        );
+        lines.push(format!("= {same}"));
     }
     if g.settings_skipped > 0 {
-        lines.push(format!(
-            "– {} skipped (settings)",
-            files(g.settings_skipped)
-        ));
+        let left_out = crate::plural(
+            n(g.settings_skipped),
+            "%0 file left out (Windows settings)",
+            "%0 files left out (Windows settings)",
+        );
+        lines.push(format!("– {left_out}"));
     }
     if g.skipped > g.failed {
-        lines.push(format!("– {} skipped", files(g.skipped - g.failed)));
+        let skipped = crate::plural(
+            n(g.skipped - g.failed),
+            "%0 file skipped",
+            "%0 files skipped",
+        );
+        lines.push(format!("– {skipped}"));
     }
     if g.failed > 0 {
-        lines.push(format!("✗ {} failed", files(g.failed)));
+        let failed = crate::plural(n(g.failed), "%0 file failed", "%0 files failed");
+        lines.push(format!("✗ {failed}"));
     }
     let mut notes: Vec<String> = g.todo.iter().map(|t| t.to_string()).collect();
     // The library's hints are for the command line ("--create-prefix", "--proton DIR"); here the tick
@@ -574,7 +589,10 @@ impl Progress {
             parts[0] = format!("{} {}", what.trim_end_matches('…'), self.game);
         }
         if !self.chosen.is_empty() && self.started > 0 {
-            parts.push(format!("game {} of {}", self.started, self.chosen.len()));
+            parts.push(crate::tf(
+                "game %0 of %1",
+                &[&self.started, &self.chosen.len()],
+            ));
         }
         if self.files > 0 {
             parts.push(crate::plural(self.files as u64, "%0 file", "%0 files"));

@@ -48,6 +48,9 @@ msgstr "%0 ändringar"
 msgid "%0 changes by a newer Nisse"
 msgstr "%0 ändringar av en nyare Nisse"
 
+msgid "%0 compared, all the same · %1"
+msgstr "%0 jämförda, alla likadana · %1"
+
 msgid "%0 copies are in the Trash now."
 msgstr "%0 kopior ligger nu i papperskorgen."
 
@@ -63,11 +66,47 @@ msgstr "%0 misslyckades"
 msgid "%0 file"
 msgstr "%0 fil"
 
+msgid "%0 file already the same"
+msgstr "%0 fil redan likadan"
+
+msgid "%0 file failed"
+msgstr "%0 fil misslyckades"
+
+msgid "%0 file left out (Windows settings)"
+msgstr "%0 fil utelämnad (Windows-inställningar)"
+
+msgid "%0 file replaced, the old one is kept"
+msgstr "%0 fil ersatt, den gamla sparas"
+
+msgid "%0 file restored"
+msgstr "%0 fil återställd"
+
+msgid "%0 file skipped"
+msgstr "%0 fil överhoppad"
+
 msgid "%0 file to restore"
 msgstr "%0 fil att återställa"
 
 msgid "%0 files"
 msgstr "%0 filer"
+
+msgid "%0 files already the same"
+msgstr "%0 filer redan likadana"
+
+msgid "%0 files failed"
+msgstr "%0 filer misslyckades"
+
+msgid "%0 files left out (Windows settings)"
+msgstr "%0 filer utelämnade (Windows-inställningar)"
+
+msgid "%0 files replaced, the old ones are kept"
+msgstr "%0 filer ersatta, de gamla sparas"
+
+msgid "%0 files restored"
+msgstr "%0 filer återställda"
+
+msgid "%0 files skipped"
+msgstr "%0 filer överhoppade"
 
 msgid "%0 files to restore"
 msgstr "%0 filer att återställa"
@@ -1367,6 +1406,12 @@ msgstr "Vad är en nisse?"
 msgid "Windows folder replaced by an undo"
 msgstr "Windows-mapp, ersatt av en ångring"
 
+msgid "Windows folder set up"
+msgstr "Windows-mapp förberedd"
+
+msgid "Windows folder set up first (a few minutes)"
+msgstr "Windows-mappen förbereds först (några minuter)"
+
 msgid "Windows-style file names"
 msgstr "Filnamn i Windows-stil"
 
@@ -1400,6 +1445,9 @@ msgstr "\"Save.dat\" och \"save.dat\" räknas som en fil, som på Windows."
 msgid "already here, not in Steam yet"
 msgstr "redan här, inte i Steam än"
 
+msgid "already on Linux"
+msgstr "redan på Linux"
+
 msgid "blocks online play"
 msgstr "stoppar onlinespel"
 
@@ -1415,6 +1463,9 @@ msgstr "kopierat"
 msgid "differs from backup"
 msgstr "skiljer sig från backupen"
 
+msgid "game %0 of %1"
+msgstr "spel %0 av %1"
+
 msgid "is the folder of one game. Choose the folder above it."
 msgstr "är mappen för ett spel. Välj mappen ovanför."
 
@@ -1423,6 +1474,9 @@ msgstr "är inte en Ludusavi-backup. Välj mappen som Ludusavi sparar sina backu
 
 msgid "isn't there. Mount its drive, or select another backup."
 msgstr "finns inte. Montera dess enhet eller välj en annan backup."
+
+msgid "its path isn't plain text"
+msgstr "sökvägen är inte vanlig text"
 
 msgid "last changed %0"
 msgstr "senast ändrad %0"
@@ -1442,6 +1496,12 @@ msgstr "nisse (subst.) · plural nissar · norska och danska"
 msgid "no Windows folder yet"
 msgstr "ingen Windows-mapp än"
 
+msgid "not copied"
+msgstr "inte kopierat"
+
+msgid "not finished - migrate it again to continue"
+msgstr "inte klart - migrera det igen för att fortsätta"
+
 msgid "not on Linux yet"
 msgstr "inte på Linux än"
 
@@ -1453,6 +1513,9 @@ msgstr "inte startat än"
 
 msgid "nothing to restore"
 msgstr "inget att återställa"
+
+msgid "only compared and added to Steam"
+msgstr "bara jämfört och tillagt i Steam"
 
 msgid "picked by Nisse"
 msgstr "vald av Nisse"
@@ -1496,6 +1559,9 @@ msgstr "samma som Steam"
 msgid "started on Linux"
 msgstr "startat på Linux"
 
+msgid "the unfinished copy continues · %0, %1"
+msgstr "den ofärdiga kopian fortsätter · %0, %1"
+
 msgid "today"
 msgstr "i dag"
 
@@ -1507,6 +1573,9 @@ msgstr "ofärdig kopia, fortsätter"
 
 msgid "updated today"
 msgstr "uppdaterad i dag"
+
+msgid "will be copied · %0, %1"
+msgstr "kopieras · %0, %1"
 
 msgid "works"
 msgstr "fungerar"

@@ -48,6 +48,9 @@ msgstr "변경 %0건"
 msgid "%0 changes by a newer Nisse"
 msgstr "새 버전 Nisse의 변경 %0건"
 
+msgid "%0 compared, all the same · %1"
+msgstr "%0 비교, 모두 같음 · %1"
+
 msgid "%0 copies are in the Trash now."
 msgstr "이제 사본 %0개가 휴지통에 있습니다."
 
@@ -63,11 +66,47 @@ msgstr "%0개 실패"
 msgid "%0 file"
 msgstr "파일 %0개"
 
+msgid "%0 file already the same"
+msgstr "파일 %0개 이미 같음"
+
+msgid "%0 file failed"
+msgstr "파일 %0개 실패"
+
+msgid "%0 file left out (Windows settings)"
+msgstr "파일 %0개 제외 (Windows 설정)"
+
+msgid "%0 file replaced, the old one is kept"
+msgstr "파일 %0개 교체, 이전 파일은 보관됨"
+
+msgid "%0 file restored"
+msgstr "파일 %0개 복원됨"
+
+msgid "%0 file skipped"
+msgstr "파일 %0개 건너뜀"
+
 msgid "%0 file to restore"
 msgstr "복원할 파일 %0개"
 
 msgid "%0 files"
 msgstr "파일 %0개"
+
+msgid "%0 files already the same"
+msgstr "파일 %0개 이미 같음"
+
+msgid "%0 files failed"
+msgstr "파일 %0개 실패"
+
+msgid "%0 files left out (Windows settings)"
+msgstr "파일 %0개 제외 (Windows 설정)"
+
+msgid "%0 files replaced, the old ones are kept"
+msgstr "파일 %0개 교체, 이전 파일은 보관됨"
+
+msgid "%0 files restored"
+msgstr "파일 %0개 복원됨"
+
+msgid "%0 files skipped"
+msgstr "파일 %0개 건너뜀"
 
 msgid "%0 files to restore"
 msgstr "복원할 파일 %0개"
@@ -1366,6 +1405,12 @@ msgstr "니세가 뭔가요?"
 msgid "Windows folder replaced by an undo"
 msgstr "Windows 폴더, 되돌리기로 바뀐 것"
 
+msgid "Windows folder set up"
+msgstr "Windows 폴더 준비됨"
+
+msgid "Windows folder set up first (a few minutes)"
+msgstr "먼저 Windows 폴더 준비 (몇 분)"
+
 msgid "Windows-style file names"
 msgstr "Windows 방식 파일 이름"
 
@@ -1399,6 +1444,9 @@ msgstr "\"Save.dat\"와 \"save.dat\"를 Windows처럼 같은 파일로 봅니다
 msgid "already here, not in Steam yet"
 msgstr "이미 있음, 아직 Steam에 없음"
 
+msgid "already on Linux"
+msgstr "이미 Linux에 있음"
+
 msgid "blocks online play"
 msgstr "온라인 플레이 차단"
 
@@ -1414,6 +1462,9 @@ msgstr "복사됨"
 msgid "differs from backup"
 msgstr "백업과 다름"
 
+msgid "game %0 of %1"
+msgstr "게임 %0/%1"
+
 msgid "is the folder of one game. Choose the folder above it."
 msgstr "게임 하나의 폴더입니다. 그 위 폴더를 선택하세요."
 
@@ -1422,6 +1473,9 @@ msgstr "Ludusavi 백업이 아닙니다. Ludusavi가 백업을 저장하는 폴�
 
 msgid "isn't there. Mount its drive, or select another backup."
 msgstr "없습니다. 드라이브를 마운트하거나 다른 백업을 선택하세요."
+
+msgid "its path isn't plain text"
+msgstr "경로가 일반 텍스트가 아님"
 
 msgid "last changed %0"
 msgstr "마지막 변경 %0"
@@ -1441,6 +1495,12 @@ msgstr "nisse (명사) · 복수 nisser · 노르웨이어와 덴마크어"
 msgid "no Windows folder yet"
 msgstr "아직 Windows 폴더 없음"
 
+msgid "not copied"
+msgstr "복사 안 됨"
+
+msgid "not finished - migrate it again to continue"
+msgstr "완료되지 않음 - 다시 옮기면 이어서 진행"
+
 msgid "not on Linux yet"
 msgstr "아직 Linux에 없음"
 
@@ -1452,6 +1512,9 @@ msgstr "아직 실행 안 함"
 
 msgid "nothing to restore"
 msgstr "복원할 것 없음"
+
+msgid "only compared and added to Steam"
+msgstr "비교 후 Steam에 추가만 함"
 
 msgid "picked by Nisse"
 msgstr "Nisse가 고름"
@@ -1495,6 +1558,9 @@ msgstr "Steam과 같음"
 msgid "started on Linux"
 msgstr "Linux에서 실행함"
 
+msgid "the unfinished copy continues · %0, %1"
+msgstr "끝나지 않은 복사 계속 · %0, %1"
+
 msgid "today"
 msgstr "오늘"
 
@@ -1506,6 +1572,9 @@ msgstr "끝나지 않은 복사, 이어서 진행"
 
 msgid "updated today"
 msgstr "오늘 업데이트됨"
+
+msgid "will be copied · %0, %1"
+msgstr "복사 예정 · %0, %1"
 
 msgid "works"
 msgstr "실행됨"

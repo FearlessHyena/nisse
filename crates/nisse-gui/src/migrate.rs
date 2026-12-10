@@ -1009,27 +1009,30 @@ fn start(
 
 fn row(g: &GameResult) -> MigrateResult {
     let size = util::human(g.bytes);
-    let files = match g.files {
-        1 => "1 file".to_string(),
-        n => format!("{n} files"),
-    };
+    let files = crate::plural(g.files, "%0 file", "%0 files");
     let (line, tone) = match g.outcome {
-        GameOutcome::WouldCopy => (format!("will be copied · {files}, {size}"), Tone::Good),
+        GameOutcome::WouldCopy => (
+            crate::tf("will be copied · %0, %1", &[&files, &size]),
+            Tone::Good,
+        ),
         GameOutcome::WouldContinue => (
-            format!("the unfinished copy continues · {files}, {size}"),
+            crate::tf("the unfinished copy continues · %0, %1", &[&files, &size]),
             Tone::Good,
         ),
-        GameOutcome::WouldAdd => ("only compared and added to Steam".into(), Tone::Good),
+        GameOutcome::WouldAdd => (crate::t("only compared and added to Steam"), Tone::Good),
         GameOutcome::Copied => (
-            format!("✓ {files} compared, all the same · {size}"),
+            format!(
+                "✓ {}",
+                crate::tf("%0 compared, all the same · %1", &[&files, &size])
+            ),
             Tone::Good,
         ),
-        GameOutcome::AlreadyOnLinux => ("already on Linux".into(), Tone::Neutral),
+        GameOutcome::AlreadyOnLinux => (crate::t("already on Linux"), Tone::Neutral),
         GameOutcome::Stopped => (
-            "not finished - migrate it again to continue".into(),
+            crate::t("not finished - migrate it again to continue"),
             Tone::Warning,
         ),
-        _ => ("not copied".into(), Tone::Warning),
+        _ => (crate::t("not copied"), Tone::Warning),
     };
     let mut note = g
         .problem

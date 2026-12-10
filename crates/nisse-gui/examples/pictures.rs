@@ -85,6 +85,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .ok()
         .and_then(|s| s.parse().ok())
         .unwrap_or(1.0);
+    // the pictures show a closed Steam, whether the real one is open or not
+    nisse_gui::set_steam(nisse_gui::Steam {
+        running: || false,
+        game_running: || false,
+        quit: || Ok(()),
+        patience: std::time::Duration::ZERO,
+    });
     // never the real system's drives
     nisse_gui::set_disks(
         || Ok(vec![("/x".into(), "Windows".into(), 500_000_000_000)]),

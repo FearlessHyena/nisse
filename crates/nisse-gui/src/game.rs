@@ -328,7 +328,7 @@ fn open_folder(app: &App) {
     };
     let problem = match folder.to_str() {
         Some(path) => migrate::OPENER.get()(path).err(),
-        None => Some("its path isn't plain text".into()),
+        None => Some(crate::t("its path isn't plain text")),
     };
     if let Some(e) = problem {
         let line = crate::tf("%0 could not be opened: %1", &[&util::tilde(&folder), &e]);

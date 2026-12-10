@@ -120,6 +120,8 @@ component Results inherits Sheet {
         spacing: 12px;
         VerticalLayout {
             horizontal-stretch: 1;
+            // in line with the Verify button
+            alignment: center;
             spacing: 4px;
             SheetGame { name: r.name; lines: r.linux == "" ? r.line : r.line + "\n" + r.linux; note: r.note; }
             if !root.finished && r.can-switch: HorizontalLayout {

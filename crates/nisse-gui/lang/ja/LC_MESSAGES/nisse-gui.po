@@ -48,6 +48,9 @@ msgstr "%0件の変更"
 msgid "%0 changes by a newer Nisse"
 msgstr "新しいNisseによる変更%0件"
 
+msgid "%0 compared, all the same · %1"
+msgstr "%0を比較、すべて同じ · %1"
+
 msgid "%0 copies are in the Trash now."
 msgstr "%0個のコピーをゴミ箱に移しました。"
 
@@ -63,11 +66,47 @@ msgstr "%0 件失敗"
 msgid "%0 file"
 msgstr "%0個のファイル"
 
+msgid "%0 file already the same"
+msgstr "ファイル %0 件はすでに同じ"
+
+msgid "%0 file failed"
+msgstr "ファイル %0 件が失敗"
+
+msgid "%0 file left out (Windows settings)"
+msgstr "ファイル %0 件を除外（Windows の設定）"
+
+msgid "%0 file replaced, the old one is kept"
+msgstr "ファイル %0 件を置き換え、古いものは保管"
+
+msgid "%0 file restored"
+msgstr "ファイル %0 件を復元"
+
+msgid "%0 file skipped"
+msgstr "ファイル %0 件をスキップ"
+
 msgid "%0 file to restore"
 msgstr "復元するファイル %0 件"
 
 msgid "%0 files"
 msgstr "%0個のファイル"
+
+msgid "%0 files already the same"
+msgstr "ファイル %0 件はすでに同じ"
+
+msgid "%0 files failed"
+msgstr "ファイル %0 件が失敗"
+
+msgid "%0 files left out (Windows settings)"
+msgstr "ファイル %0 件を除外（Windows の設定）"
+
+msgid "%0 files replaced, the old ones are kept"
+msgstr "ファイル %0 件を置き換え、古いものは保管"
+
+msgid "%0 files restored"
+msgstr "ファイル %0 件を復元"
+
+msgid "%0 files skipped"
+msgstr "ファイル %0 件をスキップ"
 
 msgid "%0 files to restore"
 msgstr "復元するファイル %0 件"
@@ -1366,6 +1405,12 @@ msgstr "ニッセとは？"
 msgid "Windows folder replaced by an undo"
 msgstr "元に戻す操作で置き換えたWindowsフォルダー"
 
+msgid "Windows folder set up"
+msgstr "Windowsフォルダーを作成済み"
+
+msgid "Windows folder set up first (a few minutes)"
+msgstr "先にWindowsフォルダーを作成（数分）"
+
 msgid "Windows-style file names"
 msgstr "Windows式のファイル名"
 
@@ -1399,6 +1444,9 @@ msgstr "「Save.dat」と「save.dat」をWindowsと同じく同じファイル�
 msgid "already here, not in Steam yet"
 msgstr "すでにあります（Steam未登録）"
 
+msgid "already on Linux"
+msgstr "すでにLinux上にあります"
+
 msgid "blocks online play"
 msgstr "オンラインプレイを妨げます"
 
@@ -1414,6 +1462,9 @@ msgstr "コピー済み"
 msgid "differs from backup"
 msgstr "バックアップと異なる"
 
+msgid "game %0 of %1"
+msgstr "ゲーム %0/%1"
+
 msgid "is the folder of one game. Choose the folder above it."
 msgstr "は1本のゲームのフォルダーです。1つ上のフォルダーを選んでください。"
 
@@ -1422,6 +1473,9 @@ msgstr "はLudusaviのバックアップではありません。Ludusaviがバ�
 
 msgid "isn't there. Mount its drive, or select another backup."
 msgstr "がありません。ドライブをマウントするか、別のバックアップを選んでください。"
+
+msgid "its path isn't plain text"
+msgstr "パスが通常のテキストではありません"
 
 msgid "last changed %0"
 msgstr "最終変更 %0"
@@ -1441,6 +1495,12 @@ msgstr "nisse（名詞）· 複数形 nisser · ノルウェー語・デンマ�
 msgid "no Windows folder yet"
 msgstr "Windowsフォルダーなし"
 
+msgid "not copied"
+msgstr "コピーされていません"
+
+msgid "not finished - migrate it again to continue"
+msgstr "未完了 - もう一度移行すると続きから再開します"
+
 msgid "not on Linux yet"
 msgstr "まだLinux非対応"
 
@@ -1452,6 +1512,9 @@ msgstr "未起動"
 
 msgid "nothing to restore"
 msgstr "復元するものはありません"
+
+msgid "only compared and added to Steam"
+msgstr "比較してSteamに追加するだけ"
 
 msgid "picked by Nisse"
 msgstr "Nisseが選択"
@@ -1495,6 +1558,9 @@ msgstr "Steamと同じ"
 msgid "started on Linux"
 msgstr "Linux で起動済み"
 
+msgid "the unfinished copy continues · %0, %1"
+msgstr "未完了のコピーを再開 · %0、%1"
+
 msgid "today"
 msgstr "今日"
 
@@ -1506,6 +1572,9 @@ msgstr "コピー未完了・続きから再開"
 
 msgid "updated today"
 msgstr "今日更新"
+
+msgid "will be copied · %0, %1"
+msgstr "コピーします · %0、%1"
 
 msgid "works"
 msgstr "動作する"
