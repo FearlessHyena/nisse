@@ -13,3 +13,13 @@ rust-version = "1.100"
 [workspace.dependencies]
 anyhow = "1.0.104"
 console = "0.16.6"
+
+# Symbols stripped: the programs are about a quarter smaller (panic backtraces lose function names).
+[profile.release]
+strip = true
+
+# For packages: also optimized as a whole (smaller still, slower to build). cargo build --profile dist
+[profile.dist]
+inherits = "release"
+lto = "fat"
+codegen-units = 1
