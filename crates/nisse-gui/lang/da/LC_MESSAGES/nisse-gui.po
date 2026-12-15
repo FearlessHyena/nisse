@@ -6,9 +6,6 @@ msgstr ""
 "Language: da\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-msgid "%0"
-msgstr ""
-
 msgid "%0 %1"
 msgstr "%0. %1"
 
@@ -285,6 +282,9 @@ msgstr "Skift"
 msgid "Check again"
 msgstr "Tjek igen"
 
+msgid "Checking %0"
+msgstr "Tjekker %0"
+
 msgid "Checking sizes and free space…"
 msgstr "Tjekker størrelser og ledig plads…"
 
@@ -327,8 +327,8 @@ msgstr "Luk Steam, og fortryd"
 msgid "Closing Steam…"
 msgstr "Lukker Steam…"
 
-msgid "Comparing every byte"
-msgstr "Sammenligner hver byte"
+msgid "Comparing every byte of %0 · %1 of %2"
+msgstr "Sammenligner hver byte i %0 · %1 af %2"
 
 msgid "Compatibility data"
 msgstr "Kompatibilitetsdata"
@@ -351,8 +351,8 @@ msgstr "Kopiér installerede spil fra et Windows-drev uden ny download"
 msgid "Copy to: Steam library"
 msgstr "Kopiér til: Steam-bibliotek"
 
-msgid "Copying"
-msgstr "Kopierer"
+msgid "Copying %0 · %1 of %2"
+msgstr "Kopierer %0 · %1 af %2"
 
 msgid "Couldn't close Steam (%0). Quit it yourself, then press Try again."
 msgstr "Kunne ikke lukke Steam (%0). Afslut det selv, og tryk så på Prøv igen."
@@ -467,6 +467,9 @@ msgstr "Fra din Ludusavi-backup, med forhåndsvisning først. Deres Windows-mapp
 
 msgid "GPL-3.0: free to use, share and change"
 msgstr "GPL-3.0: frit at bruge, dele og ændre"
+
+msgid "Game folder"
+msgstr "Spilmappe"
 
 msgid "Game not started since then"
 msgstr "Spillet ikke startet siden"
@@ -896,6 +899,12 @@ msgstr "Vælg din Ludusavi-backup"
 msgid "Picture style"
 msgstr "Billedstil"
 
+msgid "Prefix folder"
+msgstr "Prefix-mappe"
+
+msgid "Prefix version"
+msgstr "Prefix-version"
+
 msgid "Prepared a game"
 msgstr "Klargjorde et spil"
 
@@ -934,6 +943,9 @@ msgstr "Læg den gamle Windows-mappe tilbage?"
 
 msgid "Read again"
 msgstr "Læs igen"
+
+msgid "Reading %0"
+msgstr "Læser %0"
 
 msgid "Reading the Windows drive…"
 msgstr "Læser Windows-drevet…"
@@ -988,6 +1000,9 @@ msgstr "Gendannet med problemer"
 
 msgid "Restores"
 msgstr "Gendannelser"
+
+msgid "Restoring %0"
+msgstr "Gendanner %0"
 
 msgid "Restoring saves"
 msgstr "Gendanner gemte spil"
@@ -1132,6 +1147,9 @@ msgstr "Start spillet én gang for at tjekke det. Den gamle mappe beholdes."
 
 msgid "Steam App %0"
 msgstr "Steam-app %0"
+
+msgid "Steam App ID"
+msgstr "Steam-app-id"
 
 msgid "Steam downloads the Linux version when the game first starts (at most %0; files that are the same are reused)."
 msgstr "Steam henter Linux-versionen, når spillet starter første gang (højst %0; filer, der er ens, genbruges)."
@@ -1513,6 +1531,15 @@ msgstr "ikke startet endnu"
 
 msgid "nothing to restore"
 msgstr "intet at gendanne"
+
+msgid "off"
+msgstr "fra"
+
+msgid "off, not seen on this drive"
+msgstr "fra, ikke set på dette drev"
+
+msgid "on (ext4 +F)"
+msgstr "til (ext4 +F)"
 
 msgid "only compared and added to Steam"
 msgstr "kun sammenlignet og tilføjet til Steam"

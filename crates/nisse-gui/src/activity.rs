@@ -7,6 +7,8 @@ use std::cell::RefCell;
 
 /// Texts that come from Rust (found by tests/translations.rs).
 mod text {
+    use nisse_core::runlog;
+
     /// What a run did, in plain words.
     pub fn command(c: &str) -> &str {
         match c {
@@ -21,7 +23,7 @@ mod text {
         }
     }
 
-    /// An undo, by what it undid ("%0": when that ran).
+    /// An undo, by what it undid (%0: when that ran).
     pub fn undid(c: &str) -> &'static str {
         match c {
             "restore" => "Undid restored saves from %0",
@@ -29,6 +31,17 @@ mod text {
             "prefix create" => "Undid a prepared game from %0",
             "prefix casefold" => "Undid Windows-style file names from %0",
             _ => "Undid a change from %0",
+        }
+    }
+
+    /// How a run ended.
+    pub fn outcome(o: runlog::Outcome) -> &'static str {
+        match o {
+            runlog::Outcome::Done => "Done",
+            runlog::Outcome::Interrupted => "Stopped",
+            runlog::Outcome::Problems => "With problems",
+            runlog::Outcome::NotFinished => "Not finished",
+            runlog::Outcome::Newer => "Made by a newer Nisse",
         }
     }
 
@@ -74,10 +87,15 @@ thread_local! {
     static OPEN_DAYS: RefCell<std::collections::HashSet<SharedString>> = RefCell::default();
 }
 
-/// Each run as Activity shows it, and each run's games (by run id), from the run log.
+/// A run's entry without the texts made from its counts and games (`with_texts` adds them on the window's
+/// thread, the only one where texts are translated), and those counts.
+pub(crate) type LoadedRuns = Vec<(RunItem, runlog::Counts)>;
+
+/// Each run as Activity shows it, and each run's games (by run id), from the run log. Away from the window:
+/// what can still be undone is looked up in the files.
 pub(crate) fn load(
     runs: &Result<Vec<runlog::Run>, String>,
-) -> (RunGames, Result<Vec<RunItem>, String>) {
+) -> (RunGames, Result<LoadedRuns, String>) {
     let run_games = runs.as_ref().map_or_else(
         |_| Default::default(),
         |runs| {
@@ -87,7 +105,8 @@ pub(crate) fn load(
                 let mut games = run_games(r);
                 let gone = undos.get(r.id.as_str());
                 for g in &mut games {
-                    g.undone = gone.is_some_and(|u| u.games.contains(&g.name));
+                    g.undone =
+                        gone.is_some_and(|u| g.name.as_ref().is_some_and(|n| u.games.contains(n)));
                     g.can_undo = g.appid.is_some() && can_undo(&undone, r, g.appid);
                 }
                 (r.id.clone(), games)
@@ -99,10 +118,42 @@ pub(crate) fn load(
         let undone = nisse_core::undo::Undone::new(runs);
         let undos = undos(runs);
         runs.iter()
-            .map(|r| run_item(&undone, &undos, runs, r))
+            .map(|r| {
+                (
+                    run_item(&undone, &undos, runs, r),
+                    runlog::counts(&r.changes),
+                )
+            })
             .collect()
     });
     (run_games, items)
+}
+
+/// On the window's thread: the entries with what each run did and to which games, in the window's language.
+pub(crate) fn with_texts(runs: LoadedRuns, games: &RunGames) -> Vec<RunItem> {
+    let item = |(item, counts): (RunItem, runlog::Counts)| {
+        let games = games.get(item.id.as_str()).map_or(&[][..], Vec::as_slice);
+        let names: Vec<String> = games.iter().map(GameDid::shown_name).collect();
+        // the first two by name, so that the card is known at a glance: "Hades, Celeste +3"
+        let rest = names.len().saturating_sub(2);
+        let first = names.iter().take(2).cloned().collect::<Vec<_>>().join(", ");
+        let lines = games
+            .iter()
+            .zip(&names)
+            .map(|(g, name)| format!("{name} · {}", g.did()));
+        RunItem {
+            detail: run_detail(&counts).into(),
+            names: if rest > 0 {
+                format!("{first} +{rest}")
+            } else {
+                first
+            }
+            .into(),
+            games: lines.collect::<Vec<_>>().join("\n").into(),
+            ..item
+        }
+    };
+    runs.into_iter().map(item).collect()
 }
 
 /// Show what was loaded: the runs, their games and the installed games' sizes (for the posters' tips).
@@ -132,12 +183,13 @@ pub(crate) fn connect(app: &App) {
                 }
                 Some(None) => crate::t("Not installed now"),
             };
+            let name = g.shown_name();
             RunGame {
                 appid: g.appid.map(|id| id.to_string()).unwrap_or_default().into(),
-                initials: initials(&g.name),
+                initials: initials(&name),
                 has_cover: g.appid.is_some_and(covers::has),
-                name: g.name.into(),
-                did: g.did.into(),
+                name: name.into(),
+                did: g.did().into(),
                 size: size.into(),
                 can_undo: g.can_undo,
                 undone: g.undone,
@@ -206,10 +258,10 @@ fn run_item(
         .max(undone_games);
     let can = can_undo(undone, r, None);
     RunItem {
+        // English: shown_run translates them
         title: title.into(),
         title_of: title_of.into(),
-        detail: run_detail(&runlog::counts(&r.changes)).into(),
-        result: run_result(r).into(),
+        result: text::outcome(runlog::outcome(r)).into(),
         tone: if done { Tone::Good } else { Tone::Warning },
         tip: SharedString::new(),
         when: runlog::short_time(&r.header.started).into(),
@@ -227,24 +279,8 @@ fn run_item(
         kind: kind.into(),
         letter: letter.into(),
         count: games.len() as i32,
-        // the first two by name, so that the card is known at a glance: "Hades, Celeste +3"
-        names: {
-            let first: Vec<&str> = games.iter().take(2).map(|g| g.name.as_str()).collect();
-            let rest = games.len().saturating_sub(2);
-            let first = first.join(", ");
-            if rest > 0 {
-                format!("{first} +{rest}")
-            } else {
-                first
-            }
-        }
-        .into(),
-        games: games
-            .into_iter()
-            .map(|g| format!("{} · {}", g.name, g.did))
-            .collect::<Vec<_>>()
-            .join("\n")
-            .into(),
+        // with_texts: detail, names, games
+        ..RunItem::default()
     }
 }
 
@@ -296,12 +332,13 @@ fn undos(runs: &[runlog::Run]) -> Undos {
 /// Each run's games, by run id.
 pub(crate) type RunGames = std::collections::HashMap<String, Vec<GameDid>>;
 
-/// One game of a run and what was done to it ("copied · 3 saves restored").
+/// One game of a run and what was done to it.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct GameDid {
     appid: Option<u64>,
-    name: String,
-    did: String,
+    /// Empty: a safety copy of no known game. None: only its App ID is known.
+    name: Option<String>,
+    counts: runlog::Counts,
     /// It has changes an undo could put back (saves; Windows folders of a run about them).
     undoable: bool,
     /// Some of it can still be undone, on its own.
@@ -310,10 +347,37 @@ pub(crate) struct GameDid {
     undone: bool,
 }
 
+impl GameDid {
+    /// Its name in the window's language where it has none of its own.
+    fn shown_name(&self) -> String {
+        match &self.name {
+            None => crate::tf("Steam App %0", &[&self.appid.unwrap_or_default()]),
+            Some(n) if n.is_empty() => crate::t("Safety copy"),
+            Some(n) => n.clone(),
+        }
+    }
+
+    /// "copied · 3 saves restored"
+    fn did(&self) -> String {
+        // one game: "copied" says it better than "1 game copied"
+        let copied = (self.counts.games > 0).then(|| crate::t("copied"));
+        let rest = run_detail(&runlog::Counts {
+            games: 0,
+            ..self.counts
+        });
+        let parts: Vec<String> = copied
+            .into_iter()
+            .chain([rest])
+            .filter(|p| !p.is_empty())
+            .collect();
+        parts.join(" · ")
+    }
+}
+
 /// Each game of a run, in the order the run first touched it.
 fn run_games(r: &runlog::Run) -> Vec<GameDid> {
     use runlog::Change as C;
-    let mut games: Vec<(String, runlog::Counts, Option<u64>)> = Vec::new();
+    let mut games: Vec<(Option<String>, runlog::Counts, Option<u64>)> = Vec::new();
     for c in &r.changes {
         let name = match c {
             C::SaveCopied { game, .. }
@@ -323,15 +387,14 @@ fn run_games(r: &runlog::Run) -> Vec<GameDid> {
             | C::ToolChosen { game, .. }
             | C::SaveUndone { game, .. }
             | C::FolderUndone { game, .. }
-            | C::Trashed { game, .. } => game.clone(),
-            C::PrefixFailed { appid, .. } | C::LeftAside { appid, .. } => {
-                crate::tf("Steam App %0", &[appid])
-            }
+            | C::Trashed { game, .. } => Some(game.clone()),
+            // only its App ID is known
+            C::PrefixFailed { .. } | C::LeftAside { .. } => None,
             _ => continue,
         };
         let i = games
             .iter()
-            .position(|(n, ..)| *n == name)
+            .position(|(n, _, appid)| *n == name && (name.is_some() || *appid == c.appid()))
             .unwrap_or_else(|| {
                 games.push((name, runlog::Counts::default(), c.appid()));
                 games.len() - 1
@@ -353,25 +416,12 @@ fn run_games(r: &runlog::Run) -> Vec<GameDid> {
             _ => n.failed += 1,
         }
     }
-    let line = |(name, c, appid): &(String, runlog::Counts, Option<u64>)| {
-        // one game: "copied" says it better than "1 game copied"
-        let copied = (c.games > 0).then(|| crate::t("copied"));
-        let rest = run_detail(&runlog::Counts { games: 0, ..*c });
-        let parts: Vec<String> = copied
-            .into_iter()
-            .chain([rest])
-            .filter(|p| !p.is_empty())
-            .collect();
-        let name = if name.is_empty() {
-            crate::t("Safety copy")
-        } else {
-            name.clone()
-        };
+    let line = |(name, c, appid): &(Option<String>, runlog::Counts, Option<u64>)| {
         let undoable = c.saves > 0 || undoes_folders(r) && c.prefixes + c.casefold > 0;
         GameDid {
             appid: *appid,
-            name,
-            did: parts.join(" · "),
+            name: name.clone(),
+            counts: *c,
             undoable,
             can_undo: false,
             undone: false,
@@ -463,15 +513,9 @@ pub(crate) fn run_detail(c: &runlog::Counts) -> String {
     parts.join(" · ")
 }
 
-// (each text in its own crate::t call, where tests/translations.rs finds it)
+/// How a run ended, in the window's language.
 pub(crate) fn run_result(r: &runlog::Run) -> String {
-    match runlog::outcome(r) {
-        runlog::Outcome::Done => crate::t("Done"),
-        runlog::Outcome::Interrupted => crate::t("Stopped"),
-        runlog::Outcome::Problems => crate::t("With problems"),
-        runlog::Outcome::NotFinished => crate::t("Not finished"),
-        runlog::Outcome::Newer => crate::t("Made by a newer Nisse"),
-    }
+    crate::t(text::outcome(runlog::outcome(r)))
 }
 
 fn show_runs(app: &App) {
@@ -678,7 +722,7 @@ mod tests {
         // each game: undone or still undoable on its own
         let mut games = run_games(&runs[1]);
         for g in &mut games {
-            g.undone = by["r"].games.contains(&g.name);
+            g.undone = g.name.as_ref().is_some_and(|n| by["r"].games.contains(n));
             g.can_undo = can_undo(&undone, &runs[1], g.appid);
         }
         let flags: Vec<(bool, bool)> = games.iter().map(|g| (g.can_undo, g.undone)).collect();

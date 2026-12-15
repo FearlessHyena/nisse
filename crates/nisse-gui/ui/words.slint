@@ -6,7 +6,6 @@ export global Words {
     }
     public pure function part0(text: string) -> string {
         return false ? ""
-            : text == "%0" ? @tr("%0")
             : text == "%0 %1" ? @tr("%0 %1")
             : text == "%0 %1 %2" ? @tr("%0 %1 %2")
             : text == "%0 %1 %2 %3" ? @tr("%0 %1 %2 %3")
@@ -84,12 +83,13 @@ export global Words {
             : text == "April" ? @tr("April")
             : text == "August" ? @tr("August")
             : text == "Backup: saved %0 · %1" ? @tr("Backup: saved %0 · %1")
+            : text == "Checking %0" ? @tr("Checking %0")
             : text == "Checking sizes and free space…" ? @tr("Checking sizes and free space…")
             : text == "Checking…" ? @tr("Checking…")
             : text == "Choose a Windows drive above." ? @tr("Choose a Windows drive above.")
-            : text == "Comparing every byte" ? @tr("Comparing every byte")
+            : text == "Comparing every byte of %0 · %1 of %2" ? @tr("Comparing every byte of %0 · %1 of %2")
             : text == "Copied games can't be undone here: Nisse never removes a game. Uninstall it in Steam if you don't want it." ? @tr("Copied games can't be undone here: Nisse never removes a game. Uninstall it in Steam if you don't want it.")
-            : text == "Copying" ? @tr("Copying")
+            : text == "Copying %0 · %1 of %2" ? @tr("Copying %0 · %1 of %2")
             : text == "Couldn't close Steam (%0). Quit it yourself, then press Try again." ? @tr("Couldn't close Steam (%0). Quit it yourself, then press Try again.")
             : text == "Couldn't download the anti-cheat list. Check your internet connection. Nisse keeps using the list it already has." ? @tr("Couldn't download the anti-cheat list. Check your internet connection. Nisse keeps using the list it already has.")
             : text == "Couldn't look for other drives (%0). Mount the drive in your file manager." ? @tr("Couldn't look for other drives (%0). Mount the drive in your file manager.")
@@ -107,6 +107,7 @@ export global Words {
             : text == "For Windows-style file names" ? @tr("For Windows-style file names")
             : text == "Found" ? @tr("Found")
             : text == "Friday" ? @tr("Friday")
+            : text == "Game folder" ? @tr("Game folder")
             : text == "Game not started since then" ? @tr("Game not started since then")
             : text == "Game started since then" ? @tr("Game started since then")
             : text == "Install the package \"%0\"." ? @tr("Install the package \"%0\".")
@@ -156,16 +157,20 @@ export global Words {
             : text == "Older save, replaced by a restore" ? @tr("Older save, replaced by a restore")
             : text == "One package for all systems: nothing to download." ? @tr("One package for all systems: nothing to download.")
             : text == "Partly undone · %0 of %1" ? @tr("Partly undone · %0 of %1")
+            : text == "Prefix folder" ? @tr("Prefix folder")
+            : text == "Prefix version" ? @tr("Prefix version")
             : text == "Prepared a game" ? @tr("Prepared a game")
             : text == "Preview: %0 file to restore" ? @tr("Preview: %0 file to restore")
             : text == "Preview: %0 files to restore" ? @tr("Preview: %0 files to restore")
             : text == "Preview: nothing new to restore" ? @tr("Preview: nothing new to restore")
             : text == "Proton could not be chosen for it, so Steam would switch it to the Linux version. Before starting it, choose Proton in its Properties > Compatibility in Steam." ? @tr("Proton could not be chosen for it, so Steam would switch it to the Linux version. Before starting it, choose Proton in its Properties > Compatibility in Steam.")
+            : text == "Reading %0" ? @tr("Reading %0")
             : text == "Reading the Windows drive…" ? @tr("Reading the Windows drive…")
             : text == "Reading…" ? @tr("Reading…")
             : text == "Restored save, removed by an undo" ? @tr("Restored save, removed by an undo")
             : text == "Restored saves" ? @tr("Restored saves")
             : text == "Restored saves from a Windows drive" ? @tr("Restored saves from a Windows drive")
+            : text == "Restoring %0" ? @tr("Restoring %0")
             : text == "Restoring…" ? @tr("Restoring…")
             : text == "Runs well" ? @tr("Runs well")
             : text == "Safety copy" ? @tr("Safety copy")
@@ -182,6 +187,7 @@ export global Words {
             : text == "Something went wrong. Nothing was deleted; Activity shows what was done." ? @tr("Something went wrong. Nothing was deleted; Activity shows what was done.")
             : text == "Something went wrong. The Windows drive wasn't changed; Activity shows what was done." ? @tr("Something went wrong. The Windows drive wasn't changed; Activity shows what was done.")
             : text == "Steam App %0" ? @tr("Steam App %0")
+            : text == "Steam App ID" ? @tr("Steam App ID")
             : text == "Steam downloads the Linux version when the game first starts (at most %0; files that are the same are reused)." ? @tr("Steam downloads the Linux version when the game first starts (at most %0; files that are the same are reused).")
             : text == "Steam downloads the Linux version when the game first starts." ? @tr("Steam downloads the Linux version when the game first starts.")
             : text == "Steam is already set to run it with %0." ? @tr("Steam is already set to run it with %0.")
@@ -200,16 +206,16 @@ export global Words {
             : text == "The selection changed. Nothing was moved." ? @tr("The selection changed. Nothing was moved.")
             : text == "The selection changed. Run the preview again." ? @tr("The selection changed. Run the preview again.")
             : text == "The setting could not be saved: %0" ? @tr("The setting could not be saved: %0")
+            : Words.part1(text);
+    }
+    public pure function part1(text: string) -> string {
+        return false ? ""
             : text == "This PC's save is much smaller: it may be a new game started here. Then the backup has your progress." ? @tr("This PC's save is much smaller: it may be a new game started here. Then the backup has your progress.")
             : text == "This PC: saved %0 · %1" ? @tr("This PC: saved %0 · %1")
             : text == "This backup has no saves for %0." ? @tr("This backup has no saves for %0.")
             : text == "This drive is writable. Nisse only reads it, but read-only is safer." ? @tr("This drive is writable. Nisse only reads it, but read-only is safer.")
             : text == "This game isn't set up on Linux yet, and no Proton is installed to set it up with. Install one in Steam (Library > Tools), then preview again." ? @tr("This game isn't set up on Linux yet, and no Proton is installed to set it up with. Install one in Steam (Library > Tools), then preview again.")
             : text == "This game isn't set up on Linux yet, so it was left out. Download umu-launcher in Settings so Nisse can set it up, or start the game once in Steam." ? @tr("This game isn't set up on Linux yet, so it was left out. Download umu-launcher in Settings so Nisse can set it up, or start the game once in Steam.")
-            : Words.part1(text);
-    }
-    public pure function part1(text: string) -> string {
-        return false ? ""
             : text == "This game isn't set up on Linux yet, so it was left out. Nisse can set it up once umu-launcher is there (Settings), or start the game once in Steam." ? @tr("This game isn't set up on Linux yet, so it was left out. Nisse can set it up once umu-launcher is there (Settings), or start the game once in Steam.")
             : text == "This language can't be shown (%0)." ? @tr("This language can't be shown (%0).")
             : text == "Thursday" ? @tr("Thursday")
@@ -255,6 +261,9 @@ export global Words {
             : text == "not started on Linux" ? @tr("not started on Linux")
             : text == "not started yet" ? @tr("not started yet")
             : text == "nothing to restore" ? @tr("nothing to restore")
+            : text == "off" ? @tr("off")
+            : text == "off, not seen on this drive" ? @tr("off, not seen on this drive")
+            : text == "on (ext4 +F)" ? @tr("on (ext4 +F)")
             : text == "only compared and added to Steam" ? @tr("only compared and added to Steam")
             : text == "picked by Nisse" ? @tr("picked by Nisse")
             : text == "played %0" ? @tr("played %0")

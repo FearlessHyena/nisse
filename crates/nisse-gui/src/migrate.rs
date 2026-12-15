@@ -78,8 +78,9 @@ mod text {
     pub const UPDATE: &str = "Needs attention";
     pub const READING: &str = "Reading the Windows drive…";
     pub const PREVIEWING: &str = "Checking sizes and free space…";
-    pub const COPYING: &str = "Copying";
-    pub const CHECKING: &str = "Comparing every byte";
+    // %0 a game, %1 and %2 sizes
+    pub const COPYING: &str = "Copying %0 · %1 of %2";
+    pub const CHECKING: &str = "Comparing every byte of %0 · %1 of %2";
     pub const CRASHED: &str =
         "Something went wrong. The Windows drive wasn't changed; Activity shows what was done.";
     pub const CHANGED: &str = "The choice changed. Run the preview again.";
@@ -949,24 +950,21 @@ fn start(
                         return;
                     }
                     last.set(Some(Instant::now()));
-                    let checking = what == Msg::BusyChecking.into();
-                    let what = if checking {
-                        crate::t(text::CHECKING)
+                    let what = if what == Msg::BusyChecking.into() {
+                        text::CHECKING
                     } else {
-                        crate::t(text::COPYING)
+                        text::COPYING
                     };
-                    let line = format!(
-                        "{what}: {} · {} of {}",
-                        game.borrow(),
-                        util::human(done),
-                        util::human(total)
-                    );
+                    let game = game.borrow().clone();
                     let part = if total == 0 {
                         1.0
                     } else {
                         done as f32 / total as f32
                     };
                     let _ = weak.upgrade_in_event_loop(move |app| {
+                        // made here: texts are translated only on the window's thread
+                        let line =
+                            crate::tf(what, &[&game, &util::human(done), &util::human(total)]);
                         let m = app.global::<Migrate>();
                         m.set_busy_text(line.into());
                         m.set_progress(part.clamp(0.0, 1.0));
@@ -984,7 +982,8 @@ fn start(
                     },
                     _ => Trouble::Other(format!("{e:#}")),
                 }),
-                Err(_) => Err(Trouble::Other(crate::t(text::CRASHED))),
+                // English here: translated when shown, on the window's thread
+                Err(_) => Err(Trouble::Other(text::CRASHED.into())),
             }
         },
         move |app, result| {

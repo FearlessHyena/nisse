@@ -6,9 +6,6 @@ msgstr ""
 "Language: zh_CN\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-msgid "%0"
-msgstr ""
-
 msgid "%0 %1"
 msgstr "%1%0日"
 
@@ -285,6 +282,9 @@ msgstr "更改"
 msgid "Check again"
 msgstr "重新检查"
 
+msgid "Checking %0"
+msgstr "正在检查 %0"
+
 msgid "Checking sizes and free space…"
 msgstr "正在检查大小和可用空间…"
 
@@ -327,8 +327,8 @@ msgstr "关闭 Steam 并撤销"
 msgid "Closing Steam…"
 msgstr "正在关闭 Steam…"
 
-msgid "Comparing every byte"
-msgstr "正在逐字节比较"
+msgid "Comparing every byte of %0 · %1 of %2"
+msgstr "正在逐字节比较 %0 · %1/%2"
 
 msgid "Compatibility data"
 msgstr "兼容性数据"
@@ -351,8 +351,8 @@ msgstr "从 Windows 磁盘复制已安装的游戏，无需重新下载"
 msgid "Copy to: Steam library"
 msgstr "复制到：Steam 库"
 
-msgid "Copying"
-msgstr "正在复制"
+msgid "Copying %0 · %1 of %2"
+msgstr "正在复制 %0 · %1/%2"
 
 msgid "Couldn't close Steam (%0). Quit it yourself, then press Try again."
 msgstr "无法关闭 Steam（%0）。请手动退出，然后按“重试”。"
@@ -467,6 +467,9 @@ msgstr "从你的 Ludusavi 备份恢复，先预览。它们的 Windows 文件�
 
 msgid "GPL-3.0: free to use, share and change"
 msgstr "GPL-3.0：可自由使用、分享和修改"
+
+msgid "Game folder"
+msgstr "游戏文件夹"
 
 msgid "Game not started since then"
 msgstr "此后未启动过游戏"
@@ -895,6 +898,12 @@ msgstr "选择你的 Ludusavi 备份"
 msgid "Picture style"
 msgstr "图片风格"
 
+msgid "Prefix folder"
+msgstr "前缀文件夹"
+
+msgid "Prefix version"
+msgstr "前缀版本"
+
 msgid "Prepared a game"
 msgstr "准备了一个游戏"
 
@@ -933,6 +942,9 @@ msgstr "放回旧的 Windows 文件夹？"
 
 msgid "Read again"
 msgstr "重新读取"
+
+msgid "Reading %0"
+msgstr "正在读取 %0"
 
 msgid "Reading the Windows drive…"
 msgstr "正在读取 Windows 磁盘…"
@@ -987,6 +999,9 @@ msgstr "恢复时出现问题"
 
 msgid "Restores"
 msgstr "恢复"
+
+msgid "Restoring %0"
+msgstr "正在恢复 %0"
 
 msgid "Restoring saves"
 msgstr "正在恢复存档"
@@ -1131,6 +1146,9 @@ msgstr "请启动一次游戏进行检查。旧文件夹会保留。"
 
 msgid "Steam App %0"
 msgstr "Steam 应用 %0"
+
+msgid "Steam App ID"
+msgstr "Steam 应用 ID"
 
 msgid "Steam downloads the Linux version when the game first starts (at most %0; files that are the same are reused)."
 msgstr "首次启动游戏时，Steam 会下载 Linux 版本（最多 %0；相同的文件会被重复使用）。"
@@ -1512,6 +1530,15 @@ msgstr "尚未启动"
 
 msgid "nothing to restore"
 msgstr "没有要恢复的内容"
+
+msgid "off"
+msgstr "关"
+
+msgid "off, not seen on this drive"
+msgstr "关（此驱动器上未发现）"
+
+msgid "on (ext4 +F)"
+msgstr "开 (ext4 +F)"
 
 msgid "only compared and added to Steam"
 msgstr "仅比较并添加到 Steam"

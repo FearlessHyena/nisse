@@ -125,31 +125,32 @@ fn translated_what(what: &str) -> SharedString {
     }
 }
 
+/// Technical details: technical names are fine here, in the window's language where they have one.
 fn technical(d: &Details) -> Vec<DetailRow> {
-    let mut rows = vec![("Steam App ID", d.info.appid.to_string())];
-    rows.push(("Game folder", util::tilde(&d.game_folder)));
-    rows.push(("Prefix folder", util::tilde(&d.windows_folder)));
+    let mut rows = vec![(crate::t("Steam App ID"), d.info.appid.to_string())];
+    rows.push((crate::t("Game folder"), util::tilde(&d.game_folder)));
+    rows.push((crate::t("Prefix folder"), util::tilde(&d.windows_folder)));
     if let Some(v) = &d.version {
-        rows.push(("Prefix version", v.clone()));
+        rows.push((crate::t("Prefix version"), v.clone()));
     }
     rows.push((
-        "Proton",
+        "Proton".into(),
         match &d.proton {
             Ok((dir, from)) => format!("{} {from}", util::tilde(dir)),
             // Steam doesn't note its default anywhere Nisse can read (only games with their own choice)
-            Err(Msg::ProtonUnknown) => "Steam's default".into(),
+            Err(Msg::ProtonUnknown) => crate::t("Steam's default"),
             Err(why) => why.to_string(),
         },
     ));
     if let Some(n) = d.file_names {
         let state = match n {
-            FileNames::WindowsStyle => "on (ext4 +F)",
-            FileNames::LinuxStyle => "off",
-            FileNames::NotHere => "off, not seen on this drive",
+            FileNames::WindowsStyle => crate::t("on (ext4 +F)"),
+            FileNames::LinuxStyle => crate::t("off"),
+            FileNames::NotHere => crate::t("off, not seen on this drive"),
         };
-        rows.push(("Casefold", state.into()));
+        rows.push(("Casefold".into(), state));
     }
-    let row = |(label, value): (&str, String)| DetailRow {
+    let row = |(label, value): (String, String)| DetailRow {
         label: label.into(),
         value: value.into(),
     };
@@ -360,21 +361,21 @@ fn no_proton(why: &Msg) -> String {
     }
 }
 
-/// What would be done now, or why it can't be.
+/// What would be done now, or why it can't be (in English: `shown` translates it on the window's thread).
 fn plan(appid: u64, kind: FixKind) -> Result<Plan, String> {
     let d = overview::details(appid, crate::proton_choice().as_deref())
         .map_err(|e| format!("{e:#}"))?;
     if util::which("chattr").is_none() || util::which("lsattr").is_none() {
-        return Err(crate::t(text::TOOLS));
+        return Err(text::TOOLS.to_string());
     }
     if !d.has_windows_folder {
-        return Err(crate::t(text::CHANGED));
+        return Err(text::CHANGED.to_string());
     }
     let proton = match kind {
         FixKind::FileNames => None,
         FixKind::Fresh => {
             if nisse_core::umu::find().is_none() {
-                return Err(crate::t(text::UMU));
+                return Err(text::UMU.to_string());
             }
             let found = d.proton.map_err(|e| no_proton(&e))?;
             Some(found.0)
@@ -424,7 +425,7 @@ fn carry_out(p: &Plan, apply: bool) -> Result<Done, String> {
             move_existing: true,
             nested: false,
         })),
-        (FixKind::Fresh, None) => Err(crate::t(text::NO_PROTON).to_string()),
+        (FixKind::Fresh, None) => Err(text::NO_PROTON.to_string()),
         (FixKind::FileNames, _) => prefix::casefold(&prefix::CasefoldOptions {
             appids: vec![p.appid],
             all: false,
@@ -457,7 +458,8 @@ fn start<T: Send + 'static>(
         app,
         move || match std::panic::catch_unwind(std::panic::AssertUnwindSafe(work)) {
             Ok(result) => result,
-            Err(_) => Err(crate::t(text::CRASHED).to_string()),
+            // English here: translated when shown, on the window's thread
+            Err(_) => Err(text::CRASHED.to_string()),
         },
         move |app, result| {
             util::reset_interrupted();
@@ -539,7 +541,7 @@ fn run(app: &App) {
         true,
         move || match plan(p.appid, p.kind)? {
             now if now == p => carry_out(&p, true),
-            _ => Err(crate::t(text::CHANGED)),
+            _ => Err(text::CHANGED.to_string()),
         },
         |app, result| {
             let x = app.global::<Fix>();

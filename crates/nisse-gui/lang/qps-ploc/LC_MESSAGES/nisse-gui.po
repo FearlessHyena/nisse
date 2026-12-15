@@ -4,9 +4,6 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-msgid "%0"
-msgstr "[%0]"
-
 msgid "%0 %1"
 msgstr "[%0 %1]"
 
@@ -283,6 +280,9 @@ msgstr "[Chåñgé]"
 msgid "Check again"
 msgstr "[Chéçk ågåïñ]"
 
+msgid "Checking %0"
+msgstr "[Chéçkïñg %0]"
+
 msgid "Checking sizes and free space…"
 msgstr "[Chéçkïñg šïzéš åñd fréé špåçé…]"
 
@@ -325,8 +325,8 @@ msgstr "[Clöšé Štéåm åñd üñdö]"
 msgid "Closing Steam…"
 msgstr "[Clöšïñg Štéåm…]"
 
-msgid "Comparing every byte"
-msgstr "[Cömpårïñg évéry byté]"
+msgid "Comparing every byte of %0 · %1 of %2"
+msgstr "[Cömpårïñg évéry byté öf %0 · %1 öf %2]"
 
 msgid "Compatibility data"
 msgstr "[Cömpåtïbïlïty dåtå]"
@@ -349,8 +349,8 @@ msgstr "[Cöpy ïñštålléd gåméš fröm å Wïñdöwš drïvé, ñö ré-d�
 msgid "Copy to: Steam library"
 msgstr "[Cöpy tö: Štéåm lïbråry]"
 
-msgid "Copying"
-msgstr "[Cöpyïñg]"
+msgid "Copying %0 · %1 of %2"
+msgstr "[Cöpyïñg %0 · %1 öf %2]"
 
 msgid "Couldn't close Steam (%0). Quit it yourself, then press Try again."
 msgstr "[Cöüldñ't çlöšé Štéåm (%0). Qüït ït yöüršélf, théñ préšš Try ågåïñ.]"
@@ -465,6 +465,9 @@ msgstr "[Fröm yöür Lüdüšåvï båçküp, wïth å prévïéw fïršt. Thé
 
 msgid "GPL-3.0: free to use, share and change"
 msgstr "[GPL-3.0: fréé tö üšé, šhåré åñd çhåñgé]"
+
+msgid "Game folder"
+msgstr "[Gåmé földér]"
 
 msgid "Game not started since then"
 msgstr "[Gåmé ñöt štårtéd šïñçé théñ]"
@@ -894,6 +897,12 @@ msgstr "[Pïçk yöür Lüdüšåvï båçküp]"
 msgid "Picture style"
 msgstr "[Pïçtüré štylé]"
 
+msgid "Prefix folder"
+msgstr "[Préfïx földér]"
+
+msgid "Prefix version"
+msgstr "[Préfïx véršïöñ]"
+
 msgid "Prepared a game"
 msgstr "[Prépåréd å gåmé]"
 
@@ -932,6 +941,9 @@ msgstr "[Püt thé öld Wïñdöwš földér båçk?]"
 
 msgid "Read again"
 msgstr "[Réåd ågåïñ]"
+
+msgid "Reading %0"
+msgstr "[Réådïñg %0]"
 
 msgid "Reading the Windows drive…"
 msgstr "[Réådïñg thé Wïñdöwš drïvé…]"
@@ -986,6 +998,9 @@ msgstr "[Réštöréd wïth pröblémš]"
 
 msgid "Restores"
 msgstr "[Réštöréš]"
+
+msgid "Restoring %0"
+msgstr "[Réštörïñg %0]"
 
 msgid "Restoring saves"
 msgstr "[Réštörïñg šåvéš]"
@@ -1130,6 +1145,9 @@ msgstr "[Štårt thé gåmé öñçé tö çhéçk ït. Thé öld földér ïš 
 
 msgid "Steam App %0"
 msgstr "[Štéåm Åpp %0]"
+
+msgid "Steam App ID"
+msgstr "[Štéåm Åpp ID]"
 
 msgid "Steam downloads the Linux version when the game first starts (at most %0; files that are the same are reused)."
 msgstr "[Štéåm döwñlöådš thé Lïñüx véršïöñ whéñ thé gåmé fïršt štårtš (åt möšt %0; fïléš thåt åré thé šåmé åré réüšéd).]"
@@ -1511,6 +1529,15 @@ msgstr "[ñöt štårtéd yét]"
 
 msgid "nothing to restore"
 msgstr "[ñöthïñg tö réštöré]"
+
+msgid "off"
+msgstr "[öff]"
+
+msgid "off, not seen on this drive"
+msgstr "[öff, ñöt šééñ öñ thïš drïvé]"
+
+msgid "on (ext4 +F)"
+msgstr "[öñ (éxt4 +F)]"
 
 msgid "only compared and added to Steam"
 msgstr "[öñly çömpåréd åñd åddéd tö Štéåm]"

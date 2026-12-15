@@ -35,7 +35,7 @@ slint::include_modules!();
 /// What the window shows, collected away from the user interface's thread.
 struct Loaded {
     overview: Result<Overview, String>,
-    runs: Result<Vec<RunItem>, String>,
+    runs: Result<activity::LoadedRuns, String>,
     /// Each run's games (App ID if known, name, what was done), by run id: Activity's small posters.
     run_games: activity::RunGames,
     /// Size of each installed game as Steam noted it, by appid (for the posters' tips).
@@ -245,7 +245,7 @@ fn show(app: &App, loaded: Loaded) -> Overview {
     let notices = gone.chain(unreadable).map(SharedString::from).collect();
     data.set_notices(model(notices));
     let (runs, runs_error) = match loaded.runs {
-        Ok(r) => (r, String::new()),
+        Ok(r) => (activity::with_texts(r, &loaded.run_games), String::new()),
         Err(e) => (Vec::new(), e),
     };
     data.set_last_run(runs.first().map(|r| r.when.clone()).unwrap_or_default());
@@ -311,12 +311,20 @@ thread_local! {
     static CLOSED: Cell<bool> = const { Cell::new(false) };
     /// Run jobs right here instead of in the background (pictures and tests have no event loop).
     static INLINE: Cell<bool> = const { Cell::new(false) };
+    /// A job's work is running right here (INLINE). In the app it runs on another thread, where texts stay
+    /// English, so translating then is a mistake that only tests and pictures can see.
+    static WORKING: Cell<bool> = const { Cell::new(false) };
     /// How many reloads were started (only the window's thread counts).
     static RELOADS: Cell<u64> = const { Cell::new(0) };
     /// Watches for the moment the window can close, once closing was asked for.
     static CLOSE_WATCH: RefCell<Option<slint::Timer>> = const { RefCell::new(None) };
     /// What was loaded last, for filtering. (Only the user interface's thread uses it.)
     static CURRENT: Rc<RefCell<Overview>> = Rc::default();
+}
+
+/// True while a job's work runs on this thread (only in tests and pictures, see WORKING).
+pub(crate) fn working() -> bool {
+    WORKING.get()
 }
 
 /// Do `work` away from the user interface's thread, then `done` on it.
@@ -326,7 +334,16 @@ fn job<T: Send + 'static>(
     done: impl FnOnce(&App, T) + Send + 'static,
 ) {
     if INLINE.get() {
+        struct Working;
+        impl Drop for Working {
+            fn drop(&mut self) {
+                WORKING.set(false);
+            }
+        }
+        WORKING.set(true);
+        let working = Working;
         let result = work();
+        drop(working);
         done(app, result);
         return;
     }

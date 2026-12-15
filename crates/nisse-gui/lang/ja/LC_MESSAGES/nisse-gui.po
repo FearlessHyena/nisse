@@ -6,9 +6,6 @@ msgstr ""
 "Language: ja\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-msgid "%0"
-msgstr ""
-
 msgid "%0 %1"
 msgstr "%1%0日"
 
@@ -285,6 +282,9 @@ msgstr "変更"
 msgid "Check again"
 msgstr "再確認"
 
+msgid "Checking %0"
+msgstr "%0 を確認中"
+
 msgid "Checking sizes and free space…"
 msgstr "サイズと空き容量を確認中…"
 
@@ -327,8 +327,8 @@ msgstr "Steamを閉じて元に戻す"
 msgid "Closing Steam…"
 msgstr "Steamを閉じています…"
 
-msgid "Comparing every byte"
-msgstr "全バイトを比較中"
+msgid "Comparing every byte of %0 · %1 of %2"
+msgstr "%0 の全バイトを比較中 · %1/%2"
 
 msgid "Compatibility data"
 msgstr "互換性データ"
@@ -351,8 +351,8 @@ msgstr "Windows ドライブからインストール済みのゲームをコピ�
 msgid "Copy to: Steam library"
 msgstr "コピー先: Steamライブラリ"
 
-msgid "Copying"
-msgstr "コピー中"
+msgid "Copying %0 · %1 of %2"
+msgstr "%0 をコピー中 · %1/%2"
 
 msgid "Couldn't close Steam (%0). Quit it yourself, then press Try again."
 msgstr "Steamを閉じられませんでした（%0）。手動で終了してから「再試行」を押してください。"
@@ -467,6 +467,9 @@ msgstr "Ludusaviのバックアップから、まずプレビューします。W
 
 msgid "GPL-3.0: free to use, share and change"
 msgstr "GPL-3.0：自由に使い、共有し、変更できます"
+
+msgid "Game folder"
+msgstr "ゲームフォルダー"
 
 msgid "Game not started since then"
 msgstr "その後ゲームは未起動"
@@ -895,6 +898,12 @@ msgstr "Ludusavi のバックアップを選ぶ"
 msgid "Picture style"
 msgstr "イラストのスタイル"
 
+msgid "Prefix folder"
+msgstr "プレフィックスフォルダー"
+
+msgid "Prefix version"
+msgstr "プレフィックスのバージョン"
+
 msgid "Prepared a game"
 msgstr "ゲームを準備しました"
 
@@ -933,6 +942,9 @@ msgstr "古いWindowsフォルダーに戻しますか？"
 
 msgid "Read again"
 msgstr "再読み込み"
+
+msgid "Reading %0"
+msgstr "%0 を読み込み中"
 
 msgid "Reading the Windows drive…"
 msgstr "Windowsドライブを読み込み中…"
@@ -987,6 +999,9 @@ msgstr "問題ありで復元しました"
 
 msgid "Restores"
 msgstr "復元"
+
+msgid "Restoring %0"
+msgstr "%0 を復元中"
 
 msgid "Restoring saves"
 msgstr "セーブの復元"
@@ -1131,6 +1146,9 @@ msgstr "一度ゲームを起動して確認してください。古いフォル
 
 msgid "Steam App %0"
 msgstr "Steam アプリ %0"
+
+msgid "Steam App ID"
+msgstr "Steam アプリ ID"
 
 msgid "Steam downloads the Linux version when the game first starts (at most %0; files that are the same are reused)."
 msgstr "最初の起動時にSteamがLinux版をダウンロードします（最大%0。同じファイルは再利用されます）。"
@@ -1512,6 +1530,15 @@ msgstr "未起動"
 
 msgid "nothing to restore"
 msgstr "復元するものはありません"
+
+msgid "off"
+msgstr "オフ"
+
+msgid "off, not seen on this drive"
+msgstr "オフ（このドライブでは未検出）"
+
+msgid "on (ext4 +F)"
+msgstr "オン (ext4 +F)"
 
 msgid "only compared and added to Steam"
 msgstr "比較してSteamに追加するだけ"

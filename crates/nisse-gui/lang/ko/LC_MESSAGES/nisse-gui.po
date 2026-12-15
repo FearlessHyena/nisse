@@ -6,9 +6,6 @@ msgstr ""
 "Language: ko\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-msgid "%0"
-msgstr ""
-
 msgid "%0 %1"
 msgstr "%1 %0일"
 
@@ -285,6 +282,9 @@ msgstr "변경"
 msgid "Check again"
 msgstr "다시 확인"
 
+msgid "Checking %0"
+msgstr "%0 확인 중"
+
 msgid "Checking sizes and free space…"
 msgstr "크기와 남은 공간 확인 중…"
 
@@ -327,8 +327,8 @@ msgstr "Steam 종료 후 되돌리기"
 msgid "Closing Steam…"
 msgstr "Steam 종료 중…"
 
-msgid "Comparing every byte"
-msgstr "모든 바이트 비교 중"
+msgid "Comparing every byte of %0 · %1 of %2"
+msgstr "%0의 모든 바이트 비교 중 · %1/%2"
 
 msgid "Compatibility data"
 msgstr "호환성 데이터"
@@ -351,8 +351,8 @@ msgstr "다시 다운로드하지 않고 Windows 드라이브에서 설치된 �
 msgid "Copy to: Steam library"
 msgstr "복사 대상: Steam 라이브러리"
 
-msgid "Copying"
-msgstr "복사 중"
+msgid "Copying %0 · %1 of %2"
+msgstr "%0 복사 중 · %1/%2"
 
 msgid "Couldn't close Steam (%0). Quit it yourself, then press Try again."
 msgstr "Steam을 종료할 수 없습니다 (%0). 직접 종료한 뒤 다시 시도를 누르세요."
@@ -467,6 +467,9 @@ msgstr "Ludusavi 백업에서, 먼저 미리 보기와 함께. Windows 폴더는
 
 msgid "GPL-3.0: free to use, share and change"
 msgstr "GPL-3.0: 자유롭게 사용, 공유, 수정 가능"
+
+msgid "Game folder"
+msgstr "게임 폴더"
 
 msgid "Game not started since then"
 msgstr "그 뒤로 게임을 실행하지 않음"
@@ -895,6 +898,12 @@ msgstr "Ludusavi 백업 고르기"
 msgid "Picture style"
 msgstr "그림 스타일"
 
+msgid "Prefix folder"
+msgstr "프리픽스 폴더"
+
+msgid "Prefix version"
+msgstr "프리픽스 버전"
+
 msgid "Prepared a game"
 msgstr "게임 준비함"
 
@@ -933,6 +942,9 @@ msgstr "이전 Windows 폴더로 되돌릴까요?"
 
 msgid "Read again"
 msgstr "다시 읽기"
+
+msgid "Reading %0"
+msgstr "%0 읽는 중"
 
 msgid "Reading the Windows drive…"
 msgstr "Windows 드라이브 읽는 중…"
@@ -987,6 +999,9 @@ msgstr "문제가 있는 복원"
 
 msgid "Restores"
 msgstr "복원"
+
+msgid "Restoring %0"
+msgstr "%0 복원 중"
 
 msgid "Restoring saves"
 msgstr "세이브 복원 중"
@@ -1131,6 +1146,9 @@ msgstr "게임을 한 번 실행해 확인하세요. 이전 폴더는 보관됩�
 
 msgid "Steam App %0"
 msgstr "Steam 앱 %0"
+
+msgid "Steam App ID"
+msgstr "Steam 앱 ID"
 
 msgid "Steam downloads the Linux version when the game first starts (at most %0; files that are the same are reused)."
 msgstr "게임을 처음 실행할 때 Steam이 Linux 버전을 다운로드합니다 (최대 %0, 같은 파일은 재사용)."
@@ -1512,6 +1530,15 @@ msgstr "아직 실행 안 함"
 
 msgid "nothing to restore"
 msgstr "복원할 것 없음"
+
+msgid "off"
+msgstr "꺼짐"
+
+msgid "off, not seen on this drive"
+msgstr "꺼짐, 이 드라이브에서 확인되지 않음"
+
+msgid "on (ext4 +F)"
+msgstr "켜짐 (ext4 +F)"
 
 msgid "only compared and added to Steam"
 msgstr "비교 후 Steam에 추가만 함"

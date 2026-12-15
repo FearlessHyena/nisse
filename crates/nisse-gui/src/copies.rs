@@ -289,7 +289,8 @@ fn clean_up(app: &App) {
             let run = || report::with_reporter(|_| {}, || copies::clean_up(&asked));
             match std::panic::catch_unwind(std::panic::AssertUnwindSafe(run)) {
                 Ok(result) => result.map_err(|e| format!("{e:#}")),
-                Err(_) => Err(crate::t(text::CRASHED).to_string()),
+                // English here: translated when shown, on the window's thread
+                Err(_) => Err(text::CRASHED.to_string()),
             }
         },
         |app, result| {
@@ -310,7 +311,7 @@ fn clean_up(app: &App) {
                         .map(|(p, why)| format!("{}: {why}", util::tilde(p)));
                     g.set_error(left.collect::<Vec<_>>().join("\n").into());
                 }
-                Err(e) => g.set_error(e.into()),
+                Err(e) => g.set_error(crate::t(&e).into()),
             }
         },
     );

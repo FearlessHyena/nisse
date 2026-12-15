@@ -21,6 +21,10 @@ pub(crate) fn add_window(app: &App) {
 /// A text of the window in the chosen language (ui/words.slint, made from the Rust sources by
 /// tests/translations.rs). English where it isn't translated, and on other threads.
 pub(crate) fn t(english: &str) -> String {
+    assert!(
+        !crate::working(),
+        "\"{english}\" is translated in background work, where the app shows it in English"
+    );
     let app = WINDOWS.with_borrow(|w| w.iter().find_map(slint::Weak::upgrade));
     match app {
         Some(app) => app.global::<Words>().invoke_text(english.into()).into(),

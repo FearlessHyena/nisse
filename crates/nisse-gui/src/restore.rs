@@ -73,6 +73,10 @@ mod text {
     pub const CHECKING: &str = "Reading…";
     pub const PREVIEWING: &str = "Checking…";
     pub const RESTORING: &str = "Restoring…";
+    // the same with the game being worked on
+    pub const CHECKING_GAME: &str = "Reading %0";
+    pub const PREVIEWING_GAME: &str = "Checking %0";
+    pub const RESTORING_GAME: &str = "Restoring %0";
     pub const NEWER_WARNING: &str = "The save on this PC is newer. It's kept as a safety copy, but check first: a newer save isn't always further in the game.";
     pub const CRASHED: &str =
         "Something went wrong. Nothing was deleted; Activity shows what was done.";
@@ -542,7 +546,27 @@ fn item(g: &GameReport, done: bool, prepare: bool) -> PreviewItem {
     }
 }
 
+/// What a run does, for the line above its progress bar.
+#[derive(Clone, Copy)]
+enum Busy {
+    Reading,
+    Checking,
+    Restoring,
+}
+
+impl Busy {
+    /// Before the first game, and with a game's name in it (%0).
+    fn texts(self) -> (&'static str, &'static str) {
+        match self {
+            Busy::Reading => (text::CHECKING, text::CHECKING_GAME),
+            Busy::Checking => (text::PREVIEWING, text::PREVIEWING_GAME),
+            Busy::Restoring => (text::RESTORING, text::RESTORING_GAME),
+        }
+    }
+}
+
 /// Where a run is: which game, and how many files so far.
+#[derive(Clone)]
 struct Progress {
     /// Lower case; empty = all games, how many isn't known.
     chosen: Vec<String>,
@@ -584,11 +608,14 @@ impl Progress {
         }
     }
 
-    fn line(&self, what: &str) -> String {
-        let mut parts = vec![what.to_string()];
-        if !self.game.is_empty() {
-            parts[0] = format!("{} {}", what.trim_end_matches('…'), self.game);
-        }
+    /// On the window's thread: texts are translated only there.
+    fn line(&self, busy: Busy) -> String {
+        let (plain, with_game) = busy.texts();
+        let mut parts = vec![if self.game.is_empty() {
+            crate::t(plain)
+        } else {
+            crate::tf(with_game, &[&self.game])
+        }];
         if !self.chosen.is_empty() && self.started > 0 {
             parts.push(crate::tf(
                 "game %0 of %1",
@@ -613,7 +640,7 @@ impl Progress {
 /// Run something in the library away from the window, with its file count shown.
 fn start(
     app: &App,
-    what: &str,
+    busy: Busy,
     p: Plan,
     apply: bool,
     done: impl FnOnce(&App, Result<Report, String>) + Send + 'static,
@@ -623,11 +650,10 @@ fn start(
     let shared = app.global::<Shared>();
     shared.set_busy(true);
     shared.set_changing(apply);
-    r.set_busy_text(what.into());
+    r.set_busy_text(crate::t(busy.texts().0).into());
     r.set_progress(-1.0);
     r.set_error(SharedString::new());
     let weak = app.as_weak();
-    let what = what.to_string();
     job(
         app,
         move || {
@@ -645,11 +671,11 @@ fn start(
                     return;
                 }
                 shown.set(Some(Instant::now()));
-                let (line, part) = (now.line(&what), now.part());
+                let now = now.clone();
                 let _ = weak.upgrade_in_event_loop(move |app| {
                     let r = app.global::<Restore>();
-                    r.set_busy_text(line.into());
-                    r.set_progress(part);
+                    r.set_busy_text(now.line(busy).into());
+                    r.set_progress(now.part());
                 });
             };
             // A crash in there must not leave the screen busy forever.
@@ -657,7 +683,8 @@ fn start(
                 || report::with_reporter(reporter, || restore::run_report(options(&p, apply)));
             match std::panic::catch_unwind(std::panic::AssertUnwindSafe(run)) {
                 Ok(result) => result.map_err(|e| format!("{e:#}")),
-                Err(_) => Err(crate::t(text::CRASHED).to_string()),
+                // English here: translated with the other errors below, on the window's thread
+                Err(_) => Err(text::CRASHED.to_string()),
             }
         },
         move |app, result| {
@@ -701,7 +728,7 @@ fn check(app: &App) {
         return;
     }
     // Looking at everything is a dry run over all games.
-    start(app, &crate::t(text::CHECKING), p, false, |app, result| {
+    start(app, Busy::Reading, p, false, |app, result| {
         let Ok(report) = result else { return };
         if report.interrupted {
             return;
@@ -896,57 +923,51 @@ fn preview(app: &App) {
     let Some(p) = chosen.filter(|p| !p.only.is_empty()) else {
         return;
     };
-    start(
-        app,
-        &crate::t(text::PREVIEWING),
-        p.clone(),
-        false,
-        move |app, result| {
-            let Ok(report) = result else { return };
-            if report.interrupted {
-                return;
-            }
-            let r = app.global::<Restore>();
-            let prepare = r.get_prepare();
-            let items = report.games.iter().map(|g| item(g, false, prepare));
-            r.set_preview(model(items.collect()));
-            let files: usize = report.games.iter().map(|g| g.copied).sum();
-            r.set_preview_files(files as i32);
-            // the result is on each game's tile; the bar above says it in one line
-            let look = report.games.iter().filter(|g| ribbon(g).1 == Tone::Warning);
-            let mut line = vec![if files == 0 {
-                crate::t("Preview: nothing new to restore")
-            } else {
-                crate::plural(
-                    files as u64,
-                    "Preview: %0 file to restore",
-                    "Preview: %0 files to restore",
-                )
-            }];
-            if report.games.iter().any(|g| g.replaced > 0) {
-                line.push(crate::t("replaced files are kept"));
-            }
-            match look.count() {
-                0 => {}
-                n => line.push(crate::plural(
-                    n as u64,
-                    "%0 game needs a look",
-                    "%0 games need a look",
-                )),
-            }
-            r.set_summary(line.join(" · ").into());
-            r.set_previewed(true);
-            STATE.with_borrow_mut(|s| {
-                s.previewed = Some(p);
-                s.preview = report
-                    .games
-                    .iter()
-                    .map(|g| (g.name.clone(), g.clone()))
-                    .collect();
-                show_games(app, s);
-            });
-        },
-    );
+    start(app, Busy::Checking, p.clone(), false, move |app, result| {
+        let Ok(report) = result else { return };
+        if report.interrupted {
+            return;
+        }
+        let r = app.global::<Restore>();
+        let prepare = r.get_prepare();
+        let items = report.games.iter().map(|g| item(g, false, prepare));
+        r.set_preview(model(items.collect()));
+        let files: usize = report.games.iter().map(|g| g.copied).sum();
+        r.set_preview_files(files as i32);
+        // the result is on each game's tile; the bar above says it in one line
+        let look = report.games.iter().filter(|g| ribbon(g).1 == Tone::Warning);
+        let mut line = vec![if files == 0 {
+            crate::t("Preview: nothing new to restore")
+        } else {
+            crate::plural(
+                files as u64,
+                "Preview: %0 file to restore",
+                "Preview: %0 files to restore",
+            )
+        }];
+        if report.games.iter().any(|g| g.replaced > 0) {
+            line.push(crate::t("replaced files are kept"));
+        }
+        match look.count() {
+            0 => {}
+            n => line.push(crate::plural(
+                n as u64,
+                "%0 game needs a look",
+                "%0 games need a look",
+            )),
+        }
+        r.set_summary(line.join(" · ").into());
+        r.set_previewed(true);
+        STATE.with_borrow_mut(|s| {
+            s.previewed = Some(p);
+            s.preview = report
+                .games
+                .iter()
+                .map(|g| (g.name.clone(), g.clone()))
+                .collect();
+            show_games(app, s);
+        });
+    });
 }
 
 /// The plan to carry out: what was previewed, if that is still exactly what is chosen.
@@ -973,7 +994,7 @@ fn apply(app: &App) {
         return;
     }
     steam::forget(app);
-    start(app, &crate::t(text::RESTORING), p, true, |app, result| {
+    start(app, Busy::Restoring, p, true, |app, result| {
         STATE.with_borrow_mut(|s| forget_preview(app, s));
         let r = app.global::<Restore>();
         if let Ok(report) = result {
@@ -1120,13 +1141,13 @@ mod tests {
         };
         let mut p = Progress::new(&["Hades".into(), "Foo".into()]);
         assert_eq!(
-            (p.line("Restoring…").as_str(), p.part()),
+            (p.line(Busy::Restoring).as_str(), p.part()),
             ("Restoring…", 0.0)
         );
         assert!(p.event(&section("hades")) && p.event(&copy));
         assert!(!p.event(&section("101")), "not one of the games");
         assert_eq!(
-            p.line("Restoring…"),
+            p.line(Busy::Restoring),
             "Restoring hades · game 1 of 2 · 1 file"
         );
         assert!(p.event(&section("Foo")));
@@ -1134,7 +1155,7 @@ mod tests {
         let mut all = Progress::new(&[]);
         assert!(all.event(&section("Any")));
         assert_eq!(
-            (all.line("Reading…").as_str(), all.part()),
+            (all.line(Busy::Reading).as_str(), all.part()),
             ("Reading Any", -1.0)
         );
     }

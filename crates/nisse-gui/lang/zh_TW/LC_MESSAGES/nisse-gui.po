@@ -6,9 +6,6 @@ msgstr ""
 "Language: zh_TW\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-msgid "%0"
-msgstr ""
-
 msgid "%0 %1"
 msgstr "%1%0日"
 
@@ -285,6 +282,9 @@ msgstr "變更"
 msgid "Check again"
 msgstr "重新檢查"
 
+msgid "Checking %0"
+msgstr "正在檢查 %0"
+
 msgid "Checking sizes and free space…"
 msgstr "正在檢查大小和可用空間…"
 
@@ -327,8 +327,8 @@ msgstr "關閉 Steam 並復原"
 msgid "Closing Steam…"
 msgstr "正在關閉 Steam…"
 
-msgid "Comparing every byte"
-msgstr "正在逐位元組比對"
+msgid "Comparing every byte of %0 · %1 of %2"
+msgstr "正在逐位元組比對 %0 · %1/%2"
 
 msgid "Compatibility data"
 msgstr "相容性資料"
@@ -351,8 +351,8 @@ msgstr "從 Windows 磁碟複製已安裝的遊戲，無需重新下載"
 msgid "Copy to: Steam library"
 msgstr "複製到：Steam 收藏庫"
 
-msgid "Copying"
-msgstr "正在複製"
+msgid "Copying %0 · %1 of %2"
+msgstr "正在複製 %0 · %1/%2"
 
 msgid "Couldn't close Steam (%0). Quit it yourself, then press Try again."
 msgstr "無法關閉 Steam（%0）。請手動結束，然後按「重試」。"
@@ -467,6 +467,9 @@ msgstr "從你的 Ludusavi 備份還原，先預覽。它們的 Windows 資料�
 
 msgid "GPL-3.0: free to use, share and change"
 msgstr "GPL-3.0：可自由使用、分享和修改"
+
+msgid "Game folder"
+msgstr "遊戲資料夾"
 
 msgid "Game not started since then"
 msgstr "此後未啟動過遊戲"
@@ -895,6 +898,12 @@ msgstr "選擇你的 Ludusavi 備份"
 msgid "Picture style"
 msgstr "圖片風格"
 
+msgid "Prefix folder"
+msgstr "前綴資料夾"
+
+msgid "Prefix version"
+msgstr "前綴版本"
+
 msgid "Prepared a game"
 msgstr "準備了一款遊戲"
 
@@ -933,6 +942,9 @@ msgstr "放回舊的 Windows 資料夾？"
 
 msgid "Read again"
 msgstr "重新讀取"
+
+msgid "Reading %0"
+msgstr "正在讀取 %0"
 
 msgid "Reading the Windows drive…"
 msgstr "正在讀取 Windows 磁碟…"
@@ -987,6 +999,9 @@ msgstr "還原時出現問題"
 
 msgid "Restores"
 msgstr "還原"
+
+msgid "Restoring %0"
+msgstr "正在還原 %0"
 
 msgid "Restoring saves"
 msgstr "正在還原存檔"
@@ -1131,6 +1146,9 @@ msgstr "請啟動一次遊戲進行檢查。舊資料夾會保留。"
 
 msgid "Steam App %0"
 msgstr "Steam 應用程式 %0"
+
+msgid "Steam App ID"
+msgstr "Steam 應用程式 ID"
 
 msgid "Steam downloads the Linux version when the game first starts (at most %0; files that are the same are reused)."
 msgstr "首次啟動遊戲時，Steam 會下載 Linux 版本（最多 %0；相同的檔案會被重複使用）。"
@@ -1512,6 +1530,15 @@ msgstr "尚未啟動"
 
 msgid "nothing to restore"
 msgstr "沒有要還原的內容"
+
+msgid "off"
+msgstr "關"
+
+msgid "off, not seen on this drive"
+msgstr "關（此磁碟機上未發現）"
+
+msgid "on (ext4 +F)"
+msgstr "開 (ext4 +F)"
 
 msgid "only compared and added to Steam"
 msgstr "僅比對並加入 Steam"

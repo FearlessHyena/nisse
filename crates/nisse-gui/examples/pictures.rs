@@ -8,7 +8,7 @@
 //! SHOW_FREE=210G shows that much free space on Migrate Games (the mock folders are in a small /tmp).
 //! STORYBOOK=1 draws the painted Storybook pictures instead of the Classic drawings.
 
-use nisse_gui::{App, Copies, Data, Fix, FixKind, Game, Migrate, Page, Restore, Undo};
+use nisse_gui::{App, Copies, Data, Fix, FixKind, Game, Migrate, Page, Restore, Undo, Words};
 use slint::platform::software_renderer::{MinimalSoftwareWindow, RepaintBufferType};
 use slint::platform::{Platform, WindowAdapter};
 use slint::{ComponentHandle, Model, PhysicalSize, Rgb8Pixel};
@@ -430,10 +430,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         });
         let gb: f64 = size.trim_end_matches('G').parse().unwrap_or(49.0);
         let done = format!("{:.0}G", gb * 0.42);
-        let copying = match std::env::var("LANGUAGE").as_deref() {
-            Ok("ja") => format!("コピー中: {name} · {size}のうち{done}"),
-            _ => format!("Copying: {name} · {done} of {size}"),
-        };
+        // the app's own text, in the picture's language
+        let copying = app
+            .global::<Words>()
+            .invoke_text("Copying %0 · %1 of %2".into())
+            .replace("%0", &name)
+            .replace("%1", &done)
+            .replace("%2", &size);
         m.set_busy_text(copying.into());
         // from the top: the progress, not the preview
         scroll(4000.0);

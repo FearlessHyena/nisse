@@ -6,9 +6,6 @@ msgstr ""
 "Language: de\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-msgid "%0"
-msgstr ""
-
 msgid "%0 %1"
 msgstr "%0. %1"
 
@@ -285,6 +282,9 @@ msgstr "Ändern"
 msgid "Check again"
 msgstr "Erneut prüfen"
 
+msgid "Checking %0"
+msgstr "Prüfe %0"
+
 msgid "Checking sizes and free space…"
 msgstr "Größen und freier Platz werden geprüft…"
 
@@ -327,8 +327,8 @@ msgstr "Steam schließen und rückgängig machen"
 msgid "Closing Steam…"
 msgstr "Steam wird geschlossen…"
 
-msgid "Comparing every byte"
-msgstr "Jedes Byte wird verglichen"
+msgid "Comparing every byte of %0 · %1 of %2"
+msgstr "Vergleiche jedes Byte von %0 · %1 von %2"
 
 msgid "Compatibility data"
 msgstr "Kompatibilitätsdaten"
@@ -351,8 +351,8 @@ msgstr "Installierte Spiele von einem Windows-Laufwerk kopieren, ohne neuen Down
 msgid "Copy to: Steam library"
 msgstr "Kopieren nach: Steam-Bibliothek"
 
-msgid "Copying"
-msgstr "Kopiere"
+msgid "Copying %0 · %1 of %2"
+msgstr "Kopiere %0 · %1 von %2"
 
 msgid "Couldn't close Steam (%0). Quit it yourself, then press Try again."
 msgstr "Steam konnte nicht geschlossen werden (%0). Beende es selbst und drücke dann Erneut versuchen."
@@ -467,6 +467,9 @@ msgstr "Aus deiner Ludusavi-Sicherung, zuerst mit Vorschau. Ihre Windows-Ordner 
 
 msgid "GPL-3.0: free to use, share and change"
 msgstr "GPL-3.0: frei nutzen, teilen und ändern"
+
+msgid "Game folder"
+msgstr "Spielordner"
 
 msgid "Game not started since then"
 msgstr "Spiel seitdem nicht gestartet"
@@ -896,6 +899,12 @@ msgstr "Wähle deine Ludusavi-Sicherung"
 msgid "Picture style"
 msgstr "Bildstil"
 
+msgid "Prefix folder"
+msgstr "Prefix-Ordner"
+
+msgid "Prefix version"
+msgstr "Prefix-Version"
+
 msgid "Prepared a game"
 msgstr "Ein Spiel vorbereitet"
 
@@ -934,6 +943,9 @@ msgstr "Den alten Windows-Ordner zurücklegen?"
 
 msgid "Read again"
 msgstr "Erneut lesen"
+
+msgid "Reading %0"
+msgstr "Lese %0"
 
 msgid "Reading the Windows drive…"
 msgstr "Lese das Windows-Laufwerk…"
@@ -988,6 +1000,9 @@ msgstr "Mit Problemen wiederhergestellt"
 
 msgid "Restores"
 msgstr "Wiederherstellungen"
+
+msgid "Restoring %0"
+msgstr "Stelle %0 wieder her"
 
 msgid "Restoring saves"
 msgstr "Stelle Spielstände wieder her"
@@ -1132,6 +1147,9 @@ msgstr "Starte das Spiel einmal, um es zu prüfen. Der alte Ordner bleibt erhalt
 
 msgid "Steam App %0"
 msgstr "Steam-App %0"
+
+msgid "Steam App ID"
+msgstr "Steam-App-ID"
 
 msgid "Steam downloads the Linux version when the game first starts (at most %0; files that are the same are reused)."
 msgstr "Steam lädt die Linux-Version beim ersten Start des Spiels (höchstens %0; gleiche Dateien werden wiederverwendet)."
@@ -1513,6 +1531,15 @@ msgstr "noch nicht gestartet"
 
 msgid "nothing to restore"
 msgstr "nichts wiederherzustellen"
+
+msgid "off"
+msgstr "aus"
+
+msgid "off, not seen on this drive"
+msgstr "aus, auf diesem Laufwerk nicht vorhanden"
+
+msgid "on (ext4 +F)"
+msgstr "an (ext4 +F)"
 
 msgid "only compared and added to Steam"
 msgstr "nur verglichen und zu Steam hinzugefügt"
