@@ -338,6 +338,7 @@ messages! {
     StateNotInstalled => "not installed on Linux";
     StatePrefixOk => "prefix OK";
     StateNoPrefix => "NO PREFIX YET";
+    StateNoPrefixNeeded => "no prefix needed";
     DifferentialBackups => "has differential backups; using the full backup only";
     TodoDifferential { game: String } => "{game}: newer differential backups were not used - check its save date, or make a full backup in Ludusavi";
     ZipBackup => "zip backups are not supported - make a backup in Ludusavi's simple format";

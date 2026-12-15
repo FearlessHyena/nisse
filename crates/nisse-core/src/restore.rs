@@ -292,6 +292,47 @@ fn user_folder(user: &str) -> Regex {
     .unwrap()
 }
 
+/// Whether a backed-up file goes into the game's Windows folder (prefix). Files for the game's own
+/// folder or Steam's userdata don't (see `target_for`), and unsafe paths go nowhere.
+fn goes_in_prefix(win_path: &str) -> bool {
+    let p = win_path.replace('\\', "/");
+    !unsafe_path(&p) && !STEAMAPPS_COMMON.is_match(&p) && !STEAM_USERDATA.is_match(&p)
+}
+
+/// How `--saves-only` treats one file.
+enum SavesOnly {
+    /// Tagged as settings only: left out.
+    Skip,
+    /// Copied, with a note when it may not be a save.
+    Copy(Option<Msg>),
+}
+
+fn saves_only(
+    man: &Manifest,
+    name: &str,
+    win_path: &str,
+    installdir: &str,
+    no_save_tags: bool,
+) -> SavesOnly {
+    let base = Path::new(win_path)
+        .file_name()
+        .map(|f| f.to_string_lossy().to_lowercase())
+        .unwrap_or_default();
+    let tags = man.file_tags(name, win_path, installdir);
+    let is_setting = tags.as_ref().is_some_and(|t| !t.contains("save"));
+    if is_setting && PROGRESS_FILES.contains(&base.as_str()) {
+        SavesOnly::Copy(Some(Msg::KindUnlocks))
+    } else if is_setting && no_save_tags {
+        SavesOnly::Copy(Some(Msg::KindPossibleSave))
+    } else if is_setting {
+        SavesOnly::Skip
+    } else if tags.is_none() {
+        SavesOnly::Copy(Some(Msg::KindUnknown))
+    } else {
+        SavesOnly::Copy(None)
+    }
+}
+
 /// Where a backed-up file goes and which rule says so, or why it can't go anywhere.
 type Place = std::result::Result<(PathBuf, Msg), Msg>;
 
@@ -692,11 +733,25 @@ fn run_logged(o: Options) -> Result<Report> {
             g.fill(&mark.0, &totals, &todo[mark.1..]);
         }
         mark = (totals, todo.len());
+        let no_save_tags = o.saves_only && man.has_files(&name) && !man.has_save_tags(&name);
+        // Without a Windows folder, a game needs one only if a file it copies goes there.
+        let needs_prefix = prefix.is_none()
+            && game.is_some_and(|g| {
+                files.iter().any(|wp| {
+                    goes_in_prefix(wp)
+                        && !(o.saves_only
+                            && matches!(
+                                saves_only(&man, &name, wp, &g.installdir, no_save_tags),
+                                SavesOnly::Skip
+                            ))
+                })
+            });
         let game_state = match (appid, game, &prefix) {
             (None, _, _) => GameState::NoAppId,
             (Some(_), None, _) => GameState::NotInstalled,
             (_, _, Some(_)) => GameState::Ready,
-            _ => GameState::NoPrefix,
+            _ if needs_prefix => GameState::NoPrefix,
+            _ => GameState::Ready,
         };
         games.push(GameReport::new(&name, appid, game_state, files.len()));
         let here = games.len() - 1;
@@ -704,7 +759,8 @@ fn run_logged(o: Options) -> Result<Report> {
             (None, _, _) => Text::from(Msg::StateNoAppId).tone(Tone::Caution),
             (Some(_), None, _) => Text::from(Msg::StateNotInstalled).tone(Tone::Caution),
             (_, _, Some(_)) => Text::from(Msg::StatePrefixOk).tone(Tone::Good),
-            _ => Text::from(Msg::StateNoPrefix).tone(Tone::Caution),
+            _ if needs_prefix => Text::from(Msg::StateNoPrefix).tone(Tone::Caution),
+            _ => Text::from(Msg::StateNoPrefixNeeded).tone(Tone::Good),
         };
         ui::section(
             &name,
@@ -743,7 +799,7 @@ fn run_logged(o: Options) -> Result<Report> {
         };
 
         let mut cant_create: Option<Msg> = None;
-        if prefix.is_none() && o.create_prefix {
+        if needs_prefix && o.create_prefix {
             match steam.proton_for(appid, o.proton.as_deref()) {
                 Err(why) => {
                     ui::warn(Text::list(
@@ -798,7 +854,6 @@ fn run_logged(o: Options) -> Result<Report> {
                 }
             }
         }
-        let no_save_tags = o.saves_only && man.has_files(&name) && !man.has_save_tags(&name);
         if no_save_tags {
             ui::info(Msg::NoSaveTags);
         }
@@ -860,25 +915,21 @@ fn run_logged(o: Options) -> Result<Report> {
                 ));
                 continue;
             }
-            let mut kind: Option<Msg> = None;
-            if o.saves_only {
-                let tags = man.file_tags(&name, wp, &game.installdir);
-                let is_setting = tags.as_ref().is_some_and(|t| !t.contains("save"));
-                if is_setting && PROGRESS_FILES.contains(&base_lower.as_str()) {
-                    kind = Some(Msg::KindUnlocks);
-                } else if is_setting && no_save_tags {
-                    kind = Some(Msg::KindPossibleSave);
-                } else if is_setting {
-                    totals.settings += 1;
-                    ui::skip(Text::list(
-                        Join::Wide,
-                        vec![wp.into(), Text::from(Msg::SettingsFile).tone(Tone::Faint)],
-                    ));
-                    continue;
-                } else if tags.is_none() {
-                    kind = Some(Msg::KindUnknown);
+            let kind = if o.saves_only {
+                match saves_only(&man, &name, wp, &game.installdir, no_save_tags) {
+                    SavesOnly::Copy(kind) => kind,
+                    SavesOnly::Skip => {
+                        totals.settings += 1;
+                        ui::skip(Text::list(
+                            Join::Wide,
+                            vec![wp.into(), Text::from(Msg::SettingsFile).tone(Tone::Faint)],
+                        ));
+                        continue;
+                    }
                 }
-            }
+            } else {
+                None
+            };
             let Some(src) = src else {
                 totals.skipped += 1;
                 totals.failed += 1;
@@ -1363,6 +1414,25 @@ mod tests {
             assert!(!plain_name(n), "{n}");
         }
         assert!(plain_name(".") && plain_name("backup-1") && plain_name("drive-C"));
+    }
+
+    #[test]
+    fn only_files_for_the_windows_folder_need_one() {
+        assert!(goes_in_prefix(
+            "C:/Users/alex/AppData/Local/Foo/Saved/SaveGames/a.sav"
+        ));
+        assert!(goes_in_prefix(
+            r"C:\Users\alex\Documents\My Games\Foo\a.sav"
+        ));
+        // Steam's userdata (cloud saves) and the game's own folder are outside it
+        assert!(!goes_in_prefix(
+            "L:/Steam/userdata/123456789/8930/remote/cloudsave 1.civ5save"
+        ));
+        assert!(!goes_in_prefix(
+            "D:/SteamLibrary/steamapps/common/Foo/save.dat"
+        ));
+        // goes nowhere at all
+        assert!(!goes_in_prefix("C:/Users/alex/../../x"));
     }
 
     #[test]

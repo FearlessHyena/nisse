@@ -295,6 +295,7 @@ U="drive_c/users/steamuser"
 rsetup; R --saves-only --create-prefix; rc=$?
 check "dry run with --create-prefix: exit 0, no prefix created, nothing copied" "[[ $rc == 0 && ! -e $C/210970 && ! -e $C/999001 && ! -s $UMU_CALLS && \$(cat $C/216910/pfx/$U/AppData/Roaming/OOAM/s.sav) == old ]]"
 check "  ... shows which Proton each game would get" "grep -q 'GE-Proton11-11.*game.s Steam setting' $W/out && grep -q 'Proton - Experimental' $W/out && grep -q 'Proton 11.0' $W/out"
+check "  ... PW Trilogy (save only in Steam's userdata) needs no prefix" "grep -q 'Phoenix Wright.*no prefix needed' $W/out && ! grep -q 'Phoenix Wright.*NO PREFIX YET' $W/out"
 
 rsetup; CHATTR_OK=1 R --saves-only --create-prefix --proton "$W/otherproton" --apply; rc=$?
 check "apply: exit 0" "[[ $rc == 0 ]]"
@@ -304,6 +305,7 @@ check "  ... new prefixes are case-insensitive" "hasF $C/1034860/pfx/$U/AppData"
 check "  ... unknown forced tool: game skipped, no prefix" "[[ ! -e $C/999003 ]] && grep -q \"SomethingGone' but its folder was not found\" $W/out"
 check "  ... --saves-only skipped Grandia config.ini" "[[ ! -e $C/1034860/pfx/$U/AppData/Roaming/GRANDIA1/config.ini ]]"
 check "  ... PW Trilogy config-tagged save copied anyway (no save tags in manifest)" "[[ -f $ST/userdata/123456789/787480/remote/systemdata ]]"
+check "  ... PW Trilogy: no prefix made for a save in Steam's userdata" "! grep -q 'compatdata/787480' $UMU_CALLS"
 check "  ... Sherlock: existing 'my games' reused, no second 'My Games' folder" "[[ -f '$C/241260/pfx/$U/Documents/my games/Sherlock Holmes - Crimes and Punishments/SH7Game/1_SH7Save.sav' && -f '$C/241260/pfx/$U/Documents/my games/Sherlock Holmes - Crimes and Punishments/SH7Game/2_SH7Save.sav' && ! -e '$C/241260/pfx/$U/Documents/My Games' ]]"
 check "  ... differing existing file replaced, old one kept as .before-ludusavi" "[[ \$(cat $C/216910/pfx/$U/AppData/Roaming/OOAM/s.sav) == new && \$(cat $C/216910/pfx/$U/AppData/Roaming/OOAM/s.sav.before-ludusavi) == old ]]"
 CHATTR_OK=1 R --saves-only --create-prefix --proton "$W/otherproton" --apply; rc=$?
