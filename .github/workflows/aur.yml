@@ -1,0 +1,51 @@
+# Updates the AUR packages nisse, nisse-bin and nisse-git when a GitHub release is published.
+# Off until the repository variable AUR_PUBLISH is "true" and these secrets exist (packaging/README.md):
+# AUR_USERNAME, AUR_EMAIL, AUR_SSH_PRIVATE_KEY.
+name: AUR
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version of a published release, without the v (e.g. 0.1.0)'
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Update ${{ matrix.pkg }}
+    if: vars.AUR_PUBLISH == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        pkg: [nisse, nisse-bin, nisse-git]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Fill in the package files
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          URL: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          version=${INPUT_VERSION:-${GITHUB_REF_NAME#v}}
+          packaging/aur/render.sh aur "$version" "$URL"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - uses: KSXGitHub/github-actions-deploy-aur@084b0d9b15415bf9cdb65d44dad1efe37a354050 # v4.2.0
+        with:
+          pkgname: ${{ matrix.pkg }}
+          pkgbuild: aur/${{ matrix.pkg }}/PKGBUILD
+          commit_username: ${{ secrets.AUR_USERNAME }}
+          commit_email: ${{ secrets.AUR_EMAIL }}
+          ssh_private_key: ${{ secrets.AUR_SSH_PRIVATE_KEY }}
+          commit_message: Update to ${{ env.VERSION }}
+          # Downloads the release's files and writes their real checksums (nisse-git has none).
+          updpkgsums: ${{ matrix.pkg != 'nisse-git' }}
+          # Builds the package in a clean Arch container before publishing it.
+          test: true

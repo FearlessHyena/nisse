@@ -1,0 +1,229 @@
+# Builds the packages on every push to master: a tarball for any distro, a .deb and an .rpm, then
+# installs each one on Ubuntu, Debian, Fedora, openSUSE and Arch to check it works there. The files are
+# kept for 14 days under the run's "Artifacts".
+# A tag vX.Y.Z (matching the version in Cargo.toml) also makes a draft GitHub release with the files;
+# publishing that draft starts aur.yml.
+# Free: standard GitHub runners cost nothing in public repositories, and release files don't count
+# against any storage.
+name: Packages
+
+on:
+  push:
+    branches: [master]
+    tags: ['v*']
+  pull_request:
+    paths:
+      - 'packaging/**'
+      - '.github/workflows/packages.yml'
+      - 'Cargo.lock'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: packages-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+env:
+  CARGO_TERM_COLOR: always
+  HOMEPAGE: ${{ github.server_url }}/${{ github.repository }}
+  # "Name <email>" for the packages' Maintainer/Packager field: set the repository variable PACKAGER
+  # (Settings > Secrets and variables > Actions > Variables) to choose it.
+  PACKAGER: ${{ vars.PACKAGER || format('{0} <{0}@users.noreply.github.com>', github.repository_owner) }}
+
+jobs:
+  build:
+    name: Programs, tarball and .deb
+    runs-on: ubuntu-24.04
+    # Built on the oldest system we support: the programs then need glibc 2.35 or newer, so they run on
+    # Ubuntu 22.04+, Debian 12+, Fedora 36+ and any current Arch. (Ubuntu 22.04's standard support ends
+    # in April 2027: move to debian:12 then.)
+    container: ubuntu:22.04
+    timeout-minutes: 90
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - name: Install build tools
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            ca-certificates curl git gcc libc6-dev pkg-config dpkg-dev libfontconfig1-dev libxkbcommon-dev
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
+        with:
+          toolchain: stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Work out the version
+        id: version
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          # On its own line so a tag that doesn't match Cargo.toml stops the build.
+          version=$(packaging/version.sh)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Build the programs
+        run: cargo build --locked --profile dist -p nisse -p nisse-gui
+      - name: Make the tarball and .deb
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          tarball=$(packaging/tarball.sh target/dist dist "$VERSION")
+          packaging/deb/build.sh "$tarball" dist "$VERSION"
+          ls -l dist
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: packages-tar-deb
+          path: dist/
+          retention-days: 14
+          if-no-files-found: error
+
+  rpm:
+    name: .rpm
+    needs: build
+    runs-on: ubuntu-24.04
+    container: fedora:latest
+    timeout-minutes: 20
+    steps:
+      - name: Install rpmbuild
+        run: dnf install -y rpm-build tar gzip
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: packages-tar-deb
+          path: in
+      - name: Make the .rpm
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          packaging/rpm/build.sh in/nisse-*-x86_64-linux.tar.gz dist "$VERSION"
+          ls -l dist
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: packages-rpm
+          path: dist/
+          retention-days: 14
+          if-no-files-found: error
+
+  test-deb:
+    name: Install the .deb on ${{ matrix.image }}
+    needs: build
+    runs-on: ubuntu-24.04
+    container: ${{ matrix.image }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ['ubuntu:22.04', 'ubuntu:24.04', 'debian:12', 'debian:13']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: packages-tar-deb
+          path: dist
+      - name: Install and check
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y ./dist/nisse_*.deb
+          packaging/smoke-test.sh
+
+  test-rpm:
+    name: Install the .rpm on ${{ matrix.image }}
+    needs: rpm
+    runs-on: ubuntu-24.04
+    container: ${{ matrix.image }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: 'fedora:latest'
+            prepare: dnf install -y tar gzip
+            install: dnf install -y ./dist/nisse-*.rpm
+          - image: 'opensuse/tumbleweed:latest'
+            prepare: zypper --non-interactive install tar gzip
+            install: zypper --non-interactive install --allow-unsigned-rpm ./dist/nisse-*.rpm
+    steps:
+      # actions/checkout needs tar and gzip (no git here), which these images may lack.
+      - name: Install tar
+        run: ${{ matrix.prepare }}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: packages-rpm
+          path: dist
+      - name: Install and check
+        run: |
+          ${{ matrix.install }}
+          packaging/smoke-test.sh
+
+  test-arch:
+    name: Build and install the AUR package on Arch
+    needs: build
+    runs-on: ubuntu-24.04
+    container: archlinux:latest
+    timeout-minutes: 20
+    steps:
+      - name: Install makepkg
+        run: pacman -Syu --noconfirm --needed base-devel git
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: packages-tar-deb
+          path: dist
+      - name: Build nisse-bin from this tarball, install it and check
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          tarball=$(echo dist/nisse-*-x86_64-linux.tar.gz)
+          packaging/aur/render.sh /tmp/aur "$VERSION" "$HOMEPAGE" "$tarball"
+          # makepkg uses a file of the source's name if it's already there instead of downloading it.
+          cp "$tarball" /tmp/aur/nisse-bin/
+          useradd -m builder
+          chown -R builder /tmp/aur
+          for pkg in nisse nisse-git; do
+            su builder -c "cd /tmp/aur/$pkg && makepkg --printsrcinfo > .SRCINFO"
+          done
+          su builder -c 'cd /tmp/aur/nisse-bin && makepkg --nodeps --noconfirm'
+          pacman -U --noconfirm /tmp/aur/nisse-bin/nisse-bin-*.pkg.tar.zst
+          packaging/smoke-test.sh
+
+  release:
+    name: Draft GitHub release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build, rpm, test-deb, test-rpm, test-arch]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: packages-*
+          merge-multiple: true
+          path: dist
+      - name: Checksums
+        run: cd dist && sha256sum -- * > SHA256SUMS && cat SHA256SUMS
+      - name: Record where the files were built (artifact attestation)
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dist/*
+      - name: Draft the release
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
+        with:
+          name: Nisse ${{ needs.build.outputs.version }}
+          draft: true
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: dist/*
