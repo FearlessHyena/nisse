@@ -1,0 +1,4 @@
+depends=('glibc' 'gcc-libs' 'fontconfig' 'libxkbcommon' 'libglvnd' 'e2fsprogs' 'curl' 'hicolor-icon-theme')
+optdepends=('umu-launcher: prepare games without starting them (the app can also download it)'
+            'udisks2: mount Windows drives read-only'
+            'xdg-utils: open folders from the app')

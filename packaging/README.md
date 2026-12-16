@@ -12,21 +12,31 @@ standard GitHub runners are free in public repositories, and release files have 
 | A version tag `vX.Y.Z` | Same as above, plus a **draft** GitHub release with the files, `SHA256SUMS` and an attestation (a signed record that GitHub Actions built them) | `packages.yml` |
 | Publishing that draft release | Updates the AUR packages, once turned on (below) | `aur.yml` |
 
-Packages from master are versioned like `0.1.0~git20261216.abc1234`; package managers sort that before
-`0.1.0`.
+Packages from master are versioned like `0.1.0~git20261216093000.abc1234` (the commit's time in UTC, then
+the commit); package managers sort that before `0.1.0`.
 
 ## The packages
 
 | File | For | Made by |
 |---|---|---|
-| `nisse-VERSION-x86_64-linux.tar.gz` | Any distro, including Steam Deck: `tar -xzf FILE --strip-components=1 -C ~/.local` | `tarball.sh` |
+| `nisse-VERSION-x86_64-linux.tar.gz` | Any distro (how to install: below) | `tarball.sh` |
 | `nisse_VERSION-1_amd64.deb` | Debian, Ubuntu, Linux Mint, Pop!_OS | `deb/build.sh` |
 | `nisse-VERSION-1.x86_64.rpm` | Fedora, openSUSE | `rpm/build.sh` + `rpm/nisse.spec` |
 | AUR `nisse`, `nisse-bin`, `nisse-git` | Arch, CachyOS, EndeavourOS, Manjaro | `aur/*/PKGBUILD.in` + `aur/render.sh` |
 
 All of them hold the same files, listed once in `install.sh`. The programs are built on Ubuntu 22.04, so
-they need glibc 2.35 or newer. Each package contains both programs: the app (`nisse-gui`) and the
-command line (`nisse`).
+they run on Ubuntu 22.04, Debian 12, Fedora 36, current Arch and newer (any system whose C library, glibc,
+is version 2.35 or newer). Each package contains both programs: the app (`nisse-gui`) and the command
+line (`nisse`).
+
+To install the tarball for one user, unpack it into `~/.local` from the folder it was downloaded to:
+
+```bash
+tar -xzf nisse-*-x86_64-linux.tar.gz --strip-components=1 -C ~/.local
+```
+
+The menu entry starts `nisse-gui` by name: if clicking it does nothing, `~/.local/bin` isn't in the
+desktop's PATH (the list of folders searched for programs). Not tried on Steam Deck yet.
 
 ## Making a release
 

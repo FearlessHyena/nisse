@@ -7,10 +7,7 @@ pkgdesc='Moves Windows games and saves to Linux (Steam/Proton, Ludusavi backups)
 arch=('x86_64')
 url='@URL@'
 license=('GPL-3.0-or-later')
-depends=('glibc' 'gcc-libs' 'fontconfig' 'libxkbcommon' 'libglvnd' 'e2fsprogs' 'curl' 'hicolor-icon-theme')
-optdepends=('umu-launcher: prepare games without starting them (the app can also download it)'
-            'udisks2: mount Windows drives read-only'
-            'xdg-utils: open folders from the app')
+@DEPENDS@
 provides=('nisse')
 conflicts=('nisse')
 # Already stripped, so there is nothing to put in a debug package.

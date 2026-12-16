@@ -5,7 +5,7 @@
 set -euo pipefail
 nisse --version
 for program in nisse nisse-gui; do
-  path=$(command -v "$program")
+  path=$(command -v "$program") || { echo "$program isn't installed"; exit 1; }
   if ! command -v ldd > /dev/null; then
     echo "no ldd here: linked libraries not checked (the package manager resolved them)"
   elif ldd "$path" | grep 'not found'; then

@@ -47,5 +47,7 @@ jobs:
           commit_message: Update to ${{ env.VERSION }}
           # Downloads the release's files and writes their real checksums (nisse-git has none).
           updpkgsums: ${{ matrix.pkg != 'nisse-git' }}
-          # Builds the package in a clean Arch container before publishing it.
+          # Builds the package in a clean Arch container before publishing it. The action's default
+          # flags skip installing what the build needs (--nodeps), so cargo would be missing.
           test: true
+          test_flags: --clean --cleanbuild --syncdeps --noconfirm

@@ -12,10 +12,17 @@ on:
     branches: [master]
     tags: ['v*']
   pull_request:
+    # Everything that ends up in a package or decides how it's built.
     paths:
       - 'packaging/**'
       - '.github/workflows/packages.yml'
+      - 'Cargo.toml'
       - 'Cargo.lock'
+      - 'crates/*/Cargo.toml'
+      - 'crates/nisse-gui/data/**'
+      - 'crates/nisse-gui/ui/images/icons/app.svg'
+      - 'README.md'
+      - 'LICENSE'
   workflow_dispatch:
 
 permissions:
@@ -29,8 +36,9 @@ env:
   CARGO_TERM_COLOR: always
   HOMEPAGE: ${{ github.server_url }}/${{ github.repository }}
   # "Name <email>" for the packages' Maintainer/Packager field: set the repository variable PACKAGER
-  # (Settings > Secrets and variables > Actions > Variables) to choose it.
-  PACKAGER: ${{ vars.PACKAGER || format('{0} <{0}@users.noreply.github.com>', github.repository_owner) }}
+  # (Settings > Secrets and variables > Actions > Variables) to choose it. Without it: the owner's
+  # GitHub no-reply address (ID+name@users.noreply.github.com, the form for accounts since July 2017).
+  PACKAGER: ${{ vars.PACKAGER || format('{0} <{1}+{0}@users.noreply.github.com>', github.repository_owner, github.repository_owner_id) }}
 
 jobs:
   build:
@@ -197,10 +205,38 @@ jobs:
           pacman -U --noconfirm /tmp/aur/nisse-bin/nisse-bin-*.pkg.tar.zst
           packaging/smoke-test.sh
 
+  test-arch-source:
+    name: Build the AUR source package on Arch
+    runs-on: ubuntu-24.04
+    container: archlinux:latest
+    timeout-minutes: 60
+    steps:
+      - name: Install makepkg
+        run: pacman -Syu --noconfirm --needed base-devel git
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build nisse from this commit's source code, install it and check
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          version=$(packaging/version.sh)
+          packaging/aur/render.sh /tmp/aur "$version" "$HOMEPAGE"
+          # The source code the release would download, made from this commit instead (makepkg uses a
+          # file of the source's name if it's already there). nisse-git runs the same build steps on a git clone.
+          git archive --prefix="nisse-$version/" -o "/tmp/aur/nisse/nisse-$version.tar.gz" HEAD
+          useradd -m builder
+          # makepkg installs what the build needs (Rust) with sudo, as an AUR helper would.
+          echo 'builder ALL=(root) NOPASSWD: ALL' > /etc/sudoers.d/builder
+          chown -R builder /tmp/aur
+          su builder -c 'cd /tmp/aur/nisse && makepkg --syncdeps --noconfirm'
+          # nisse-[0-9]* leaves out the nisse-debug package.
+          pacman -U --noconfirm /tmp/aur/nisse/nisse-[0-9]*.pkg.tar.zst
+          packaging/smoke-test.sh
+
   release:
     name: Draft GitHub release
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [build, rpm, test-deb, test-rpm, test-arch]
+    needs: [build, rpm, test-deb, test-rpm, test-arch, test-arch-source]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
