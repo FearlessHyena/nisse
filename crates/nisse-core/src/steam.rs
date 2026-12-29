@@ -207,12 +207,12 @@ impl Steam {
     }
 
     /// Steam's own data about these apps (systems, packages, Steam Cloud save places), from its cache.
-    /// None: the file is missing or in a format not known here.
+    /// None: it is missing or in a format not known here.
     pub fn appinfo(
         &self,
         apps: &std::collections::HashSet<u64>,
     ) -> Option<BTreeMap<u64, crate::appinfo::AppInfo>> {
-        crate::appinfo::read(&self.root.join("appcache/appinfo.vdf"), apps)
+        crate::appinfo::read(&self.root.join("appcache"), apps)
     }
 
     /// The compatibility tool chosen for this game in its Steam Properties (e.g. "proton_experimental"),

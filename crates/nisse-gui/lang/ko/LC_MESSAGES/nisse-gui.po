@@ -760,6 +760,9 @@ msgstr "Nisse가 내려받거나, 직접 설치할 수 있습니다: %0"
 msgid "Nisse copies the Windows folder, checks every file and swaps it in. The old one is kept."
 msgstr "Nisse가 Windows 폴더를 복사하고 모든 파일을 확인한 뒤 바꿔 넣습니다. 이전 폴더는 보관됩니다."
 
+msgid "Nisse couldn't read Steam's data on this game. If it has a Linux version, Steam will switch to that one. To keep the Windows version, choose Proton in its Properties > Compatibility in Steam before updating or starting it."
+msgstr "이 게임에 대한 Steam 데이터를 읽지 못했습니다. Linux 버전이 있으면 Steam이 그 버전으로 바꿉니다. Windows 버전을 유지하려면 업데이트하거나 실행하기 전에 Steam의 속성 > 호환성에서 Proton을 선택하세요."
+
 msgid "Nisse couldn't set this game up on Linux. Start it once in Steam, then preview again."
 msgstr "Nisse가 이 게임을 Linux에서 준비하지 못했습니다. Steam에서 한 번 실행한 뒤 다시 미리 보세요."
 

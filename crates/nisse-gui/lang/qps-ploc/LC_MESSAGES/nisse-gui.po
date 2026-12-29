@@ -759,6 +759,9 @@ msgstr "[Nïššé çåñ döwñlöåd ït för yöü, ör ïñštåll ït yöü
 msgid "Nisse copies the Windows folder, checks every file and swaps it in. The old one is kept."
 msgstr "[Nïššé çöpïéš thé Wïñdöwš földér, çhéçkš évéry fïlé åñd šwåpš ït ïñ. Thé öld öñé ïš képt.]"
 
+msgid "Nisse couldn't read Steam's data on this game. If it has a Linux version, Steam will switch to that one. To keep the Windows version, choose Proton in its Properties > Compatibility in Steam before updating or starting it."
+msgstr "[Nïššé çöüldñ't réåd Štéåm'š dåtå öñ thïš gåmé. If ït håš å Lïñüx véršïöñ, Štéåm wïll šwïtçh tö thåt öñé. Tö kéép thé Wïñdöwš véršïöñ, çhööšé Prötöñ ïñ ïtš Pröpértïéš > Cömpåtïbïlïty ïñ Štéåm béföré üpdåtïñg ör štårtïñg ït.]"
+
 msgid "Nisse couldn't set this game up on Linux. Start it once in Steam, then preview again."
 msgstr "[Nïššé çöüldñ't šét thïš gåmé üp öñ Lïñüx. Štårt ït öñçé ïñ Štéåm, théñ prévïéw ågåïñ.]"
 

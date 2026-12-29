@@ -526,7 +526,8 @@ messages! {
     LinuxVersionChosenNoSize => "Linux version chosen: Steam downloads it when the game first starts. Its saves may be in another place there.";
     LinuxVersionChosenSamePackage => "Linux version chosen: one package for all systems, nothing to download. Its saves may be in another place there.";
     NoProtonInstalled => "has a Linux version, but no Proton is installed: Steam will download and run its Linux version. To keep the Windows version, install Proton Experimental in Steam first.";
-    SteamAppDataUnreadable => "Steam's app data (appcache/appinfo.vdf) could not be read, so games with a Linux version can't be told apart: Steam may switch them to their Linux version.";
+    SteamAppDataUnreadable => "Steam's app data (appcache/appinfo) could not be read, so games with a Linux version can't be told apart";
+    LinuxVersionUnknown => "Steam's data on this game could not be read. If it has a Linux version, Steam will switch to that one. To keep the Windows version, choose Proton in its Properties > Compatibility in Steam before updating or starting it.";
     ProtonChosen { tool: String, games: u64, kept: Place } => "Steam set to run {games} game(s) with {tool}, like on Windows (Steam's settings as they were: {kept})";
     ProtonNotChosen => "Proton could not be chosen for these games, so Steam would switch them to their Linux version. Before starting one, choose Proton in its Properties > Compatibility:";
     SteamConfigUnknown { file: FullPath } => "{file} could not be read as Steam's settings; not changed";

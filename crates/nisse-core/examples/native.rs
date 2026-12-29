@@ -57,7 +57,7 @@ fn main() {
     }
     let wanted: HashSet<u64> = games.iter().map(|(id, _)| *id).collect();
     let Some(info) = steam.appinfo(&wanted) else {
-        eprintln!("Steam's appinfo.vdf is missing or in an unknown format");
+        eprintln!("Steam's app data (appcache/appinfo) is missing or in an unknown format");
         std::process::exit(1);
     };
     let all = !args.is_empty();

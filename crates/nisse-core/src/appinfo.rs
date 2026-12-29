@@ -1,13 +1,22 @@
-//! Steam's own data about apps, from `appcache/appinfo.vdf` (only read, never written; nothing is
+//! Steam's own data about apps, from its `appcache` folder (only read, never written; nothing is
 //! downloaded): which systems a game runs on, which download package ("depot") is for which system, and
 //! where Steam Cloud keeps its saves on each system.
 //!
-//! The file is binary. Version 41 (magic 0x07564429, Steam since June 2024) keeps key names in a table at
-//! the end; version 40 (0x07564428) writes them inline. Layout: magic u32, universe u32, [v41: offset of
-//! the key table i64]; then one entry per app until appid 0: appid u32, size u32 (bytes after this field),
-//! info state u32, last updated u32, access token u64, sha1 (20 bytes), change number u32, binary sha1 (20 bytes), then
-//! the app's data as binary key/values. Key table: count u32, then that many NUL-terminated strings.
-//! Sources: ValveResourceFormat/SteamAppInfo (format notes), ValvePython/vdf (the v41 key table).
+//! The files are binary. Until late 2026 it was one file, `appinfo.vdf`. Version 41 (magic 0x07564429, Steam
+//! since June 2024) keeps key names in a table at the end; version 40 (0x07564428) writes them inline.
+//! Layout: magic u32, universe u32, [v41: offset of the key table i64]; then one entry per app until appid
+//! 0: appid u32, size u32 (bytes after this field), info state u32, last updated u32, access token u64,
+//! sha1 (20 bytes), change number u32, binary sha1 (20 bytes), then the app's data as binary key/values. Key
+//! table: count u32, then that many NUL-terminated strings.
+//!
+//! Version 42 (0x0756442A) spreads the apps over 256 files, `appinfo/appinfo_00.vdf` to `appinfo_ff.vdf`.
+//! Layout of each: magic, universe, file number, number of files, app count, index size, key count, key
+//! table size, data size, two checksums (all u32); the index; the key table (as in v41, without the count);
+//! the data. Index entry: appid u32, offset in the data u32, size u32, length of the rest of the entry
+//! u32, the rest (not needed here). An app's data: binary sha1 (20 bytes), then its binary key/values.
+//!
+//! Sources: xPaw/SteamAppInfo (format notes), ValvePython/vdf (the v41 key table); v42 compared with the
+//! 2,423 apps of a real Steam folder.
 
 use crate::steam::Vdf;
 use std::collections::{BTreeMap, HashSet};
@@ -15,6 +24,10 @@ use std::path::Path;
 
 const V40: u32 = 0x0756_4428;
 const V41: u32 = 0x0756_4429;
+const V42: u32 = 0x0756_442A;
+/// Version 42: the file's header, and the sha1 before an app's key/values.
+const V42_HEADER: usize = 11 * 4;
+const SHA1: usize = 20;
 /// From the size field's end to the key/values: state, updated, token, sha1, change number, binary sha1.
 const ENTRY_INFO: usize = 4 + 4 + 8 + 20 + 4 + 20;
 /// Deeper than any real app's data; guards against a broken file.
@@ -129,21 +142,47 @@ pub struct RootOverride {
     pub add_path: String,
 }
 
-/// Steam's data for the asked apps (those it has). None: no file, or a format this doesn't know.
-pub fn read(file: &Path, apps: &HashSet<u64>) -> Option<BTreeMap<u64, AppInfo>> {
-    let data = std::fs::read(file).ok()?;
-    parse(&data, apps)
+/// Steam's data for the asked apps (those it has), from its `appcache` folder. None: no such data, or in a
+/// format this doesn't know. An app missing from the result: Steam has no data on it, or its file can't
+/// be read.
+pub fn read(appcache: &Path, apps: &HashSet<u64>) -> Option<BTreeMap<u64, AppInfo>> {
+    // The single file first: a Steam that uses the folder turns it into the folder's files and deletes
+    // it, so where both are, an older Steam ran last and the folder is out of date.
+    let single = std::fs::read(appcache.join("appinfo.vdf")).ok();
+    single
+        .and_then(|data| parse(&data, apps))
+        .or_else(|| read_folder(&appcache.join("appinfo"), apps))
 }
 
-/// Like `read`, from the file's bytes.
+/// All readable `appinfo_XX.vdf` files of the folder together. None: there is none.
+fn read_folder(dir: &Path, apps: &HashSet<u64>) -> Option<BTreeMap<u64, AppInfo>> {
+    let mut found = None;
+    for e in std::fs::read_dir(dir).ok()?.flatten() {
+        let name = e.file_name();
+        let name = name.to_string_lossy();
+        if !(name.starts_with("appinfo_") && name.ends_with(".vdf")) {
+            continue;
+        }
+        let part = std::fs::read(e.path()).ok().and_then(|d| parse(&d, apps));
+        if let Some(part) = part {
+            found.get_or_insert_with(BTreeMap::new).extend(part);
+        }
+    }
+    found
+}
+
+/// The asked apps in one file's bytes, any version.
 pub fn parse(data: &[u8], apps: &HashSet<u64>) -> Option<BTreeMap<u64, AppInfo>> {
     let mut r = Reader { data, pos: 0 };
     let magic = r.u32()?;
     let _universe = r.u32()?;
     let keys = match magic {
+        V42 => return parse_v42(r, apps),
         V41 => {
             let at = usize::try_from(r.i64()?).ok()?;
-            Some(key_table(data, at)?)
+            let mut table = Reader { data, pos: at };
+            let count = table.u32()? as usize;
+            Some(table.strings(count)?)
         }
         V40 => None,
         _ => return None,
@@ -157,32 +196,59 @@ pub fn parse(data: &[u8], apps: &HashSet<u64>) -> Option<BTreeMap<u64, AppInfo>>
         let size = r.u32()? as usize;
         let end = r.pos.checked_add(size).filter(|e| *e <= data.len())?;
         if apps.contains(&u64::from(appid)) && size >= ENTRY_INFO {
-            let mut body = Reader {
-                data: &data[..end],
-                pos: r.pos + ENTRY_INFO,
-            };
-            // a broken entry is left out; the others are still read
-            if let Some(tree) = body.map(keys.as_deref(), 0) {
-                found.insert(u64::from(appid), app_info(&tree));
-            }
+            let body = &data[r.pos + ENTRY_INFO..end];
+            add(&mut found, appid, body, keys.as_deref());
         }
         r.pos = end;
     }
     Some(found)
 }
 
-fn key_table(data: &[u8], at: usize) -> Option<Vec<String>> {
-    let mut r = Reader { data, pos: at };
-    let count = r.u32()? as usize;
-    // each key takes at least its NUL: a count larger than that is a broken file
-    if count > data.len().saturating_sub(r.pos) {
-        return None;
-    }
-    let mut keys = Vec::with_capacity(count);
+/// One of version 42's files; `r` is after the magic and the universe.
+fn parse_v42(mut r: Reader, apps: &HashSet<u64>) -> Option<BTreeMap<u64, AppInfo>> {
+    let (_number, _files) = (r.u32()?, r.u32()?);
+    let count = r.u32()?;
+    let index_size = r.u32()? as usize;
+    let key_count = r.u32()? as usize;
+    let keys_size = r.u32()? as usize;
+    let data_size = r.u32()? as usize;
+    r.pos = V42_HEADER;
+    let mut index = Reader {
+        data: r.take(index_size)?,
+        pos: 0,
+    };
+    let mut table = Reader {
+        data: r.take(keys_size)?,
+        pos: 0,
+    };
+    let data = r.take(data_size)?;
+    let keys = table.strings(key_count)?;
+    let mut found = BTreeMap::new();
     for _ in 0..count {
-        keys.push(r.cstr()?);
+        let appid = index.u32()?;
+        let (at, size) = (index.u32()? as usize, index.u32()? as usize);
+        let rest = index.u32()? as usize;
+        index.take(rest)?;
+        if !apps.contains(&u64::from(appid)) {
+            continue;
+        }
+        let body = at
+            .checked_add(size)
+            .and_then(|end| data.get(at..end))
+            .and_then(|b| b.get(SHA1..));
+        if let Some(body) = body {
+            add(&mut found, appid, body, Some(&keys));
+        }
     }
-    Some(keys)
+    Some(found)
+}
+
+/// Read one app's key/values. A broken entry is left out; the others are still read.
+fn add(found: &mut BTreeMap<u64, AppInfo>, appid: u32, body: &[u8], keys: Option<&[String]>) {
+    let mut body = Reader { data: body, pos: 0 };
+    if let Some(tree) = body.map(keys, 0) {
+        found.insert(u64::from(appid), app_info(&tree));
+    }
 }
 
 struct Reader<'a> {
@@ -190,8 +256,8 @@ struct Reader<'a> {
     pos: usize,
 }
 
-impl Reader<'_> {
-    fn take(&mut self, n: usize) -> Option<&[u8]> {
+impl<'a> Reader<'a> {
+    fn take(&mut self, n: usize) -> Option<&'a [u8]> {
         let end = self.pos.checked_add(n).filter(|e| *e <= self.data.len())?;
         let s = &self.data[self.pos..end];
         self.pos = end;
@@ -222,6 +288,14 @@ impl Reader<'_> {
         let s = String::from_utf8_lossy(&rest[..len]).into_owned();
         self.pos += len + 1;
         Some(s)
+    }
+    /// A key table: `count` NUL-terminated strings.
+    fn strings(&mut self, count: usize) -> Option<Vec<String>> {
+        // each takes at least its NUL: a count larger than that is a broken file
+        if count > self.data.len().saturating_sub(self.pos) {
+            return None;
+        }
+        (0..count).map(|_| self.cstr()).collect()
     }
     /// Binary key/values up to the end mark, as a map (keys lower-cased like the text VDF reader).
     fn map(&mut self, keys: Option<&[String]>, depth: usize) -> Option<Vdf> {
@@ -317,10 +391,15 @@ fn entries(v: Option<&Vdf>) -> impl Iterator<Item = (&String, &Vdf)> {
 mod tests {
     use super::*;
 
-    /// Builds appinfo files like Steam's, version 40 or 41.
+    /// Builds appinfo files like Steam's, version 40, 41 or 42.
     struct Writer {
-        v41: bool,
+        version: u32,
         keys: Vec<String>,
+    }
+
+    fn writer(version: u32) -> Writer {
+        let keys = Vec::new();
+        Writer { version, keys }
     }
 
     enum Kv {
@@ -332,7 +411,7 @@ mod tests {
 
     impl Writer {
         fn key(&mut self, out: &mut Vec<u8>, k: &str) {
-            if self.v41 {
+            if self.version != V40 {
                 let i = self.keys.iter().position(|x| x == k).unwrap_or_else(|| {
                     self.keys.push(k.into());
                     self.keys.len() - 1
@@ -372,6 +451,10 @@ mod tests {
             out.push(8);
         }
         fn file(mut self, apps: Vec<(u32, Vec<(&'static str, Kv)>)>) -> Vec<u8> {
+            if self.version == V42 {
+                return self.file_v42(apps);
+            }
+            let v41 = self.version == V41;
             let mut body = Vec::new();
             for (id, data) in apps {
                 let mut kv = Vec::new();
@@ -383,20 +466,54 @@ mod tests {
             }
             body.extend(0u32.to_le_bytes());
             let mut out = Vec::new();
-            out.extend((if self.v41 { V41 } else { V40 }).to_le_bytes());
+            out.extend(self.version.to_le_bytes());
             out.extend(1u32.to_le_bytes());
-            if self.v41 {
+            if v41 {
                 let at = 16 + body.len();
                 out.extend((at as i64).to_le_bytes());
             }
             out.extend(body);
-            if self.v41 {
+            if v41 {
                 out.extend((self.keys.len() as u32).to_le_bytes());
                 for k in &self.keys {
                     out.extend(k.as_bytes());
                     out.push(0);
                 }
             }
+            out
+        }
+        /// One of version 42's files. The first app's index entry is longer than the others (a game with
+        /// add-ons in Steam's data).
+        fn file_v42(mut self, apps: Vec<(u32, Vec<(&'static str, Kv)>)>) -> Vec<u8> {
+            let (mut index, mut data) = (Vec::new(), Vec::new());
+            let count = apps.len();
+            for (i, (id, items)) in apps.into_iter().enumerate() {
+                let at = data.len();
+                data.extend([0u8; SHA1]);
+                self.kv(&mut data, &items);
+                let rest: usize = if i == 0 { 72 } else { 64 };
+                for n in [id as usize, at, data.len() - at, rest] {
+                    index.extend((n as u32).to_le_bytes());
+                }
+                index.extend(vec![0xAA; rest]);
+            }
+            let keys: Vec<u8> = self
+                .keys
+                .iter()
+                .flat_map(|k| [k.as_bytes(), b"\0"].concat())
+                .collect();
+            let sizes = [count, index.len(), self.keys.len(), keys.len(), data.len()];
+            let mut out = Vec::new();
+            out.extend(V42.to_le_bytes());
+            for n in [1, 0, 256]
+                .into_iter()
+                .chain(sizes.map(|n| n as u32))
+                .chain([0, 0])
+            {
+                out.extend(n.to_le_bytes());
+            }
+            assert_eq!(out.len(), V42_HEADER);
+            out.extend([index, keys, data].concat());
             out
         }
     }
@@ -490,7 +607,8 @@ mod tests {
         )]
     }
 
-    /// The made-up appinfo.vdf of the mock tests (tests/fixtures/appinfo.vdf), for the games of the mock
+    /// The made-up app data of the mock tests (tests/fixtures/appinfo_00.vdf, and appinfo.vdf as older Steam
+    /// had it), for the games of the mock
     /// Windows drive: Alpha Game has a Linux package, Beta Episode one package for all systems, Beta is
     /// Windows only. Game 1 ("Alpha") is the GUI test's (crates/nisse-gui/tests/migrate.rs). `NISSE_WRITE_FIXTURES=1 cargo test -p nisse-core appinfo` writes it again.
     #[test]
@@ -529,67 +647,76 @@ mod tests {
                 ),
             ])
         };
-        let file = Writer {
-            v41: true,
-            keys: Vec::new(),
-        }
-        .file(vec![
-            (
-                1,
-                app(
+        let apps = || {
+            vec![
+                (
                     1,
-                    "Alpha",
-                    "windows,linux",
-                    vec![
-                        ("11", depot("windows", "5")),
-                        ("12", depot("linux", "1048576")),
-                    ],
+                    app(
+                        1,
+                        "Alpha",
+                        "windows,linux",
+                        vec![
+                            ("11", depot("windows", "5")),
+                            ("12", depot("linux", "1048576")),
+                        ],
+                    ),
                 ),
-            ),
-            (
-                500001,
-                app(
+                (
+                    2,
+                    app(2, "Beta", "windows", vec![("21", depot("windows", "4"))]),
+                ),
+                (
+                    5,
+                    app(5, "Huge", "windows", vec![("51", depot("windows", "4"))]),
+                ),
+                (
                     500001,
-                    "Alpha Game",
-                    "windows,linux",
-                    vec![
-                        ("500011", depot("windows", "3000004")),
-                        ("500012", depot("linux", "5242880")),
-                    ],
+                    app(
+                        500001,
+                        "Alpha Game",
+                        "windows,linux",
+                        vec![
+                            ("500011", depot("windows", "3000004")),
+                            ("500012", depot("linux", "5242880")),
+                        ],
+                    ),
                 ),
-            ),
-            (
-                500002,
-                app(
+                (
                     500002,
-                    "Beta",
-                    "windows",
-                    vec![("500021", depot("windows", "2"))],
+                    app(
+                        500002,
+                        "Beta",
+                        "windows",
+                        vec![("500021", depot("windows", "2"))],
+                    ),
                 ),
-            ),
-            (
-                500003,
-                app(
+                (
                     500003,
-                    "Beta Episode",
-                    "windows,linux",
-                    vec![("500031", depot("", "2"))],
+                    app(
+                        500003,
+                        "Beta Episode",
+                        "windows,linux",
+                        vec![("500031", depot("", "2"))],
+                    ),
                 ),
-            ),
-        ]);
-        let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures/appinfo.vdf");
-        if std::env::var_os("NISSE_WRITE_FIXTURES").is_some() {
-            std::fs::write(&path, &file).unwrap();
+            ]
+        };
+        let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures");
+        for (version, name) in [(V41, "appinfo.vdf"), (V42, "appinfo_00.vdf")] {
+            let (path, file) = (dir.join(name), writer(version).file(apps()));
+            if std::env::var_os("NISSE_WRITE_FIXTURES").is_some() {
+                std::fs::write(&path, &file).unwrap();
+            }
+            let have = std::fs::read(&path).unwrap_or_default();
+            assert!(
+                have == file,
+                "{name}: run NISSE_WRITE_FIXTURES=1 cargo test -p nisse-core appinfo"
+            );
+            let apps = parse(&have, &want(&[500001, 500002, 500003])).unwrap();
+            assert_eq!(apps[&500001].linux_size(), Some(5242880));
+            assert!(!apps[&500002].runs_on_linux());
+            assert!(apps[&500003].runs_on_linux() && !apps[&500003].has_linux_package());
         }
-        let have = std::fs::read(&path).unwrap_or_default();
-        assert!(
-            have == file,
-            "run NISSE_WRITE_FIXTURES=1 cargo test -p nisse-core appinfo"
-        );
-        let apps = parse(&have, &want(&[500001, 500002, 500003])).unwrap();
-        assert_eq!(apps[&500001].linux_size(), Some(5242880));
-        assert!(!apps[&500002].runs_on_linux());
-        assert!(apps[&500003].runs_on_linux() && !apps[&500003].has_linux_package());
     }
 
     fn want(ids: &[u64]) -> HashSet<u64> {
@@ -597,13 +724,9 @@ mod tests {
     }
 
     #[test]
-    fn reads_both_versions() {
-        for v41 in [true, false] {
-            let file = Writer {
-                v41,
-                keys: Vec::new(),
-            }
-            .file(vec![(20, other()), (10, game())]);
+    fn reads_every_version() {
+        for version in [V40, V41, V42] {
+            let file = writer(version).file(vec![(20, other()), (10, game())]);
             let apps = parse(&file, &want(&[10, 20, 30])).unwrap();
             assert_eq!(apps.len(), 2, "30 isn't in the file");
             let ten = &apps[&10];
@@ -631,11 +754,7 @@ mod tests {
 
     #[test]
     fn only_asked_apps_and_never_a_panic() {
-        let file = Writer {
-            v41: true,
-            keys: Vec::new(),
-        }
-        .file(vec![(20, other()), (10, game())]);
+        let file = writer(V41).file(vec![(20, other()), (10, game())]);
         assert_eq!(parse(&file, &want(&[20])).unwrap().len(), 1);
         assert!(parse(&file, &want(&[])).unwrap().is_empty());
         // unknown version, too short, cut anywhere: nothing, or the apps before the cut
@@ -647,11 +766,7 @@ mod tests {
             let _ = parse(&file[..cut], &want(&[10, 20]));
         }
         // an unknown value type: that app is left out, the next one is still read
-        let mut garbled = Writer {
-            v41: false,
-            keys: Vec::new(),
-        }
-        .file(vec![(10, game()), (20, other())]);
+        let mut garbled = writer(V40).file(vec![(10, game()), (20, other())]);
         garbled[8 + 8 + ENTRY_INFO] = 99;
         let apps = parse(&garbled, &want(&[10, 20])).unwrap();
         assert_eq!(apps.keys().collect::<Vec<_>>(), [&20]);
@@ -659,11 +774,7 @@ mod tests {
 
     #[test]
     fn version_of_installed_packages() {
-        let file = Writer {
-            v41: true,
-            keys: Vec::new(),
-        }
-        .file(vec![(10, game())]);
+        let file = writer(V41).file(vec![(10, game())]);
         let ten = &parse(&file, &want(&[10])).unwrap()[&10];
         assert_eq!(ten.version(&[11]), Version::Windows);
         assert_eq!(ten.version(&[12, 13]), Version::Linux);
@@ -677,10 +788,46 @@ mod tests {
     }
 
     #[test]
-    fn missing_file() {
-        assert_eq!(
-            read(Path::new("/nonexistent/appinfo.vdf"), &want(&[10])),
-            None
-        );
+    fn broken_new_file() {
+        let file = writer(V42).file(vec![(20, other()), (10, game())]);
+        assert_eq!(parse(&file, &want(&[10])).unwrap().len(), 1);
+        for cut in 0..file.len() {
+            assert_eq!(parse(&file[..cut], &want(&[10, 20])), None, "cut at {cut}");
+        }
+        // sizes that point outside the file, in the header and in the first app's index entry
+        let header = (16..36).step_by(4);
+        for at in header.chain((V42_HEADER + 4..V42_HEADER + 16).step_by(4)) {
+            let mut bad = file.clone();
+            bad[at..at + 4].copy_from_slice(&u32::MAX.to_le_bytes());
+            let found = parse(&bad, &want(&[10, 20])).unwrap_or_default();
+            assert!(!found.contains_key(&20), "{at}");
+        }
+    }
+
+    #[test]
+    fn folder_of_files() {
+        let t = tempfile::tempdir().unwrap();
+        let (all, dir) = (want(&[10, 20, 30]), t.path().join("appinfo"));
+        assert_eq!(read(t.path(), &all), None, "no data at all");
+        std::fs::create_dir(&dir).unwrap();
+        assert_eq!(read(t.path(), &all), None, "an empty folder");
+        let put = |name: &str, data: &[u8]| std::fs::write(dir.join(name), data).unwrap();
+        put("appinfo_07.vdf", b"half written");
+        assert_eq!(read(t.path(), &all), None, "no readable file");
+        put("appinfo_00.vdf", &writer(V42).file(vec![(10, game())]));
+        put("appinfo_ff.vdf", &writer(V42).file(vec![(20, other())]));
+        put("appinfo_01.vdf", &writer(V42).file(vec![]));
+        put("other_00.vdf", &writer(V42).file(vec![(30, other())]));
+        let found = read(t.path(), &all).unwrap();
+        assert_eq!(found.keys().collect::<Vec<_>>(), [&10, &20]);
+        assert!(found[&10].runs_on_linux() && !found[&20].runs_on_linux());
+
+        // the single file is there too: written later, by an older Steam
+        let single = t.path().join("appinfo.vdf");
+        std::fs::write(&single, writer(V41).file(vec![(10, other())])).unwrap();
+        let found = read(t.path(), &all).unwrap();
+        assert!(found.len() == 1 && !found[&10].runs_on_linux());
+        std::fs::write(&single, b"broken").unwrap();
+        assert_eq!(read(t.path(), &all).unwrap().len(), 2, "then the folder");
     }
 }

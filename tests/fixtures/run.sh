@@ -89,7 +89,7 @@ setup() {   # setup [nosib]
   "999003"  { "name" "SomethingGone" }
 } } } } }
 EOF
-  mkdir -p "$ST/appcache"; cp "$REPO/tests/fixtures/appinfo.vdf" "$ST/appcache/"   # made-up app data
+  mkdir -p "$ST/appcache/appinfo"; cp "$REPO/tests/fixtures/appinfo_00.vdf" "$ST/appcache/appinfo/"   # made-up app data
   mkx "$ST/compatibilitytools.d/GE-Proton11-11"
   printf '"compatibilitytools" { "compat_tools" { "GE-Proton11-11" // internal name\n { "install_path" "." "display_name" "GE-Proton11-11" } } }\n' > "$ST/compatibilitytools.d/GE-Proton11-11/compatibilitytool.vdf"
   mkx "$L2/steamapps/common/Proton - Experimental"; mkx "$L2/steamapps/common/Proton 11.0"; mkx "$W/otherproton"
@@ -476,8 +476,12 @@ msetup; sed -i 's/"999001"/"500001"/' "$CF"; c=$(md5sum < "$CF"); MG 500001 --to
 check "a choice made in Steam before is kept" "[[ $rc == 0 && \"\$(md5sum < $CF)\" == '$c' ]] && grep -q 'already set to run it with Proton Experimental' $W/out"
 msetup; rm -r "$L2/steamapps/common/Proton - Experimental"; c=$(md5sum < "$CF"); MG 500001 --to "$L2" --apply; rc=$?
 check "no Proton installed: warned, settings unchanged" "[[ $rc == 0 && \"\$(md5sum < $CF)\" == '$c' ]] && grep -q 'no Proton is installed' $W/out"
-msetup; rm "$ST/appcache/appinfo.vdf"; MG 500001 --to "$L2"; rc=$?
-check "no app data: warned" "[[ $rc == 0 ]] && grep -q \"app data .* could not be read\" $W/out"
+msetup; rm -r "$ST/appcache/appinfo"; cp "$REPO/tests/fixtures/appinfo.vdf" "$ST/appcache/"; MG 500001 500002 --to "$L2"; rc=$?
+check "app data as older Steam kept it (one file): read too" "[[ $rc == 0 && \$(grep -c 'has a Linux version' $W/out) == 1 ]] && ! grep -q 'could not be read' $W/out"
+msetup; rm -r "$ST/appcache/appinfo"; c=$(md5sum < "$CF"); MG 500001 --to "$L2" --apply; rc=$?
+check "no app data: warned, also for the game; settings unchanged" "[[ $rc == 0 && \"\$(md5sum < $CF)\" == '$c' ]] && grep -q \"app data .* could not be read\" $W/out && grep -q 'If it has a Linux version, Steam will switch' $W/out"
+msetup; wapp 500009 Newgame Newgame; mkdir "$GS/common/Newgame"; echo n > "$GS/common/Newgame/n.exe"; MG 500002 500009 --to "$L2"; rc=$?
+check "app data without one of the games: warned for that one only" "[[ $rc == 0 && \$(grep -c 'If it has a Linux version, Steam will switch' $W/out) == 1 ]] && ! grep -q 'app data .* could not be read' $W/out"
 msetup; printf 'broken {' > "$CF"; MG 500001 --to "$L2" --apply; rc=$?
 check "Steam's settings unreadable: copied, said, file unchanged" "[[ $rc == 1 && -f $L2/steamapps/appmanifest_500001.acf && \$(cat $CF) == 'broken {' ]] && grep -q 'could not be read as Steam' $W/out && grep -q 'Properties > Compatibility' $W/out"
 "$BIN" migrate "$L2" 210970 --to "$L2" --apply > "$W/out" 2>&1; rc=$?

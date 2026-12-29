@@ -137,6 +137,7 @@ export global Words {
             : text == "Needs the file-name tools (e2fsprogs); see Settings." ? @tr("Needs the file-name tools (e2fsprogs); see Settings.")
             : text == "Needs umu-launcher; see Settings." ? @tr("Needs umu-launcher; see Settings.")
             : text == "Nisse can download it for you, or install it yourself: %0" ? @tr("Nisse can download it for you, or install it yourself: %0")
+            : text == "Nisse couldn't read Steam's data on this game. If it has a Linux version, Steam will switch to that one. To keep the Windows version, choose Proton in its Properties > Compatibility in Steam before updating or starting it." ? @tr("Nisse couldn't read Steam's data on this game. If it has a Linux version, Steam will switch to that one. To keep the Windows version, choose Proton in its Properties > Compatibility in Steam before updating or starting it.")
             : text == "Nisse couldn't set this game up on Linux. Start it once in Steam, then preview again." ? @tr("Nisse couldn't set this game up on Linux. Start it once in Steam, then preview again.")
             : text == "Nisse's copy %0" ? @tr("Nisse's copy %0")
             : text == "Nisse's own copy, updated weekly" ? @tr("Nisse's own copy, updated weekly")
@@ -205,11 +206,11 @@ export global Words {
             : text == "The save on this PC is newer. It's kept as a safety copy, but check first: a newer save isn't always further in the game." ? @tr("The save on this PC is newer. It's kept as a safety copy, but check first: a newer save isn't always further in the game.")
             : text == "The selection changed. Nothing was moved." ? @tr("The selection changed. Nothing was moved.")
             : text == "The selection changed. Run the preview again." ? @tr("The selection changed. Run the preview again.")
-            : text == "The setting could not be saved: %0" ? @tr("The setting could not be saved: %0")
             : Words.part1(text);
     }
     public pure function part1(text: string) -> string {
         return false ? ""
+            : text == "The setting could not be saved: %0" ? @tr("The setting could not be saved: %0")
             : text == "This PC's save is much smaller: it may be a new game started here. Then the backup has your progress." ? @tr("This PC's save is much smaller: it may be a new game started here. Then the backup has your progress.")
             : text == "This PC: saved %0 · %1" ? @tr("This PC: saved %0 · %1")
             : text == "This backup has no saves for %0." ? @tr("This backup has no saves for %0.")

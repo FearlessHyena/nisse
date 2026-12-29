@@ -760,6 +760,9 @@ msgstr "Nisse 可以為你下載，也可以自行安裝：%0"
 msgid "Nisse copies the Windows folder, checks every file and swaps it in. The old one is kept."
 msgstr "Nisse 會複製 Windows 資料夾，檢查每個檔案後替換進去。舊資料夾會保留。"
 
+msgid "Nisse couldn't read Steam's data on this game. If it has a Linux version, Steam will switch to that one. To keep the Windows version, choose Proton in its Properties > Compatibility in Steam before updating or starting it."
+msgstr "Nisse 無法讀取 Steam 中關於此遊戲的資料。如果它有 Linux 版本，Steam 會切換到該版本。要保留 Windows 版本，請在更新或啟動前，在 Steam 中它的內容 > 相容性裡選擇 Proton。"
+
 msgid "Nisse couldn't set this game up on Linux. Start it once in Steam, then preview again."
 msgstr "Nisse 無法在 Linux 上準備這款遊戲。請先在 Steam 中啟動一次，然後重新預覽。"
 

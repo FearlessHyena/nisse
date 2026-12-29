@@ -761,6 +761,9 @@ msgstr "Nisse kan ladda ner det åt dig, eller så installerar du det själv: %0
 msgid "Nisse copies the Windows folder, checks every file and swaps it in. The old one is kept."
 msgstr "Nisse kopierar Windows-mappen, kontrollerar varje fil och byter in den. Den gamla behålls."
 
+msgid "Nisse couldn't read Steam's data on this game. If it has a Linux version, Steam will switch to that one. To keep the Windows version, choose Proton in its Properties > Compatibility in Steam before updating or starting it."
+msgstr "Nisse kunde inte läsa Steams data om det här spelet. Om det har en Linux-version byter Steam till den. För att behålla Windows-versionen väljer du Proton i dess Egenskaper > Kompatibilitet i Steam innan du uppdaterar eller startar det."
+
 msgid "Nisse couldn't set this game up on Linux. Start it once in Steam, then preview again."
 msgstr "Nisse kunde inte förbereda spelet på Linux. Starta det en gång i Steam och förhandsvisa sedan igen."
 
