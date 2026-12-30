@@ -242,6 +242,8 @@ export component Tile inherits Card {
 export component Pill inherits Rectangle {
     in property <string> text;
     in property <bool> selected;
+    // less room around the text, for a long row of them
+    in property <bool> tight;
     callback clicked;
     height: 40px;
     border-radius: 20px;
@@ -260,14 +262,16 @@ export component Pill inherits Rectangle {
     }
     area := TouchArea { clicked => { root.clicked(); } }
     HorizontalLayout {
-        padding-left: 16px;
-        padding-right: 16px;
+        padding-left: root.tight ? 10px : 16px;
+        padding-right: self.padding-left;
         Text {
             text: root.text;
             color: root.selected ? Theme.bg : Theme.text-muted;
             font-size: 13px;
             font-weight: 600;
             vertical-alignment: center;
+            // in a narrow window the row shrinks instead of running out of it
+            overflow: elide;
         }
     }
 }
@@ -950,10 +954,11 @@ export component FilterBar inherits VerticalLayout {
         if root.can-switch: ViewSwitch { grid <=> root.grid; switched => { root.switched(); } }
     }
     HorizontalLayout {
-        spacing: 10px;
+        spacing: root.pills.length > 4 ? 6px : 10px;
         for p in root.pills: Pill {
             text: p.text;
             selected: root.chosen == p.key;
+            tight: root.pills.length > 4;
             clicked => {
                 root.chosen = p.key;
                 root.changed();

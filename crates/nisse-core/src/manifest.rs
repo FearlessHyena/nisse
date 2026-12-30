@@ -415,7 +415,7 @@ impl Manifest {
                 continue;
             };
             let (ph, rest) = (c.get(1).unwrap().as_str(), c.get(2).unwrap().as_str());
-            let Some(base) = pfx_dir(ph) else { continue };
+            let Some(base) = pfx_path(ph) else { continue };
             let Some(rx) = rest_regex(rest, installdir) else {
                 continue;
             };
@@ -423,23 +423,97 @@ impl Manifest {
                 continue;
             };
             let tail = &win_path[start + 1..];
-            let base_path = match base.strip_prefix("U") {
-                Some(r) => prefix
-                    .join("drive_c/users/steamuser")
-                    .join(r.trim_start_matches('/')),
-                None => prefix
-                    .join("drive_c")
-                    .join(base.trim_start_matches('C').trim_start_matches('/')),
-            };
             if best.as_ref().is_none_or(|b| len > b.0) {
                 best = Some((
                     len,
-                    base_path.join(tail),
+                    prefix.join(base).join(tail),
                     Msg::PlaceManifest { rule: ph.into() },
                 ));
             }
         }
         best.map(|(_, p, why)| (p, why))
+    }
+
+    /// Where a file belongs that was in a folder moved to another drive. People move a game's folder there
+    /// and leave a link in its old place, and Ludusavi notes where the link leads. So only the last folders
+    /// of a rule are in the path: "T:/Games/My Game/Saves/1.sav" for "<winDocuments>/Studio/My Game/Saves".
+    ///
+    /// The whole rule has to be there, or at least `MOVED_NAMES` of its names with only plain folder names
+    /// missing before them. The rule with the longest match counts; None if two of those lead to different
+    /// places. Never for a path on C:, which has a place of its own.
+    pub(crate) fn moved(&self, name: &str, win_path: &str, installdir: &str) -> Option<Moved<'_>> {
+        let on_other_drive = OTHER_DRIVE.is_match(win_path);
+        if !on_other_drive || win_path.split('/').any(|part| part == "..") {
+            return None;
+        }
+        let mut best: Option<(usize, Moved)> = None;
+        let mut unclear = false;
+        for (pattern, rule) in self.windows_rules(name) {
+            let Some(c) = PLACEHOLDER_HEAD.captures(pattern) else {
+                continue;
+            };
+            let (ph, rest) = (c.get(1).unwrap().as_str(), c.get(2).unwrap().as_str());
+            let Some(base) = pfx_path(ph) else { continue };
+            let Some((missing, start, len)) = self.end_of_rule(rest, win_path, installdir) else {
+                continue;
+            };
+            let place = base.join(missing).join(&win_path[start + 1..]);
+            match &best {
+                Some((l, _)) if len < *l => continue,
+                Some((l, b)) if len == *l => {
+                    // Windows ignores case, and so do the folders in a prefix
+                    let lower = |p: &Path| p.to_string_lossy().to_lowercase();
+                    unclear |= lower(&b.place) != lower(&place);
+                    continue;
+                }
+                _ => {}
+            }
+            unclear = false;
+            let moved = Moved {
+                place,
+                ph,
+                pattern,
+                rule,
+            };
+            best = Some((len, moved));
+        }
+        best.filter(|_| !unclear).map(|(_, m)| m)
+    }
+
+    /// The longest end of a rule that is in this path: the rule's folders that are missing before it, at
+    /// which "/" of the path it starts, and its length there.
+    fn end_of_rule<'a>(
+        &self,
+        rest: &'a str,
+        path: &str,
+        installdir: &str,
+    ) -> Option<(&'a str, usize, usize)> {
+        let is_name = |part: &str| {
+            !part.contains(['<', '*', '?']) && part.contains(|c: char| c.is_alphanumeric())
+        };
+        let mut from = 0;
+        loop {
+            let end = &rest[from..];
+            let first = end.split('/').next()?;
+            // a missing folder has to be known by name, and so does the first one that is there
+            if !is_name(first)
+                || (from > 0 && end.split('/').filter(|p| is_name(p)).count() < MOVED_NAMES)
+            {
+                return None;
+            }
+            let re = self.regex(format!(r"(?i)^/({})(/.*)?$", rest_regex(end, installdir)?))?;
+            let hit = path.match_indices('/').find_map(|(i, _)| {
+                let len = re.captures(&path[i..])?.get(1)?.len();
+                Some((&rest[..from], i, len))
+            });
+            if hit.is_some() {
+                return hit;
+            }
+            from += first.len() + 1;
+            if from >= rest.len() {
+                return None;
+            }
+        }
     }
 
     /// Tags ("save", "config") of the manifest rule that best matches this backed-up Windows file,
@@ -450,8 +524,19 @@ impl Manifest {
         win_path: &str,
         installdir: &str,
     ) -> Option<HashSet<String>> {
+        let (_, rule) = self.file_rule(name, win_path, installdir)?;
+        Some(rule.tags.iter().cloned().collect())
+    }
+
+    /// The Windows rule that best matches this backed-up file, with its pattern.
+    pub(crate) fn file_rule(
+        &self,
+        name: &str,
+        win_path: &str,
+        installdir: &str,
+    ) -> Option<(&str, &Rule)> {
         let p = win_path.replace('\\', "/");
-        let mut best: Option<(usize, HashSet<String>)> = None;
+        let mut best: Option<(usize, (&str, &Rule))> = None;
         for (pattern, rule) in self.windows_rules(name) {
             let Some(c) = PLACEHOLDER_HEAD.captures(pattern) else {
                 continue;
@@ -473,12 +558,28 @@ impl Manifest {
                 continue;
             };
             if best.as_ref().is_none_or(|b| len > b.0) {
-                best = Some((len, rule.tags.iter().cloned().collect()));
+                best = Some((len, (pattern, rule)));
             }
         }
-        best.map(|(_, t)| t)
+        best.map(|(_, rule)| rule)
     }
 }
+
+/// Where a file from a folder on another drive belongs (`Manifest::moved`).
+pub(crate) struct Moved<'a> {
+    /// Below the prefix.
+    pub place: PathBuf,
+    /// The rule's placeholder.
+    pub ph: &'a str,
+    pub pattern: &'a str,
+    pub rule: &'a Rule,
+}
+
+/// How many names of a rule a path must have when the rule's first folders are missing. One alone
+/// ("Saves") could be any folder.
+const MOVED_NAMES: usize = 2;
+
+static OTHER_DRIVE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^[ABD-Zabd-z]:/").unwrap());
 
 pub(crate) static PLACEHOLDER_HEAD: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"^(<[A-Za-z]+>)/(.+)$").unwrap());
@@ -498,6 +599,16 @@ fn pfx_dir(ph: &str) -> Option<&'static str> {
         "<winDir>" => "C/windows",
         _ => return None,
     })
+}
+
+/// The same as a path below the prefix.
+fn pfx_path(ph: &str) -> Option<PathBuf> {
+    let dir = pfx_dir(ph)?;
+    let (base, rest) = match dir.strip_prefix('U') {
+        Some(rest) => ("drive_c/users/steamuser", rest),
+        None => ("drive_c", dir.trim_start_matches('C')),
+    };
+    Some(Path::new(base).join(rest.trim_start_matches('/')))
 }
 
 /// What the Windows path just before the matched part must look like (None = anything,
@@ -817,6 +928,66 @@ mod tests {
             m.target("No", "C:/Windows/h/1", Path::new("/p"), "")
                 .is_none()
         );
+    }
+
+    #[test]
+    fn a_folder_moved_to_another_drive() {
+        let m = manifest(
+            r#"
+"G":
+  files:
+    "<winLocalAppData>/Studio/My Game/Profiles/Public/Saves": {tags: [save], when: [{os: windows}]}
+    "<winLocalAppData>/Studio/My Game/settings.ini": {tags: [config]}
+    "<winLocalAppData>/Old Studio/My Game/Profiles": {tags: [config]}
+    "<home>/Studio/My Game/Profiles/Public/Saves/Mac": {tags: [save], when: [{os: mac}]}
+"Twice":
+  files:
+    "<winAppData>/Studio/Other Game/Saves": {tags: [save]}
+    "<winLocalAppData>/Studio/Other Game/Saves": {tags: [save]}
+"Case": {files: {"<winAppData>/Studio/Fourth Game/Saves": {tags: [save]}, "<winAppData>/studio/fourth game/saves": {tags: [save]}}}
+"Id": {files: {"<winAppData>/Studio/<storeUserId>/Third Game/Saves": {tags: [save]}}}
+"#,
+        );
+        let place = |game: &str, win: &str| {
+            let m = m.moved(game, win, "")?;
+            let place = m.place.strip_prefix("drive_c/users/steamuser").unwrap();
+            Some((place.display().to_string(), m.rule.tags.join(",")))
+        };
+        let some = |p: &str, tag: &str| Some((format!("AppData/{p}"), tag.to_string()));
+        // "Studio" was moved and got another name on the way; the longest rule counts
+        assert_eq!(
+            place("G", "T:/Studio/Data/my game/Profiles/Public/Saves/a/1.sav"),
+            some("Local/Studio/my game/Profiles/Public/Saves/a/1.sav", "save")
+        );
+        assert_eq!(
+            place("G", "T:/Studio/Data/My Game/settings.ini"),
+            some("Local/Studio/My Game/settings.ini", "config")
+        );
+        // the whole rule, without its usual folder before it
+        assert_eq!(
+            place("G", "t:/Studio/My Game/Profiles/Public/Saves/1.sav"),
+            some("Local/Studio/My Game/Profiles/Public/Saves/1.sav", "save")
+        );
+        // too little of a rule, no rule, a place of its own on C:, another game, a path that leaves
+        for win in [
+            "T:/Backup/Saves/1.sav",
+            "T:/Studio/Data/My Game/other.txt",
+            "C:/Studio/Data/My Game/settings.ini",
+            "/srv/Studio/My Game/settings.ini",
+            "T:/My Game/settings.ini/../../../x",
+        ] {
+            assert_eq!(place("G", win), None, "{win}");
+        }
+        assert_eq!(place("No", "T:/Studio/Data/My Game/settings.ini"), None);
+        // two places fit equally well
+        assert_eq!(place("Twice", "T:/x/Other Game/Saves/1.sav"), None);
+        // the same place, written differently
+        assert_eq!(
+            place("Case", "T:/x/Fourth Game/Saves/1.sav"),
+            some("Roaming/Studio/Fourth Game/Saves/1.sav", "save")
+        );
+        // a missing folder that only Windows knew the name of
+        assert_eq!(place("Id", "T:/x/Third Game/Saves/1.sav"), None);
     }
 
     #[test]

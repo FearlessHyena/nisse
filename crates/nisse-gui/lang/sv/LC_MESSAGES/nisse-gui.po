@@ -69,6 +69,12 @@ msgstr "%0 fil redan likadan"
 msgid "%0 file failed"
 msgstr "%0 fil misslyckades"
 
+msgid "%0 file for the Windows version left out"
+msgstr "%0 fil till Windows-versionen utelämnad"
+
+msgid "%0 file left out"
+msgstr "%0 fil utelämnad"
+
 msgid "%0 file left out (Windows settings)"
 msgstr "%0 fil utelämnad (Windows-inställningar)"
 
@@ -78,11 +84,11 @@ msgstr "%0 fil ersatt, den gamla sparas"
 msgid "%0 file restored"
 msgstr "%0 fil återställd"
 
-msgid "%0 file skipped"
-msgstr "%0 fil överhoppad"
-
 msgid "%0 file to restore"
 msgstr "%0 fil att återställa"
+
+msgid "%0 file was left out: on Windows it wasn't in one of this game's usual folders, so Nisse can't tell where it belongs on Linux. It's still in your backup."
+msgstr "%0 fil utelämnades: I Windows låg den inte i någon av spelets vanliga mappar, så Nisse vet inte var den hör hemma på Linux. Den finns kvar i din backup."
 
 msgid "%0 files"
 msgstr "%0 filer"
@@ -93,6 +99,12 @@ msgstr "%0 filer redan likadana"
 msgid "%0 files failed"
 msgstr "%0 filer misslyckades"
 
+msgid "%0 files for the Windows version left out"
+msgstr "%0 filer till Windows-versionen utelämnade"
+
+msgid "%0 files left out"
+msgstr "%0 filer utelämnade"
+
 msgid "%0 files left out (Windows settings)"
 msgstr "%0 filer utelämnade (Windows-inställningar)"
 
@@ -102,11 +114,11 @@ msgstr "%0 filer ersatta, de gamla sparas"
 msgid "%0 files restored"
 msgstr "%0 filer återställda"
 
-msgid "%0 files skipped"
-msgstr "%0 filer överhoppade"
-
 msgid "%0 files to restore"
 msgstr "%0 filer att återställa"
+
+msgid "%0 files were left out: on Windows they weren't in one of this game's usual folders, so Nisse can't tell where they belong on Linux. They're still in your backup."
+msgstr "%0 filer utelämnades: I Windows låg de inte i någon av spelets vanliga mappar, så Nisse vet inte var de hör hemma på Linux. De finns kvar i din backup."
 
 msgid "%0 files: %1"
 msgstr "%0 filer: %1"
@@ -149,6 +161,12 @@ msgstr "%0 spel uppslagna."
 
 msgid "%0 games need a look"
 msgstr "%0 spel behöver en titt"
+
+msgid "%0 log file left out"
+msgstr "%0 loggfil utelämnad"
+
+msgid "%0 log files left out"
+msgstr "%0 loggfiler utelämnade"
 
 msgid "%0 older save kept"
 msgstr "%0 äldre sparfil behållen"
@@ -486,9 +504,6 @@ msgstr "Spel"
 msgid "Games migrated"
 msgstr "Spel flyttade"
 
-msgid "Games with \"Linux save is newer\" start unticked. Point at a game to see more."
-msgstr "Spel med \"Linux-sparfilen är nyare\" börjar utan bock. Peka på ett spel för att se mer."
-
 msgid "Getting started"
 msgstr "Kom igång"
 
@@ -579,14 +594,14 @@ msgstr "Lagom"
 msgid "Language"
 msgstr "Språk"
 
-msgid "Last played on this PC: %0"
-msgstr "Senast spelat på den här datorn: %0"
-
 msgid "Last played, newest first"
 msgstr "Senast spelat, nyast först"
 
 msgid "Last played, oldest first"
 msgstr "Senast spelat, äldst först"
+
+msgid "Last played: %0"
+msgstr "Senast spelat: %0"
 
 msgid "Last run {0}"
 msgstr "Senaste körning {0}"
@@ -617,6 +632,9 @@ msgstr "Linux-version"
 
 msgid "List"
 msgstr "Lista"
+
+msgid "Local save is newer {0}"
+msgstr "PC-sparfil nyare {0}"
 
 msgid "Look & language"
 msgstr "Utseende & språk"
@@ -761,6 +779,9 @@ msgstr "Nisse kan ladda ner det åt dig, eller så installerar du det själv: %0
 msgid "Nisse copies the Windows folder, checks every file and swaps it in. The old one is kept."
 msgstr "Nisse kopierar Windows-mappen, kontrollerar varje fil och byter in den. Den gamla behålls."
 
+msgid "Nisse couldn't read Steam's data on this game. If it has a Linux version, Steam will switch to that one. To keep the Windows version, choose Proton in its Properties > Compatibility in Steam before updating or starting it."
+msgstr "Nisse kunde inte läsa Steams data om det här spelet. Om det har en Linux-version byter Steam till den. För att behålla Windows-versionen väljer du Proton i dess Egenskaper > Kompatibilitet i Steam innan du uppdaterar eller startar det."
+
 msgid "Nisse couldn't set this game up on Linux. Start it once in Steam, then preview again."
 msgstr "Nisse kunde inte förbereda spelet på Linux. Starta det en gång i Steam och förhandsvisa sedan igen."
 
@@ -878,6 +899,12 @@ msgstr "Äldre sparfil, ersatt vid en återställning"
 msgid "One package for all systems: nothing to download."
 msgstr "Ett paket för alla system: inget att ladda ner."
 
+msgid "Only pictures"
+msgstr "Bara bilder"
+
+msgid "Only pictures are left to restore for this game, no save files. Tick it if you want them anyway."
+msgstr "Det finns bara bilder kvar att återställa för spelet, inga sparfiler. Kryssa för det om du vill ha dem ändå."
+
 msgid "Open"
 msgstr "Öppna"
 
@@ -898,6 +925,9 @@ msgstr "Välj din Ludusavi-backup"
 
 msgid "Picture style"
 msgstr "Bildstil"
+
+msgid "Point at a game to see more."
+msgstr "Peka på ett spel för att se mer."
 
 msgid "Prefix folder"
 msgstr "Prefix-mapp"
@@ -1183,6 +1213,9 @@ msgstr "Steam måste vara stängt medan något ångras, annars kan det skriva ö
 
 msgid "Steam runs it with %0, like on Windows."
 msgstr "Steam kör det med %0, som på Windows."
+
+msgid "Steam runs this game's Linux version, which keeps its saves somewhere else, so the files for the Windows version were left out. They're still in your backup. Want to use them? Choose Proton in the game's Properties > Compatibility in Steam, then press Read again."
+msgstr "Steam kör spelets Linux-version, som har sina sparfiler på ett annat ställe, så filerna till Windows-versionen utelämnades. De finns kvar i din backup. Vill du använda dem? Välj Proton i spelets Egenskaper > Kompatibilitet i Steam och tryck sedan på Läs igen."
 
 msgid "Steam's default"
 msgstr "Steams standard"
@@ -1728,20 +1761,23 @@ msgstr "▲ backupen är nyare"
 msgid "▸ Technical details"
 msgstr "▸ Tekniska detaljer"
 
-msgid "▼ Linux save is newer"
-msgstr "▼ Linux-sparfilen är nyare"
-
 msgid "▾ Technical details"
 msgstr "▾ Tekniska detaljer"
+
+msgid "⚠ %0 file left out"
+msgstr "⚠ %0 utelämnad"
+
+msgid "⚠ %0 files left out"
+msgstr "⚠ %0 utelämnade"
+
+msgid "⚠ Local save is newer"
+msgstr "⚠ PC-sparfil nyare"
 
 msgid "⚠ Not copied"
 msgstr "⚠ Inte kopierat"
 
 msgid "⚠ Not set up yet"
 msgstr "⚠ Inte förberett än"
-
-msgid "⚠ PC save is newer"
-msgstr "⚠ PC-sparfil nyare"
 
 msgid "⚠ Problem"
 msgstr "⚠ Problem"
