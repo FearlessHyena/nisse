@@ -40,14 +40,17 @@ jobs:
       - name: Formatting
         run: cargo fmt --all --check
       - name: Clippy
+        id: clippy
         run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - name: Docs
         run: cargo doc --workspace --no-deps --locked
         env:
           RUSTDOCFLAGS: -D warnings
       - name: Tests
-        run: cargo test --workspace --locked
+        # Every failure in one run, not just the first.
+        run: cargo test --workspace --locked --no-fail-fast
       - name: Mock tests
+        if: ${{ !cancelled() && steps.clippy.outcome == 'success' }}
         run: |
           cargo build --release --locked -p nisse
           tests/fixtures/run.sh target/release/nisse

@@ -139,7 +139,8 @@ fn whole_flow() {
     picture(win.join("Games/Steam/appcache/librarycache/2/library_600x900.jpg"));
     picture(steam.join("appcache/librarycache/5/header.jpg"));
     let huge = fs::File::create(wsa.join("common/Huge/huge.bin")).unwrap();
-    huge.set_len(1 << 45).unwrap(); // takes no real space
+    // 15 TB, just under ext4's largest file; takes no real space
+    huge.set_len(15 << 40).unwrap();
     // a backup, Proton and the tools to prepare games, for what comes after the migration
     let mut manifest = String::new();
     for (id, name) in [(1, "Alpha"), (3, "Here Already")] {
