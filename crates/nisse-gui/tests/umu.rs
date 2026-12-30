@@ -32,13 +32,17 @@ fn status(app: &App) -> String {
         .to_string()
 }
 
+fn program(p: &Path) {
+    put(p, "#!/bin/sh\nexit 0\n");
+    use std::os::unix::fs::PermissionsExt;
+    fs::set_permissions(p, fs::Permissions::from_mode(0o755)).unwrap();
+}
+
 /// A "download" that puts a umu-run where Nisse keeps its own copy.
 fn mock_download() -> Result<String, String> {
     let dir = nisse_core::umu::own_dir().unwrap();
-    put(&dir.join("umu-run"), "#!/bin/sh\nexit 0\n");
+    program(&dir.join("umu-run"));
     put(&dir.join("version"), "9.9\n");
-    use std::os::unix::fs::PermissionsExt;
-    fs::set_permissions(dir.join("umu-run"), fs::Permissions::from_mode(0o755)).unwrap();
     Ok("9.9".into())
 }
 
@@ -64,6 +68,8 @@ fn asked_skipped_and_downloaded() {
         &root.join("bk/g7/drive-C/Users/alex/AppData/Roaming/G7/s.sav"),
         "backup",
     );
+    // a Proton to prepare the game with (not every PC has one installed system-wide)
+    program(&root.join("steam/compatibilitytools.d/GE-Proton10-1/proton"));
     // the system's PATH without any umu-run in it (this PC may have one)
     let path = std::env::var_os("PATH").unwrap();
     let path = std::env::split_paths(&path).filter(|d| !d.join("umu-run").exists());

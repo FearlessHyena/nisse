@@ -1,0 +1,49 @@
+# The newest code on master, built from source. Made from packaging/aur/nisse-git/PKGBUILD.in by
+# packaging/aur/render.sh. pkgver is worked out from git when it builds.
+pkgname=nisse-git
+pkgver=@VERSION@
+pkgrel=1
+pkgdesc='Moves Windows games and saves to Linux (Steam/Proton, Ludusavi backups) - newest code'
+arch=('x86_64')
+url='@URL@'
+license=('GPL-3.0-or-later')
+@DEPENDS@
+makedepends=('cargo' 'git')
+provides=('nisse')
+conflicts=('nisse')
+source=("nisse::git+$url.git")
+sha256sums=('SKIP')
+
+pkgver() {
+  cd nisse
+  if git describe --tags > /dev/null 2>&1; then
+    # v0.1.0-5-gabc1234 -> 0.1.0.r5.gabc1234
+    git describe --long --tags --abbrev=7 | sed 's/^v//;s/\([^-]*-g\)/r\1/;s/-/./g'
+  else
+    printf '0.r%s.%s' "$(git rev-list --count HEAD)" "$(git rev-parse --short=7 HEAD)"
+  fi
+}
+
+prepare() {
+  cd nisse
+  export RUSTUP_TOOLCHAIN=stable
+  cargo fetch --locked --target host-tuple
+}
+
+build() {
+  cd nisse
+  export RUSTUP_TOOLCHAIN=stable CARGO_TARGET_DIR=target
+  cargo build --frozen --release -p nisse -p nisse-gui
+}
+
+check() {
+  cd nisse
+  export RUSTUP_TOOLCHAIN=stable CARGO_TARGET_DIR=target
+  # Only the unit tests: some of the others refuse to run while Steam is open.
+  cargo test --frozen --workspace --lib
+}
+
+package() {
+  cd nisse
+  packaging/install.sh target/release "$pkgdir"
+}

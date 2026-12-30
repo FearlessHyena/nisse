@@ -1,0 +1,21 @@
+# The release's ready-made programs (no Rust needed). Made from packaging/aur/nisse-bin/PKGBUILD.in by
+# packaging/aur/render.sh.
+pkgname=nisse-bin
+pkgver=@VERSION@
+pkgrel=1
+pkgdesc='Moves Windows games and saves to Linux (Steam/Proton, Ludusavi backups) - ready-made programs'
+arch=('x86_64')
+url='@URL@'
+license=('GPL-3.0-or-later')
+@DEPENDS@
+provides=('nisse')
+conflicts=('nisse')
+# Already stripped, so there is nothing to put in a debug package.
+options=('!debug')
+source=("nisse-$pkgver-x86_64-linux.tar.gz::$url/releases/download/v$pkgver/nisse-$pkgver-x86_64-linux.tar.gz")
+sha256sums=('@BIN_SHA256@')
+
+package() {
+  install -d "$pkgdir/usr"
+  cp -a "nisse-$pkgver/bin" "nisse-$pkgver/share" "$pkgdir/usr/"
+}
