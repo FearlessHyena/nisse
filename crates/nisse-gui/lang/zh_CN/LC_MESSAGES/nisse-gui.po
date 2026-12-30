@@ -69,6 +69,12 @@ msgstr "%0 个文件已相同"
 msgid "%0 file failed"
 msgstr "%0 个文件失败"
 
+msgid "%0 file for the Windows version left out"
+msgstr "已略过 %0 个用于 Windows 版本的文件"
+
+msgid "%0 file left out"
+msgstr "已略过 %0 个文件"
+
 msgid "%0 file left out (Windows settings)"
 msgstr "已略过 %0 个文件（Windows 设置）"
 
@@ -78,11 +84,11 @@ msgstr "已替换 %0 个文件，旧文件已保留"
 msgid "%0 file restored"
 msgstr "已恢复 %0 个文件"
 
-msgid "%0 file skipped"
-msgstr "已跳过 %0 个文件"
-
 msgid "%0 file to restore"
 msgstr "%0 个文件待恢复"
+
+msgid "%0 file was left out: on Windows it wasn't in one of this game's usual folders, so Nisse can't tell where it belongs on Linux. It's still in your backup."
+msgstr "已略过 %0 个文件：在 Windows 上，它们不在此游戏的常用文件夹中，因此 Nisse 无法判断它们在 Linux 上应放在哪里。它们仍在你的备份中。"
 
 msgid "%0 files"
 msgstr "%0 个文件"
@@ -93,6 +99,12 @@ msgstr "%0 个文件已相同"
 msgid "%0 files failed"
 msgstr "%0 个文件失败"
 
+msgid "%0 files for the Windows version left out"
+msgstr "已略过 %0 个用于 Windows 版本的文件"
+
+msgid "%0 files left out"
+msgstr "已略过 %0 个文件"
+
 msgid "%0 files left out (Windows settings)"
 msgstr "已略过 %0 个文件（Windows 设置）"
 
@@ -102,11 +114,11 @@ msgstr "已替换 %0 个文件，旧文件已保留"
 msgid "%0 files restored"
 msgstr "已恢复 %0 个文件"
 
-msgid "%0 files skipped"
-msgstr "已跳过 %0 个文件"
-
 msgid "%0 files to restore"
 msgstr "%0 个文件待恢复"
+
+msgid "%0 files were left out: on Windows they weren't in one of this game's usual folders, so Nisse can't tell where they belong on Linux. They're still in your backup."
+msgstr "已略过 %0 个文件：在 Windows 上，它们不在此游戏的常用文件夹中，因此 Nisse 无法判断它们在 Linux 上应放在哪里。它们仍在你的备份中。"
 
 msgid "%0 files: %1"
 msgstr "%0 个文件：%1"
@@ -149,6 +161,12 @@ msgstr "已查询 %0 个游戏。"
 
 msgid "%0 games need a look"
 msgstr "%0 个游戏需要查看"
+
+msgid "%0 log file left out"
+msgstr "已略过 %0 个日志文件"
+
+msgid "%0 log files left out"
+msgstr "已略过 %0 个日志文件"
 
 msgid "%0 older save kept"
 msgstr "保留了 %0 个旧存档"
@@ -486,9 +504,6 @@ msgstr "游戏"
 msgid "Games migrated"
 msgstr "已迁移的游戏"
 
-msgid "Games with \"Linux save is newer\" start unticked. Point at a game to see more."
-msgstr "标有“Linux 存档较新”的游戏默认不勾选。将鼠标指向游戏可查看详情。"
-
 msgid "Getting started"
 msgstr "入门"
 
@@ -579,14 +594,14 @@ msgstr "Lagom"
 msgid "Language"
 msgstr "语言"
 
-msgid "Last played on this PC: %0"
-msgstr "在此电脑上最后游玩：%0"
-
 msgid "Last played, newest first"
 msgstr "最后游玩，最近的在前"
 
 msgid "Last played, oldest first"
 msgstr "最后游玩，最早的在前"
+
+msgid "Last played: %0"
+msgstr "最后游玩：%0"
 
 msgid "Last run {0}"
 msgstr "上次运行 {0}"
@@ -617,6 +632,9 @@ msgstr "Linux 版本"
 
 msgid "List"
 msgstr "列表"
+
+msgid "Local save is newer {0}"
+msgstr "电脑存档较新 {0}"
 
 msgid "Look & language"
 msgstr "外观和语言"
@@ -880,6 +898,12 @@ msgstr "旧存档，被恢复操作替换"
 msgid "One package for all systems: nothing to download."
 msgstr "所有系统共用一个软件包：无需下载。"
 
+msgid "Only pictures"
+msgstr "只有图片"
+
+msgid "Only pictures are left to restore for this game, no save files. Tick it if you want them anyway."
+msgstr "这个游戏只剩图片可以恢复，没有存档文件。如果仍然需要，请勾选它。"
+
 msgid "Open"
 msgstr "打开"
 
@@ -900,6 +924,9 @@ msgstr "选择你的 Ludusavi 备份"
 
 msgid "Picture style"
 msgstr "图片风格"
+
+msgid "Point at a game to see more."
+msgstr "将鼠标指向游戏可查看详情。"
 
 msgid "Prefix folder"
 msgstr "前缀文件夹"
@@ -1185,6 +1212,9 @@ msgstr "撤销时必须关闭 Steam，否则它可能会覆盖存档。"
 
 msgid "Steam runs it with %0, like on Windows."
 msgstr "Steam 用 %0 运行它，就像在 Windows 上一样。"
+
+msgid "Steam runs this game's Linux version, which keeps its saves somewhere else, so the files for the Windows version were left out. They're still in your backup. Want to use them? Choose Proton in the game's Properties > Compatibility in Steam, then press Read again."
+msgstr "Steam 运行的是这个游戏的 Linux 版本，它的存档在别的位置，所以略过了用于 Windows 版本的文件。它们仍在你的备份中。想使用它们？请在 Steam 中该游戏的属性 > 兼容性里选择 Proton，然后点击“重新读取”。"
 
 msgid "Steam's default"
 msgstr "Steam 默认"
@@ -1713,20 +1743,23 @@ msgstr "▲ 备份较新"
 msgid "▸ Technical details"
 msgstr "▸ 技术详情"
 
-msgid "▼ Linux save is newer"
-msgstr "▼ Linux 存档较新"
-
 msgid "▾ Technical details"
 msgstr "▾ 技术详情"
+
+msgid "⚠ %0 file left out"
+msgstr "⚠ 已略过 %0 个文件"
+
+msgid "⚠ %0 files left out"
+msgstr "⚠ 已略过 %0 个文件"
+
+msgid "⚠ Local save is newer"
+msgstr "⚠ 电脑存档较新"
 
 msgid "⚠ Not copied"
 msgstr "⚠ 未复制"
 
 msgid "⚠ Not set up yet"
 msgstr "⚠ 尚未准备"
-
-msgid "⚠ PC save is newer"
-msgstr "⚠ 电脑存档较新"
 
 msgid "⚠ Problem"
 msgstr "⚠ 问题"

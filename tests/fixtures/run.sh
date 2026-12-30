@@ -340,6 +340,44 @@ rsetup; backup "Of Orcs And Men" "C:/Users/alex/AppData/Roaming/OOAM/s.sav" one 
 check "two different files for one place: none is copied, reported" "[[ \$(cat $OO/s.sav) == old && ! -e $OO/s.sav.before-ludusavi ]] && grep -q 'several different files' $W/out"
 echo one > "$W/bk/Of Orcs And Men/drive-D/Moved/AppData/Roaming/OOAM/s.sav"; R --only "Of Orcs And Men" --apply
 check "  ... the same contents twice: copied" "[[ \$(cat $OO/s.sav) == one ]] && ! grep -q 'several different files' $W/out"
+# a folder moved to another drive on Windows (linked from its old place, there under another name)
+moved() { local d="$W/bk/Of Orcs And Men/drive-T/$(dirname "$1")"; mkdir -p "$d"; echo "$2" > "$d/$(basename "$1")"; sed -i "s#^    children: \\[\\]#      \"T:/$1\": {}\\n&#; s#^backups:#  drive-T: \"T:\"\\n&#" "$W/bk/Of Orcs And Men/mapping.yaml"; }
+msetup() { rsetup; sed -i 's#^"Of Orcs And Men":.*#"Of Orcs And Men": {files: {"<winLocalAppData>/Studio/Orcs/Profiles/Saves": {tags: [save]}, "<winLocalAppData>/Studio/Orcs/video.ini": {tags: [config]}, "<winAppData>/OOAM": {tags: [save]}}, steam: {id: 216910}}#' "$W/manifest.yaml"; moved "Studio/Data/Orcs/Profiles/Saves/a/1.sav" one; moved "Studio/Data/Orcs/video.ini" cfg; }
+LO="$C/216910/pfx/$U/AppData/Local/Studio/Orcs"
+msetup; R --only "Of Orcs And Men" --saves-only --apply; rc=$?
+check "save in a folder moved to another drive: goes to its usual place" "[[ $rc == 0 && \$(cat $LO/Profiles/Saves/a/1.sav) == one && \$(cat $OO/s.sav) == new ]] && ! grep -q 'left out' $W/out"
+check "  ... its settings are left out with --saves-only" "[[ ! -e $LO/video.ini ]]"
+R --only "Of Orcs And Men" --apply; check "  ... and restored without it" "[[ \$(cat $LO/video.ini) == cfg ]]"
+msetup; moved "Elsewhere/2.sav" two; R --only "Of Orcs And Men" --saves-only --apply; rc=$?
+check "a file whose place isn't known: left out, said under To do" "[[ $rc == 0 && -f $LO/Profiles/Saves/a/1.sav ]] && grep -q 'T:/Elsewhere/2.sav' $W/out && grep -q '1 file(s) left out' $W/out"
+rsetup; rm -rf "$C/216910"; backup "Of Orcs And Men"; moved "Elsewhere/2.sav" two; R --only "Of Orcs And Men" --create-prefix --proton "$W/otherproton" --apply
+check "  ... no prefix is made for it alone" "[[ ! -e $C/216910 && ! -s $UMU_CALLS ]] && grep -q '1 file(s) left out' $W/out"
+# a game with a Linux version: Steam runs that one unless a Proton is chosen for the game
+lsetup() { rsetup; app "$L2" 500001 "Alpha Game" "Alpha"; backup "Alpha Game" "C:/Users/alex/AppData/Roaming/Alpha/s.sav" win "" "C:/Steam/steamapps/common/Alpha/shared.sav" both ""; printf '"Alpha Game": {files: {"<winAppData>/Alpha": {tags: [save]}, "<base>/shared.sav": {tags: [save]}}, steam: {id: 500001}}\n' >> "$W/manifest.yaml"; }
+RA() { CHATTR_OK=1 R --only "Alpha Game" --saves-only --create-prefix --proton "$W/otherproton" "$@"; }
+lsetup; RA --apply; rc=$?
+check "Linux version: no prefix is made, its Windows saves are left out and said" "[[ $rc == 0 && ! -e $C/500001 && ! -s $UMU_CALLS ]] && grep -q 'Alpha Game.*runs its Linux version' $W/out && grep -q 'Alpha Game: 1 file(s) left out' $W/out"
+check "  ... files that both versions read are restored" "[[ \$(cat $L2/steamapps/common/Alpha/shared.sav) == both ]]"
+lsetup; sed -i 's#^  "999001".*#  "500001"  { "name" "proton_11" }#' "$ST/config/config.vdf"; RA --apply; rc=$?
+check "  ... with a Proton chosen: Windows saves are restored" "[[ $rc == 0 && \$(cat $C/500001/pfx/$U/AppData/Roaming/Alpha/s.sav) == win ]] && ! grep -q 'left out' $W/out"
+lsetup; sed -i 's#^  "999001".*#  "500001"  { "name" "SteamLinuxRuntime_sniper" }#' "$ST/config/config.vdf"; RA
+check "  ... with a Steam Linux Runtime chosen: still the Linux version" "grep -q 'Alpha Game.*runs its Linux version' $W/out"
+lsetup; mkdir -p "$C/500001/pfx/$U/AppData/Roaming/Alpha"; RA --apply
+check "  ... nor are they put in a prefix that is there" "[[ -z \$(ls $C/500001/pfx/$U/AppData/Roaming/Alpha) ]] && grep -q 'Alpha Game: 1 file(s) left out' $W/out"
+lsetup; rm -r "$ST/appcache"; RA
+check "  ... Steam's app data is missing: treated as a Windows game" "! grep -q 'runs its Linux version' $W/out && grep -q 's.sav' $W/out && ! grep -q 'left out' $W/out"
+rsetup; app "$L2" 500005 "Gate" "Gate"; backup "Gate" "C:/Users/alex/AppData/Roaming/Gate/s.sav" win ""; printf '"Gate": {files: {"<winAppData>/Gate": {tags: [save]}}, steam: {id: 500005}}\n' >> "$W/manifest.yaml"
+CHATTR_OK=1 R --only "Gate" --create-prefix --proton "$W/otherproton" --apply; rc=$?
+check "  ... a Linux version that Steam's list of systems leaves out: found too" "[[ $rc == 0 && ! -e $C/500005 && ! -s $UMU_CALLS ]] && grep -q 'Gate: 1 file(s) left out' $W/out"
+# files that are no saves
+nsetup() { rsetup; rm -rf "$C/216910"; backup "Of Orcs And Men" "$@"; }
+RO() { CHATTR_OK=1 R --only "Of Orcs And Men" --create-prefix --proton "$W/otherproton" "$@"; }
+OR="C:/Users/alex/AppData/Roaming/OOAM"
+nsetup "$OR/Game.log" l "" "$OR/steam_autocloud.vdf" m ""; RO --saves-only --apply; rc=$?
+check "only a log file and Steam's marker in the backup: nothing copied, no prefix made" "[[ $rc == 0 && ! -e $C/216910 && ! -s $UMU_CALLS ]] && grep -q 'Game.log.*log file' $W/out"
+nsetup "$OR/Game.log" l "" "$OR/steam_autocloud.vdf" m "" "$OR/000003.log" data "" "$OR/s.sav" new "" "$OR/s.jpg" pic ""; RO --saves-only --apply
+check "  ... with a save: it, its picture and numbered .log data files are restored, the others aren't" "[[ \$(cat $OO/s.sav) == new && -f $OO/s.jpg && -f $OO/000003.log && ! -e $OO/Game.log && ! -e $OO/steam_autocloud.vdf ]]"
+RO --apply; check "  ... without --saves-only the log file too, never the marker" "[[ -f $OO/Game.log && ! -e $OO/steam_autocloud.vdf ]]"
 rsetup; mkdir -p "$C/241260/pfx"; (cd "$W" && "$BIN" restore bk --manifest "$W/manifest.yaml" --only "Sherlock Holmes: Crimes & Punishments" --apply > "$W/out" 2>&1); rc=$?
 check "relative backup path: upper/lower case is matched too" "[[ $rc == 0 ]] && ! grep -q 'missing in backup' $W/out && [[ -f '$C/241260/pfx/$U/Documents/my games/Sherlock Holmes - Crimes and Punishments/SH7Game/2_SH7Save.sav' ]]"
 rsetup; echo reg > "$W/bk/Of Orcs And Men/registry.reg"; chmod 444 "$W/bk/Of Orcs And Men/registry.reg"; R --only "Of Orcs And Men" --apply; echo reg2 > "$W/bk/reg2"; cp -f "$W/bk/reg2" "$W/bk/Of Orcs And Men/registry.reg"; chmod 444 "$W/bk/Of Orcs And Men/registry.reg"; R --only "Of Orcs And Men" --apply; rc=$?
@@ -468,6 +506,8 @@ MG 500001 500002 500003 --to "$L2" --apply; rc=$?
 check "  ... apply: chosen for both games that have one, old settings kept" "[[ $rc == 0 && \$(tool 500001) == proton_experimental && \$(tool 500003) == proton_experimental && -z \$(tool 500002) ]] && ls $ST/config/config.vdf.before-nisse-* && grep -q 'Steam set to run 2 game(s) with Proton Experimental' $W/out && grep -q '\"999001\"' $CF"
 id=$(grep -l tool_chosen "$HOME/.local/state/nisse/runs/"*migrate* | tail -1); id=$(basename "$id"); "$BIN" history "${id%.jsonl}" > "$W/out" 2>&1
 check "  ... history shows it" "grep -q 'Alpha Game: Steam set to run it with Proton Experimental' $W/out"
+msetup; wapp 500005 Gate Gate; mkdir "$GS/common/Gate"; echo g > "$GS/common/Gate/g.exe"; MG 500005 --to "$L2" --apply; rc=$?
+check "a Linux version that Steam's list of systems leaves out: Proton chosen too" "[[ $rc == 0 && \$(tool 500005) == proton_experimental ]]"
 msetup; MG 500001 --to "$L2" --linux-version 500001; rc=$?
 check "--linux-version: dry run says what Steam downloads" "[[ $rc == 0 ]] && grep -q 'Linux version chosen: Steam downloads it .*at most 5.0M' $W/out"
 c=$(md5sum < "$CF"); MG 500001 --to "$L2" --linux-version 500001 --apply; rc=$?

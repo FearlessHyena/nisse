@@ -18,7 +18,7 @@
 //! Sources: xPaw/SteamAppInfo (format notes), ValvePython/vdf (the v41 key table); v42 compared with the
 //! 2,423 apps of a real Steam folder.
 
-use crate::steam::Vdf;
+use crate::steam::{Vdf, linux_runtime};
 use std::collections::{BTreeMap, HashSet};
 use std::path::Path;
 
@@ -41,6 +41,9 @@ pub struct AppInfo {
     pub kind: String,
     /// Systems it runs on: "windows", "linux", "macos" (empty: not stated)
     pub systems: Vec<String>,
+    /// The compatibility tool Steam uses for it on Linux by itself, unless another one is chosen for the
+    /// game (`config` app_mappings; empty: none)
+    pub linux_tool: String,
     /// Download packages
     pub depots: BTreeMap<u64, Depot>,
     /// Steam Cloud save rules (`ufs` savefiles)
@@ -50,9 +53,14 @@ pub struct AppInfo {
 }
 
 impl AppInfo {
-    /// Steam has a Linux version of it.
+    /// Steam runs a Linux version of it, unless a Proton is chosen for the game. Steam's own tool for it
+    /// counts before the systems: Baldur's Gate 3 had a Linux version that `systems` left out.
     pub fn runs_on_linux(&self) -> bool {
-        self.systems.iter().any(|s| s == "linux")
+        if self.linux_tool.is_empty() {
+            self.systems.iter().any(|s| s == "linux")
+        } else {
+            linux_runtime(&self.linux_tool)
+        }
     }
     /// The systems a package is for; an unknown package counts as for all.
     pub fn depot_systems(&self, depot: u64) -> &[String] {
@@ -345,6 +353,12 @@ fn app_info(tree: &Vdf) -> AppInfo {
         systems: list(common.and_then(|c| c.get("oslist"))),
         ..AppInfo::default()
     };
+    // an entry with a branch is only for that test version
+    let mapped = entries(app.path(&["config", "app_mappings"]))
+        .map(|(_, m)| m)
+        .filter(|m| text(m.get("platform")).eq_ignore_ascii_case("linux"))
+        .find(|m| text(m.get("branch")).is_empty());
+    info.linux_tool = text(mapped.and_then(|m| m.get("tool")));
     for (key, depot) in entries(app.get("depots")) {
         if let Ok(id) = key.parse::<u64>() {
             // newer data: {gid, size, download}; older data: only the manifest's number
@@ -607,10 +621,44 @@ mod tests {
         )]
     }
 
+    /// An app's `config` with the tools Steam uses for it by itself: (tool, branch).
+    fn mapped(tools: Vec<(&'static str, &'static str)>) -> Kv {
+        use Kv::*;
+        let entry = |(tool, branch): (&'static str, &'static str)| {
+            let mut items = vec![("platform", Str("linux")), ("tool", Str(tool))];
+            if !branch.is_empty() {
+                items.push(("branch", Str(branch)));
+            }
+            Map(items)
+        };
+        let keys = ["0", "1", "2"].into_iter();
+        let entries = keys.zip(tools.into_iter().map(entry)).collect();
+        Map(vec![("app_mappings", Map(entries))])
+    }
+
+    #[test]
+    fn steams_own_tool_decides() {
+        let runs = |systems: &'static str, tools: Vec<(&'static str, &'static str)>| {
+            let common = Kv::Map(vec![("oslist", Kv::Str(systems))]);
+            let app = Kv::Map(vec![("common", common), ("config", mapped(tools))]);
+            let file = writer(V42).file(vec![(10, vec![("appinfo", app)])]);
+            parse(&file, &want(&[10])).unwrap()[&10].runs_on_linux()
+        };
+        let sniper = "SteamLinuxRuntime_sniper";
+        assert!(runs("windows,macos", vec![(sniper, "")]));
+        assert!(!runs("windows", vec![("proton_experimental", "")]));
+        assert!(!runs("windows,linux", vec![("proton_experimental", "")]));
+        // entries for a test version don't count
+        assert!(!runs("windows", vec![(sniper, "beta")]));
+        assert!(runs("windows", vec![("proton_9", "beta"), (sniper, "")]));
+        assert!(runs("windows,linux", vec![("proton_9", "beta")]));
+    }
+
     /// The made-up app data of the mock tests (tests/fixtures/appinfo_00.vdf, and appinfo.vdf as older Steam
-    /// had it), for the games of the mock
-    /// Windows drive: Alpha Game has a Linux package, Beta Episode one package for all systems, Beta is
-    /// Windows only. Game 1 ("Alpha") is the GUI test's (crates/nisse-gui/tests/migrate.rs). `NISSE_WRITE_FIXTURES=1 cargo test -p nisse-core appinfo` writes it again.
+    /// had it), for the games of the mock Windows drive: Alpha Game has a Linux package, Beta Episode one
+    /// package for all systems, Beta is Windows only, Gate has a Linux version that its systems leave out.
+    /// Game 1 ("Alpha") is the GUI test's (crates/nisse-gui/tests/migrate.rs).
+    /// `NISSE_WRITE_FIXTURES=1 cargo test -p nisse-core appinfo` writes it again.
     #[test]
     fn mock_test_appinfo() {
         use Kv::*;
@@ -699,6 +747,17 @@ mod tests {
                         vec![("500031", depot("", "2"))],
                     ),
                 ),
+                (500005, {
+                    let depots = vec![
+                        ("500051", depot("windows", "2")),
+                        ("500052", depot("linux", "2097152")),
+                    ];
+                    let mut gate = app(500005, "Gate", "windows,macos", depots);
+                    if let Map(items) = &mut gate[0].1 {
+                        items.push(("config", mapped(vec![("SteamLinuxRuntime_sniper", "")])));
+                    }
+                    gate
+                }),
             ]
         };
         let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures");
@@ -712,7 +771,8 @@ mod tests {
                 have == file,
                 "{name}: run NISSE_WRITE_FIXTURES=1 cargo test -p nisse-core appinfo"
             );
-            let apps = parse(&have, &want(&[500001, 500002, 500003])).unwrap();
+            let apps = parse(&have, &want(&[500001, 500002, 500003, 500005])).unwrap();
+            assert!(apps[&500005].runs_on_linux() && apps[&500005].systems == ["windows", "macos"]);
             assert_eq!(apps[&500001].linux_size(), Some(5242880));
             assert!(!apps[&500002].runs_on_linux());
             assert!(apps[&500003].runs_on_linux() && !apps[&500003].has_linux_package());

@@ -42,6 +42,7 @@ export global Restore {
     in-out property <int> sort;
     in property <int> total;
     in property <int> to-restore;
+    in property <int> newer;
     in property <int> attention;
     in property <int> shown-selected;
     in property <int> hidden-selected;
@@ -159,9 +160,13 @@ component GamesHeader inherits ListHeader {
 component GamesFilter inherits FilterBar {
     property <FilterPill> all: { key: "all", text: @tr("All {0}", Restore.total) };
     property <FilterPill> to-restore: { key: "restore", text: @tr("To restore {0}", Restore.to-restore) };
+    property <FilterPill> newer: { key: "newer", text: @tr("Local save is newer {0}", Restore.newer) };
     property <FilterPill> attention: { key: "attention", text: @tr("Needs attention {0}", Restore.attention) };
     property <FilterPill> selected: { key: "selected", text: @tr("Selected {0}", Restore.selected) };
-    pills: [root.all, root.to-restore, root.attention, root.selected];
+    // other problems are rare: only there when a game has one
+    pills: Restore.attention > 0 || Restore.show == "attention"
+        ? [root.all, root.to-restore, root.newer, root.attention, root.selected]
+        : [root.all, root.to-restore, root.newer, root.selected];
     chosen <=> Restore.show;
     search <=> Restore.search;
     changed => { Restore.refilter(); }
@@ -286,7 +291,7 @@ export component RestorePage inherits VerticalLayout {
             fold := TickedOnly { previewed: Restore.previewed; others: Restore.games.length - Restore.shown-selected; }
             if Restore.hidden-selected > 0: Body { font-size: Theme.small; text: @tr("{n} selected game is hidden by the filter." | "{n} selected games are hidden by the filter." % Restore.hidden-selected); }
             if Restore.hidden > 0: Body { font-size: Theme.small; text: @tr("{n} game not on this PC is hidden." | "{n} games not on this PC are hidden." % Restore.hidden); }
-            Body { font-size: Theme.small; text: @tr("Games with \"Linux save is newer\" start unticked. Point at a game to see more."); }
+            Body { font-size: Theme.small; text: @tr("Point at a game to see more."); }
         }
     }
 

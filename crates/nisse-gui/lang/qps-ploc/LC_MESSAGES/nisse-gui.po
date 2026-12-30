@@ -67,6 +67,12 @@ msgstr "[%0 fïlé ålréådy thé šåmé]"
 msgid "%0 file failed"
 msgstr "[%0 fïlé fåïléd]"
 
+msgid "%0 file for the Windows version left out"
+msgstr "[%0 fïlé för thé Wïñdöwš véršïöñ léft öüt]"
+
+msgid "%0 file left out"
+msgstr "[%0 fïlé léft öüt]"
+
 msgid "%0 file left out (Windows settings)"
 msgstr "[%0 fïlé léft öüt (Wïñdöwš šéttïñgš)]"
 
@@ -76,11 +82,11 @@ msgstr "[%0 fïlé réplåçéd, thé öld öñé ïš képt]"
 msgid "%0 file restored"
 msgstr "[%0 fïlé réštöréd]"
 
-msgid "%0 file skipped"
-msgstr "[%0 fïlé škïppéd]"
-
 msgid "%0 file to restore"
 msgstr "[%0 fïlé tö réštöré]"
+
+msgid "%0 file was left out: on Windows it wasn't in one of this game's usual folders, so Nisse can't tell where it belongs on Linux. It's still in your backup."
+msgstr "[%0 fïlé wåš léft öüt: öñ Wïñdöwš ït wåšñ't ïñ öñé öf thïš gåmé'š üšüål földérš, šö Nïššé çåñ't téll whéré ït bélöñgš öñ Lïñüx. It'š štïll ïñ yöür båçküp.]"
 
 msgid "%0 files"
 msgstr "[%0 fïléš]"
@@ -91,6 +97,12 @@ msgstr "[%0 fïléš ålréådy thé šåmé]"
 msgid "%0 files failed"
 msgstr "[%0 fïléš fåïléd]"
 
+msgid "%0 files for the Windows version left out"
+msgstr "[%0 fïléš för thé Wïñdöwš véršïöñ léft öüt]"
+
+msgid "%0 files left out"
+msgstr "[%0 fïléš léft öüt]"
+
 msgid "%0 files left out (Windows settings)"
 msgstr "[%0 fïléš léft öüt (Wïñdöwš šéttïñgš)]"
 
@@ -100,11 +112,11 @@ msgstr "[%0 fïléš réplåçéd, thé öld öñéš åré képt]"
 msgid "%0 files restored"
 msgstr "[%0 fïléš réštöréd]"
 
-msgid "%0 files skipped"
-msgstr "[%0 fïléš škïppéd]"
-
 msgid "%0 files to restore"
 msgstr "[%0 fïléš tö réštöré]"
+
+msgid "%0 files were left out: on Windows they weren't in one of this game's usual folders, so Nisse can't tell where they belong on Linux. They're still in your backup."
+msgstr "[%0 fïléš wéré léft öüt: öñ Wïñdöwš théy wéréñ't ïñ öñé öf thïš gåmé'š üšüål földérš, šö Nïššé çåñ't téll whéré théy bélöñg öñ Lïñüx. Théy'ré štïll ïñ yöür båçküp.]"
 
 msgid "%0 files: %1"
 msgstr "[%0 fïléš: %1]"
@@ -147,6 +159,12 @@ msgstr "[%0 gåméš löökéd üp.]"
 
 msgid "%0 games need a look"
 msgstr "[%0 gåméš ñééd å löök]"
+
+msgid "%0 log file left out"
+msgstr "[%0 lög fïlé léft öüt]"
+
+msgid "%0 log files left out"
+msgstr "[%0 lög fïléš léft öüt]"
 
 msgid "%0 older save kept"
 msgstr "[%0 öldér šåvé képt]"
@@ -484,9 +502,6 @@ msgstr "[Gåméš]"
 msgid "Games migrated"
 msgstr "[Gåméš mïgråtéd]"
 
-msgid "Games with \"Linux save is newer\" start unticked. Point at a game to see more."
-msgstr "[Gåméš wïth \"Lïñüx šåvé ïš ñéwér\" štårt üñtïçkéd. Pöïñt åt å gåmé tö šéé möré.]"
-
 msgid "Getting started"
 msgstr "[Géttïñg štårtéd]"
 
@@ -577,14 +592,14 @@ msgstr "[Lågöm]"
 msgid "Language"
 msgstr "[Låñgüågé]"
 
-msgid "Last played on this PC: %0"
-msgstr "[Låšt plåyéd öñ thïš PC: %0]"
-
 msgid "Last played, newest first"
 msgstr "[Låšt plåyéd, ñéwéšt fïršt]"
 
 msgid "Last played, oldest first"
 msgstr "[Låšt plåyéd, öldéšt fïršt]"
+
+msgid "Last played: %0"
+msgstr "[Låšt plåyéd: %0]"
 
 msgid "Last run {0}"
 msgstr "[Låšt rüñ {0}]"
@@ -615,6 +630,9 @@ msgstr "[Lïñüx véršïöñ]"
 
 msgid "List"
 msgstr "[Lïšt]"
+
+msgid "Local save is newer {0}"
+msgstr "[Löçål šåvé ïš ñéwér {0}]"
 
 msgid "Look & language"
 msgstr "[Löök & låñgüågé]"
@@ -879,6 +897,12 @@ msgstr "[Öldér šåvé, réplåçéd by å réštöré]"
 msgid "One package for all systems: nothing to download."
 msgstr "[Öñé påçkågé för åll šyštémš: ñöthïñg tö döwñlöåd.]"
 
+msgid "Only pictures"
+msgstr "[Öñly pïçtüréš]"
+
+msgid "Only pictures are left to restore for this game, no save files. Tick it if you want them anyway."
+msgstr "[Öñly pïçtüréš åré léft tö réštöré för thïš gåmé, ñö šåvé fïléš. Tïçk ït ïf yöü wåñt thém åñywåy.]"
+
 msgid "Open"
 msgstr "[Öpéñ]"
 
@@ -899,6 +923,9 @@ msgstr "[Pïçk yöür Lüdüšåvï båçküp]"
 
 msgid "Picture style"
 msgstr "[Pïçtüré štylé]"
+
+msgid "Point at a game to see more."
+msgstr "[Pöïñt åt å gåmé tö šéé möré.]"
 
 msgid "Prefix folder"
 msgstr "[Préfïx földér]"
@@ -1184,6 +1211,9 @@ msgstr "[Štéåm müšt bé çlöšéd whïlé šöméthïñg ïš üñdöñé,
 
 msgid "Steam runs it with %0, like on Windows."
 msgstr "[Štéåm rüñš ït wïth %0, lïké öñ Wïñdöwš.]"
+
+msgid "Steam runs this game's Linux version, which keeps its saves somewhere else, so the files for the Windows version were left out. They're still in your backup. Want to use them? Choose Proton in the game's Properties > Compatibility in Steam, then press Read again."
+msgstr "[Štéåm rüñš thïš gåmé'š Lïñüx véršïöñ, whïçh kéépš ïtš šåvéš šöméwhéré élšé, šö thé fïléš för thé Wïñdöwš véršïöñ wéré léft öüt. Théy'ré štïll ïñ yöür båçküp. Wåñt tö üšé thém? Chööšé Prötöñ ïñ thé gåmé'š Pröpértïéš > Cömpåtïbïlïty ïñ Štéåm, théñ préšš Réåd ågåïñ.]"
 
 msgid "Steam's default"
 msgstr "[Štéåm'š défåült]"
@@ -1729,20 +1759,23 @@ msgstr "[▲ båçküp ïš ñéwér]"
 msgid "▸ Technical details"
 msgstr "[▸ Téçhñïçål détåïlš]"
 
-msgid "▼ Linux save is newer"
-msgstr "[▼ Lïñüx šåvé ïš ñéwér]"
-
 msgid "▾ Technical details"
 msgstr "[▾ Téçhñïçål détåïlš]"
+
+msgid "⚠ %0 file left out"
+msgstr "[⚠ %0 fïlé léft öüt]"
+
+msgid "⚠ %0 files left out"
+msgstr "[⚠ %0 fïléš léft öüt]"
+
+msgid "⚠ Local save is newer"
+msgstr "[⚠ Löçål šåvé ïš ñéwér]"
 
 msgid "⚠ Not copied"
 msgstr "[⚠ Nöt çöpïéd]"
 
 msgid "⚠ Not set up yet"
 msgstr "[⚠ Nöt šét üp yét]"
-
-msgid "⚠ PC save is newer"
-msgstr "[⚠ PC šåvé ïš ñéwér]"
 
 msgid "⚠ Problem"
 msgstr "[⚠ Pröblém]"

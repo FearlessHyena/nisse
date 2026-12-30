@@ -69,6 +69,12 @@ msgstr "ファイル %0 件はすでに同じ"
 msgid "%0 file failed"
 msgstr "ファイル %0 件が失敗"
 
+msgid "%0 file for the Windows version left out"
+msgstr "Windows版用のファイル %0 件を除外"
+
+msgid "%0 file left out"
+msgstr "ファイル %0 件を除外"
+
 msgid "%0 file left out (Windows settings)"
 msgstr "ファイル %0 件を除外（Windows の設定）"
 
@@ -78,11 +84,11 @@ msgstr "ファイル %0 件を置き換え、古いものは保管"
 msgid "%0 file restored"
 msgstr "ファイル %0 件を復元"
 
-msgid "%0 file skipped"
-msgstr "ファイル %0 件をスキップ"
-
 msgid "%0 file to restore"
 msgstr "復元するファイル %0 件"
+
+msgid "%0 file was left out: on Windows it wasn't in one of this game's usual folders, so Nisse can't tell where it belongs on Linux. It's still in your backup."
+msgstr "ファイル %0 件を除外しました。Windows でこのゲームの通常のフォルダーになかったため、Linux のどこに置けばよいか Nisse には分かりません。バックアップには残っています。"
 
 msgid "%0 files"
 msgstr "%0個のファイル"
@@ -93,6 +99,12 @@ msgstr "ファイル %0 件はすでに同じ"
 msgid "%0 files failed"
 msgstr "ファイル %0 件が失敗"
 
+msgid "%0 files for the Windows version left out"
+msgstr "Windows版用のファイル %0 件を除外"
+
+msgid "%0 files left out"
+msgstr "ファイル %0 件を除外"
+
 msgid "%0 files left out (Windows settings)"
 msgstr "ファイル %0 件を除外（Windows の設定）"
 
@@ -102,11 +114,11 @@ msgstr "ファイル %0 件を置き換え、古いものは保管"
 msgid "%0 files restored"
 msgstr "ファイル %0 件を復元"
 
-msgid "%0 files skipped"
-msgstr "ファイル %0 件をスキップ"
-
 msgid "%0 files to restore"
 msgstr "復元するファイル %0 件"
+
+msgid "%0 files were left out: on Windows they weren't in one of this game's usual folders, so Nisse can't tell where they belong on Linux. They're still in your backup."
+msgstr "ファイル %0 件を除外しました。Windows でこのゲームの通常のフォルダーになかったため、Linux のどこに置けばよいか Nisse には分かりません。バックアップには残っています。"
 
 msgid "%0 files: %1"
 msgstr "%0ファイル：%1"
@@ -149,6 +161,12 @@ msgstr "%0本のゲームを調べました。"
 
 msgid "%0 games need a look"
 msgstr "%0 本のゲームを確認してください"
+
+msgid "%0 log file left out"
+msgstr "ログファイル %0 件を除外"
+
+msgid "%0 log files left out"
+msgstr "ログファイル %0 件を除外"
 
 msgid "%0 older save kept"
 msgstr "古いセーブ%0件を保管"
@@ -486,9 +504,6 @@ msgstr "ゲーム"
 msgid "Games migrated"
 msgstr "移行したゲーム"
 
-msgid "Games with \"Linux save is newer\" start unticked. Point at a game to see more."
-msgstr "「Linux のセーブが新しい」ゲームは最初は選択されません。ゲームにポインターを合わせると詳しく表示されます。"
-
 msgid "Getting started"
 msgstr "はじめに"
 
@@ -579,14 +594,14 @@ msgstr "ラーゴム"
 msgid "Language"
 msgstr "言語"
 
-msgid "Last played on this PC: %0"
-msgstr "この PC で最後にプレイ：%0"
-
 msgid "Last played, newest first"
 msgstr "最終プレイ日（新しい順）"
 
 msgid "Last played, oldest first"
 msgstr "最終プレイ日（古い順）"
+
+msgid "Last played: %0"
+msgstr "最終プレイ日：%0"
 
 msgid "Last run {0}"
 msgstr "最終実行 {0}"
@@ -617,6 +632,9 @@ msgstr "Linux版"
 
 msgid "List"
 msgstr "リスト"
+
+msgid "Local save is newer {0}"
+msgstr "PC のセーブが新しい {0}"
 
 msgid "Look & language"
 msgstr "外観と言語"
@@ -880,6 +898,12 @@ msgstr "復元で置き換えた古いセーブ"
 msgid "One package for all systems: nothing to download."
 msgstr "全システム共通のパッケージです。ダウンロードはありません。"
 
+msgid "Only pictures"
+msgstr "画像のみ"
+
+msgid "Only pictures are left to restore for this game, no save files. Tick it if you want them anyway."
+msgstr "このゲームで復元できるのは画像だけで、セーブファイルはありません。それでも必要ならチェックを入れてください。"
+
 msgid "Open"
 msgstr "開く"
 
@@ -900,6 +924,9 @@ msgstr "Ludusavi のバックアップを選ぶ"
 
 msgid "Picture style"
 msgstr "イラストのスタイル"
+
+msgid "Point at a game to see more."
+msgstr "ゲームにポインターを合わせると詳しく表示されます。"
 
 msgid "Prefix folder"
 msgstr "プレフィックスフォルダー"
@@ -1185,6 +1212,9 @@ msgstr "元に戻す間はSteamを閉じる必要があります。セーブが�
 
 msgid "Steam runs it with %0, like on Windows."
 msgstr "Windowsと同じように、Steamが%0で実行します。"
+
+msgid "Steam runs this game's Linux version, which keeps its saves somewhere else, so the files for the Windows version were left out. They're still in your backup. Want to use them? Choose Proton in the game's Properties > Compatibility in Steam, then press Read again."
+msgstr "SteamはこのゲームのLinux版を起動します。Linux版はセーブを別の場所に置くため、Windows版用のファイルは除外しました。バックアップには残っています。使いたい場合は、Steamでこのゲームのプロパティ > 互換性からProtonを選び、「再読み込み」を押してください。"
 
 msgid "Steam's default"
 msgstr "Steamのデフォルト"
@@ -1713,20 +1743,23 @@ msgstr "▲ バックアップが新しい"
 msgid "▸ Technical details"
 msgstr "▸ 技術的な詳細"
 
-msgid "▼ Linux save is newer"
-msgstr "▼ Linuxのセーブが新しい"
-
 msgid "▾ Technical details"
 msgstr "▾ 技術的な詳細"
+
+msgid "⚠ %0 file left out"
+msgstr "⚠ %0 件を除外"
+
+msgid "⚠ %0 files left out"
+msgstr "⚠ %0 件を除外"
+
+msgid "⚠ Local save is newer"
+msgstr "⚠ PC のセーブが新しい"
 
 msgid "⚠ Not copied"
 msgstr "⚠ コピーされません"
 
 msgid "⚠ Not set up yet"
 msgstr "⚠ まだセットアップされていません"
-
-msgid "⚠ PC save is newer"
-msgstr "⚠ PC のセーブが新しい"
 
 msgid "⚠ Problem"
 msgstr "⚠ 問題あり"

@@ -309,12 +309,13 @@ messages! {
     UnsafePath => "unsafe path in the backup - not copied";
     InstallFolderDiffers => "install folder name differs";
     NoPrefixYet => "no prefix yet - start the game once in Steam, quit, run again";
-    NotOnC => "not on C: and not in a Steam game folder";
+    NotOnC => "not on C:, not in a Steam game folder and not in one of the game's usual save folders";
     PlaceGameFolder => "[game folder]";
     PlaceUserdata => "[Steam userdata]";
     PlaceUserFolder => "[prefix user folder]";
     PlaceC => "[prefix C:]";
     PlaceManifest { rule: String } => "[manifest {rule}]";
+    PlaceMoved { rule: String } => "[manifest {rule}, on another drive in Windows]";
 
     // restore
     SteamRunningMaySync => "Steam is running and may sync or change save files while they are copied. Quit Steam fully (Steam menu > Exit), then run again. Nothing changed.";
@@ -339,6 +340,7 @@ messages! {
     StatePrefixOk => "prefix OK";
     StateNoPrefix => "NO PREFIX YET";
     StateNoPrefixNeeded => "no prefix needed";
+    StateLinuxVersion => "runs its Linux version";
     DifferentialBackups => "has differential backups; using the full backup only";
     TodoDifferential { game: String } => "{game}: newer differential backups were not used - check its save date, or make a full backup in Ludusavi";
     ZipBackup => "zip backups are not supported - make a backup in Ludusavi's simple format";
@@ -359,8 +361,12 @@ messages! {
     KindPossibleSave => "(tagged settings, but the game has no save-tagged files - copied as possible save)";
     KindUnknown => "(type unknown - not in the manifest)";
     SettingsFile => "settings file (--saves-only)";
+    LogFile => "log file (--saves-only)";
+    ForWindowsVersion => "for the Windows version, but Steam runs the Linux version";
     MissingInBackup { file: FullPath } => "missing in backup: {file}";
     SamePlaceTaken => "other files here belong in the same place and differ - none of them is copied";
+    TodoNoPlace { game: String, files: u64 } => "{game}: {files} file(s) left out, Nisse can't tell where they belong on Linux (see above). They are still in the backup";
+    TodoLinuxVersion { game: String, files: u64 } => "{game}: {files} file(s) left out. Steam runs its Linux version, which keeps its saves somewhere else. To use them, choose a Proton version in the game's Properties > Compatibility in Steam, then run this again";
     TodoSamePlace { game: String } => "{game}: several different files belong in the same place; none of them was copied (see above)";
     CopyFileTo { file: String, place: FullPath } => "{file}  → {place}";
     OldFileKept => "old file kept as .before-ludusavi";
@@ -371,7 +377,7 @@ messages! {
     ColumnIdentical => "Identical";
     ColumnOldKept => "Old kept";
     ColumnSkipped => "Skipped";
-    ColumnSettingsSkipped => "Settings skipped";
+    ColumnSettingsSkipped => "Settings, logs skipped";
     ColumnSteamRecords => "Steam records";
     RestoreInterrupted => "interrupted - stopped after the last file shown above";
     HeadingToDo => "To do";

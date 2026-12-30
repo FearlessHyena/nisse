@@ -69,6 +69,12 @@ msgstr "%0 fil allerede ens"
 msgid "%0 file failed"
 msgstr "%0 fil mislykkedes"
 
+msgid "%0 file for the Windows version left out"
+msgstr "%0 fil til Windows-versionen udeladt"
+
+msgid "%0 file left out"
+msgstr "%0 fil udeladt"
+
 msgid "%0 file left out (Windows settings)"
 msgstr "%0 fil udeladt (Windows-indstillinger)"
 
@@ -78,11 +84,11 @@ msgstr "%0 fil erstattet, den gamle beholdes"
 msgid "%0 file restored"
 msgstr "%0 fil gendannet"
 
-msgid "%0 file skipped"
-msgstr "%0 fil sprunget over"
-
 msgid "%0 file to restore"
 msgstr "%0 fil at gendanne"
+
+msgid "%0 file was left out: on Windows it wasn't in one of this game's usual folders, so Nisse can't tell where it belongs on Linux. It's still in your backup."
+msgstr "%0 fil blev udeladt: I Windows lå den ikke i en af spillets sædvanlige mapper, så Nisse ved ikke, hvor den hører til på Linux. Den er stadig i din backup."
 
 msgid "%0 files"
 msgstr "%0 filer"
@@ -93,6 +99,12 @@ msgstr "%0 filer allerede ens"
 msgid "%0 files failed"
 msgstr "%0 filer mislykkedes"
 
+msgid "%0 files for the Windows version left out"
+msgstr "%0 filer til Windows-versionen udeladt"
+
+msgid "%0 files left out"
+msgstr "%0 filer udeladt"
+
 msgid "%0 files left out (Windows settings)"
 msgstr "%0 filer udeladt (Windows-indstillinger)"
 
@@ -102,11 +114,11 @@ msgstr "%0 filer erstattet, de gamle beholdes"
 msgid "%0 files restored"
 msgstr "%0 filer gendannet"
 
-msgid "%0 files skipped"
-msgstr "%0 filer sprunget over"
-
 msgid "%0 files to restore"
 msgstr "%0 filer at gendanne"
+
+msgid "%0 files were left out: on Windows they weren't in one of this game's usual folders, so Nisse can't tell where they belong on Linux. They're still in your backup."
+msgstr "%0 filer blev udeladt: I Windows lå de ikke i en af spillets sædvanlige mapper, så Nisse ved ikke, hvor de hører til på Linux. De er stadig i din backup."
 
 msgid "%0 files: %1"
 msgstr "%0 filer: %1"
@@ -149,6 +161,12 @@ msgstr "%0 spil slået op."
 
 msgid "%0 games need a look"
 msgstr "%0 spil skal ses på"
+
+msgid "%0 log file left out"
+msgstr "%0 logfil udeladt"
+
+msgid "%0 log files left out"
+msgstr "%0 logfiler udeladt"
 
 msgid "%0 older save kept"
 msgstr "%0 ældre gemt spil beholdt"
@@ -486,9 +504,6 @@ msgstr "Spil"
 msgid "Games migrated"
 msgstr "Spil flyttet"
 
-msgid "Games with \"Linux save is newer\" start unticked. Point at a game to see more."
-msgstr "Spil med \"Linux-gemt spil er nyere\" starter uden flueben. Peg på et spil for at se mere."
-
 msgid "Getting started"
 msgstr "Kom i gang"
 
@@ -579,14 +594,14 @@ msgstr "Lagom"
 msgid "Language"
 msgstr "Sprog"
 
-msgid "Last played on this PC: %0"
-msgstr "Sidst spillet på denne pc: %0"
-
 msgid "Last played, newest first"
 msgstr "Sidst spillet, nyeste først"
 
 msgid "Last played, oldest first"
 msgstr "Sidst spillet, ældste først"
+
+msgid "Last played: %0"
+msgstr "Sidst spillet: %0"
 
 msgid "Last run {0}"
 msgstr "Seneste kørsel {0}"
@@ -617,6 +632,9 @@ msgstr "Linux-version"
 
 msgid "List"
 msgstr "Liste"
+
+msgid "Local save is newer {0}"
+msgstr "Pc-gemt spil nyere {0}"
 
 msgid "Look & language"
 msgstr "Udseende og sprog"
@@ -881,6 +899,12 @@ msgstr "Ældre gemt spil, erstattet ved en gendannelse"
 msgid "One package for all systems: nothing to download."
 msgstr "Én pakke til alle systemer: intet at hente."
 
+msgid "Only pictures"
+msgstr "Kun billeder"
+
+msgid "Only pictures are left to restore for this game, no save files. Tick it if you want them anyway."
+msgstr "Der er kun billeder tilbage at gendanne for dette spil, ingen gemte spil. Sæt flueben, hvis du vil have dem alligevel."
+
 msgid "Open"
 msgstr "Åbn"
 
@@ -901,6 +925,9 @@ msgstr "Vælg din Ludusavi-backup"
 
 msgid "Picture style"
 msgstr "Billedstil"
+
+msgid "Point at a game to see more."
+msgstr "Peg på et spil for at se mere."
 
 msgid "Prefix folder"
 msgstr "Prefix-mappe"
@@ -1186,6 +1213,9 @@ msgstr "Steam skal være lukket, mens noget fortrydes, ellers kan det overskrive
 
 msgid "Steam runs it with %0, like on Windows."
 msgstr "Steam kører det med %0, som på Windows."
+
+msgid "Steam runs this game's Linux version, which keeps its saves somewhere else, so the files for the Windows version were left out. They're still in your backup. Want to use them? Choose Proton in the game's Properties > Compatibility in Steam, then press Read again."
+msgstr "Steam kører spillets Linux-version, som har sine gemte spil et andet sted, så filerne til Windows-versionen blev udeladt. De er stadig i din backup. Vil du bruge dem? Vælg Proton under spillets Egenskaber > Kompatibilitet i Steam, og tryk så på Læs igen."
 
 msgid "Steam's default"
 msgstr "Steams standard"
@@ -1731,20 +1761,23 @@ msgstr "▲ backuppen er nyere"
 msgid "▸ Technical details"
 msgstr "▸ Tekniske detaljer"
 
-msgid "▼ Linux save is newer"
-msgstr "▼ Linux-gemt spil er nyere"
-
 msgid "▾ Technical details"
 msgstr "▾ Tekniske detaljer"
+
+msgid "⚠ %0 file left out"
+msgstr "⚠ %0 fil udeladt"
+
+msgid "⚠ %0 files left out"
+msgstr "⚠ %0 filer udeladt"
+
+msgid "⚠ Local save is newer"
+msgstr "⚠ Pc-gemt spil nyere"
 
 msgid "⚠ Not copied"
 msgstr "⚠ Ikke kopieret"
 
 msgid "⚠ Not set up yet"
 msgstr "⚠ Ikke klargjort endnu"
-
-msgid "⚠ PC save is newer"
-msgstr "⚠ Pc-gemt spil nyere"
 
 msgid "⚠ Problem"
 msgstr "⚠ Problem"

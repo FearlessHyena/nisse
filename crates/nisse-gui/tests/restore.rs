@@ -204,7 +204,7 @@ fn whole_flow() {
         let g = r.get_games().iter().find(|g| g.name == name).unwrap();
         g.status.to_string()
     };
-    assert!(status("Newer Here").contains("Linux save is newer"));
+    assert!(status("Newer Here").contains("Local save is newer"));
     assert!(status("Newer Backup").contains("backup is newer"));
     assert!(status("Same").contains("same"));
     // another language: the list follows when the screen is shown again, and back
@@ -253,12 +253,15 @@ fn whole_flow() {
     );
     assert_eq!(sort(3), ["Newer Here", "Same", "Fresh", "Newer Backup"]);
     assert_eq!(sort(1), ["Same", "Newer Here", "Newer Backup", "Fresh"]);
+    // to restore: only what is safe, the newer one has its own list
+    assert_eq!(filter("restore", ""), ["Newer Backup", "Fresh"]);
     assert_eq!(
-        filter("restore", ""),
-        ["Newer Here", "Newer Backup", "Fresh"]
+        (r.get_to_restore(), r.get_newer(), r.get_attention()),
+        (2, 1, 0)
     );
     assert_eq!(filter("all", " newer "), ["Newer Here", "Newer Backup"]);
-    assert_eq!(filter("attention", ""), ["Newer Here"]);
+    assert!(filter("attention", "").is_empty());
+    assert_eq!(filter("newer", ""), ["Newer Here"]);
     r.invoke_select_all();
     assert_eq!(r.get_selected(), 3);
     assert_eq!(r.get_hidden_selected(), 2);

@@ -69,6 +69,12 @@ msgstr "%0 fichier déjà identique"
 msgid "%0 file failed"
 msgstr "%0 fichier en échec"
 
+msgid "%0 file for the Windows version left out"
+msgstr "%0 fichier pour la version Windows laissé de côté"
+
+msgid "%0 file left out"
+msgstr "%0 fichier laissé de côté"
+
 msgid "%0 file left out (Windows settings)"
 msgstr "%0 fichier laissé de côté (réglages Windows)"
 
@@ -78,11 +84,11 @@ msgstr "%0 fichier remplacé, l'ancien est conservé"
 msgid "%0 file restored"
 msgstr "%0 fichier restauré"
 
-msgid "%0 file skipped"
-msgstr "%0 fichier ignoré"
-
 msgid "%0 file to restore"
 msgstr "%0 fichier à restaurer"
+
+msgid "%0 file was left out: on Windows it wasn't in one of this game's usual folders, so Nisse can't tell where it belongs on Linux. It's still in your backup."
+msgstr "%0 fichier a été laissé de côté : sous Windows, il n'était pas dans un des dossiers habituels de ce jeu, donc Nisse ne sait pas où le mettre sous Linux. Il est toujours dans votre copie de sauvegarde."
 
 msgid "%0 files"
 msgstr "%0 fichiers"
@@ -93,6 +99,12 @@ msgstr "%0 fichiers déjà identiques"
 msgid "%0 files failed"
 msgstr "%0 fichiers en échec"
 
+msgid "%0 files for the Windows version left out"
+msgstr "%0 fichiers pour la version Windows laissés de côté"
+
+msgid "%0 files left out"
+msgstr "%0 fichiers laissés de côté"
+
 msgid "%0 files left out (Windows settings)"
 msgstr "%0 fichiers laissés de côté (réglages Windows)"
 
@@ -102,11 +114,11 @@ msgstr "%0 fichiers remplacés, les anciens sont conservés"
 msgid "%0 files restored"
 msgstr "%0 fichiers restaurés"
 
-msgid "%0 files skipped"
-msgstr "%0 fichiers ignorés"
-
 msgid "%0 files to restore"
 msgstr "%0 fichiers à restaurer"
+
+msgid "%0 files were left out: on Windows they weren't in one of this game's usual folders, so Nisse can't tell where they belong on Linux. They're still in your backup."
+msgstr "%0 fichiers ont été laissés de côté : sous Windows, ils n'étaient pas dans un des dossiers habituels de ce jeu, donc Nisse ne sait pas où les mettre sous Linux. Ils sont toujours dans votre copie de sauvegarde."
 
 msgid "%0 files: %1"
 msgstr "%0 fichiers : %1"
@@ -149,6 +161,12 @@ msgstr "%0 jeux consultés."
 
 msgid "%0 games need a look"
 msgstr "%0 jeux à vérifier"
+
+msgid "%0 log file left out"
+msgstr "%0 fichier journal laissé de côté"
+
+msgid "%0 log files left out"
+msgstr "%0 fichiers journaux laissés de côté"
 
 msgid "%0 older save kept"
 msgstr "%0 ancienne sauvegarde conservée"
@@ -486,9 +504,6 @@ msgstr "Jeux"
 msgid "Games migrated"
 msgstr "Jeux migrés"
 
-msgid "Games with \"Linux save is newer\" start unticked. Point at a game to see more."
-msgstr "Les jeux avec \"la sauvegarde Linux est plus récente\" commencent décochés. Pointez un jeu pour en savoir plus."
-
 msgid "Getting started"
 msgstr "Premiers pas"
 
@@ -579,14 +594,14 @@ msgstr "Lagom"
 msgid "Language"
 msgstr "Langue"
 
-msgid "Last played on this PC: %0"
-msgstr "Dernière partie sur ce PC : %0"
-
 msgid "Last played, newest first"
 msgstr "Dernière partie, récente d'abord"
 
 msgid "Last played, oldest first"
 msgstr "Dernière partie, ancienne d'abord"
+
+msgid "Last played: %0"
+msgstr "Dernière partie : %0"
 
 msgid "Last run {0}"
 msgstr "Dernière exécution {0}"
@@ -617,6 +632,9 @@ msgstr "Version Linux"
 
 msgid "List"
 msgstr "Liste"
+
+msgid "Local save is newer {0}"
+msgstr "PC plus récent {0}"
 
 msgid "Look & language"
 msgstr "Apparence et langue"
@@ -881,6 +899,12 @@ msgstr "Ancienne sauvegarde, remplacée par une restauration"
 msgid "One package for all systems: nothing to download."
 msgstr "Un seul paquet pour tous les systèmes : rien à télécharger."
 
+msgid "Only pictures"
+msgstr "Images seulement"
+
+msgid "Only pictures are left to restore for this game, no save files. Tick it if you want them anyway."
+msgstr "Il ne reste que des images à restaurer pour ce jeu, aucune sauvegarde. Cochez-le si vous les voulez quand même."
+
 msgid "Open"
 msgstr "Ouvrir"
 
@@ -901,6 +925,9 @@ msgstr "Choisissez votre copie de sauvegarde Ludusavi"
 
 msgid "Picture style"
 msgstr "Style d'images"
+
+msgid "Point at a game to see more."
+msgstr "Pointez un jeu pour en savoir plus."
 
 msgid "Prefix folder"
 msgstr "Dossier du préfixe"
@@ -1186,6 +1213,9 @@ msgstr "Steam doit être fermé pendant une annulation, sinon il risque d'écras
 
 msgid "Steam runs it with %0, like on Windows."
 msgstr "Steam le lance avec %0, comme sous Windows."
+
+msgid "Steam runs this game's Linux version, which keeps its saves somewhere else, so the files for the Windows version were left out. They're still in your backup. Want to use them? Choose Proton in the game's Properties > Compatibility in Steam, then press Read again."
+msgstr "Steam lance la version Linux de ce jeu, qui garde ses sauvegardes ailleurs, donc les fichiers pour la version Windows ont été laissés de côté. Ils sont toujours dans votre copie de sauvegarde. Vous voulez les utiliser ? Choisissez Proton dans les Propriétés > Compatibilité du jeu dans Steam, puis appuyez sur Relire."
 
 msgid "Steam's default"
 msgstr "Choix de Steam"
@@ -1731,20 +1761,23 @@ msgstr "▲ la copie est plus récente"
 msgid "▸ Technical details"
 msgstr "▸ Détails techniques"
 
-msgid "▼ Linux save is newer"
-msgstr "▼ la sauvegarde Linux est plus récente"
-
 msgid "▾ Technical details"
 msgstr "▾ Détails techniques"
+
+msgid "⚠ %0 file left out"
+msgstr "⚠ %0 fichier omis"
+
+msgid "⚠ %0 files left out"
+msgstr "⚠ %0 fichiers omis"
+
+msgid "⚠ Local save is newer"
+msgstr "⚠ PC plus récent"
 
 msgid "⚠ Not copied"
 msgstr "⚠ Pas copié"
 
 msgid "⚠ Not set up yet"
 msgstr "⚠ Pas encore préparé"
-
-msgid "⚠ PC save is newer"
-msgstr "⚠ PC plus récent"
 
 msgid "⚠ Problem"
 msgstr "⚠ Problème"
