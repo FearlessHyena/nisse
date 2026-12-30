@@ -4,7 +4,7 @@ use crate::msg::Msg;
 use crate::util;
 use anyhow::{Result, bail};
 use regex::Regex;
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
@@ -207,12 +207,9 @@ impl Steam {
     }
 
     /// Steam's own data about these apps (systems, packages, Steam Cloud save places), from its cache.
-    /// None: the file is missing or in a format not known here.
-    pub fn appinfo(
-        &self,
-        apps: &std::collections::HashSet<u64>,
-    ) -> Option<BTreeMap<u64, crate::appinfo::AppInfo>> {
-        crate::appinfo::read(&self.root.join("appcache/appinfo.vdf"), apps)
+    /// None: it is missing or in a format not known here.
+    pub fn appinfo(&self, apps: &HashSet<u64>) -> Option<BTreeMap<u64, crate::appinfo::AppInfo>> {
+        crate::appinfo::read(&self.root.join("appcache"), apps)
     }
 
     /// The compatibility tool chosen for this game in its Steam Properties (e.g. "proton_experimental"),
@@ -245,6 +242,18 @@ impl Steam {
         }
         tools.retain(|_, tool: &mut String| !tool.is_empty());
         tools
+    }
+
+    /// The installed games that Steam runs as Linux games: they have a Linux version, and no Proton is
+    /// chosen for them (Steam's global default is only for games without one). Such a game doesn't use its
+    /// prefix. Empty if Steam's app data can't be read.
+    pub fn linux_games(&self) -> HashSet<u64> {
+        let tools = self.game_tools();
+        let proton = |id: &u64| tools.get(id).is_some_and(|t| !linux_runtime(t));
+        let ids = self.games.keys().copied().filter(|id| !proton(id));
+        let apps = self.appinfo(&ids.collect()).unwrap_or_default();
+        let linux = apps.into_iter().filter(|(_, app)| app.runs_on_linux());
+        linux.map(|(id, _)| id).collect()
     }
 
     /// The Proton to choose for a migrated game that has a Linux version, so Steam keeps running its
@@ -543,6 +552,15 @@ impl Vdf {
             Vdf::Map(_) => None,
         }
     }
+}
+
+/// A compatibility tool that runs a game's Linux version (Steam Linux Runtime), unlike Proton.
+pub(crate) fn linux_runtime(tool: &str) -> bool {
+    let tool = tool.to_lowercase();
+    ["steamlinuxruntime", "steamrt"]
+        .iter()
+        .any(|name| tool.starts_with(name))
+        || tool == "legacysteamruntime"
 }
 
 /// The download packages an appmanifest says are installed (its InstalledDepots), in its order.
@@ -1020,6 +1038,19 @@ mod tests {
         );
         assert_eq!(installed_depots(&acf), [22, 21]);
         assert!(installed_depots(&lib2.join("none.acf")).is_empty());
+    }
+
+    #[test]
+    fn linux_runtimes_are_no_proton() {
+        for t in [
+            "steamlinuxruntime",
+            "SteamLinuxRuntime_sniper",
+            "steamrt4-any",
+            "legacysteamruntime",
+        ] {
+            assert!(linux_runtime(t), "{t}");
+        }
+        assert!(!linux_runtime("proton_experimental") && !linux_runtime("GE-Proton11-11"));
     }
 
     #[test]

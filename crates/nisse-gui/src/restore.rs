@@ -58,12 +58,14 @@ mod text {
     pub const SAME: &str = "= same as backup";
     pub const NEW: &str = "new";
     pub const NEWER_BACKUP: &str = "▲ backup is newer";
-    pub const NEWER_HERE: &str = "▼ Linux save is newer";
+    pub const NEWER_HERE: &str = "⚠ Local save is newer";
     pub const DIFFERENT: &str = "differs from backup";
     pub const NO_FOLDER: &str = "no Windows folder yet";
     pub const PREPARE: &str = "not started yet";
     pub const PROBLEM: &str = "problem - see preview";
     pub const NOTHING: &str = "nothing to restore";
+    pub const LINUX_VERSION: &str = "Linux version";
+    pub const ONLY_PICTURES: &str = "Only pictures";
     pub const CHOOSE: &str = "Select your Ludusavi backup first.";
     pub const DIALOG: &str = "Select your Ludusavi backup";
     pub const NOT_A_BACKUP: &str =
@@ -243,10 +245,21 @@ fn selectable(g: &GameReport) -> bool {
     )
 }
 
-/// Worth restoring: something to copy, and nothing here with a newer date. After a scan nothing is ticked
+/// All there is to copy are pictures (often the previews of saves).
+fn only_pictures(g: &GameReport) -> bool {
+    g.copied > 0 && g.pictures == g.copied
+}
+
+/// Steam runs the game's Linux version, and the backup has nothing else for it than files for the Windows
+/// version.
+fn only_for_windows(g: &GameReport) -> bool {
+    g.for_windows > 0 && g.copied == 0
+}
+
+/// Safe to restore: something to copy (not just pictures), and nothing here with a newer date. After a scan nothing is ticked
 /// (the user ticks what to restore); games whose restore was asked for (game page, after migrating) are ticked if this holds.
 fn worth_restoring(g: &GameReport) -> bool {
-    selectable(g) && g.copied > 0 && g.newer_here == 0 && g.failed == 0
+    selectable(g) && g.copied > g.pictures && g.newer_here == 0 && g.failed == 0
 }
 
 fn is_ticked(s: &State, g: &GameReport) -> bool {
@@ -258,14 +271,47 @@ fn ticked_names(s: &State) -> Vec<String> {
     ticked.map(|g| g.name.clone()).collect()
 }
 
+/// How many files of the backup a restore leaves out, other than settings, logs, files for the Windows
+/// version of a game that runs as a Linux game, and what failed.
+fn left_out(g: &GameReport) -> usize {
+    g.skipped.saturating_sub(g.failed + g.for_windows)
+}
+
+/// The files left out on purpose that aren't settings: log files, and files for the Windows version.
+fn others_left_out(g: &GameReport) -> Vec<String> {
+    let mut texts = Vec::new();
+    if g.for_windows > 0 {
+        texts.push(crate::plural(
+            g.for_windows as u64,
+            "%0 file for the Windows version left out",
+            "%0 files for the Windows version left out",
+        ));
+    }
+    if g.logs_skipped > 0 {
+        texts.push(crate::plural(
+            g.logs_skipped as u64,
+            "%0 log file left out",
+            "%0 log files left out",
+        ));
+    }
+    texts
+}
+
+fn left_out_text(g: &GameReport) -> String {
+    crate::plural(left_out(g) as u64, "%0 file left out", "%0 files left out")
+}
+
 fn status(g: &GameReport) -> (String, Tone) {
     if g.failed > 0 {
         return (crate::t(text::PROBLEM), Tone::Warning);
     }
     match g.state {
         GameState::NoPrefix if g.copied == 0 => (crate::t(text::NO_FOLDER), Tone::Warning),
-        GameState::Prepare => (crate::t(text::PREPARE), Tone::Neutral),
         _ if g.newer_here > 0 => (crate::t(text::NEWER_HERE), Tone::Warning),
+        _ if left_out(g) > 0 => (format!("⚠ {}", left_out_text(g)), Tone::Warning),
+        _ if only_for_windows(g) => (crate::t(text::LINUX_VERSION), Tone::Neutral),
+        _ if only_pictures(g) => (crate::t(text::ONLY_PICTURES), Tone::Neutral),
+        GameState::Prepare => (crate::t(text::PREPARE), Tone::Neutral),
         _ if g.newer_in_backup > 0 => (crate::t(text::NEWER_BACKUP), Tone::Good),
         _ if g.replaced > 0 => (crate::t(text::DIFFERENT), Tone::Neutral),
         _ if g.copied > 0 => (crate::t(text::NEW), Tone::Good),
@@ -274,16 +320,22 @@ fn status(g: &GameReport) -> (String, Tone) {
     }
 }
 
-/// Something to look at before restoring (shown with a warning).
-fn needs_attention(g: &GameReport) -> bool {
-    status(g).1 == Tone::Warning
+/// The save on this PC is newer than the backup's (and restoring had no other problem).
+fn newer_here(g: &GameReport) -> bool {
+    g.newer_here > 0 && g.failed == 0
 }
 
-/// Whether a game is of the kind the filter shows: "all", "restore" (the backup has something for it),
-/// "attention" or "selected".
+/// Something else to look at before restoring (shown with a warning).
+fn needs_attention(g: &GameReport) -> bool {
+    status(g).1 == Tone::Warning && !newer_here(g)
+}
+
+/// Whether a game is of the kind the filter shows: "all", "restore" (safe to restore), "newer", "attention" or
+/// "selected".
 fn of_kind(s: &State, g: &GameReport, kind: &str) -> bool {
     match kind {
-        "restore" => g.copied > 0,
+        "restore" => worth_restoring(g),
+        "newer" => newer_here(g),
         "attention" => needs_attention(g),
         "selected" => is_ticked(s, g),
         _ => true,
@@ -352,7 +404,8 @@ fn show_games(app: &App, s: &State) {
     r.set_selected(ticked.len() as i32);
     let restorable = || s.games.iter().filter(|g| selectable(g));
     r.set_total(restorable().count() as i32);
-    r.set_to_restore(restorable().filter(|g| g.copied > 0).count() as i32);
+    r.set_to_restore(restorable().filter(|g| worth_restoring(g)).count() as i32);
+    r.set_newer(restorable().filter(|g| newer_here(g)).count() as i32);
     r.set_attention(restorable().filter(|g| needs_attention(g)).count() as i32);
     let shown_selected = listed.iter().filter(|g| is_ticked(s, g)).count();
     r.set_shown_selected(shown_selected as i32);
@@ -370,7 +423,15 @@ fn ribbon(g: &GameReport) -> (String, Tone, bool) {
         GameState::NoPrefix if g.copied == 0 => {
             (crate::t("⚠ Not set up yet"), Tone::Warning, false)
         }
-        _ if g.newer_here > 0 => (crate::t("⚠ PC save is newer"), Tone::Warning, false),
+        _ if g.newer_here > 0 => (crate::t(text::NEWER_HERE), Tone::Warning, false),
+        _ if left_out(g) > 0 => {
+            // a text of its own: some languages need a shorter one here
+            let n = left_out(g) as u64;
+            let text = crate::plural(n, "⚠ %0 file left out", "⚠ %0 files left out");
+            (text, Tone::Warning, false)
+        }
+        _ if only_for_windows(g) => (crate::t(text::LINUX_VERSION), Tone::Neutral, true),
+        _ if only_pictures(g) => (crate::t(text::ONLY_PICTURES), Tone::Neutral, true),
         GameState::Prepare => (crate::t("Set up first"), Tone::Neutral, false),
         _ if g.copied > 0 => (files(g.copied), Tone::Good, false),
         _ if g.same > 0 => (crate::t("= Already the same"), Tone::Neutral, true),
@@ -386,7 +447,7 @@ fn day(t: Option<std::time::SystemTime>) -> String {
 }
 
 /// More about a game, shown while the pointer is over it: the files, both saves side by side when the
-/// backup would replace files here, when it was last played here, and what needs doing.
+/// backup would replace files here, when it was last played, and what needs doing.
 fn tip(s: &State, g: &GameReport, prepare: bool) -> String {
     let mut lines = Vec::new();
     let mut counts = Vec::new();
@@ -412,6 +473,10 @@ fn tip(s: &State, g: &GameReport, prepare: bool) -> String {
             "%0 Windows settings left out",
         ));
     }
+    counts.extend(others_left_out(g));
+    if left_out(g) > 0 {
+        counts.push(left_out_text(g));
+    }
     if g.failed > 0 {
         counts.push(crate::plural(g.failed as u64, "%0 failed", "%0 failed"));
     }
@@ -429,7 +494,8 @@ fn tip(s: &State, g: &GameReport, prepare: bool) -> String {
         ));
     }
     if let Some(when) = util::day(played(s, g)) {
-        lines.push(crate::tf("Last played on this PC: %0", &[&when]));
+        // maybe on another PC: Steam's account keeps the date (Steam::play_dates)
+        lines.push(crate::tf("Last played: %0", &[&when]));
     }
     if g.newer_here > 0 {
         // a new game started here makes a small save; a guess, so it says "may"
@@ -500,19 +566,35 @@ fn item(g: &GameReport, done: bool, prepare: bool) -> PreviewItem {
         );
         lines.push(format!("– {left_out}"));
     }
-    if g.skipped > g.failed {
-        let skipped = crate::plural(
-            n(g.skipped - g.failed),
-            "%0 file skipped",
-            "%0 files skipped",
-        );
-        lines.push(format!("– {skipped}"));
+    lines.extend(others_left_out(g).iter().map(|text| format!("– {text}")));
+    if left_out(g) > 0 {
+        lines.push(format!("– {}", left_out_text(g)));
     }
     if g.failed > 0 {
         let failed = crate::plural(n(g.failed), "%0 file failed", "%0 files failed");
         lines.push(format!("✗ {failed}"));
     }
     let mut notes: Vec<String> = g.todo.iter().map(|t| t.to_string()).collect();
+    if g.no_place > 0 {
+        // the library's line points at the command line's output
+        let (game, files) = (g.name.clone(), n(g.no_place));
+        let theirs = Msg::TodoNoPlace { game, files }.to_string();
+        notes.retain(|note| *note != theirs);
+        notes.push(crate::plural(
+            files,
+            "%0 file was left out: on Windows it wasn't in one of this game's usual folders, so Nisse can't tell where it belongs on Linux. It's still in your backup.",
+            "%0 files were left out: on Windows they weren't in one of this game's usual folders, so Nisse can't tell where they belong on Linux. They're still in your backup.",
+        ));
+    }
+    if g.for_windows > 0 {
+        let (game, files) = (g.name.clone(), n(g.for_windows));
+        let theirs = Msg::TodoLinuxVersion { game, files }.to_string();
+        notes.retain(|note| *note != theirs);
+        notes.push(crate::t("Steam runs this game's Linux version, which keeps its saves somewhere else, so the files for the Windows version were left out. They're still in your backup. Want to use them? Choose Proton in the game's Properties > Compatibility in Steam, then press Read again."));
+    }
+    if only_pictures(g) && !done {
+        notes.push(crate::t("Only pictures are left to restore for this game, no save files. Tick it if you want them anyway."));
+    }
     // The library's hints are for the command line ("--create-prefix", "--proton DIR"); here the tick
     // box and Settings do that.
     if g.state == GameState::NoPrefix {
@@ -1114,6 +1196,7 @@ mod tests {
             state,
             files: 2,
             copied: 2,
+            pictures: 0,
             replaced: 0,
             newer_here: 0,
             newer_in_backup: 0,
@@ -1123,7 +1206,10 @@ mod tests {
             here_bytes: 0,
             same: 0,
             skipped: 0,
+            no_place: 0,
+            for_windows: 0,
             settings_skipped: 0,
+            logs_skipped: 0,
             failed: 0,
             todo: Vec::new(),
         }
@@ -1181,6 +1267,132 @@ mod tests {
             ..g(GameState::Ready)
         };
         assert!(!worth_restoring(&failing));
+    }
+
+    #[test]
+    fn files_left_out_are_said() {
+        // what is there is the same, but not everything was restored
+        let some = GameReport {
+            copied: 0,
+            same: 2,
+            skipped: 3,
+            no_place: 3,
+            ..g(GameState::Ready)
+        };
+        assert_eq!(
+            ribbon(&some),
+            ("⚠ 3 files left out".into(), Tone::Warning, false)
+        );
+        assert_eq!(status(&some).0, "⚠ 3 files left out");
+        assert!(needs_attention(&some) && !worth_restoring(&some));
+        let tip = tip(&State::default(), &some, false);
+        assert!(
+            tip.contains("2 already the same · 3 files left out"),
+            "{tip}"
+        );
+        assert!(tip.contains("still in your backup"), "{tip}");
+        let shown = item(&some, true, false);
+        assert!(shown.lines.contains("– 3 files left out"));
+        assert!(shown.note.contains("3 files were left out"));
+        assert_eq!(shown.tone, Tone::Warning);
+        // the rest of a game can still be restored
+        let rest = GameReport {
+            copied: 1,
+            ..some.clone()
+        };
+        assert!(worth_restoring(&rest) && needs_attention(&rest));
+        // a failed file is a problem, not one left out
+        let failed = GameReport {
+            skipped: 1,
+            failed: 1,
+            no_place: 0,
+            ..some
+        };
+        assert_eq!(ribbon(&failed).0, "⚠ Problem");
+        assert!(!item(&failed, true, false).lines.contains("left out"));
+    }
+
+    #[test]
+    fn a_linux_game_doesnt_get_windows_saves() {
+        let (game, files) = ("G".to_string(), 2);
+        let linux = GameReport {
+            copied: 0,
+            skipped: 2,
+            for_windows: 2,
+            todo: vec![Msg::TodoLinuxVersion { game, files }.into()],
+            ..g(GameState::Ready)
+        };
+        assert_eq!(
+            ribbon(&linux),
+            ("Linux version".into(), Tone::Neutral, true)
+        );
+        assert!(!worth_restoring(&linux) && !needs_attention(&linux));
+        let tip = tip(&State::default(), &linux, true);
+        assert!(
+            tip.starts_with("2 files for the Windows version left out\n"),
+            "{tip}"
+        );
+        // in the window's words, once
+        assert!(tip.contains("Choose Proton") && !tip.contains("run this again"));
+        // what both versions share can still be restored, and a newer save here still counts
+        let shared = GameReport {
+            copied: 1,
+            ..linux.clone()
+        };
+        assert!(worth_restoring(&shared));
+        assert_eq!(ribbon(&shared).0, "✓ 1 file to restore");
+        let newer = GameReport {
+            newer_here: 1,
+            ..shared
+        };
+        assert!(newer_here(&newer));
+    }
+
+    #[test]
+    fn logs_and_pictures_alone_arent_worth_restoring() {
+        let log = GameReport {
+            copied: 0,
+            same: 3,
+            logs_skipped: 1,
+            ..g(GameState::Ready)
+        };
+        assert_eq!(ribbon(&log).0, "= Already the same");
+        assert!(!worth_restoring(&log) && !needs_attention(&log));
+        let mut s = State::default();
+        let text = tip(&s, &log, true);
+        assert_eq!(text, "3 already the same · 1 log file left out");
+        // the date can be from another PC, so it doesn't say where
+        s.played.insert(1, 1_500_000_000);
+        let text = tip(&s, &log, true);
+        assert!(text.contains("\nLast played: 2017-07-14"), "{text}");
+        let pictures = GameReport {
+            pictures: 2,
+            ..g(GameState::Prepare)
+        };
+        assert_eq!(ribbon(&pictures).0, "Only pictures");
+        assert!(!worth_restoring(&pictures) && !needs_attention(&pictures));
+        assert!(item(&pictures, false, true).note.contains("no save files"));
+        assert!(!item(&pictures, true, true).note.contains("no save files"));
+        // a picture that comes with a save
+        let both = GameReport {
+            pictures: 1,
+            ..pictures
+        };
+        assert!(worth_restoring(&both));
+    }
+
+    #[test]
+    fn every_game_with_something_to_copy_is_in_a_list() {
+        // a newer save in Steam's folder, and no Windows folder yet
+        let newer = GameReport {
+            newer_here: 1,
+            ..g(GameState::Prepare)
+        };
+        assert!(newer_here(&newer) && !worth_restoring(&newer));
+        assert!(!needs_attention(&newer), "in one of the two lists");
+        let failing = GameReport { failed: 1, ..newer };
+        assert!(needs_attention(&failing) && !newer_here(&failing));
+        assert!(worth_restoring(&g(GameState::Prepare)));
     }
 
     #[test]

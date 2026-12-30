@@ -144,7 +144,7 @@ pub struct GameResult {
     pub runs: Option<Runs>,
 }
 
-/// How Steam runs a game that has a Linux version.
+/// How Steam runs a game that has a Linux version (or may have one).
 #[derive(Debug, Clone, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum Runs {
@@ -162,6 +162,9 @@ pub enum Runs {
         own_package: bool,
         download: Option<u64>,
     },
+    /// Steam's data on the game couldn't be read, and no tool is chosen for it: if it has a Linux
+    /// version, Steam switches to that.
+    Unknown,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -890,7 +893,8 @@ fn run_logged(o: &Options) -> Result<Report> {
     let tools = steam.game_tools();
     for j in &jobs {
         let id = j.game.id;
-        if !apps.get(&id).is_some_and(AppInfo::runs_on_linux) {
+        let app = apps.get(&id);
+        if app.is_some_and(|a| !a.runs_on_linux()) || (app.is_none() && tools.contains_key(&id)) {
             continue;
         }
         report.games[j.result].runs = Some(match (tools.get(&id).cloned(), &proton) {
@@ -899,6 +903,7 @@ fn run_logged(o: &Options) -> Result<Report> {
                 ours: false,
                 chosen: true,
             },
+            _ if app.is_none() => Runs::Unknown,
             _ if o.linux_version.contains(&id) => linux(id, LinuxWhy::Chosen),
             (None, Some(tool)) => Runs::Proton {
                 tool: tool.clone(),
@@ -1144,6 +1149,7 @@ fn tell(runs: Option<&Runs>, dry_run: bool) {
             Some(size) => ui::info(Msg::LinuxVersionChosen { size: Bytes(*size) }),
             None => ui::info(Msg::LinuxVersionChosenNoSize),
         },
+        Some(Runs::Unknown) => ui::warn(Msg::LinuxVersionUnknown),
     }
 }
 

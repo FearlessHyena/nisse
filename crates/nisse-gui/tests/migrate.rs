@@ -161,9 +161,9 @@ fn whole_flow() {
         r#""InstallConfigStore" { "Software" { "Valve" { "Steam" { "CompatToolMapping" { "0" { "name" "GE" } } } } } }"#,
     );
     // made-up app data: Alpha has a Linux version
-    let appinfo = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures/appinfo.vdf");
-    fs::create_dir_all(steam.join("appcache")).unwrap();
-    fs::copy(appinfo, steam.join("appcache/appinfo.vdf")).unwrap();
+    let appinfo = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures/appinfo_00.vdf");
+    fs::create_dir_all(steam.join("appcache/appinfo")).unwrap();
+    fs::copy(appinfo, steam.join("appcache/appinfo/appinfo_00.vdf")).unwrap();
     let tool = steam.join("compatibilitytools.d/GE");
     put(
         &tool.join("compatibilitytool.vdf"),
@@ -499,6 +499,24 @@ fn whole_flow() {
     assert!(alpha.linux.contains("at most 1.0M"), "{}", alpha.linux);
     m.invoke_toggle_linux(1);
     assert!(!preview("Alpha").linux_on);
+    untouched();
+
+    // Steam's app data can't be read: Alpha's Linux version isn't known, so there is a warning, no switch
+    let (data, away) = (steam.join("appcache"), steam.join("appcache-away"));
+    fs::rename(&data, &away).unwrap();
+    m.invoke_preview_now();
+    let alpha = preview("Alpha");
+    assert!(!alpha.can_switch && alpha.linux.is_empty());
+    assert!(
+        alpha.note.contains("If it has a Linux version"),
+        "{}",
+        alpha.note
+    );
+    let tile = m.get_games().iter().find(|g| g.name == "Alpha").unwrap();
+    assert!(tile.ribbon.starts_with('⚠'), "{}", tile.ribbon);
+    fs::rename(&away, &data).unwrap();
+    m.invoke_preview_now();
+    assert!(preview("Alpha").can_switch);
     untouched();
 
     // only one task at a time

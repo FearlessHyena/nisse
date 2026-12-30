@@ -1059,6 +1059,11 @@ fn row(g: &GameResult) -> MigrateResult {
             )
         };
         note = format!("{note}\n{warning}").trim().to_string();
+    } else if g.runs == Some(Runs::Unknown) {
+        let warning = crate::t(
+            "Nisse couldn't read Steam's data on this game. If it has a Linux version, Steam will switch to that one. To keep the Windows version, choose Proton in its Properties > Compatibility in Steam before updating or starting it.",
+        );
+        note = format!("{note}\n{warning}").trim().to_string();
     }
     MigrateResult {
         appid: g.appid as i32,
@@ -1150,7 +1155,7 @@ fn runs(g: &GameResult) -> (String, bool, bool) {
                 true,
             )
         }
-        // no Proton: the warning in the note says it
+        // no Proton, or not known: the warning in the note says it
         _ => (String::new(), false, false),
     }
 }

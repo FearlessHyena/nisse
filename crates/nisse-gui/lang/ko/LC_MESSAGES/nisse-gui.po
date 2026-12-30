@@ -69,6 +69,12 @@ msgstr "파일 %0개 이미 같음"
 msgid "%0 file failed"
 msgstr "파일 %0개 실패"
 
+msgid "%0 file for the Windows version left out"
+msgstr "Windows 버전용 파일 %0개 제외"
+
+msgid "%0 file left out"
+msgstr "파일 %0개 제외"
+
 msgid "%0 file left out (Windows settings)"
 msgstr "파일 %0개 제외 (Windows 설정)"
 
@@ -78,11 +84,11 @@ msgstr "파일 %0개 교체, 이전 파일은 보관됨"
 msgid "%0 file restored"
 msgstr "파일 %0개 복원됨"
 
-msgid "%0 file skipped"
-msgstr "파일 %0개 건너뜀"
-
 msgid "%0 file to restore"
 msgstr "복원할 파일 %0개"
+
+msgid "%0 file was left out: on Windows it wasn't in one of this game's usual folders, so Nisse can't tell where it belongs on Linux. It's still in your backup."
+msgstr "파일 %0개를 제외했습니다. Windows에서 이 게임이 보통 쓰는 폴더에 있지 않아서 Linux의 어디에 두어야 하는지 Nisse가 알 수 없습니다. 백업에는 그대로 있습니다."
 
 msgid "%0 files"
 msgstr "파일 %0개"
@@ -93,6 +99,12 @@ msgstr "파일 %0개 이미 같음"
 msgid "%0 files failed"
 msgstr "파일 %0개 실패"
 
+msgid "%0 files for the Windows version left out"
+msgstr "Windows 버전용 파일 %0개 제외"
+
+msgid "%0 files left out"
+msgstr "파일 %0개 제외"
+
 msgid "%0 files left out (Windows settings)"
 msgstr "파일 %0개 제외 (Windows 설정)"
 
@@ -102,11 +114,11 @@ msgstr "파일 %0개 교체, 이전 파일은 보관됨"
 msgid "%0 files restored"
 msgstr "파일 %0개 복원됨"
 
-msgid "%0 files skipped"
-msgstr "파일 %0개 건너뜀"
-
 msgid "%0 files to restore"
 msgstr "복원할 파일 %0개"
+
+msgid "%0 files were left out: on Windows they weren't in one of this game's usual folders, so Nisse can't tell where they belong on Linux. They're still in your backup."
+msgstr "파일 %0개를 제외했습니다. Windows에서 이 게임이 보통 쓰는 폴더에 있지 않아서 Linux의 어디에 두어야 하는지 Nisse가 알 수 없습니다. 백업에는 그대로 있습니다."
 
 msgid "%0 files: %1"
 msgstr "파일 %0개: %1"
@@ -149,6 +161,12 @@ msgstr "게임 %0개를 조회했습니다."
 
 msgid "%0 games need a look"
 msgstr "게임 %0개 확인 필요"
+
+msgid "%0 log file left out"
+msgstr "로그 파일 %0개 제외"
+
+msgid "%0 log files left out"
+msgstr "로그 파일 %0개 제외"
 
 msgid "%0 older save kept"
 msgstr "이전 세이브 %0개 보관"
@@ -486,9 +504,6 @@ msgstr "게임"
 msgid "Games migrated"
 msgstr "이전한 게임"
 
-msgid "Games with \"Linux save is newer\" start unticked. Point at a game to see more."
-msgstr "\"Linux 세이브가 더 최근\"인 게임은 선택 해제된 상태로 시작합니다. 게임을 가리키면 자세히 볼 수 있습니다."
-
 msgid "Getting started"
 msgstr "시작하기"
 
@@ -579,14 +594,14 @@ msgstr "Lagom"
 msgid "Language"
 msgstr "언어"
 
-msgid "Last played on this PC: %0"
-msgstr "이 PC에서 마지막 플레이: %0"
-
 msgid "Last played, newest first"
 msgstr "마지막 플레이, 최근 순"
 
 msgid "Last played, oldest first"
 msgstr "마지막 플레이, 오래된 순"
+
+msgid "Last played: %0"
+msgstr "마지막 플레이: %0"
 
 msgid "Last run {0}"
 msgstr "마지막 실행 {0}"
@@ -617,6 +632,9 @@ msgstr "Linux 버전"
 
 msgid "List"
 msgstr "목록"
+
+msgid "Local save is newer {0}"
+msgstr "PC 세이브가 더 최근 {0}"
 
 msgid "Look & language"
 msgstr "모양 및 언어"
@@ -760,6 +778,9 @@ msgstr "Nisse가 내려받거나, 직접 설치할 수 있습니다: %0"
 msgid "Nisse copies the Windows folder, checks every file and swaps it in. The old one is kept."
 msgstr "Nisse가 Windows 폴더를 복사하고 모든 파일을 확인한 뒤 바꿔 넣습니다. 이전 폴더는 보관됩니다."
 
+msgid "Nisse couldn't read Steam's data on this game. If it has a Linux version, Steam will switch to that one. To keep the Windows version, choose Proton in its Properties > Compatibility in Steam before updating or starting it."
+msgstr "이 게임에 대한 Steam 데이터를 읽지 못했습니다. Linux 버전이 있으면 Steam이 그 버전으로 바꿉니다. Windows 버전을 유지하려면 업데이트하거나 실행하기 전에 Steam의 속성 > 호환성에서 Proton을 선택하세요."
+
 msgid "Nisse couldn't set this game up on Linux. Start it once in Steam, then preview again."
 msgstr "Nisse가 이 게임을 Linux에서 준비하지 못했습니다. Steam에서 한 번 실행한 뒤 다시 미리 보세요."
 
@@ -877,6 +898,12 @@ msgstr "이전 세이브, 복원으로 바뀐 것"
 msgid "One package for all systems: nothing to download."
 msgstr "모든 시스템용 패키지 하나: 다운로드할 것이 없습니다."
 
+msgid "Only pictures"
+msgstr "이미지만 있음"
+
+msgid "Only pictures are left to restore for this game, no save files. Tick it if you want them anyway."
+msgstr "이 게임에서 복원할 것은 이미지뿐이고 세이브 파일은 없습니다. 그래도 원하면 선택하세요."
+
 msgid "Open"
 msgstr "열기"
 
@@ -897,6 +924,9 @@ msgstr "Ludusavi 백업 고르기"
 
 msgid "Picture style"
 msgstr "그림 스타일"
+
+msgid "Point at a game to see more."
+msgstr "게임을 가리키면 자세히 볼 수 있습니다."
 
 msgid "Prefix folder"
 msgstr "프리픽스 폴더"
@@ -1182,6 +1212,9 @@ msgstr "되돌리는 동안에는 Steam을 닫아야 합니다. 그렇지 않으
 
 msgid "Steam runs it with %0, like on Windows."
 msgstr "Steam이 Windows에서처럼 %0(으)로 실행합니다."
+
+msgid "Steam runs this game's Linux version, which keeps its saves somewhere else, so the files for the Windows version were left out. They're still in your backup. Want to use them? Choose Proton in the game's Properties > Compatibility in Steam, then press Read again."
+msgstr "Steam이 이 게임의 Linux 버전을 실행하는데, Linux 버전은 세이브를 다른 곳에 저장하므로 Windows 버전용 파일을 제외했습니다. 백업에는 그대로 있습니다. 사용하려면 Steam에서 이 게임의 속성 > 호환성에서 Proton을 선택한 다음 다시 읽기를 누르세요."
 
 msgid "Steam's default"
 msgstr "Steam 기본값"
@@ -1710,20 +1743,23 @@ msgstr "▲ 백업이 더 최근"
 msgid "▸ Technical details"
 msgstr "▸ 기술 정보"
 
-msgid "▼ Linux save is newer"
-msgstr "▼ Linux 세이브가 더 최근"
-
 msgid "▾ Technical details"
 msgstr "▾ 기술 정보"
+
+msgid "⚠ %0 file left out"
+msgstr "⚠ 파일 %0개 제외"
+
+msgid "⚠ %0 files left out"
+msgstr "⚠ 파일 %0개 제외"
+
+msgid "⚠ Local save is newer"
+msgstr "⚠ PC 세이브가 더 최근"
 
 msgid "⚠ Not copied"
 msgstr "⚠ 복사 안 됨"
 
 msgid "⚠ Not set up yet"
 msgstr "⚠ 아직 준비 안 됨"
-
-msgid "⚠ PC save is newer"
-msgstr "⚠ PC 세이브가 더 최근"
 
 msgid "⚠ Problem"
 msgstr "⚠ 문제"

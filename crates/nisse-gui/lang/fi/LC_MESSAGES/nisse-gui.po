@@ -69,6 +69,12 @@ msgstr "%0 tiedosto jo sama"
 msgid "%0 file failed"
 msgstr "%0 tiedosto epäonnistui"
 
+msgid "%0 file for the Windows version left out"
+msgstr "%0 Windows-version tiedosto jätetty pois"
+
+msgid "%0 file left out"
+msgstr "%0 tiedosto jätetty pois"
+
 msgid "%0 file left out (Windows settings)"
 msgstr "%0 tiedosto jätetty pois (Windows-asetukset)"
 
@@ -78,11 +84,11 @@ msgstr "%0 tiedosto korvattu, vanha säilytetään"
 msgid "%0 file restored"
 msgstr "%0 tiedosto palautettu"
 
-msgid "%0 file skipped"
-msgstr "%0 tiedosto ohitettu"
-
 msgid "%0 file to restore"
 msgstr "%0 tiedosto palautettavana"
+
+msgid "%0 file was left out: on Windows it wasn't in one of this game's usual folders, so Nisse can't tell where it belongs on Linux. It's still in your backup."
+msgstr "%0 tiedosto jätettiin pois: Windowsissa se ei ollut missään tämän pelin tavallisista kansioista, joten Nisse ei tiedä, mihin se kuuluu Linuxissa. Se on edelleen varmuuskopiossasi."
 
 msgid "%0 files"
 msgstr "%0 tiedostoa"
@@ -93,6 +99,12 @@ msgstr "%0 tiedostoa jo samoja"
 msgid "%0 files failed"
 msgstr "%0 tiedostoa epäonnistui"
 
+msgid "%0 files for the Windows version left out"
+msgstr "%0 Windows-version tiedostoa jätetty pois"
+
+msgid "%0 files left out"
+msgstr "%0 tiedostoa jätetty pois"
+
 msgid "%0 files left out (Windows settings)"
 msgstr "%0 tiedostoa jätetty pois (Windows-asetukset)"
 
@@ -102,11 +114,11 @@ msgstr "%0 tiedostoa korvattu, vanhat säilytetään"
 msgid "%0 files restored"
 msgstr "%0 tiedostoa palautettu"
 
-msgid "%0 files skipped"
-msgstr "%0 tiedostoa ohitettu"
-
 msgid "%0 files to restore"
 msgstr "%0 tiedostoa palautettavana"
+
+msgid "%0 files were left out: on Windows they weren't in one of this game's usual folders, so Nisse can't tell where they belong on Linux. They're still in your backup."
+msgstr "%0 tiedostoa jätettiin pois: Windowsissa ne eivät olleet missään tämän pelin tavallisista kansioista, joten Nisse ei tiedä, mihin ne kuuluvat Linuxissa. Ne ovat edelleen varmuuskopiossasi."
 
 msgid "%0 files: %1"
 msgstr "%0 tiedostoa: %1"
@@ -149,6 +161,12 @@ msgstr "%0 peliä haettu."
 
 msgid "%0 games need a look"
 msgstr "%0 peliä kaipaa katsomista"
+
+msgid "%0 log file left out"
+msgstr "%0 lokitiedosto jätetty pois"
+
+msgid "%0 log files left out"
+msgstr "%0 lokitiedostoa jätetty pois"
 
 msgid "%0 older save kept"
 msgstr "%0 vanhempi tallennus säilytetty"
@@ -486,9 +504,6 @@ msgstr "Pelit"
 msgid "Games migrated"
 msgstr "Pelejä siirretty"
 
-msgid "Games with \"Linux save is newer\" start unticked. Point at a game to see more."
-msgstr "Pelit, joissa \"Linux-tallennus on uudempi\", ovat aluksi valitsematta. Osoita peliä nähdäksesi lisää."
-
 msgid "Getting started"
 msgstr "Alkuun"
 
@@ -579,14 +594,14 @@ msgstr "Lagom"
 msgid "Language"
 msgstr "Kieli"
 
-msgid "Last played on this PC: %0"
-msgstr "Viimeksi pelattu tällä PC:llä: %0"
-
 msgid "Last played, newest first"
 msgstr "Viimeksi pelattu, uusin ensin"
 
 msgid "Last played, oldest first"
 msgstr "Viimeksi pelattu, vanhin ensin"
+
+msgid "Last played: %0"
+msgstr "Viimeksi pelattu: %0"
 
 msgid "Last run {0}"
 msgstr "Viimeisin ajo {0}"
@@ -617,6 +632,9 @@ msgstr "Linux-versio"
 
 msgid "List"
 msgstr "Luettelo"
+
+msgid "Local save is newer {0}"
+msgstr "PC:n uudempi {0}"
 
 msgid "Look & language"
 msgstr "Ulkoasu ja kieli"
@@ -761,6 +779,9 @@ msgstr "Nisse voi ladata sen puolestasi, tai asenna se itse: %0"
 msgid "Nisse copies the Windows folder, checks every file and swaps it in. The old one is kept."
 msgstr "Nisse kopioi Windows-kansion, tarkistaa jokaisen tiedoston ja vaihtaa sen tilalle. Vanha säilytetään."
 
+msgid "Nisse couldn't read Steam's data on this game. If it has a Linux version, Steam will switch to that one. To keep the Windows version, choose Proton in its Properties > Compatibility in Steam before updating or starting it."
+msgstr "Nisse ei voinut lukea Steamin tietoja tästä pelistä. Jos siitä on Linux-versio, Steam vaihtaa siihen. Jos haluat pitää Windows-version, valitse Proton pelin kohdasta Ominaisuudet > Yhteensopivuus Steamissa ennen kuin päivität tai käynnistät sen."
+
 msgid "Nisse couldn't set this game up on Linux. Start it once in Steam, then preview again."
 msgstr "Nisse ei voinut valmistella peliä Linuxissa. Käynnistä se kerran Steamissa ja esikatsele sitten uudelleen."
 
@@ -878,6 +899,12 @@ msgstr "Vanhempi tallennus, korvattu palautuksessa"
 msgid "One package for all systems: nothing to download."
 msgstr "Yksi paketti kaikille järjestelmille: ei mitään ladattavaa."
 
+msgid "Only pictures"
+msgstr "Vain kuvia"
+
+msgid "Only pictures are left to restore for this game, no save files. Tick it if you want them anyway."
+msgstr "Tälle pelille on palautettavana enää kuvia, ei tallennuksia. Valitse peli, jos haluat ne silti."
+
 msgid "Open"
 msgstr "Avaa"
 
@@ -898,6 +925,9 @@ msgstr "Valitse Ludusavi-varmuuskopiosi"
 
 msgid "Picture style"
 msgstr "Kuvatyyli"
+
+msgid "Point at a game to see more."
+msgstr "Osoita peliä nähdäksesi lisää."
 
 msgid "Prefix folder"
 msgstr "Prefix-kansio"
@@ -1183,6 +1213,9 @@ msgstr "Steamin on oltava suljettuna, kun jotain kumotaan, tai se voi korvata ta
 
 msgid "Steam runs it with %0, like on Windows."
 msgstr "Steam ajaa sitä %0:llä, kuten Windowsissa."
+
+msgid "Steam runs this game's Linux version, which keeps its saves somewhere else, so the files for the Windows version were left out. They're still in your backup. Want to use them? Choose Proton in the game's Properties > Compatibility in Steam, then press Read again."
+msgstr "Steam käyttää tämän pelin Linux-versiota, joka pitää tallennuksensa muualla, joten Windows-version tiedostot jätettiin pois. Ne ovat edelleen varmuuskopiossasi. Haluatko käyttää niitä? Valitse Proton pelin kohdasta Ominaisuudet > Yhteensopivuus Steamissa ja paina sitten Lue uudelleen."
 
 msgid "Steam's default"
 msgstr "Steamin oletus"
@@ -1728,20 +1761,23 @@ msgstr "▲ varmuuskopio on uudempi"
 msgid "▸ Technical details"
 msgstr "▸ Tekniset tiedot"
 
-msgid "▼ Linux save is newer"
-msgstr "▼ Linux-tallennus on uudempi"
-
 msgid "▾ Technical details"
 msgstr "▾ Tekniset tiedot"
+
+msgid "⚠ %0 file left out"
+msgstr "⚠ %0 jäi pois"
+
+msgid "⚠ %0 files left out"
+msgstr "⚠ %0 jäi pois"
+
+msgid "⚠ Local save is newer"
+msgstr "⚠ PC:n uudempi"
 
 msgid "⚠ Not copied"
 msgstr "⚠ Ei kopioitu"
 
 msgid "⚠ Not set up yet"
 msgstr "⚠ Ei vielä valmisteltu"
-
-msgid "⚠ PC save is newer"
-msgstr "⚠ PC:n uudempi"
 
 msgid "⚠ Problem"
 msgstr "⚠ Ongelma"

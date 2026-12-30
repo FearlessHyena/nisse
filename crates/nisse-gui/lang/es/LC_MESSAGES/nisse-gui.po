@@ -69,6 +69,12 @@ msgstr "%0 archivo ya igual"
 msgid "%0 file failed"
 msgstr "%0 archivo falló"
 
+msgid "%0 file for the Windows version left out"
+msgstr "%0 archivo para la versión de Windows omitido"
+
+msgid "%0 file left out"
+msgstr "%0 archivo omitido"
+
 msgid "%0 file left out (Windows settings)"
 msgstr "%0 archivo omitido (ajustes de Windows)"
 
@@ -78,11 +84,11 @@ msgstr "%0 archivo reemplazado, se conserva el antiguo"
 msgid "%0 file restored"
 msgstr "%0 archivo restaurado"
 
-msgid "%0 file skipped"
-msgstr "%0 archivo saltado"
-
 msgid "%0 file to restore"
 msgstr "%0 archivo para restaurar"
+
+msgid "%0 file was left out: on Windows it wasn't in one of this game's usual folders, so Nisse can't tell where it belongs on Linux. It's still in your backup."
+msgstr "Se omitió %0 archivo: en Windows no estaba en una de las carpetas habituales de este juego, así que Nisse no sabe dónde va en Linux. Sigue en tu copia de seguridad."
 
 msgid "%0 files"
 msgstr "%0 archivos"
@@ -93,6 +99,12 @@ msgstr "%0 archivos ya iguales"
 msgid "%0 files failed"
 msgstr "%0 archivos fallaron"
 
+msgid "%0 files for the Windows version left out"
+msgstr "%0 archivos para la versión de Windows omitidos"
+
+msgid "%0 files left out"
+msgstr "%0 archivos omitidos"
+
 msgid "%0 files left out (Windows settings)"
 msgstr "%0 archivos omitidos (ajustes de Windows)"
 
@@ -102,11 +114,11 @@ msgstr "%0 archivos reemplazados, se conservan los antiguos"
 msgid "%0 files restored"
 msgstr "%0 archivos restaurados"
 
-msgid "%0 files skipped"
-msgstr "%0 archivos saltados"
-
 msgid "%0 files to restore"
 msgstr "%0 archivos para restaurar"
+
+msgid "%0 files were left out: on Windows they weren't in one of this game's usual folders, so Nisse can't tell where they belong on Linux. They're still in your backup."
+msgstr "Se omitieron %0 archivos: en Windows no estaban en una de las carpetas habituales de este juego, así que Nisse no sabe dónde van en Linux. Siguen en tu copia de seguridad."
 
 msgid "%0 files: %1"
 msgstr "%0 archivos: %1"
@@ -149,6 +161,12 @@ msgstr "%0 juegos consultados."
 
 msgid "%0 games need a look"
 msgstr "%0 juegos necesitan revisión"
+
+msgid "%0 log file left out"
+msgstr "%0 archivo de registro omitido"
+
+msgid "%0 log files left out"
+msgstr "%0 archivos de registro omitidos"
 
 msgid "%0 older save kept"
 msgstr "%0 partida anterior conservada"
@@ -486,9 +504,6 @@ msgstr "Juegos"
 msgid "Games migrated"
 msgstr "Juegos migrados"
 
-msgid "Games with \"Linux save is newer\" start unticked. Point at a game to see more."
-msgstr "Los juegos con \"La partida de Linux es más reciente\" empiezan sin marcar. Señala un juego para ver más."
-
 msgid "Getting started"
 msgstr "Primeros pasos"
 
@@ -579,14 +594,14 @@ msgstr "Lagom"
 msgid "Language"
 msgstr "Idioma"
 
-msgid "Last played on this PC: %0"
-msgstr "Última partida en este PC: %0"
-
 msgid "Last played, newest first"
 msgstr "Última partida, recientes primero"
 
 msgid "Last played, oldest first"
 msgstr "Última partida, antiguas primero"
+
+msgid "Last played: %0"
+msgstr "Última partida: %0"
 
 msgid "Last run {0}"
 msgstr "Última ejecución {0}"
@@ -617,6 +632,9 @@ msgstr "Versión para Linux"
 
 msgid "List"
 msgstr "Lista"
+
+msgid "Local save is newer {0}"
+msgstr "PC más reciente {0}"
 
 msgid "Look & language"
 msgstr "Aspecto e idioma"
@@ -761,6 +779,9 @@ msgstr "Nisse puede descargarlo por ti, o instálalo tú: %0"
 msgid "Nisse copies the Windows folder, checks every file and swaps it in. The old one is kept."
 msgstr "Nisse copia la carpeta de Windows, comprueba cada archivo y la sustituye. La anterior se conserva."
 
+msgid "Nisse couldn't read Steam's data on this game. If it has a Linux version, Steam will switch to that one. To keep the Windows version, choose Proton in its Properties > Compatibility in Steam before updating or starting it."
+msgstr "Nisse no pudo leer los datos de Steam sobre este juego. Si tiene una versión para Linux, Steam lo cambiará a esa. Para conservar la versión de Windows, elige Proton en Propiedades > Compatibilidad en Steam antes de actualizarlo o abrirlo."
+
 msgid "Nisse couldn't set this game up on Linux. Start it once in Steam, then preview again."
 msgstr "Nisse no pudo preparar este juego en Linux. Ábrelo una vez en Steam y vuelve a hacer la vista previa."
 
@@ -878,6 +899,12 @@ msgstr "Partida anterior, sustituida al restaurar"
 msgid "One package for all systems: nothing to download."
 msgstr "Un solo paquete para todos los sistemas: no hay nada que descargar."
 
+msgid "Only pictures"
+msgstr "Solo imágenes"
+
+msgid "Only pictures are left to restore for this game, no save files. Tick it if you want them anyway."
+msgstr "Para este juego solo quedan imágenes por restaurar, ninguna partida. Márcalo si las quieres de todos modos."
+
 msgid "Open"
 msgstr "Abrir"
 
@@ -898,6 +925,9 @@ msgstr "Elige tu copia de seguridad de Ludusavi"
 
 msgid "Picture style"
 msgstr "Estilo de imagen"
+
+msgid "Point at a game to see more."
+msgstr "Señala un juego para ver más."
 
 msgid "Prefix folder"
 msgstr "Carpeta del prefix"
@@ -1183,6 +1213,9 @@ msgstr "Steam debe estar cerrado mientras se deshace algo, o podría sobrescribi
 
 msgid "Steam runs it with %0, like on Windows."
 msgstr "Steam lo abre con %0, como en Windows."
+
+msgid "Steam runs this game's Linux version, which keeps its saves somewhere else, so the files for the Windows version were left out. They're still in your backup. Want to use them? Choose Proton in the game's Properties > Compatibility in Steam, then press Read again."
+msgstr "Steam ejecuta la versión para Linux de este juego, que guarda sus partidas en otro lugar, así que se omitieron los archivos para la versión de Windows. Siguen en tu copia de seguridad. ¿Quieres usarlos? Elige Proton en Propiedades > Compatibilidad del juego en Steam y pulsa Leer de nuevo."
 
 msgid "Steam's default"
 msgstr "Predeterminado de Steam"
@@ -1728,20 +1761,23 @@ msgstr "▲ la copia de seguridad es más reciente"
 msgid "▸ Technical details"
 msgstr "▸ Detalles técnicos"
 
-msgid "▼ Linux save is newer"
-msgstr "▼ la partida de Linux es más reciente"
-
 msgid "▾ Technical details"
 msgstr "▾ Detalles técnicos"
+
+msgid "⚠ %0 file left out"
+msgstr "⚠ %0 omitido"
+
+msgid "⚠ %0 files left out"
+msgstr "⚠ %0 omitidos"
+
+msgid "⚠ Local save is newer"
+msgstr "⚠ PC más reciente"
 
 msgid "⚠ Not copied"
 msgstr "⚠ No copiado"
 
 msgid "⚠ Not set up yet"
 msgstr "⚠ Aún sin preparar"
-
-msgid "⚠ PC save is newer"
-msgstr "⚠ PC más reciente"
 
 msgid "⚠ Problem"
 msgstr "⚠ Problema"

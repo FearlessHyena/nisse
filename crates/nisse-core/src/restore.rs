@@ -1,6 +1,6 @@
 //! `restore`: put a Windows Ludusavi backup into Linux Steam/Proton prefixes.
 
-use crate::manifest::{Manifest, Ordered};
+use crate::manifest::{Manifest, Ordered, Rule};
 use crate::msg::Msg;
 use crate::report::{Join, Text, Tone};
 use crate::runlog::{self, Change};
@@ -83,6 +83,8 @@ impl Mapping {
 
 /// Files Steam itself maintains inside userdata/<id>/<appid>/ - restoring Windows copies could confuse Steam Cloud.
 const STEAM_OWN_FILES: &[&str] = &["remotecache.vdf"];
+/// Steam's marker in every folder it syncs. Steam makes it itself.
+const STEAM_MARKER: &str = "steam_autocloud.vdf";
 /// Files the manifest tags "config" that actually hold progress (Ren'Py "persistent" = unlocks).
 const PROGRESS_FILES: &[&str] = &["persistent"];
 
@@ -94,6 +96,14 @@ struct Totals {
     skipped: usize,
     steam_own: usize,
     settings: usize,
+    /// Log files left out by `saves_only`.
+    logs: usize,
+    /// Of the copied: pictures.
+    pictures: usize,
+    /// Of the skipped: those whose place on Linux isn't known.
+    no_place: usize,
+    /// Of the skipped: those for the Windows version of a game that Steam runs as a Linux game.
+    for_windows: usize,
     /// Something went wrong (unlike skipped, which is expected): the exit code is 1.
     failed: usize,
     /// Files that would replace an existing one with a newer / older date.
@@ -127,6 +137,8 @@ pub struct GameReport {
     pub files: usize,
     /// Copied, or would be.
     pub copied: usize,
+    /// Of those: how many are pictures (often a save's preview, of no use without it).
+    pub pictures: usize,
     /// Of those: how many replace a file that is there (it is kept).
     pub replaced: usize,
     /// Of those: how many replace a file with a newer date. A newer date can hold less progress.
@@ -140,7 +152,13 @@ pub struct GameReport {
     pub here_bytes: u64,
     pub same: usize,
     pub skipped: usize,
+    /// Of those: how many Nisse can't tell a place on Linux for.
+    pub no_place: usize,
+    /// Of those: how many are for the Windows version, while Steam runs the game's Linux version.
+    pub for_windows: usize,
     pub settings_skipped: usize,
+    /// Log files left out by `Options::saves_only`.
+    pub logs_skipped: usize,
     pub failed: usize,
     /// What the user should know or do about it.
     pub todo: Vec<Text>,
@@ -165,6 +183,7 @@ impl GameReport {
             state,
             files,
             copied: 0,
+            pictures: 0,
             replaced: 0,
             newer_here: 0,
             newer_in_backup: 0,
@@ -174,7 +193,10 @@ impl GameReport {
             here_bytes: 0,
             same: 0,
             skipped: 0,
+            no_place: 0,
+            for_windows: 0,
             settings_skipped: 0,
+            logs_skipped: 0,
             failed: 0,
             todo: Vec::new(),
         }
@@ -183,12 +205,16 @@ impl GameReport {
     /// Fill in what happened between two states of the totals.
     fn fill(&mut self, before: &Totals, after: &Totals, todo: &[Text]) {
         self.copied = after.copied - before.copied;
+        self.pictures = after.pictures - before.pictures;
         self.replaced = after.kept_old - before.kept_old;
         self.newer_here = after.newer_here - before.newer_here;
         self.newer_in_backup = after.newer_in_backup - before.newer_in_backup;
         self.same = after.same - before.same;
         self.skipped = after.skipped - before.skipped;
+        self.no_place = after.no_place - before.no_place;
+        self.for_windows = after.for_windows - before.for_windows;
         self.settings_skipped = after.settings - before.settings;
+        self.logs_skipped = after.logs - before.logs;
         self.failed = after.failed - before.failed;
         self.todo = todo.to_vec();
     }
@@ -292,17 +318,60 @@ fn user_folder(user: &str) -> Regex {
     .unwrap()
 }
 
+/// In the game's own folder or Steam's userdata.
+fn in_steam(p: &str) -> bool {
+    STEAMAPPS_COMMON.is_match(p) || STEAM_USERDATA.is_match(p)
+}
+
 /// Whether a backed-up file goes into the game's Windows folder (prefix). Files for the game's own
-/// folder or Steam's userdata don't (see `target_for`), and unsafe paths go nowhere.
-fn goes_in_prefix(win_path: &str) -> bool {
+/// folder or Steam's userdata don't (see `target_for`); unsafe paths and files without a known place go
+/// nowhere.
+fn goes_in_prefix(
+    win_path: &str,
+    user_dir: Option<&Regex>,
+    name: &str,
+    installdir: &str,
+    man: &Manifest,
+) -> bool {
     let p = win_path.replace('\\', "/");
-    !unsafe_path(&p) && !STEAMAPPS_COMMON.is_match(&p) && !STEAM_USERDATA.is_match(&p)
+    !unsafe_path(&p)
+        && !in_steam(&p)
+        && in_prefix(&p, Path::new(""), user_dir, name, installdir, man).is_some()
+}
+
+/// A file's name in lower case.
+fn base_name(win_path: &str) -> String {
+    let name = win_path.rsplit(['/', '\\']).next().unwrap_or(win_path);
+    name.to_lowercase()
+}
+
+/// Files Steam makes itself; never restored.
+fn steams_own(win_path: &str) -> bool {
+    let (base, path) = (base_name(win_path), win_path.replace('\\', "/"));
+    base == STEAM_MARKER
+        || (path.to_lowercase().contains("/userdata/") && STEAM_OWN_FILES.contains(&base.as_str()))
+}
+
+/// A log file by its name. Not "000003.log": such numbered ones hold the data of games made with web
+/// technology (LevelDB).
+fn is_log(win_path: &str) -> bool {
+    let base = base_name(win_path);
+    let stem = base.strip_suffix(".log");
+    stem.is_some_and(|s| s.is_empty() || !s.bytes().all(|b| b.is_ascii_digit()))
+}
+
+fn is_picture(win_path: &str) -> bool {
+    let base = base_name(win_path);
+    let ending = base.rsplit_once('.').map_or("", |(_, e)| e);
+    ["jpg", "jpeg", "png", "bmp", "webp", "tga"].contains(&ending)
 }
 
 /// How `--saves-only` treats one file.
 enum SavesOnly {
     /// Tagged as settings only: left out.
     Skip,
+    /// A log file: left out.
+    Log,
     /// Copied, with a note when it may not be a save.
     Copy(Option<Msg>),
 }
@@ -314,19 +383,27 @@ fn saves_only(
     installdir: &str,
     no_save_tags: bool,
 ) -> SavesOnly {
-    let base = Path::new(win_path)
-        .file_name()
-        .map(|f| f.to_string_lossy().to_lowercase())
-        .unwrap_or_default();
-    let tags = man.file_tags(name, win_path, installdir);
-    let is_setting = tags.as_ref().is_some_and(|t| !t.contains("save"));
+    let base = base_name(win_path);
+    let rule = man.file_rule(name, win_path, installdir).or_else(|| {
+        let p = win_path.replace('\\', "/");
+        let moved = man.moved(name, &p, installdir).filter(|_| !in_steam(&p))?;
+        Some((moved.pattern, moved.rule))
+    });
+    // some games' saves are named .log: then the rule says so
+    let named = |pattern: &str, rule: &Rule| {
+        pattern.to_lowercase().ends_with(".log") && rule.tags.iter().any(|t| t == "save")
+    };
+    if is_log(win_path) && !rule.is_some_and(|(pattern, rule)| named(pattern, rule)) {
+        return SavesOnly::Log;
+    }
+    let is_setting = rule.is_some_and(|(_, rule)| !rule.tags.iter().any(|t| t == "save"));
     if is_setting && PROGRESS_FILES.contains(&base.as_str()) {
         SavesOnly::Copy(Some(Msg::KindUnlocks))
     } else if is_setting && no_save_tags {
         SavesOnly::Copy(Some(Msg::KindPossibleSave))
     } else if is_setting {
         SavesOnly::Skip
-    } else if tags.is_none() {
+    } else if rule.is_none() {
         SavesOnly::Copy(Some(Msg::KindUnknown))
     } else {
         SavesOnly::Copy(None)
@@ -365,15 +442,34 @@ fn target_for(
     if let Some(m) = STEAM_USERDATA.captures(&p) {
         return Ok((steam_root.join("userdata").join(&m[1]), Msg::PlaceUserdata));
     }
-    let Some(prefix) = prefix else {
-        return Err(Msg::NoPrefixYet);
-    };
-    if let Some((t, why)) = man.target(name, &p, prefix, &game.installdir) {
-        return Ok((t, why));
+    let known = in_prefix(
+        &p,
+        prefix.unwrap_or(Path::new("")),
+        user_dir,
+        name,
+        &game.installdir,
+        man,
+    );
+    match (known, prefix) {
+        (Some(place), Some(_)) => Ok(place),
+        (Some(_), None) => Err(Msg::NoPrefixYet),
+        (None, _) => Err(Msg::NotOnC),
     }
-    if let Some(re) = user_dir
-        && let Some(m) = re.captures(&p)
-    {
+}
+
+/// Where a file belongs in the game's prefix, and which rule says so.
+fn in_prefix(
+    p: &str,
+    prefix: &Path,
+    user_dir: Option<&Regex>,
+    name: &str,
+    installdir: &str,
+    man: &Manifest,
+) -> Option<(PathBuf, Msg)> {
+    if let Some(place) = man.target(name, p, prefix, installdir) {
+        return Some(place);
+    }
+    if let Some(m) = user_dir.and_then(|re| re.captures(p)) {
         let mut rest = m[1].to_string();
         let base = prefix.join("drive_c/users/steamuser");
         if rest.starts_with("Documents/")
@@ -382,12 +478,14 @@ fn target_for(
         {
             rest = format!("My Documents/{}", &rest["Documents/".len()..]);
         }
-        return Ok((base.join(rest), Msg::PlaceUserFolder));
+        return Some((base.join(rest), Msg::PlaceUserFolder));
     }
-    if let Some(m) = DRIVE_C.captures(&p) {
-        return Ok((prefix.join("drive_c").join(&m[1]), Msg::PlaceC));
+    if let Some(m) = DRIVE_C.captures(p) {
+        return Some((prefix.join("drive_c").join(&m[1]), Msg::PlaceC));
     }
-    Err(Msg::NotOnC)
+    let moved = man.moved(name, p, installdir)?;
+    let rule = moved.ph.into();
+    Some((prefix.join(moved.place), Msg::PlaceMoved { rule }))
 }
 
 /// Path with each missing component replaced by an existing entry that differs only in
@@ -502,12 +600,13 @@ fn json_summary(
         })
         .collect();
     format!(
-        "{{\"version\":1,\"applied\":{apply},\"interrupted\":{interrupted},\"copied\":{},\"identical\":{},\"old_kept\":{},\"skipped\":{},\"settings_skipped\":{},\"steam_records\":{},\"failed\":{},\"todo\":[{}],\"registry\":[{}]}}",
+        "{{\"version\":1,\"applied\":{apply},\"interrupted\":{interrupted},\"copied\":{},\"identical\":{},\"old_kept\":{},\"skipped\":{},\"settings_skipped\":{},\"logs_skipped\":{},\"steam_records\":{},\"failed\":{},\"todo\":[{}],\"registry\":[{}]}}",
         t.copied,
         t.same,
         t.kept_old,
         t.skipped,
         t.settings,
+        t.logs,
         t.steam_own,
         t.failed,
         todo.join(","),
@@ -631,6 +730,7 @@ fn run_logged(o: Options) -> Result<Report> {
         ui::kv(Msg::LabelOptions, Text::list(Join::Dots, opts));
     }
 
+    let linux_games = steam.linux_games();
     let only: BTreeSet<String> = o.only.iter().map(|s| s.to_lowercase()).collect();
     let mut seen = BTreeSet::new();
     let mut totals = Totals::default();
@@ -728,21 +828,24 @@ fn run_logged(o: Options) -> Result<Report> {
             .or_else(|| cand.first().copied());
         let game = appid.and_then(|a| steam.games.get(&a));
         let mut prefix = appid.and_then(|a| steam.find_prefix(a));
-        let winuser = windows_user(&files);
+        let user_dir = windows_user(&files).as_deref().map(user_folder);
         if let Some(g) = games.last_mut() {
             g.fill(&mark.0, &totals, &todo[mark.1..]);
         }
         mark = (totals, todo.len());
         let no_save_tags = o.saves_only && man.has_files(&name) && !man.has_save_tags(&name);
+        let linux = game.is_some() && appid.is_some_and(|a| linux_games.contains(&a));
         // Without a Windows folder, a game needs one only if a file it copies goes there.
         let needs_prefix = prefix.is_none()
+            && !linux
             && game.is_some_and(|g| {
                 files.iter().any(|wp| {
-                    goes_in_prefix(wp)
+                    goes_in_prefix(wp, user_dir.as_ref(), &name, &g.installdir, &man)
+                        && !steams_own(wp)
                         && !(o.saves_only
                             && matches!(
                                 saves_only(&man, &name, wp, &g.installdir, no_save_tags),
-                                SavesOnly::Skip
+                                SavesOnly::Skip | SavesOnly::Log
                             ))
                 })
             });
@@ -758,6 +861,7 @@ fn run_logged(o: Options) -> Result<Report> {
         let state = match (appid, game, &prefix) {
             (None, _, _) => Text::from(Msg::StateNoAppId).tone(Tone::Caution),
             (Some(_), None, _) => Text::from(Msg::StateNotInstalled).tone(Tone::Caution),
+            _ if linux => Text::from(Msg::StateLinuxVersion).tone(Tone::Good),
             (_, _, Some(_)) => Text::from(Msg::StatePrefixOk).tone(Tone::Good),
             _ if needs_prefix => Text::from(Msg::StateNoPrefix).tone(Tone::Caution),
             _ => Text::from(Msg::StateNoPrefixNeeded).tone(Tone::Good),
@@ -862,22 +966,19 @@ fn run_logged(o: Options) -> Result<Report> {
         let key = |dst: &Path| dst.to_string_lossy().to_lowercase(); // Windows ignores case
         // Where each file is in the backup (None: unsafe path) and where it goes: worked out once, it is
         // the slow part (a folder lookup that ignores upper/lower case).
-        let user_dir = winuser.as_deref().map(user_folder);
         let places: Vec<(Option<PathBuf>, Place)> = files
             .iter()
             .map(|wp| {
                 let src = source_of(&gdir, &bname, &drives, wp)
                     .map(|src| if src.is_file() { src } else { ci_path(&src) });
-                let target = target_for(
-                    wp,
-                    prefix.as_deref(),
-                    game,
-                    &steam.root,
-                    user_dir.as_ref(),
-                    &name,
-                    &man,
-                )
-                .map(|(dst, rule)| (ci_path(&dst), rule));
+                // the Linux version doesn't use the prefix
+                let user = user_dir.as_ref();
+                if linux && goes_in_prefix(wp, user, &name, &game.installdir, &man) {
+                    return (src, Err(Msg::ForWindowsVersion));
+                }
+                let target =
+                    target_for(wp, prefix.as_deref(), game, &steam.root, user, &name, &man)
+                        .map(|(dst, rule)| (ci_path(&dst), rule));
                 (src, target)
             })
             .collect();
@@ -893,18 +994,13 @@ fn run_logged(o: Options) -> Result<Report> {
         }
         let mut taken: HashSet<String> = HashSet::new();
         let mut clashing = false;
+        let (no_place_before, for_windows_before) = (totals.no_place, totals.for_windows);
         let same_before = totals.same;
         for (wp, (src, target)) in files.iter().zip(places) {
             if util::interrupted() {
                 break 'games;
             }
-            let base_lower = Path::new(wp)
-                .file_name()
-                .map(|f| f.to_string_lossy().to_lowercase())
-                .unwrap_or_default();
-            if wp.replace('\\', "/").to_lowercase().contains("/userdata/")
-                && STEAM_OWN_FILES.contains(&base_lower.as_str())
-            {
+            if steams_own(wp) {
                 totals.steam_own += 1;
                 ui::skip(Text::list(
                     Join::Wide,
@@ -918,11 +1014,17 @@ fn run_logged(o: Options) -> Result<Report> {
             let kind = if o.saves_only {
                 match saves_only(&man, &name, wp, &game.installdir, no_save_tags) {
                     SavesOnly::Copy(kind) => kind,
-                    SavesOnly::Skip => {
-                        totals.settings += 1;
+                    left_out => {
+                        let why = if matches!(left_out, SavesOnly::Log) {
+                            totals.logs += 1;
+                            Msg::LogFile
+                        } else {
+                            totals.settings += 1;
+                            Msg::SettingsFile
+                        };
                         ui::skip(Text::list(
                             Join::Wide,
-                            vec![wp.into(), Text::from(Msg::SettingsFile).tone(Tone::Faint)],
+                            vec![wp.into(), Text::from(why).tone(Tone::Faint)],
                         ));
                         continue;
                     }
@@ -943,7 +1045,12 @@ fn run_logged(o: Options) -> Result<Report> {
                 Ok(place) => place,
                 Err(why) => {
                     totals.skipped += 1;
-                    missing_prefix |= why == Msg::NoPrefixYet;
+                    match why {
+                        Msg::NoPrefixYet => missing_prefix = true,
+                        Msg::NotOnC | Msg::InstallFolderDiffers => totals.no_place += 1,
+                        Msg::ForWindowsVersion => totals.for_windows += 1,
+                        _ => {}
+                    }
                     ui::skip(Text::list(
                         Join::Wide,
                         vec![wp.into(), Text::from(why).tone(Tone::Faint)],
@@ -1024,6 +1131,7 @@ fn run_logged(o: Options) -> Result<Report> {
             }
             ui::detail(Text::list(Join::Wide, line));
             totals.copied += 1;
+            totals.pictures += usize::from(is_picture(wp));
             if exists {
                 totals.kept_old += 1;
                 if let Some(g) = games.last_mut() {
@@ -1048,6 +1156,16 @@ fn run_logged(o: Options) -> Result<Report> {
         }
         if clashing {
             todo.push(Msg::TodoSamePlace { game: name.clone() }.into());
+        }
+        let no_place = totals.no_place - no_place_before;
+        if no_place > 0 {
+            let (game, files) = (name.clone(), no_place as u64);
+            todo.push(Msg::TodoNoPlace { game, files }.into());
+        }
+        let for_windows = totals.for_windows - for_windows_before;
+        if for_windows > 0 {
+            let (game, files) = (name.clone(), for_windows as u64);
+            todo.push(Msg::TodoLinuxVersion { game, files }.into());
         }
         if missing_prefix {
             let game = name.clone();
@@ -1107,7 +1225,7 @@ fn run_logged(o: Options) -> Result<Report> {
         } else {
             "0".into()
         },
-        totals.settings.into(),
+        (totals.settings + totals.logs).into(),
         totals.steam_own.into(),
     ]);
     ui::print_table(&t);
@@ -1347,7 +1465,7 @@ mod tests {
         let p = d.path().join("m.yaml");
         fs::write(
             &p,
-            r#""Foo": {files: {"<winAppData>/Foo": {tags: [save]}}, steam: {id: 1}}"#,
+            r#""Foo": {files: {"<winAppData>/Foo": {tags: [save]}, "<winAppData>/Studio/Foo/opt.ini": {tags: [config]}}, steam: {id: 1}}"#,
         )
         .unwrap();
         Manifest::load(&p).unwrap()
@@ -1391,6 +1509,65 @@ mod tests {
         );
         assert_eq!(t("C:/ProgramData/x"), some("/pfx/drive_c/ProgramData/x"));
         assert_eq!(t("E:/x"), None);
+        // its folder was moved to another drive
+        assert_eq!(
+            t(r"E:\Moved\Foo\s.sav"),
+            some("/pfx/drive_c/users/steamuser/AppData/Roaming/Foo/s.sav")
+        );
+    }
+
+    #[test]
+    fn files_without_a_place_dont_ask_for_a_windows_folder() {
+        let why = |p: &str| {
+            let user = user_folder("alex");
+            let steam = Path::new("/steam");
+            target_for(p, None, &game(), steam, Some(&user), "Foo", &man()).unwrap_err()
+        };
+        assert_eq!(why("E:/x"), Msg::NotOnC);
+        assert_eq!(why("E:/Moved/Foo/s.sav"), Msg::NoPrefixYet);
+        assert_eq!(why("C:/x"), Msg::NoPrefixYet);
+    }
+
+    #[test]
+    fn settings_in_a_moved_folder_are_settings() {
+        let skipped =
+            |p: &str| matches!(saves_only(&man(), "Foo", p, "Foo", false), SavesOnly::Skip);
+        assert!(skipped("E:/Moved/Foo/opt.ini"));
+        assert!(!skipped("E:/Moved/Foo/s.sav"));
+        // Steam's folders have their own rules
+        assert!(!skipped("E:/Steam/userdata/1/2/remote/Foo/opt.ini"));
+    }
+
+    #[test]
+    fn files_that_are_no_saves() {
+        assert!(steams_own(r"C:\Users\alex\AppData\Foo\steam_autocloud.vdf"));
+        assert!(steams_own("L:/Steam/userdata/1/2/remotecache.vdf"));
+        assert!(!steams_own("C:/Foo/remotecache.vdf"));
+        assert!(is_log("C:/a/Foo.LOG") && is_log("C:/a/.log") && is_log("C:/a/log2.log"));
+        // LevelDB's data, and names that only look like one
+        assert!(!is_log("C:/a/leveldb/000003.log"));
+        assert!(!is_log("C:/a.log/s.sav") && !is_log("C:/a/log"));
+        assert!(is_picture("C:/a/save_1.JPG") && !is_picture("C:/a/jpg"));
+
+        let d = tempfile::tempdir().unwrap();
+        let p = d.path().join("m.yaml");
+        fs::write(
+            &p,
+            r#""Foo": {files: {"<winAppData>/Foo": {tags: [save]}, "<winAppData>/Studio/Foo/Slots/*.log": {tags: [save]}, "<base>/logs/*.LOG": {tags: [save]}, "<base>/debug.log": {tags: [config]}}}"#,
+        )
+        .unwrap();
+        let man = Manifest::load(&p).unwrap();
+        let log = |p: &str| matches!(saves_only(&man, "Foo", p, "Foo", false), SavesOnly::Log);
+        assert!(log("C:/Users/alex/AppData/Roaming/Foo/Player.log"));
+        assert!(log("C:/Users/alex/Documents/Foo/Foo.log"), "no rule at all");
+        assert!(log("D:/Steam/steamapps/common/Foo/debug.log"));
+        assert!(!log("C:/Users/alex/AppData/Roaming/Foo/000003.log"));
+        assert!(
+            !log("D:/Steam/steamapps/common/Foo/logs/slot.log"),
+            "the rule names it as a save"
+        );
+        assert!(!log("T:/Data/Foo/Slots/slot.log"), "also in a moved folder");
+        assert!(log("T:/Data/Foo/Other/slot.log"));
     }
 
     #[test]
@@ -1418,6 +1595,8 @@ mod tests {
 
     #[test]
     fn only_files_for_the_windows_folder_need_one() {
+        let user = user_folder("alex");
+        let goes_in_prefix = |p: &str| super::goes_in_prefix(p, Some(&user), "Foo", "Foo", &man());
         assert!(goes_in_prefix(
             "C:/Users/alex/AppData/Local/Foo/Saved/SaveGames/a.sav"
         ));
@@ -1431,8 +1610,10 @@ mod tests {
         assert!(!goes_in_prefix(
             "D:/SteamLibrary/steamapps/common/Foo/save.dat"
         ));
+        assert!(goes_in_prefix("E:/Moved/Foo/a.sav"));
         // goes nowhere at all
         assert!(!goes_in_prefix("C:/Users/alex/../../x"));
+        assert!(!goes_in_prefix("E:/Other/a.sav"));
     }
 
     #[test]
@@ -1485,7 +1666,7 @@ mod tests {
         let regs = [("A".to_string(), 1, PathBuf::from("/r.reg"))];
         assert_eq!(
             json_summary(true, false, &t, &["x".into()], &regs),
-            r#"{"version":1,"applied":true,"interrupted":false,"copied":2,"identical":0,"old_kept":0,"skipped":0,"settings_skipped":0,"steam_records":0,"failed":0,"todo":["x"],"registry":[{"game":"A","appid":1,"file":"/r.reg"}]}"#
+            r#"{"version":1,"applied":true,"interrupted":false,"copied":2,"identical":0,"old_kept":0,"skipped":0,"settings_skipped":0,"logs_skipped":0,"steam_records":0,"failed":0,"todo":["x"],"registry":[{"game":"A","appid":1,"file":"/r.reg"}]}"#
         );
     }
 

@@ -69,6 +69,12 @@ msgstr "%0 個檔案已相同"
 msgid "%0 file failed"
 msgstr "%0 個檔案失敗"
 
+msgid "%0 file for the Windows version left out"
+msgstr "已略過 %0 個用於 Windows 版本的檔案"
+
+msgid "%0 file left out"
+msgstr "已略過 %0 個檔案"
+
 msgid "%0 file left out (Windows settings)"
 msgstr "已略過 %0 個檔案（Windows 設定）"
 
@@ -78,11 +84,11 @@ msgstr "已取代 %0 個檔案，舊檔案已保留"
 msgid "%0 file restored"
 msgstr "已還原 %0 個檔案"
 
-msgid "%0 file skipped"
-msgstr "已跳過 %0 個檔案"
-
 msgid "%0 file to restore"
 msgstr "%0 個檔案待還原"
+
+msgid "%0 file was left out: on Windows it wasn't in one of this game's usual folders, so Nisse can't tell where it belongs on Linux. It's still in your backup."
+msgstr "已略過 %0 個檔案：在 Windows 上，它們不在此遊戲的常用資料夾中，因此 Nisse 無法判斷它們在 Linux 上應放在哪裡。它們仍在你的備份中。"
 
 msgid "%0 files"
 msgstr "%0 個檔案"
@@ -93,6 +99,12 @@ msgstr "%0 個檔案已相同"
 msgid "%0 files failed"
 msgstr "%0 個檔案失敗"
 
+msgid "%0 files for the Windows version left out"
+msgstr "已略過 %0 個用於 Windows 版本的檔案"
+
+msgid "%0 files left out"
+msgstr "已略過 %0 個檔案"
+
 msgid "%0 files left out (Windows settings)"
 msgstr "已略過 %0 個檔案（Windows 設定）"
 
@@ -102,11 +114,11 @@ msgstr "已取代 %0 個檔案，舊檔案已保留"
 msgid "%0 files restored"
 msgstr "已還原 %0 個檔案"
 
-msgid "%0 files skipped"
-msgstr "已跳過 %0 個檔案"
-
 msgid "%0 files to restore"
 msgstr "%0 個檔案待還原"
+
+msgid "%0 files were left out: on Windows they weren't in one of this game's usual folders, so Nisse can't tell where they belong on Linux. They're still in your backup."
+msgstr "已略過 %0 個檔案：在 Windows 上，它們不在此遊戲的常用資料夾中，因此 Nisse 無法判斷它們在 Linux 上應放在哪裡。它們仍在你的備份中。"
 
 msgid "%0 files: %1"
 msgstr "%0 個檔案：%1"
@@ -149,6 +161,12 @@ msgstr "已查詢 %0 款遊戲。"
 
 msgid "%0 games need a look"
 msgstr "%0 款遊戲需要查看"
+
+msgid "%0 log file left out"
+msgstr "已略過 %0 個記錄檔"
+
+msgid "%0 log files left out"
+msgstr "已略過 %0 個記錄檔"
 
 msgid "%0 older save kept"
 msgstr "保留了 %0 個舊存檔"
@@ -486,9 +504,6 @@ msgstr "遊戲"
 msgid "Games migrated"
 msgstr "已遷移的遊戲"
 
-msgid "Games with \"Linux save is newer\" start unticked. Point at a game to see more."
-msgstr "標有「Linux 存檔較新」的遊戲預設不勾選。將滑鼠指向遊戲可查看詳情。"
-
 msgid "Getting started"
 msgstr "入門"
 
@@ -579,14 +594,14 @@ msgstr "Lagom"
 msgid "Language"
 msgstr "語言"
 
-msgid "Last played on this PC: %0"
-msgstr "在此電腦上最後遊玩：%0"
-
 msgid "Last played, newest first"
 msgstr "最後遊玩，最近的在前"
 
 msgid "Last played, oldest first"
 msgstr "最後遊玩，最早的在前"
+
+msgid "Last played: %0"
+msgstr "最後遊玩：%0"
 
 msgid "Last run {0}"
 msgstr "上次執行 {0}"
@@ -617,6 +632,9 @@ msgstr "Linux 版本"
 
 msgid "List"
 msgstr "清單"
+
+msgid "Local save is newer {0}"
+msgstr "電腦存檔較新 {0}"
 
 msgid "Look & language"
 msgstr "外觀和語言"
@@ -760,6 +778,9 @@ msgstr "Nisse 可以為你下載，也可以自行安裝：%0"
 msgid "Nisse copies the Windows folder, checks every file and swaps it in. The old one is kept."
 msgstr "Nisse 會複製 Windows 資料夾，檢查每個檔案後替換進去。舊資料夾會保留。"
 
+msgid "Nisse couldn't read Steam's data on this game. If it has a Linux version, Steam will switch to that one. To keep the Windows version, choose Proton in its Properties > Compatibility in Steam before updating or starting it."
+msgstr "Nisse 無法讀取 Steam 中關於此遊戲的資料。如果它有 Linux 版本，Steam 會切換到該版本。要保留 Windows 版本，請在更新或啟動前，在 Steam 中它的內容 > 相容性裡選擇 Proton。"
+
 msgid "Nisse couldn't set this game up on Linux. Start it once in Steam, then preview again."
 msgstr "Nisse 無法在 Linux 上準備這款遊戲。請先在 Steam 中啟動一次，然後重新預覽。"
 
@@ -877,6 +898,12 @@ msgstr "舊存檔，被還原操作替換"
 msgid "One package for all systems: nothing to download."
 msgstr "所有系統共用一個套件：無需下載。"
 
+msgid "Only pictures"
+msgstr "只有圖片"
+
+msgid "Only pictures are left to restore for this game, no save files. Tick it if you want them anyway."
+msgstr "這個遊戲只剩圖片可以還原，沒有存檔檔案。如果仍然需要，請勾選它。"
+
 msgid "Open"
 msgstr "開啟"
 
@@ -897,6 +924,9 @@ msgstr "選擇你的 Ludusavi 備份"
 
 msgid "Picture style"
 msgstr "圖片風格"
+
+msgid "Point at a game to see more."
+msgstr "將滑鼠指向遊戲可查看詳情。"
 
 msgid "Prefix folder"
 msgstr "前綴資料夾"
@@ -1182,6 +1212,9 @@ msgstr "復原時必須關閉 Steam，否則它可能會覆寫存檔。"
 
 msgid "Steam runs it with %0, like on Windows."
 msgstr "Steam 用 %0 執行它，就像在 Windows 上一樣。"
+
+msgid "Steam runs this game's Linux version, which keeps its saves somewhere else, so the files for the Windows version were left out. They're still in your backup. Want to use them? Choose Proton in the game's Properties > Compatibility in Steam, then press Read again."
+msgstr "Steam 執行的是這個遊戲的 Linux 版本，它的存檔在別的位置，所以略過了用於 Windows 版本的檔案。它們仍在你的備份中。想使用它們？請在 Steam 中該遊戲的內容 > 相容性裡選擇 Proton，然後按「重新讀取」。"
 
 msgid "Steam's default"
 msgstr "Steam 預設"
@@ -1710,20 +1743,23 @@ msgstr "▲ 備份較新"
 msgid "▸ Technical details"
 msgstr "▸ 技術詳情"
 
-msgid "▼ Linux save is newer"
-msgstr "▼ Linux 存檔較新"
-
 msgid "▾ Technical details"
 msgstr "▾ 技術詳情"
+
+msgid "⚠ %0 file left out"
+msgstr "⚠ 已略過 %0 個檔案"
+
+msgid "⚠ %0 files left out"
+msgstr "⚠ 已略過 %0 個檔案"
+
+msgid "⚠ Local save is newer"
+msgstr "⚠ 電腦存檔較新"
 
 msgid "⚠ Not copied"
 msgstr "⚠ 未複製"
 
 msgid "⚠ Not set up yet"
 msgstr "⚠ 尚未準備"
-
-msgid "⚠ PC save is newer"
-msgstr "⚠ 電腦存檔較新"
 
 msgid "⚠ Problem"
 msgstr "⚠ 問題"
